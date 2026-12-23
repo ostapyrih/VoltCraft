@@ -48,7 +48,7 @@ public class CreativeLoadScreen extends VoltcraftHandledScreen<CreativeLoadScree
         // Direct Text Input Field + Set Button
         this.targetField = new TextFieldWidget(this.textRenderer, left + 196, top + 126, 50, 16, Text.literal("Target"));
         this.targetField.setMaxLength(6);
-        this.targetField.setText(String.format("%.1f", this.handler.getTargetValue()));
+        this.targetField.setText(String.format(java.util.Locale.ROOT, "%.1f", this.handler.getTargetValue()));
         this.addDrawableChild(this.targetField);
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Set"), b -> applyDirectTarget())
@@ -130,10 +130,10 @@ public class CreativeLoadScreen extends VoltcraftHandledScreen<CreativeLoadScree
     private void applyDirectTarget() {
         if (this.targetField != null) {
             try {
-                double val = Double.parseDouble(this.targetField.getText().trim());
+                double val = Double.parseDouble(this.targetField.getText().trim().replace(',', '.'));
                 ClientPlayNetworking.send(new SetCreativeLoadPayload(this.handler.getPos(), val));
             } catch (NumberFormatException ignored) {
-                this.targetField.setText(String.format("%.1f", this.handler.getTargetValue()));
+                this.targetField.setText(String.format(java.util.Locale.ROOT, "%.1f", this.handler.getTargetValue()));
             }
         }
     }
@@ -142,7 +142,7 @@ public class CreativeLoadScreen extends VoltcraftHandledScreen<CreativeLoadScree
     public void handledScreenTick() {
         super.handledScreenTick();
         if (this.targetField != null && !this.targetField.isFocused()) {
-            this.targetField.setText(String.format("%.1f", this.handler.getTargetValue()));
+            this.targetField.setText(String.format(java.util.Locale.ROOT, "%.1f", this.handler.getTargetValue()));
         }
         if (this.loadToggleButton != null) {
             this.loadToggleButton.setMessage(Text.literal(this.handler.isEnabled() ? "LOAD: ON" : "LOAD: OFF"));
@@ -152,7 +152,7 @@ public class CreativeLoadScreen extends VoltcraftHandledScreen<CreativeLoadScree
 
     @Override
     public boolean keyPressed(KeyInput input) {
-        if (this.targetField != null && this.targetField.isFocused()) {
+        if (this.targetField != null && this.targetField.isFocused() && input.key() != 256) {
             if (input.key() == 257 || input.key() == 335) { // Enter
                 applyDirectTarget();
                 return true;

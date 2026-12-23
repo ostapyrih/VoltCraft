@@ -20,26 +20,35 @@ public class SolarAndGenerationPhysicsTest {
 
         assertEquals(1000.0, mono.irradianceWattsPerM2(), 1e-4);
         assertEquals(48.0, mono.electromotiveForce(), 1e-2); // Voc
-        assertEquals(10.0, mono.maxCurrentAmps(), 1e-2);       // Imp
-        assertEquals(400.0, mono.peakPowerAvailableWatts(), 1e-2); // Vmp * Imp = 40 * 10 = 400W
+        assertEquals(5.375, mono.maxCurrentAmps(), 1e-2);       // Imp
+        assertEquals(215.0, mono.peakPowerAvailableWatts(), 1e-2); // Vmp * Imp
 
         // Polycrystalline at STC
         SolarIrradianceSimulation.SolarOutput poly = SolarIrradianceSimulation.computeSolarOutput(
             SolarPanelType.POLYCRYSTALLINE, 1000.0, 25.0
         );
-        assertEquals(300.16, poly.peakPowerAvailableWatts(), 1.0); // ~300W
+        assertEquals(170.0, poly.peakPowerAvailableWatts(), 1.0); // ~170W
 
         // Thin-film CdTe at STC
         SolarIrradianceSimulation.SolarOutput thinFilm = SolarIrradianceSimulation.computeSolarOutput(
             SolarPanelType.THIN_FILM_CDTE, 1000.0, 25.0
         );
-        assertEquals(250.0, thinFilm.peakPowerAvailableWatts(), 1.0); // ~250W
+        assertEquals(150.0, thinFilm.peakPowerAvailableWatts(), 1.0); // ~150W
 
         // Concentrator CPV at STC
         SolarIrradianceSimulation.SolarOutput cpv = SolarIrradianceSimulation.computeSolarOutput(
             SolarPanelType.CONCENTRATOR_CPV, 1000.0, 25.0
         );
-        assertEquals(700.0, cpv.peakPowerAvailableWatts(), 1.0); // ~700W
+        assertEquals(380.0, cpv.peakPowerAvailableWatts(), 1.0); // ~380W
+    }
+
+    /** A panel block is 1 m2: its rating is what its efficiency makes of 1000 W/m2. */
+    @Test
+    public void panelRatingsFitOneSquareMetre() {
+        for (SolarPanelType type : SolarPanelType.values()) {
+            assertEquals(1000.0 * type.getEfficiency(), type.getPeakPowerWatts(), 0.5, type + " rating");
+            assertEquals(type.getPeakPowerWatts(), type.getVmp() * type.getImp(), 0.5, type + " Vmp * Imp");
+        }
     }
 
     @Test
@@ -51,12 +60,12 @@ public class SolarAndGenerationPhysicsTest {
         );
 
         // Current is halved
-        assertEquals(5.0, halfSun.maxCurrentAmps(), 0.05);
+        assertEquals(2.69, halfSun.maxCurrentAmps(), 0.05);
         // Voltage drops only slightly due to logarithmic diode behavior
         assertTrue(halfSun.electromotiveForce() < 48.0);
         assertTrue(halfSun.electromotiveForce() > 47.9);
-        // Peak power is approximately halved (~200W)
-        assertEquals(200.0, halfSun.peakPowerAvailableWatts(), 5.0);
+        // Peak power is approximately halved (~107W)
+        assertEquals(107.5, halfSun.peakPowerAvailableWatts(), 5.0);
 
         // Zero irradiance (night) produces 0 power and 0 current
         SolarIrradianceSimulation.SolarOutput night = SolarIrradianceSimulation.computeSolarOutput(
@@ -91,8 +100,8 @@ public class SolarAndGenerationPhysicsTest {
         );
 
         // Monocrystalline PERC temp coefficient is -0.35%/°C -> 30 * (-0.0035) = -10.5% derating
-        assertTrue(hotCell.peakPowerAvailableWatts() < 400.0);
-        assertTrue(hotCell.peakPowerAvailableWatts() > 320.0);
+        assertTrue(hotCell.peakPowerAvailableWatts() < 215.0);
+        assertTrue(hotCell.peakPowerAvailableWatts() > 170.0);
     }
 
     @Test

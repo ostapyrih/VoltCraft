@@ -71,6 +71,8 @@ public final class ElectricalKernel {
     private int nodeCount;
     private int referenceNode;
     private double omega = GridConstants.AC_OMEGA_RAD_PER_S;
+    /** Optional per-element override of {@link #omega}; null means one omega for all. */
+    private double[] elementOmega;
     private Complex[] pendingInitialVoltage;
     private Complex[] lastSolution;
     private int[] lastNodeComponents;
@@ -114,6 +116,7 @@ public final class ElectricalKernel {
         for (ElectricalElement e : this.elements) {
             this.elementStates.add(new double[e.stateCount()]);
         }
+        this.elementOmega = null;
         this.lastSolution = null;
     }
 
@@ -139,9 +142,22 @@ public final class ElectricalKernel {
         this.nodeCount = n;
     }
 
-    /** Sets the angular frequency in rad/s used for element stamps. */
+    /** Sets the angular frequency in rad/s used for all element stamps. */
     public void setOmega(double newOmega) {
         this.omega = newOmega;
+        this.elementOmega = null;
+    }
+
+    /** Sets the angular frequency per element, for islands mixing AC and DC networks. */
+    public void setElementOmega(double[] perElement) {
+        if (perElement.length != elements.size()) {
+            throw new IllegalArgumentException("Expected " + elements.size() + " omegas, got " + perElement.length);
+        }
+        this.elementOmega = perElement.clone();
+    }
+
+    private double omegaOf(int elementIndex) {
+        return elementOmega != null ? elementOmega[elementIndex] : omega;
     }
 
     /**
@@ -322,7 +338,7 @@ public final class ElectricalKernel {
                 active = t.clone();
                 active[0] = active[1] = t[0];
             }
-            elements.get(idx).stamp(y, inj, active, v, elementStates.get(idx), omega);
+            elements.get(idx).stamp(y, inj, active, v, elementStates.get(idx), omegaOf(idx));
         }
         if (nodeCount <= 0) {
             return;
@@ -632,7 +648,7 @@ public final class ElectricalKernel {
             local[j] = j;
         }
         Stamps.clearFallbackFlag();
-        element.stamp(yl, il, local, vt, elementStates.get(elementIndex), omega);
+        element.stamp(yl, il, local, vt, elementStates.get(elementIndex), omegaOf(elementIndex));
         Stamps.clearFallbackFlag();
         Complex[] it = new Complex[k];
         boolean port0Open = k >= 4 && !hasReturnPath(terms[0], terms[1], elementIndex, 0);
@@ -774,7 +790,7 @@ public final class ElectricalKernel {
             Complex[] iLocal = ComplexNodalSolver.zeroVector(k);
             int[] local = new int[k];
             for (int j = 0; j < k; j++) local[j] = j;
-            elem.stamp(yLocal, iLocal, local, zero, elementStates.get(idx), omega);
+            elem.stamp(yLocal, iLocal, local, zero, elementStates.get(idx), omegaOf(idx));
             boolean isSource = false;
             for (Complex c : iLocal) {
                 if (c != null && (Math.abs(c.re) > 1e-9 || Math.abs(c.im) > 1e-9)) {

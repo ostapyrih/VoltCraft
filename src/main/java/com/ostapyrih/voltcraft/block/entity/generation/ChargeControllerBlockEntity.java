@@ -35,6 +35,8 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
     private static final double EFFICIENCY = 0.98; // 98% MPPT synchronous buck efficiency
     private static final int TRIP_GRACE_TICKS = 40;
     private static final double DEAD_RAIL_VOLTAGE = 1.0;
+    /** Share of the array a controller may add per tick beyond its equal split. */
+    private static final double SURPLUS_CLAIM_STEP = 0.05;
     /**
      * Charge-controller output series resistance: the shared soft value.
      * Kept deliberately soft: with a near-zero stamp every millivolt of
@@ -72,7 +74,8 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
     // --- Live terminal-voltage sanity ranges per bank (isBatteryVoltageMismatch) ---
     private static final double SAFE_12V_MIN = 8.0;
     private static final double SAFE_12V_MAX = 17.0;
-    private static final double SAFE_24V_MIN = 17.0;
+    /** Above a full 12 V bank (14.4 V), below an empty 10S LTO pack (15 V). */
+    private static final double SAFE_24V_MIN = 14.8;
     private static final double SAFE_24V_MAX = 34.0;
     private static final double SAFE_48V_MIN = 34.0;
     private static final double SAFE_48V_MAX = 68.0;
@@ -83,26 +86,6 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
 
     private final MPPTLogic mpptLogic = new MPPTLogic();
 
-    /**
-     * Constant-current mode latch for CC/CV output regulation. While clear
-     * the charger regulates constant voltage (compensated absorption/float
-     * target); when output current exceeds what the sun can sustain
-     * the charger switches to constant current (staged hugging the rail at
-     * exactly the solar current) instead of letting the decoupled output
-     * stamp draw over-unity power from nowhere. Releases with a deadband
-     * (current falls well below the ceiling, or input demand shows real
-     * headroom after a cleared fault). Transient, recomputed live.
-     */
-    private boolean ccMode = false;
-    /**
-     * Headroom-release debounce: input demand lags output power by a tick,
-     * so a single sub-solar demand reading during ramp-up is not structural
-     * headroom. Release on demand headroom only after it persists this many
-     * consecutive ticks (a cleared fault shows it steadily; a ramp shows it
-     * once). Transient.
-     */
-    private static final int CC_HEADROOM_RELEASE_TICKS = 5;
-    private int ccHeadroomTicks = 0;
     /**
      * Battery-mismatch trip debounce: a transient sag through the mismatch
      * window (cable churn, brownout hiccup) must ride through; only a
@@ -164,6 +147,11 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
     @Override
     protected double getOutputSourceResistance() {
         return CHARGER_SOURCE_R_OHM;
+    }
+
+    @Override
+    protected boolean hasOutputDiode() {
+        return true;
     }
 
     @Override
@@ -256,41 +244,28 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
             && getUpstreamAvailableSolarWatts() > 0.0;
     }
 
+    /**
+     * Sunlight this controller may draw: every panel in a closed circuit with its input,
+     * less what other controllers on the same array already take, never below an equal share.
+     * Growth beyond that share is gradual, so controllers cannot claim one surplus together.
+     */
     public double getUpstreamAvailableSolarWatts() {
-        if (world instanceof ServerWorld sw) {
-            GridManager gm = GridManager.get(sw);
-            // Island node keys are cable/terminal positions, never the block's own
-            // position: look the island up at the input (+) terminal node, so every
-            // panel wired in parallel on the input rail counts, not just a tight one.
-            IslandContext island = gm.getIslandAt(getTerminalPositions()[0].toImmutable());
-            if (island != null) {
-                double total = 0.0;
-                for (KernelAttachedBlock kab : island.blocks()) {
-                    if (kab instanceof SolarPanelBlockEntity sp) {
-                        total += sp.getPeakPowerAvailable();
-                    }
-                }
-                if (total > 0.0) {
-                    return total;
+        IslandContext island = world instanceof ServerWorld sw ? GridManager.get(sw).getIslandOf(this) : null;
+        if (island != null) {
+            double total = 0.0;
+            double takenByOthers = 0.0;
+            int controllers = 1;
+            for (KernelAttachedBlock kab : island.blocksInInputCircuit(pos)) {
+                if (kab instanceof SolarPanelBlockEntity panel) {
+                    total += panel.getPeakPowerAvailable();
+                } else if (kab instanceof ChargeControllerBlockEntity other && other != this) {
+                    takenByOthers += other.stagedInputDemandWatts;
+                    controllers++;
                 }
             }
-
-            Direction inDir = getInputPortDirection();
-            BlockPos inPos = pos.offset(inDir);
-
-            // Direct attachment: panel block entity at the input port position.
-            BlockEntity be = sw.getBlockEntity(inPos);
-            if (be instanceof SolarPanelBlockEntity sp) {
-                return sp.getPeakPowerAvailable();
-            }
-
-            // Panel replacement tolerance: all 6 neighbors of the input position.
-            for (Direction dir : Direction.values()) {
-                BlockPos neighborPos = inPos.offset(dir);
-                BlockEntity neighborBe = sw.getBlockEntity(neighborPos);
-                if (neighborBe instanceof SolarPanelBlockEntity sp) {
-                    return sp.getPeakPowerAvailable();
-                }
+            if (total > 0.0) {
+                return controllers == 1 ? total : Math.max(total / controllers,
+                    Math.min(total - takenByOthers, stagedInputDemandWatts + SURPLUS_CLAIM_STEP * total));
             }
         }
         if (inputVoltage > DEAD_RAIL_VOLTAGE && inputPowerWatts > 0.0) {
@@ -331,49 +306,15 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
         targetV += WIRING_HEADROOM_V * Math.min(1.0, iPrev / WIRING_HEADROOM_FULL_A)
             + Math.min(iPrev * CABLE_COMP_R_OHM, CABLE_COMP_MAX_V);
 
-        // Limit output EMF according to available upstream solar power to prevent overloading solar panels.
-        // CC/CV regulation: in CV mode the full compensated target is staged.
-        // Once output current exceeds what the sun can sustain, CC mode stages
-        // the rail-hugging EMF that sustains exactly the solar current, so
-        // output power tracks input power instead of drawing over-unity from
-        // the decoupled stamp. The rail-hug only applies on a formed rail:
-        // while the bus is dead the charger stages raw target to bootstrap it
-        // instead of pinning near zero-volt telemetry (foldback trap).
-        double availSolar = getUpstreamAvailableSolarWatts();
-        // Current ceiling from the solar power divided by the voltage we
-        // regulate to (the stage target), not by lagged bus telemetry: on a
-        // rising bus (battery charging) a lagged denominator systemically
-        // overshoots the sun (Pout = V_now * Psun / V_prev > Psun).
-        double iCap = solarCurrentCeiling(availSolar, targetV);
-        // Raw (signed) output power: while the output sinks (restrike
-        // transient after a topology change) demand collapses to idle, which
-        // must NOT read as "headroom" and release the limiter mid-fault.
-        double rawPOut = getRawOutputPowerWatts();
-        if (!ccMode && iCap > 0.0 && rawPOut > 0.0 && outputCurrentAmps > iCap) {
-            ccMode = true;
-            ccHeadroomTicks = 0;
-        } else if (ccMode) {
-            if (outputCurrentAmps < 0.8 * iCap) {
-                ccMode = false;
-                ccHeadroomTicks = 0;
-            } else if (rawPOut > 0.0 && stagedInputDemandWatts < 0.95 * availSolar) {
-                if (++ccHeadroomTicks >= CC_HEADROOM_RELEASE_TICKS) {
-                    ccMode = false;
-                    ccHeadroomTicks = 0;
-                }
-            } else {
-                ccHeadroomTicks = 0;
-            }
-        }
-        if (ccMode && actualOutputVoltage > DEAD_RAIL_VOLTAGE) {
-            double vMaxFoldback = actualOutputVoltage + iCap * getOutputSourceResistance();
-            targetV = Math.min(targetV, vMaxFoldback);
-        } else {
-            // Ideal-diode OR-ing: never stage below the live bus (a hotter
-            // bank must leave the charger idling at ~0 A, not backfeed pack
-            // current through the output while telemetry reports an honest
-            // 0 W at ~0 A instead of 0 W at several amps).
-            targetV = Math.max(targetV, actualOutputVoltage);
+        // CC/CV regulation: constant voltage at the stage target, held back to the EMF that
+        // pushes exactly the sustainable current into the live bus. Working from the bus
+        // voltage each tick approaches the limit from below, so a deeply discharged bank
+        // gets the full solar power without current pulses. A dead bus stages the raw
+        // target to bootstrap; the diode OR-ing below keeps a hotter bank from backfeeding.
+        if (actualOutputVoltage > DEAD_RAIL_VOLTAGE) {
+            double limit = actualOutputVoltage
+                + sustainableCurrent(getUpstreamAvailableSolarWatts(), actualOutputVoltage) * getOutputSourceResistance();
+            targetV = Math.max(actualOutputVoltage, Math.min(targetV, limit));
         }
 
         if (actualOutputVoltage <= DEAD_RAIL_VOLTAGE && outputCurrentAmps > getMaxOutputCurrent()) {
@@ -387,17 +328,18 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
     }
 
     /**
-     * Output current the sun can sustain at the regulated voltage: solar
-     * headroom over the stage target, capped by the controller rating. Zero
-     * when the sun is down. Keyed on the target (not lagged bus telemetry,
-     * which overshoots on a rising bus).
+     * Output current the sun can sustain on a bus at {@code busVolts}, capped by the rating.
+     * Solves {@code I * (V + I * Rs) = P}: the bus cannot rise above {@code V + I * Rs}
+     * within the tick, so output power never exceeds the sunlight.
      */
-    private double solarCurrentCeiling(double availSolarWatts, double targetVoltage) {
-        if (!(availSolarWatts > 0.0)) {
+    private double sustainableCurrent(double availSolarWatts, double busVolts) {
+        double watts = (availSolarWatts - ConverterElement.IDLE_DRAW_WATTS) * getEfficiency();
+        if (!(watts > 0.0)) {
             return 0.0;
         }
-        double pOutMax = availSolarWatts * getEfficiency();
-        return Math.min(getMaxOutputCurrent(), pOutMax / Math.max(1.0, targetVoltage));
+        double rs = getOutputSourceResistance();
+        double amps = (Math.sqrt(busVolts * busVolts + 4.0 * rs * watts) - busVolts) / (2.0 * rs);
+        return Math.min(getMaxOutputCurrent(), amps);
     }
 
     @Override

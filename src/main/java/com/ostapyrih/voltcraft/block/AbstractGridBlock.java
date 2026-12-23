@@ -125,6 +125,12 @@ public abstract class AbstractGridBlock extends Block implements IElectricalConn
         return false;
     }
 
+    /** Conductor type of the grid node held at this block's position, or null when there is none. */
+    @Nullable
+    public final ConductorType getNodeConductorType(BlockState state) {
+        return shouldSeedNode(state) ? getPlacementConductorType() : null;
+    }
+
     /**
      * Conductor type used when a cable block reports its placement to the island index.
      * Only the thermal spec and ampacity matter for a block's own node; the graph edges

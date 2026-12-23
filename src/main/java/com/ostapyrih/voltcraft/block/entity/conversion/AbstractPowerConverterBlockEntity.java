@@ -88,7 +88,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     private final ElectricalElement element = new ConverterElement(
         this::isTripped, this::getStagedInputDemandWatts, this::getStagedOutputEmf,
         this::getStagingNominalInputVoltage, this::getInputConstantPowerFloorVolts,
-        getOutputSourceResistance(), telemetryCell);
+        getOutputSourceResistance(), hasOutputDiode(), telemetryCell);
     /** Staged input demand in watts, consumed read-only by the stamp. */
     protected double stagedInputDemandWatts = 0.0;
     /** Staged output EMF in volts, consumed read-only by the stamp. */
@@ -195,6 +195,11 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
      */
     protected double getOutputSourceResistance() {
         return ConverterElement.SOURCE_R_OHM;
+    }
+
+    /** Whether a hotter output bus is blocked. Called during field initialization; return a constant. */
+    protected boolean hasOutputDiode() {
+        return false;
     }
 
     /**

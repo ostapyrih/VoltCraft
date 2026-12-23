@@ -84,11 +84,8 @@ public class SolarMpptGameTests {
     public void testMpptAutoRecovery(TestContext context) {
         GameTestCircuitBuilder.buildCircuit(context);
 
-        // Disconnect the solar RETURN wire at tick 10. NOTE: SOLAR_PLUS_CABLE
-        // (2,1,2) is a shared node (solar-plus + MPPT-input-plus on one node,
-        // see testSharedPlusTapCutKeepsCharging) so cutting it is a visual-only
-        // no-op and can never test recovery; the return leg is the real
-        // isolating cut on this radial run.
+        // Disconnect the solar return wire at tick 10 (the plus cable is covered by
+        // testSharedPlusCableCutStopsCharging).
         context.runAtTick(10, () -> {
             GameTestCircuitBuilder.breakCable(context, GameTestCircuitBuilder.SOLAR_MINUS_CABLE);
         });
@@ -272,9 +269,9 @@ public class SolarMpptGameTests {
 
         context.runAtTick(65, () -> {
             ChargeControllerBlockEntity mppt = GameTestCircuitBuilder.getMppt(context);
-            context.assertTrue(mppt != null && mppt.getOutputPowerWatts() > 200.0,
+            context.assertTrue(mppt != null && mppt.getOutputPowerWatts() > 110.0,
                 "MPPT must resume full charge+load feed after output-minus restore "
-                    + "(0.8 SoC BULK + 500W load vs ~392W solar), got: "
+                    + "(0.8 SoC BULK + 500W load vs ~150W solar), got: "
                     + (mppt == null ? "null" : mppt.getOutputPowerWatts()));
             context.complete();
         });
@@ -306,9 +303,9 @@ public class SolarMpptGameTests {
 
         context.runAtTick(65, () -> {
             ChargeControllerBlockEntity mppt = GameTestCircuitBuilder.getMppt(context);
-            context.assertTrue(mppt != null && mppt.getOutputPowerWatts() > 150.0,
+            context.assertTrue(mppt != null && mppt.getOutputPowerWatts() > 80.0,
                 "MPPT must resume charge-only feed after input-minus restore "
-                    + "(0.8 SoC, no load, ~300W expected), got: "
+                    + "(0.8 SoC, no load, ~150W expected), got: "
                     + (mppt == null ? "null" : mppt.getOutputPowerWatts()));
             context.complete();
         });
@@ -515,32 +512,24 @@ public class SolarMpptGameTests {
     }
 
     @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 60)
-    public void testSharedPlusTapCutKeepsCharging(TestContext context) {
+    public void testSharedPlusCableCutStopsCharging(TestContext context) {
         GameTestCircuitBuilder.buildCircuit(context);
         GameTestCircuitBuilder.setBatterySoc(context, 0.8);
         context.runAtTick(5, () -> GameTestCircuitBuilder.setBatterySoc(context, 0.8));
 
-        // The (2,1,2) cable sits on a node SHARED by the solar-plus and the
-        // MPPT-input-plus terminals (touching layout: the panel feeds the MPPT
-        // with no wire of its own). Cutting it removes the visual only; both
-        // terminals persist on the same node, so the input loop is untouched
-        // and charging must continue. Contrast with cutting a return cable on
-        // a radial run (input/output minus tests), which does isolate.
+        // The (2,1,2) cable is the only thing between the panel (+) and the MPPT in+
+        // terminals, which face the same block. Cutting it leaves an air gap.
         context.runAtTick(10, () -> {
             GameTestCircuitBuilder.breakCable(context, GameTestCircuitBuilder.SOLAR_PLUS_CABLE);
         });
 
         context.runAtTick(30, () -> {
             ChargeControllerBlockEntity mppt = GameTestCircuitBuilder.getMppt(context);
-            var bat = GameTestCircuitBuilder.getBattery(context);
-            context.assertTrue(mppt != null && bat != null, "MPPT and battery must exist");
-            context.assertTrue(mppt.getInputVoltage() > 30.0,
-                "Shared-node input must stay live after its redundant cable is cut, got: "
-                    + mppt.getInputVoltage());
-            context.assertTrue(mppt.getOutputPowerWatts() > 150.0,
-                "Charging must continue at full rate through the direct terminal join "
-                    + "(0.8 SoC charge-only, ~300W expected), got: "
-                    + mppt.getOutputPowerWatts());
+            context.assertTrue(mppt != null, "MPPT must exist");
+            context.assertTrue(mppt.getInputVoltage() < 1.0,
+                "Input must go dark across the gap, got: " + mppt.getInputVoltage());
+            context.assertTrue(mppt.getOutputPowerWatts() < 1.0,
+                "Charging must stop, got: " + mppt.getOutputPowerWatts());
             context.assertFalse(mppt.isTripped(), "MPPT must not trip");
             context.complete();
         });

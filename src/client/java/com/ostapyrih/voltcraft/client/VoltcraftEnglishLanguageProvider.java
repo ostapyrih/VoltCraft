@@ -89,10 +89,10 @@ public class VoltcraftEnglishLanguageProvider extends FabricLanguageProvider {
         registerBlockWithItem(builder, "converter_eu", "Rotary Energy Bridge (230V AC to E)");
 
         // Power Generation & Renewable Systems
-        registerBlockWithItem(builder, "solar_panel_monocrystalline", "Monocrystalline PERC Solar Panel (400W)");
-        registerBlockWithItem(builder, "solar_panel_polycrystalline", "Polycrystalline Solar Panel (300W)");
-        registerBlockWithItem(builder, "solar_panel_thin_film", "Thin-Film CdTe Solar Panel (250W)");
-        registerBlockWithItem(builder, "solar_panel_concentrator", "Concentrated Photovoltaic Panel (700W CPV)");
+        registerBlockWithItem(builder, "solar_panel_monocrystalline", "Monocrystalline PERC Solar Panel (215W)");
+        registerBlockWithItem(builder, "solar_panel_polycrystalline", "Polycrystalline Solar Panel (170W)");
+        registerBlockWithItem(builder, "solar_panel_thin_film", "Thin-Film CdTe Solar Panel (150W)");
+        registerBlockWithItem(builder, "solar_panel_concentrator", "Concentrated Photovoltaic Panel (380W CPV)");
         registerBlockWithItem(builder, "charge_controller_mppt", "MPPT Solar Charge Controller (60A)");
         registerBlockWithItem(builder, "generator_hand_crank", "Hand-Crank DC Dynamo (100W)");
         registerBlockWithItem(builder, "generator_portable_inverter", "Portable Inverter Generator (1.8kW 230V AC)");

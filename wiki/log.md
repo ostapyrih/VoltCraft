@@ -293,3 +293,18 @@
 * **Verification:** edits are wiki-markdown only; no build run (no code touched). Counts cross-checked via
   `grep`/`cat` of generated JSONs, enum sources, loot/worldgen providers, and `VoltcraftCreativeCommands`.
 
+## [2026-12-23] fix | Air conduction, solar charging and passive switchgear
+
+* **Wiring:** current needs a cable at every terminal. Removed the implicit links between neighbouring
+  bare terminals and the joint formed by two devices facing the same empty block. End-to-end touching
+  devices share a contact instead of a dead short (4709 A).
+* **Switchgear:** busbar, junction box, knife switch and contactor are discovered as grid nodes.
+* **Solar:** panels have a short-circuit limit and a blocking diode, shade panels below them, and count
+  for an MPPT only when in a closed circuit with its input. MPPT current regulation no longer pulses;
+  24 V bank low limit 17 V to 14.8 V so an empty LTO pack can charge.
+* **Balance:** panel ratings follow 1 m² per block (mono 400 W to 215 W, poly 300 to 170, thin-film 250 to 150,
+  CPV 700 to 380); voltages unchanged.
+* **State:** block entity edits (fuel, cranking, cells) reach the kernel; charge and fuel mark the chunk
+  dirty; cable temperatures survive island rebuilds; AC/DC follows the active sources every tick.
+* **Battery rack:** charge is taken from and written back to the cells; one chemistry per rack.
+* **Verification:** unit tests and 56 GameTests pass. Client screens not checked by eye.

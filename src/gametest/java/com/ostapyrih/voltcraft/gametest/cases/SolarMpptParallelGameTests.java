@@ -45,11 +45,11 @@ import net.minecraft.util.math.Direction;
 public class SolarMpptParallelGameTests {
 
     /**
-     * Lower bound for one MONO-400W panel at solar noon. The irradiance model
+     * Lower bound for one monocrystalline panel at solar noon. The irradiance model
      * attenuates clear-sky noon to ~700 W/m2 (air mass 1, 0.7 transmittance), so
-     * a 400W-rated panel offers ~290W, not its STC rating.
+     * a 215W-rated panel offers ~155W, not its STC rating.
      */
-    private static final double PANEL_NOON_MIN_W = 250.0;
+    private static final double PANEL_NOON_MIN_W = 135.0;
 
     public static final BlockPos FAR_PANEL_POS = new BlockPos(6, 1, 1);
     private static final BlockPos FAR_MINUS_TERM = new BlockPos(6, 1, 0);
@@ -129,7 +129,7 @@ public class SolarMpptParallelGameTests {
             context.assertFalse(mppt.isTripped(), "Control rig must not trip (harness short would trip here)");
             context.assertFalse(bat.isBmsOpen(), "Control BMS must stay closed (harness short would open it)");
             context.assertTrue(mppt.getUpstreamAvailableSolarWatts() > PANEL_NOON_MIN_W,
-                "Control: single tight panel must report ~290W available at noon, got: " + mppt.getUpstreamAvailableSolarWatts());
+                "Control: single tight panel must report ~155W available at noon, got: " + mppt.getUpstreamAvailableSolarWatts());
             context.assertTrue(mppt.getInputVoltage() > 20.0,
                 "Control: MPPT must see solar (>20V), got: " + mppt.getInputVoltage());
             context.assertTrue(load.getLastDeliveredPower() > 150.0,
@@ -142,8 +142,8 @@ public class SolarMpptParallelGameTests {
     public void testParallelFarPanelDoublesAvailableSolar(TestContext context) {
         GameTestCircuitBuilder.buildCircuit(context);
         addFarParallelPanel(context);
-        // Discharged bank + 500W load: single 400W panel caps at ~392W out,
-        // two in parallel should hold ~784W. Demands >500W to separate them.
+        // Discharged bank + 500W load: a single panel caps at ~150W out,
+        // two in parallel should hold ~300W. Demands >500W to separate them.
         GameTestCircuitBuilder.setBatterySoc(context, 0.5);
         GameTestCircuitBuilder.setLoad(context, 500.0);
         context.runAtTick(5, () -> {
@@ -166,7 +166,7 @@ public class SolarMpptParallelGameTests {
             context.assertTrue(mppt.getUpstreamAvailableSolarWatts() > 2.0 * PANEL_NOON_MIN_W,
                 "BUG: MPPT ignores the far parallel panel (counts only the tight one): "
                     + "available solar=" + mppt.getUpstreamAvailableSolarWatts()
-                    + "W, expected ~580W from 2x MONO-400W at noon");
+                    + "W, expected ~310W from 2 monocrystalline panels at noon");
             context.assertTrue(mppt.getOutputPowerWatts() > 1.3 * PANEL_NOON_MIN_W,
                 "BUG: MPPT output capped at single-panel power, far panel contributes nothing: Pout="
                     + mppt.getOutputPowerWatts() + "W, expected more than one panel can give into a 500W load");
@@ -188,7 +188,7 @@ public class SolarMpptParallelGameTests {
             GameTestCircuitBuilder.registerAttached(context, FAR_PANEL_POS);
         });
 
-        // Remove the TIGHT panel at tick 10: the far panel alone (~400W) must keep the bus alive.
+        // Remove the TIGHT panel at tick 10: the far panel alone (~155W) must keep the bus alive.
         context.runAtTick(10, () -> {
             context.getWorld().breakBlock(
                 context.getAbsolutePos(GameTestCircuitBuilder.SOLAR_POS), false);
@@ -202,7 +202,7 @@ public class SolarMpptParallelGameTests {
             context.assertFalse(mppt.isTripped(), "MPPT must not trip when only the far panel remains");
             context.assertTrue(mppt.getUpstreamAvailableSolarWatts() > PANEL_NOON_MIN_W,
                 "BUG: MPPT reports ~0W after the tight panel is gone, far parallel panel ignored: available="
-                    + mppt.getUpstreamAvailableSolarWatts() + "W, expected ~290W from the remaining far panel");
+                    + mppt.getUpstreamAvailableSolarWatts() + "W, expected ~155W from the remaining far panel");
             context.assertTrue(mppt.getInputVoltage() > 20.0,
                 "Far panel must hold the input rail (>20V) after tight removal, got: " + mppt.getInputVoltage());
             context.assertTrue(mppt.getOutputPowerWatts() > 50.0,

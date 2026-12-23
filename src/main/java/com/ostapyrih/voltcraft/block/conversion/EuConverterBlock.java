@@ -53,8 +53,8 @@ public class EuConverterBlock extends AbstractGridBlock {
     @Override
     public boolean canConnect(BlockView world, BlockPos pos, Direction side, BlockState state) {
         Direction facing = state.get(FACING);
-        // Only the rear port connects to the VoltCraft 230V AC grid
-        return side == facing.getOpposite();
+        // The 230V AC input pair: rear (+) and left (-)
+        return side == facing.getOpposite() || side == facing.rotateYCounterclockwise();
     }
 
     // Endpoint (not through): the base default isThroughConductor() == false is kept,

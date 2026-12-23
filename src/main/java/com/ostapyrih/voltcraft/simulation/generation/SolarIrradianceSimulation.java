@@ -2,6 +2,8 @@ package com.ostapyrih.voltcraft.simulation.generation;
 
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Heightmap;
+import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
 
 /**
  * High-fidelity celestial irradiance model.
@@ -27,7 +29,7 @@ public class SolarIrradianceSimulation {
         if (world == null) return 0.0;
 
         // Check vertical sky clearance
-        if (!world.isSkyVisible(pos.up())) {
+        if (!world.isSkyVisible(pos.up()) || isShadedByPanel(world, pos)) {
             return 0.0;
         }
 
@@ -50,6 +52,21 @@ public class SolarIrradianceSimulation {
         double weatherFactor = panelType.getWeatherFactor(isRaining, isThundering);
 
         return Math.max(0.0, Math.min(STC_IRRADIANCE * 1.2, beamDirect * weatherFactor));
+    }
+
+    /**
+     * A panel absorbs the light it converts. Its slab shape still lets vanilla sky light
+     * through, so without this check a whole tower of panels would run on one block of sun.
+     */
+    private static boolean isShadedByPanel(ServerWorld world, BlockPos pos) {
+        int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING, pos.getX(), pos.getZ());
+        BlockPos.Mutable cursor = pos.mutableCopy();
+        for (int y = pos.getY() + 1; y < top; y++) {
+            if (world.getBlockState(cursor.setY(y)).getBlock() instanceof SolarPanelBlock) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

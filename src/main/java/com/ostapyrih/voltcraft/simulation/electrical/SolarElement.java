@@ -27,6 +27,8 @@ public final class SolarElement implements ElectricalElement {
         return new BlockPos[]{pos.offset(f), pos.offset(f.getOpposite())};
     }
     public static final double MIN_RESISTANCE_OHM = 0.05;
+    public static final double BLOCKED_RESISTANCE_OHM = 1.0e6;
+    public static final double CURRENT_SOURCE_RESISTANCE_OHM = 1.0e3;
     public static final double IRRAD_HEAT_W_PER_W_M2 = 0.02;
     public static final double THERMAL_MASS_J_PER_K = 500.0;
     public static final double COOLING_COEFF_W_PER_K = 2.0;
@@ -36,10 +38,18 @@ public final class SolarElement implements ElectricalElement {
     private final DoubleSupplier electromotiveForce;
     private final DoubleSupplier internalResistance;
     private final DoubleSupplier irradiance;
+    private final DoubleSupplier shortCircuitCurrent;
     private final double[] telemetryCell;
 
+    /** Panel without a short-circuit limit: a plain Thevenin source behind a blocking diode. */
     public SolarElement(DoubleSupplier electromotiveForce, DoubleSupplier internalResistance,
                         DoubleSupplier irradiance, double[] telemetryCell) {
+        this(electromotiveForce, internalResistance, () -> Double.POSITIVE_INFINITY, irradiance, telemetryCell);
+    }
+
+    public SolarElement(DoubleSupplier electromotiveForce, DoubleSupplier internalResistance,
+                        DoubleSupplier shortCircuitCurrent, DoubleSupplier irradiance, double[] telemetryCell) {
+        this.shortCircuitCurrent = Objects.requireNonNull(shortCircuitCurrent, "shortCircuitCurrent");
         this.electromotiveForce = Objects.requireNonNull(electromotiveForce, "electromotiveForce");
         this.internalResistance = Objects.requireNonNull(internalResistance, "internalResistance");
         this.irradiance = Objects.requireNonNull(irradiance, "irradiance");
@@ -66,7 +76,18 @@ public final class SolarElement implements ElectricalElement {
         if (!(emf > 0.0)) {
             return;
         }
+        // Blocking diode: a rail above the panel's open-circuit voltage (a battery at dusk)
+        // must not discharge through the panel. Continuous at v = emf, so Newton converges.
+        double across = v[terminals[1]].re - v[terminals[0]].re;
         double r = Math.max(MIN_RESISTANCE_OHM, internalResistance.getAsDouble());
+        double isc = shortCircuitCurrent.getAsDouble();
+        if (across > emf) {
+            r = BLOCKED_RESISTANCE_OHM;
+        } else if ((emf - across) / r > isc - across / CURRENT_SOURCE_RESISTANCE_OHM) {
+            // Below the knee the panel is a current source: a low rail gets Isc, not more power.
+            r = CURRENT_SOURCE_RESISTANCE_OHM;
+            emf = isc * r;
+        }
         // South-positive source polarity: terminals[1] (south) is positive.
         Stamps.thevenin(y, in, terminals[1], terminals[0],
             new Complex(1.0 / r, 0.0), new Complex(emf, 0.0));

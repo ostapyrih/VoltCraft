@@ -91,7 +91,7 @@ Detailed component specifications, physics matrices, world generation parameters
 
 All public interfaces and data records reside in `com.ostapyrih.voltcraft.api.*`:
 * `electrical/ElectricalElement`: stateless lumped element stamped into `Y·V = I` (`terminalCount`, `stateCount`, `stamp`, `derivatives`, `requiresReturnPath`).
-* `electrical/Conductor`: resistive branch (`resistance`, `temperature`, `heatCapacity`, `coolingCoeff`, `meltingTemp`); mechanical implementation `CableConductorAdapter` (cable R / `0.001 Ω` default, terminal link `0.0001 Ω` never-melting `1e9 °C`).
+* `electrical/Conductor`: resistive branch (`resistance`, `temperature`, `heatCapacity`, `coolingCoeff`, `meltingTemp`); mechanical implementation `CableConductorAdapter` (cable R / `0.001 Ω` default).
 * `electrical/Complex` + `data/Phasor`: immutable complex phasor math (magnitude + phase) for the AC domain.
 * `electrical/Stamps`: frozen `admittance` / `draw` / `thevenin` / `powerInto` plus DC-only `constantPower` / `constantCurrent` / `oneWayThevenin` (throw on `omega != 0`).
 * `electrical/GridConstants`: frozen `DT`, Newton tolerances, `AMBIENT_C`, `AC_FREQUENCY_HZ` / `AC_OMEGA_RAD_PER_S`.

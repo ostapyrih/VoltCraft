@@ -33,7 +33,7 @@ public class CreativeGeneratorScreen extends VoltcraftHandledScreen<CreativeGene
         // Direct Set Text Input Field + Set Button (Row 1 right side)
         this.voltageField = new TextFieldWidget(this.textRenderer, left + 196, top + 107, 50, 16, Text.literal("Voltage"));
         this.voltageField.setMaxLength(6);
-        this.voltageField.setText(String.format("%.1f", this.handler.getVoltage()));
+        this.voltageField.setText(String.format(java.util.Locale.ROOT, "%.1f", this.handler.getVoltage()));
         this.addDrawableChild(this.voltageField);
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Set"), b -> applyDirectVoltage())
@@ -100,10 +100,10 @@ public class CreativeGeneratorScreen extends VoltcraftHandledScreen<CreativeGene
     private void applyDirectVoltage() {
         if (this.voltageField != null) {
             try {
-                double val = Double.parseDouble(this.voltageField.getText().trim());
+                double val = Double.parseDouble(this.voltageField.getText().trim().replace(',', '.'));
                 ClientPlayNetworking.send(new SetCreativeGeneratorPayload(this.handler.getPos(), val));
             } catch (NumberFormatException ignored) {
-                this.voltageField.setText(String.format("%.1f", this.handler.getVoltage()));
+                this.voltageField.setText(String.format(java.util.Locale.ROOT, "%.1f", this.handler.getVoltage()));
             }
         }
     }
@@ -112,7 +112,7 @@ public class CreativeGeneratorScreen extends VoltcraftHandledScreen<CreativeGene
     public void handledScreenTick() {
         super.handledScreenTick();
         if (this.voltageField != null && !this.voltageField.isFocused()) {
-            this.voltageField.setText(String.format("%.1f", this.handler.getVoltage()));
+            this.voltageField.setText(String.format(java.util.Locale.ROOT, "%.1f", this.handler.getVoltage()));
         }
         if (this.powerToggleButton != null) {
             this.powerToggleButton.setMessage(Text.literal(this.handler.isEnabled() ? "POWER: ON" : "POWER: OFF"));
@@ -121,7 +121,7 @@ public class CreativeGeneratorScreen extends VoltcraftHandledScreen<CreativeGene
 
     @Override
     public boolean keyPressed(KeyInput input) {
-        if (this.voltageField != null && this.voltageField.isFocused()) {
+        if (this.voltageField != null && this.voltageField.isFocused() && input.key() != 256) {
             if (input.key() == 257 || input.key() == 335) { // Enter
                 applyDirectVoltage();
                 return true;

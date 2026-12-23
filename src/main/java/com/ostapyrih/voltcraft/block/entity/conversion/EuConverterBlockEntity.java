@@ -231,26 +231,10 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
             ? 0.0 : base;
     }
 
-    /**
-     * Resolves the input feed frequency from the owning island's omega
-     * ({@code f = omega / 2pi}). Unknown island (or null world) reads as DC,
-     * which the bridge strictly rejects, instead of assuming AC.
-     */
+    /** Input feed frequency; an unknown island (or null world) reads as DC, which the bridge rejects. */
     private double resolveInputFrequencyHz(ServerWorld world) {
-        if (world != null) {
-            try {
-                BlockPos[] terminals = getTerminalPositions();
-                if (terminals != null && terminals.length > 0 && terminals[0] != null) {
-                    IslandContext island = GridManager.get(world).getIslandAt(terminals[0].toImmutable());
-                    if (island != null) {
-                        return island.omega() / (2.0 * Math.PI);
-                    }
-                }
-            } catch (Exception ignored) {
-                // Fall through to DC.
-            }
-        }
-        return 0.0;
+        IslandContext island = world != null ? GridManager.get(world).getIslandOf(this) : null;
+        return island != null ? island.inputFrequencyHz(pos) : 0.0;
     }
 
     @Override

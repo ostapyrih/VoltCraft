@@ -102,6 +102,11 @@ public class BatteryRackBlock extends AbstractGridBlock {
                 }
 
                 if (stack.getItem() instanceof BatteryCellItem) {
+                    if (!rack.isValid(0, stack)) {
+                        player.sendMessage(Text.literal("Rack already holds " + rack.getChemistry().getDisplayName()
+                            + " cells: chemistries cannot be mixed.").formatted(Formatting.RED), true);
+                        return ActionResult.SUCCESS;
+                    }
                     // Try to insert cell into first empty slot
                     for (int i = 0; i < rack.size(); i++) {
                         if (rack.getStack(i).isEmpty()) {

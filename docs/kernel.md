@@ -343,14 +343,14 @@ their tests): the kernel islands are now the single subsystem.
   `KernelAttachedBlock`s. A cable and a terminal at the same position are the
   same node. A block-entity position is NOT a node unless a cable or terminal
   sits there.
-- Conductors form only between 6-Manhattan adjacent nodes (no diagonals), purely
-  mechanical with no semantic filtering:
-  - cable-to-cable and cable-to-terminal use `cableR`: the per-type base
-    resistance of the known cable endpoint(s) (averaged for mixed gauges), else
-    `CableConductorAdapter.DEFAULT_CABLE_R_OHM` (`0.001` ohm);
-  - terminal-to-terminal uses `CableConductorAdapter.TERMINAL_LINK_R_OHM`
-    (`0.0001` ohm): an internal near-short that never melts (melting temp `1e9`)
-    and is never a break candidate.
+- Conductors form only between two 6-Manhattan adjacent cables (no diagonals), with
+  the per-type base resistance, averaged for mixed gauges. Busbar, junction box and a
+  closed knife switch or contactor count as cables.
+- A terminal is wired only by a cable at its own position. Bare terminals never link:
+  neither to a neighbouring cable or terminal, nor to another device facing the same
+  empty block.
+- Devices touching with terminals pointing at each other share a private contact node;
+  a terminal against a block that does not point back is an open stub.
 
 ### Terminal position convention
 

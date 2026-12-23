@@ -47,6 +47,7 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
         super(VoltcraftBlockEntityTypes.SOLAR_PANEL_BLOCK_ENTITY, pos, state);
         this.panelType = panelType;
         this.element = new SolarElement(() -> electromotiveForce, () -> internalResistance,
+            this::getShortCircuitCurrent,
             () -> currentIrradiance, telemetryCell);
     }
 
@@ -84,6 +85,11 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
 
     public double getInternalResistance() {
         return internalResistance;
+    }
+
+    /** Short-circuit current at the present light; scales with it exactly as the MPP current does. */
+    private double getShortCircuitCurrent() {
+        return maxOutputCurrent * panelType.getIsc() / panelType.getImp();
     }
 
     public double getMaxOutputCurrent() {

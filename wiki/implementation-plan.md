@@ -21,6 +21,7 @@ This page is the single source of truth for project status. Other pages (`core-i
   * ✅ `BreakerElement` has a thermal-magnetic trip curve: rated 32 A, instant at 10×, thermal ~3.3 s at 2×. Ratings in `wiki/conductors/switchgear.md`.
   * ✅ `FuseElement` keeps its integrity model (30 A rated, ~11 s at 60 A); a blown fuse is replaced with `fuse_alloy_ingot`.
   * ✅ Knife switch, contactor relay, copper busbar and junction box stay passive grid nodes (node seeding, no BE). Their unused block entities, element classes and `BlockEntityType` registrations are removed.
+  * ✅ Player-built GameTests (`GridRegressionGameTests`, `SolarChargingGameTests`): every cable of a charging circuit is required, passive switchgear conducts, no energy from nowhere.
   * ✅ GameTests (`SwitchgearProtectionGameTests`): a short circuit trips the breaker, a 2× overload trips it thermally, a short blows the fuse, nominal current trips neither.
 * ✅ **CI runs GameTests:** `gametest` job in `.github/workflows/build.yml`. The six previously red GameTests were fixed at the root, none skipped:
   * the MPPT counted only a panel touching its input (island looked up by block position, never a node key);

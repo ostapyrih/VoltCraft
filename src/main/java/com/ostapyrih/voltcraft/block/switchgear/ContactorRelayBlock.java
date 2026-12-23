@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
+import net.minecraft.item.ItemPlacementContext;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import net.minecraft.block.Block;
@@ -38,6 +39,13 @@ public class ContactorRelayBlock extends AbstractGridBlock {
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
         builder.add(POWERED, CLOSED);
+    }
+
+    /** Placed next to live redstone the coil pulls in at once, without waiting for an update. */
+    @Override
+    public BlockState getPlacementState(ItemPlacementContext ctx) {
+        boolean powered = ctx.getWorld().isReceivingRedstonePower(ctx.getBlockPos());
+        return this.getDefaultState().with(POWERED, powered).with(CLOSED, powered);
     }
 
     @Override

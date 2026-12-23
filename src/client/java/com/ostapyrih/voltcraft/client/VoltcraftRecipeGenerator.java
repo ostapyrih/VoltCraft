@@ -805,7 +805,7 @@ public class VoltcraftRecipeGenerator extends FabricRecipeProvider {
                     .offerTo(exporter);
 
                 // ==================== 10. POWER GENERATION & RENEWABLES ====================\
-                // 1. Monocrystalline PERC Solar Panel (400W)
+                // 1. Monocrystalline PERC Solar Panel (215W)
                 createShaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE, 1)
                     .pattern("GGG")
                     .pattern("PPP")
@@ -817,7 +817,7 @@ public class VoltcraftRecipeGenerator extends FabricRecipeProvider {
                     .criterion(hasItem(VoltcraftItems.PHOTOVOLTAIC_CELL), conditionsFromItem(VoltcraftItems.PHOTOVOLTAIC_CELL))
                     .offerTo(exporter);
 
-                // 2. Polycrystalline Solar Panel (300W)
+                // 2. Polycrystalline Solar Panel (170W)
                 createShaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOLAR_PANEL_POLYCRYSTALLINE, 1)
                     .pattern("GGG")
                     .pattern("PPP")
@@ -829,7 +829,7 @@ public class VoltcraftRecipeGenerator extends FabricRecipeProvider {
                     .criterion(hasItem(VoltcraftItems.PHOTOVOLTAIC_CELL), conditionsFromItem(VoltcraftItems.PHOTOVOLTAIC_CELL))
                     .offerTo(exporter);
 
-                // 3. Thin-Film CdTe Solar Panel (250W)
+                // 3. Thin-Film CdTe Solar Panel (150W)
                 createShaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOLAR_PANEL_THIN_FILM, 1)
                     .pattern("GGG")
                     .pattern("SLS")
@@ -842,7 +842,7 @@ public class VoltcraftRecipeGenerator extends FabricRecipeProvider {
                     .criterion(hasItem(VoltcraftItems.PURE_SILICA_DUST), conditionsFromItem(VoltcraftItems.PURE_SILICA_DUST))
                     .offerTo(exporter);
 
-                // 4. Concentrated Photovoltaic Panel (700W CPV)
+                // 4. Concentrated Photovoltaic Panel (380W CPV)
                 createShaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOLAR_PANEL_CONCENTRATOR, 1)
                     .pattern("QGQ")
                     .pattern("PPP")

@@ -134,7 +134,7 @@ Block batteries are full $1 \times 1 \times 1$ world blocks (or multi-block stru
 * **Grid Integration:**
   * Directly connects to the `ElectricalGrid` graph upon placement.
   * Ticked centrally by `ElectricalGrid.tick()` as an `IElectricStorage` node.
-  * Stacking adjacent $LiFePO_4$ blocks automatically establishes low-resistance internal busbars, allowing players to build scalable battery powerwalls.
+  * Battery blocks touching end to end (terminal against terminal) join in series. Parallel banks need cables or busbars on both rails: neighbouring terminals never connect through air.
 
 ### 3.3 The Bridge: Modular Battery Rack / Charger Block
 To bridge the item and block domains:

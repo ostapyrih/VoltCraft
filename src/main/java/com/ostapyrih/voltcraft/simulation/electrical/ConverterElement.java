@@ -31,6 +31,7 @@ public final class ConverterElement implements ElectricalElement {
         };
     }
     public static final double SOURCE_R_OHM = 0.05;
+    public static final double BLOCKED_R_OHM = 1.0e6;
     public static final double IDLE_DRAW_WATTS = 2.0;
     public static final double CP_VMIN_VOLTS = 1.0;
     public static final double DEAD_RAIL_VOLTS = 1.0;
@@ -64,6 +65,7 @@ public final class ConverterElement implements ElectricalElement {
     private final DoubleSupplier nominalInputVoltage;
     private final DoubleSupplier inputFloorVolts;
     private final double sourceROhm;
+    private final boolean outputDiode;
     private final double[] telemetryCell;
 
     public ConverterElement(BooleanSupplier tripped, DoubleSupplier inputDemandWatts,
@@ -90,6 +92,16 @@ public final class ConverterElement implements ElectricalElement {
     public ConverterElement(BooleanSupplier tripped, DoubleSupplier inputDemandWatts,
                             DoubleSupplier outputEmf, DoubleSupplier nominalInputVoltage,
                             DoubleSupplier inputFloorVolts, double sourceROhm, double[] telemetryCell) {
+        this(tripped, inputDemandWatts, outputEmf, nominalInputVoltage, inputFloorVolts,
+            sourceROhm, false, telemetryCell);
+    }
+
+    /** @param outputDiode DC output only: a bus above the EMF is blocked instead of sunk into the output */
+    public ConverterElement(BooleanSupplier tripped, DoubleSupplier inputDemandWatts,
+                            DoubleSupplier outputEmf, DoubleSupplier nominalInputVoltage,
+                            DoubleSupplier inputFloorVolts, double sourceROhm, boolean outputDiode,
+                            double[] telemetryCell) {
+        this.outputDiode = outputDiode;
         this.inputFloorVolts = Objects.requireNonNull(inputFloorVolts, "inputFloorVolts");
         this.tripped = Objects.requireNonNull(tripped, "tripped");
         this.inputDemandWatts = Objects.requireNonNull(inputDemandWatts, "inputDemandWatts");
@@ -150,8 +162,9 @@ public final class ConverterElement implements ElectricalElement {
         }
         double emf = outputEmf.getAsDouble();
         if (Double.isFinite(emf) && emf > 0.0) {
+            boolean blocked = outputDiode && v[terminals[2]].re - v[terminals[3]].re > emf;
             Stamps.thevenin(y, in, terminals[2], terminals[3],
-                new Complex(1.0 / sourceROhm, 0.0), new Complex(emf, 0.0));
+                new Complex(1.0 / (blocked ? BLOCKED_R_OHM : sourceROhm), 0.0), new Complex(emf, 0.0));
         }
     }
 

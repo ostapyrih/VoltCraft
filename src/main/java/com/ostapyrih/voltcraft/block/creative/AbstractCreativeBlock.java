@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.creative;
 
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import net.minecraft.block.Block;
@@ -39,6 +41,12 @@ public abstract class AbstractCreativeBlock extends AbstractGridBlock {
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
         return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    }
+
+    /** Two terminals: front (-) and back (+). */
+    @Override
+    public boolean canConnect(BlockView world, BlockPos pos, Direction side, BlockState state) {
+        return side.getAxis() == state.get(FACING).getAxis();
     }
 
     /**

@@ -50,7 +50,8 @@ Battery blocks are stationary `BlockEntity` structures placed in the world as di
 
 ### 2.4 Modular 18650 Battery Rack (`voltcraft:battery_rack_modular`)
 * Bridges item-form 18650 / 21700 / small cylindrical cells to the stationary world grid.
-* Contains **16 bays** (`BatteryRackBlockEntity.INVENTORY_SIZE = 16`, any `BatteryCellItem`).
+* Contains **16 bays** (`BatteryRackBlockEntity.INVENTORY_SIZE = 16`, one `BatteryCellItem` each, one chemistry per rack).
+* The cells own the charge: the rack runs on their average state and books charge and temperature back into them.
 * **Busbar Wiring Modes (`RackWiringMode`):**
   * **SERIES (Default):** Pack EMF equals the exact sum of all installed cell voltages ($V_{\text{EMF}} = \sum V_{\text{cell}}$). 1 cell = $3.7\text{ V}$, 4 cells = $14.8\text{ V}$, 16 cells = $59.2\text{ V}$. Internal resistances add in series.
   * **PARALLEL:** Pack EMF equals average cell EMF ($V_{\text{EMF}} \approx 3.7\text{ V}$), with max ampacity scaling up as $N \times I_{\text{cell}}$.

@@ -233,23 +233,45 @@ class AdapterTopologyTest {
 
         IslandContext island = singleIsland(manager);
         assertEquals(6, island.nodeCount());
-        // 4 cable-cable + 1 terminal-terminal; no diagonals.
-        assertEquals(5, island.conductors().size());
-
-        double cableR = type.getBaseResistance();
-        int cableCount = 0;
-        int terminalCount = 0;
+        // 4 cable-cable; the bare terminal beside the cable stays unconnected.
+        assertEquals(4, island.conductors().size());
         for (Conductor conductor : island.conductors()) {
-            if (Math.abs(conductor.resistance() - cableR) < 1e-12) {
-                cableCount++;
-            } else if (Math.abs(conductor.resistance() - CableConductorAdapter.TERMINAL_LINK_R_OHM) < 1e-15) {
-                terminalCount++;
-            } else {
-                throw new AssertionError("unexpected conductor resistance: " + conductor.resistance());
-            }
+            assertEquals(type.getBaseResistance(), conductor.resistance(), 1e-12);
         }
-        assertEquals(4, cableCount);
-        assertEquals(1, terminalCount);
+    }
+
+    /** Two devices facing the same empty block are apart until a cable is laid in it. */
+    @Test
+    void devicesFacingTheSameGapAreNotConnected() {
+        GridManager manager = new GridManager();
+        manager.putAttachedBlock(new TestBlock(pos(0, 0, 0), new ResistorElement(10.0),
+            true, false, pos(0, 0, -1), pos(0, 0, 1)));
+        manager.putAttachedBlock(new TestBlock(pos(0, 0, 2), new ResistorElement(10.0),
+            false, false, pos(0, 0, 1), pos(0, 0, 3)));
+        manager.rebuildIslands();
+        assertEquals(2, manager.getIslands().size());
+
+        manager.putCable(pos(0, 0, 1), ConductorType.INSULATED_COPPER);
+        manager.rebuildIslands();
+        assertEquals(2, singleIsland(manager).elements().size());
+    }
+
+    /** Side-by-side devices have neighbouring terminals; without cables nothing connects them. */
+    @Test
+    void neighbouringBareTerminalsStayApart() {
+        GridManager manager = new GridManager();
+        manager.putAttachedBlock(new TestBlock(pos(0, 0, 0), new ResistorElement(10.0),
+            true, false, pos(0, 0, -1), pos(0, 0, 1)));
+        manager.putAttachedBlock(new TestBlock(pos(1, 0, 0), new ResistorElement(10.0),
+            false, false, pos(1, 0, -1), pos(1, 0, 1)));
+        manager.rebuildIslands();
+        assertEquals(2, manager.getIslands().size());
+
+        // Only the terminal of the second device is wired: still open.
+        manager.putCable(pos(1, 0, 1), ConductorType.INSULATED_COPPER);
+        manager.rebuildIslands();
+        assertEquals(2, manager.getIslands().size());
+        assertTrue(manager.getIslands().stream().allMatch(i -> i.conductors().isEmpty()));
     }
 
     // ---- deterministic element index survives shuffled discovery order ----

@@ -82,8 +82,8 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
     @Override
     public boolean canConnect(BlockView world, BlockPos pos, Direction side, BlockState state) {
         Direction facing = state.get(FACING);
-        // Connects via front AC output socket
-        return side == facing;
+        // Two terminals: front (-) and back (+)
+        return side.getAxis() == facing.getAxis();
     }
 
     @Override

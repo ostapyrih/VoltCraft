@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 public final class RackElement implements ElectricalElement {
         public static final String KEY_STATE_ARRAY = "stateArray";
@@ -34,10 +35,17 @@ public final class RackElement implements ElectricalElement {
     private final IntSupplier cellCount;
     private final BooleanSupplier seriesMode;
     private final BooleanSupplier bmsOpen;
+    private final Supplier<BatteryChemistry> chemistry;
     private final double[] telemetryCell;
 
     public RackElement(IntSupplier cellCount, BooleanSupplier seriesMode,
                        BooleanSupplier bmsOpen, double[] telemetryCell) {
+        this(cellCount, seriesMode, bmsOpen, () -> DEFAULT_CHEMISTRY, telemetryCell);
+    }
+
+    public RackElement(IntSupplier cellCount, BooleanSupplier seriesMode, BooleanSupplier bmsOpen,
+                       Supplier<BatteryChemistry> chemistry, double[] telemetryCell) {
+        this.chemistry = Objects.requireNonNull(chemistry, "chemistry");
         this.cellCount = Objects.requireNonNull(cellCount, "cellCount");
         this.seriesMode = Objects.requireNonNull(seriesMode, "seriesMode");
         this.bmsOpen = Objects.requireNonNull(bmsOpen, "bmsOpen");
@@ -66,9 +74,9 @@ public final class RackElement implements ElectricalElement {
         int series = stagedSeries();
         int parallel = stagedParallel();
         double soc = Math.max(0.0, Math.min(1.0, state[BatteryElement.STATE_SOC]));
-        double emf = BatteryElement.packEmf(DEFAULT_CHEMISTRY, series, soc);
+        double emf = BatteryElement.packEmf(chemistry.get(), series, soc);
         double r = Math.max(BatteryElement.MIN_PACK_RESISTANCE_OHM,
-            BatteryElement.packResistance(DEFAULT_CHEMISTRY, series, parallel,
+            BatteryElement.packResistance(chemistry.get(), series, parallel,
                 soc, state[BatteryElement.STATE_TEMP], state[BatteryElement.STATE_HEALTH]));
         // South-positive source polarity: terminals[1] (south) is positive.
         Stamps.thevenin(y, in, terminals[1], terminals[0],
@@ -93,22 +101,22 @@ public final class RackElement implements ElectricalElement {
         int parallel = stagedParallel();
         double soc = Math.max(0.0, Math.min(1.0, state[BatteryElement.STATE_SOC]));
         double q = Math.max(1.0,
-            BatteryElement.packCapacityCoulombs(DEFAULT_CHEMISTRY, parallel));
+            BatteryElement.packCapacityCoulombs(chemistry.get(), parallel));
         dxdt[BatteryElement.STATE_SOC] = -intoNeg / q;
         double r = Math.max(BatteryElement.MIN_PACK_RESISTANCE_OHM,
-            BatteryElement.packResistance(DEFAULT_CHEMISTRY, series, parallel,
+            BatteryElement.packResistance(chemistry.get(), series, parallel,
                 soc, state[BatteryElement.STATE_TEMP], state[BatteryElement.STATE_HEALTH]));
         double heatingW = imag * imag * r;
-        double hCell = Math.max(0.05, DEFAULT_CHEMISTRY.getCapacityAmpHours() * 0.02);
+        double hCell = Math.max(0.05, chemistry.get().getCapacityAmpHours() * 0.02);
         double coolingW = hCell * Math.max(1, series) * Math.max(1, parallel)
             * (state[BatteryElement.STATE_TEMP] - GridConstants.AMBIENT_C);
-        double cellMass = DEFAULT_CHEMISTRY.getCapacityAmpHours() <= 5.0 ? 40.0
-            : DEFAULT_CHEMISTRY.getCapacityAmpHours() * 20.0;
+        double cellMass = chemistry.get().getCapacityAmpHours() <= 5.0 ? 40.0
+            : chemistry.get().getCapacityAmpHours() * 20.0;
         double totalMass = Math.max(10.0,
             cellMass * Math.max(1, series) * Math.max(1, parallel));
         dxdt[BatteryElement.STATE_TEMP] = (heatingW - coolingW) / totalMass;
         boolean overcurrent = imag
-            > BatteryElement.maxDischargeAmps(DEFAULT_CHEMISTRY, parallel);
+            > BatteryElement.maxDischargeAmps(chemistry.get(), parallel);
         boolean overtemp = state[BatteryElement.STATE_TEMP]
             > BatteryElement.BMS_OVERTEMP_OPEN_C;
         dxdt[BatteryElement.STATE_HEALTH] = (overcurrent || overtemp)
@@ -124,12 +132,12 @@ public final class RackElement implements ElectricalElement {
     }
 
     public double stagedMinVoltage() {
-        return BatteryElement.packMinVoltage(DEFAULT_CHEMISTRY, stagedSeries());
+        return BatteryElement.packMinVoltage(chemistry.get(), stagedSeries());
     }
 
     /** Open-circuit EMF of the staged pack at the given SoC (BMS depletion anchor). */
     public double stagedEmf(double soc) {
-        return BatteryElement.packEmf(DEFAULT_CHEMISTRY, stagedSeries(),
+        return BatteryElement.packEmf(chemistry.get(), stagedSeries(),
             Math.max(0.0, Math.min(1.0, soc)));
     }
 

@@ -2,45 +2,46 @@ package com.ostapyrih.voltcraft.simulation.generation;
 
 /**
  * Photovoltaic technologies with realistic electrical parameters at Standard Test Conditions (STC: 1000 W/m², 25°C, AM 1.5).
+ * A block is 1 m², so rated power is 1000 W times the efficiency.
  */
 public enum SolarPanelType {
     MONOCRYSTALLINE_PERC(
         "Monocrystalline PERC",
-        400.0,  // Peak power (W)
+        215.0,  // Peak power (W)
         40.0,   // Vmp (V)
-        10.0,   // Imp (A)
+        5.375,  // Imp (A)
         48.0,   // Voc (V)
-        10.8,   // Isc (A)
+        5.8,    // Isc (A)
         0.215,  // Efficiency (21.5%)
         -0.0035 // Temp coefficient Pmax (%/°C)
     ),
     POLYCRYSTALLINE(
         "Polycrystalline",
-        300.0,
+        170.0,
         32.0,
-        9.38,
+        5.3125,
         38.5,
-        10.1,
+        5.72,
         0.170,
         -0.0039
     ),
     THIN_FILM_CDTE(
         "Thin-Film CdTe",
-        250.0,
+        150.0,
         70.0,
-        3.57,
+        2.143,
         88.0,
-        4.0,
+        2.4,
         0.150,
         -0.0025 // Superior high-temp and low-light coefficient
     ),
     CONCENTRATOR_CPV(
         "Concentrator CPV",
-        700.0,
+        380.0,
         50.0,
-        14.0,
+        7.6,
         60.0,
-        15.0,
+        8.14,
         0.380,  // Ultra-high multi-junction efficiency
         -0.0015
     );

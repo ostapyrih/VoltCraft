@@ -38,6 +38,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     }
 
     public static final int INVENTORY_SIZE = 16;
+    private static final int CELL_WRITEBACK_TICKS = 20;
 
 
 
@@ -46,6 +47,8 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     private final double[] stateArray = RackElement.newStateArray();
     private final double[] telemetryCell = new double[]{Double.NaN, Double.NaN};
     private boolean bmsOpen;
+    /** Pack charge the cell items currently account for; the kernel state runs ahead of it. */
+    private double cellSoc;
     private RackWiringMode wiringMode = RackWiringMode.SERIES;
 
     private final ElectricalElement element;
@@ -53,7 +56,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     public BatteryRackBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.BATTERY_RACK_BLOCK_ENTITY, pos, state);
         this.element = new RackElement(this::getSlottedCellCount,
-            () -> wiringMode == RackWiringMode.SERIES, this::isBmsOpen, telemetryCell);
+            () -> wiringMode == RackWiringMode.SERIES, this::isBmsOpen, this::getChemistry, telemetryCell);
     }
 
     public int getSlottedCellCount() {
@@ -64,6 +67,48 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
             }
         }
         return count;
+    }
+
+    /** Chemistry of the slotted cells; a rack holds one chemistry at a time (see {@link #isValid}). */
+    public BatteryChemistry getChemistry() {
+        for (ItemStack stack : inventory) {
+            if (!stack.isEmpty() && stack.getItem() instanceof BatteryCellItem cell) {
+                return cell.getChemistry();
+            }
+        }
+        return RackElement.DEFAULT_CHEMISTRY;
+    }
+
+    /** Books the charge moved by the kernel since the last call into the cell items. */
+    private void writePackStateToCells() {
+        double delta = stateArray[BatteryElement.STATE_SOC] - cellSoc;
+        double temperature = stateArray[BatteryElement.STATE_TEMP];
+        if (delta == 0.0 && temperature == getAverageTemperatureCelsius()) {
+            return;
+        }
+        for (ItemStack stack : inventory) {
+            if (!stack.isEmpty() && stack.getItem() instanceof BatteryCellItem) {
+                BatteryCellItem.setCharge(stack, BatteryCellItem.getCharge(stack) + delta);
+                BatteryCellItem.setTemperature(stack, temperature);
+            }
+        }
+        cellSoc = stateArray[BatteryElement.STATE_SOC];
+    }
+
+    /** Restages the pack-average kernel state after the set of cells changed. */
+    private void readPackStateFromCells() {
+        int count = 0;
+        double health = 0.0;
+        for (ItemStack stack : inventory) {
+            if (!stack.isEmpty() && stack.getItem() instanceof BatteryCellItem) {
+                health += BatteryCellItem.getHealth(stack);
+                count++;
+            }
+        }
+        cellSoc = getStateOfCharge();
+        stateArray[BatteryElement.STATE_SOC] = cellSoc;
+        stateArray[BatteryElement.STATE_TEMP] = getAverageTemperatureCelsius();
+        stateArray[BatteryElement.STATE_HEALTH] = count > 0 ? health / count : 1.0;
     }
 
     public RackWiringMode getWiringMode() {
@@ -116,14 +161,8 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     }
 
     public void tick(ServerWorld world) {
-        for (ItemStack stack : inventory) {
-            if (!stack.isEmpty() && stack.getItem() instanceof BatteryCellItem) {
-                double temp = BatteryCellItem.getTemperature(stack);
-                if (temp > 20.0) {
-                    double cooling = 0.25 * (temp - 20.0) * 0.05;
-                    BatteryCellItem.setTemperature(stack, Math.max(20.0, temp - cooling));
-                }
-            }
+        if (world.getTime() % CELL_WRITEBACK_TICKS == 0) {
+            writePackStateToCells();
         }
     }
 
@@ -134,10 +173,9 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         for (ItemStack stack : inventory) {
             if (!stack.isEmpty() && stack.getItem() instanceof BatteryCellItem) {
                 totalSoc += BatteryCellItem.getCharge(stack);
-                count++;
             }
         }
-        return count > 0 ? (totalSoc / count) : 0.0;
+        return totalSoc / count;
     }
 
     public double getElectromotiveForce() {
@@ -263,22 +301,46 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
 
     @Override
     public ItemStack removeStack(int slot, int amount) {
+        writePackStateToCells();
         ItemStack result = Inventories.splitStack(inventory, slot, amount);
+        readPackStateFromCells();
         if (!result.isEmpty()) markDirty();
         return result;
     }
 
     @Override
     public ItemStack removeStack(int slot) {
+        writePackStateToCells();
         ItemStack result = Inventories.removeStack(inventory, slot);
+        readPackStateFromCells();
         if (!result.isEmpty()) markDirty();
         return result;
     }
 
     @Override
     public void setStack(int slot, ItemStack stack) {
+        writePackStateToCells();
         inventory.set(slot, stack);
+        readPackStateFromCells();
         markDirty();
+    }
+
+    @Override
+    public int getMaxCountPerStack() {
+        return 1; // One cell per bay
+    }
+
+    /** Only cells, and only of the chemistry already slotted: the pack is simulated as one string. */
+    @Override
+    public boolean isValid(int slot, ItemStack stack) {
+        return stack.getItem() instanceof BatteryCellItem cell
+            && (getSlottedCellCount() == 0 || cell.getChemistry() == getChemistry());
+    }
+
+    @Override
+    public void onBlockReplaced(BlockPos pos, BlockState oldState) {
+        writePackStateToCells();
+        super.onBlockReplaced(pos, oldState); // drops the cells
     }
 
     @Override
@@ -289,6 +351,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     @Override
     public void clear() {
         inventory.clear();
+        readPackStateFromCells();
         markDirty();
     }
 
@@ -308,6 +371,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     @Override
     protected void writeData(WriteView view) {
         super.writeData(view);
+        writePackStateToCells();
         Inventories.writeData(view, this.inventory);
         writeStateData(view);
     }
@@ -317,5 +381,6 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         super.readData(view);
         Inventories.readData(view, this.inventory);
         readStateData(view);
+        readPackStateFromCells(); // the cells are the source of truth
     }
 }

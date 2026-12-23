@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * End-to-end integration test reproducing the exact player circuit:
- * Solar Panel (400W STC) -> Cables -> MPPT Charge Controller -> Cables -> 12V Battery + Load (variable 50W-2500W).
+ * Solar Panel (215W STC) -> Cables -> MPPT Charge Controller -> Cables -> 12V Battery + Load (variable 50W-2500W).
  * Covers:
  * 1. MPPT charging battery (Bulk -> Absorption -> Float) under solar.
  * 2. Parallel load variations (0W, 50W, 300W, 1000W, 2500W).
@@ -662,7 +662,7 @@ public class SolarMpptBatteryLoadSystemTest {
         assertTrue(load.getPowerDrawn() > 2000.0, "Load should draw ~2500W from battery: " + load.getPowerDrawn());
         assertTrue(battery.getTerminalCurrent() > 100.0, "Battery should supply all load current: " + battery.getTerminalCurrent());
 
-        // Step 2: Connect Solar Panel (400W) and MPPT to the running system
+        // Step 2: Connect Solar Panel (215W) and MPPT to the running system
         // Solar(+) -> MPPT In(+)
         for (int z = 1; z <= 5; z++) {
             manager.putCable(pos(0, 64, z), ConductorType.INSULATED_COPPER);
@@ -698,7 +698,7 @@ public class SolarMpptBatteryLoadSystemTest {
 
         stepTicks(5);
 
-        // MPPT must NOT output more than solar panel peak (400W)
+        // MPPT must NOT output more than solar panel peak (215W)
         assertTrue(mppt.outputPowerWatts <= 385.0, "MPPT output must be capped by solar limit (~380W): " + mppt.outputPowerWatts);
         assertTrue(mppt.outputPowerWatts > 200.0, "MPPT should contribute solar power: " + mppt.outputPowerWatts);
         assertTrue(load.getPowerDrawn() > 2000.0, "Load remains powered: " + load.getPowerDrawn());
@@ -1428,7 +1428,7 @@ public class SolarMpptBatteryLoadSystemTest {
     void testMpptInputMinusDisconnect() {
         connectFullCircuit();
         stepTicks(5);
-        assertTrue(mppt.outputPowerWatts > 150.0, "Precondition: charging (charge-only ~300W)");
+        assertTrue(mppt.outputPowerWatts > 80.0, "Precondition: charging (charge-only ~150W)");
 
         // Cut solar return at (1, 64, 6): input loop opens, charger must go
         // fully dark (no input, no output, no phantom).

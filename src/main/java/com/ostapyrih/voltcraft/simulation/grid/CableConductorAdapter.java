@@ -15,27 +15,19 @@ import net.minecraft.util.math.BlockPos;
  *       (average when both endpoints are known cables of different gauges), or
  *       {@link #DEFAULT_CABLE_R_OHM} ({@code 0.001} ohm) when no endpoint carries
  *       a known type (e.g. terminal-side stubs in tests).</li>
- *   <li>terminal-to-terminal branches use {@link #TERMINAL_LINK_R_OHM}
- *       ({@code 0.0001} ohm): an internal near-short, never a melt candidate.</li>
  * </ul>
  *
  * <p>Thermal defaults come from the cable's {@link ConductorType} when known,
  * otherwise copper-ish fallbacks ({@link #DEFAULT_HEAT_CAPACITY_J_PER_K},
- * {@link #DEFAULT_COOLING_COEFF_W_PER_K}, {@link #DEFAULT_MELTING_TEMP_C}).
- * Terminal links use {@link #TERMINAL_LINK_MELTING_TEMP_C} ({@code 1e9}) so
- * {@link ElectricalKernel#findMeltedConductors()} never reports them.</p>
+ * {@link #DEFAULT_COOLING_COEFF_W_PER_K}, {@link #DEFAULT_MELTING_TEMP_C}).</p>
  */
 public final class CableConductorAdapter implements Conductor {
     /** Fallback per-adjacency cable resistance when no endpoint type is known. */
     public static final double DEFAULT_CABLE_R_OHM = 0.001;
-    /** Internal terminal-to-terminal link resistance (near-short). */
-    public static final double TERMINAL_LINK_R_OHM = 0.0001;
 
     public static final double DEFAULT_HEAT_CAPACITY_J_PER_K = 10.0;
     public static final double DEFAULT_COOLING_COEFF_W_PER_K = 0.2;
     public static final double DEFAULT_MELTING_TEMP_C = 1085.0;
-    /** Terminal links never melt; excluded from break candidates by construction. */
-    public static final double TERMINAL_LINK_MELTING_TEMP_C = 1.0e9;
 
     private final int nodeA;
     private final int nodeB;
@@ -93,13 +85,6 @@ public final class CableConductorAdapter implements Conductor {
             posA, posB, cablePosToBreak != null ? cablePosToBreak.toImmutable() : posA.toImmutable());
     }
 
-    /** Terminal-to-terminal internal link; never melts, never a break candidate. */
-    public static CableConductorAdapter terminalLink(int nodeA, int nodeB, BlockPos posA, BlockPos posB) {
-        return new CableConductorAdapter(nodeA, nodeB, TERMINAL_LINK_R_OHM,
-            DEFAULT_HEAT_CAPACITY_J_PER_K, DEFAULT_COOLING_COEFF_W_PER_K, TERMINAL_LINK_MELTING_TEMP_C,
-            posA, posB, null);
-    }
-
     @Override
     public int nodeA() {
         return nodeA;
@@ -148,13 +133,8 @@ public final class CableConductorAdapter implements Conductor {
         return posB;
     }
 
-    /** World position to queue for breaking when this conductor melts; null for terminal links. */
+    /** World position to queue for breaking when this conductor melts. */
     public BlockPos breakCandidate() {
         return breakCandidate;
-    }
-
-    /** True for internal terminal links, which can never melt by construction. */
-    public boolean isTerminalLink() {
-        return breakCandidate == null;
     }
 }

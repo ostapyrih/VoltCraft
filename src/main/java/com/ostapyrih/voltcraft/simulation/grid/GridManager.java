@@ -6,11 +6,12 @@ import com.ostapyrih.voltcraft.api.electrical.Conductor;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
-import com.ostapyrih.voltcraft.block.cable.CableBlock;
+import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.datafixer.DataFixTypes;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -21,10 +22,12 @@ import net.minecraft.world.PersistentStateType;
 import net.minecraft.world.chunk.WorldChunk;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -46,14 +49,21 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Node rules: the node set is cable positions union declared terminal
  * positions of {@link KernelAttachedBlock}s. A cable and a terminal at the same
  * position are the same node. A block-entity position is NOT a node unless a
- * cable or terminal sits there. Conductors form only between 6-Manhattan
- * adjacent nodes (no diagonals), purely mechanical with no semantic filtering:
- * cable-to-cable and cable-to-terminal use {@code cableR} (per-type base
- * resistance, averaged for mixed gauges, else
- * {@link CableConductorAdapter#DEFAULT_CABLE_R_OHM}); terminal-to-terminal uses
- * {@link CableConductorAdapter#TERMINAL_LINK_R_OHM}. If either endpoint of a pair
- * is a cable node (including a node that is both cable and terminal), the pair is
- * a cable conductor; the terminal link applies only to pure terminal-to-terminal pairs.</p>
+ * cable or terminal sits there. Conductors form only between two 6-Manhattan
+ * adjacent cables (no diagonals), with the per-type base resistance averaged for
+ * mixed gauges. A terminal is wired only by a cable placed at its own position:
+ * bare terminals are empty space and never link to a neighbour, not even when two
+ * devices face the same empty block.</p>
+ *
+ * <p>Passive switchgear (busbar, junction box, closed knife switch, closed contactor)
+ * counts as a cable here: see {@link AbstractGridBlock#getNodeConductorType}.</p>
+ *
+ * <p>Devices touching each other: a terminal normally is the node at the neighbouring
+ * position. When another attached block occupies that position, the position cannot be a
+ * node, because that block's own terminals lie on both sides of it and would be shorted
+ * through it. Two devices whose terminals point at each other share one private contact
+ * node; a terminal facing a device that does not point back is an open stub
+ * (see {@link #resolveTerminals}).</p>
  *
  * <p>Island connectivity = topology conductors OR same-block terminal
  * ownership: all terminals of one block land in the same island even with no
@@ -236,16 +246,20 @@ public class GridManager extends PersistentState {
         for (KernelAttachedBlock block : island.blocks()) {
             block.tickElectrical(world);
         }
+        // Block entities own the state between ticks: cranking, refuelling or swapping
+        // cells edits it there, and the kernel must integrate from the edited values.
+        pushBlockStatesToKernel(island);
+        // Sources start, stop and change waveform without any topology change.
+        island.refreshOmega();
         ElectricalKernel.KernelSolveResult observed = island.kernel().tick();
         island.setFallbackActive(observed.fallbackActive());
         island.setLastSolveResult(observed);
         if (observed.converged() && !observed.singular()) {
-            syncKernelStatesToBlocks(island);
+            syncKernelStatesToBlocks(island, world);
             // Melt detection only on a valid operating point: a diverged or singular
             // solve produces meaningless currents and must not destroy cables.
             for (Conductor conductor : island.kernel().findMeltedConductors()) {
                 if (conductor instanceof CableConductorAdapter adapter
-                    && !adapter.isTerminalLink()
                     && adapter.breakCandidate() != null) {
                     pendingBreaks.add(adapter.breakCandidate());
                 }
@@ -258,10 +272,31 @@ public class GridManager extends PersistentState {
         }
     }
 
-    private static void syncKernelStatesToBlocks(IslandContext island) {
+    private static void pushBlockStatesToKernel(IslandContext island) {
         List<KernelAttachedBlock> blocks = island.blocks();
         for (int i = 0; i < blocks.size(); i++) {
-            blocks.get(i).setStateArray(island.kernel().getElementState(i));
+            restoreElementState(island.kernel(), i, island.elements().get(i), blocks.get(i));
+        }
+    }
+
+    private static void restoreElementState(ElectricalKernel kernel, int index,
+                                            ElectricalElement element, KernelAttachedBlock block) {
+        double[] state = block.getStateArray();
+        if (state != null && state.length > 0 && state.length == element.stateCount()) {
+            kernel.setElementState(index, state);
+        }
+    }
+
+    private static void syncKernelStatesToBlocks(IslandContext island, ServerWorld world) {
+        List<KernelAttachedBlock> blocks = island.blocks();
+        for (int i = 0; i < blocks.size(); i++) {
+            KernelAttachedBlock block = blocks.get(i);
+            double[] before = world != null ? block.getStateArray() : null;
+            block.setStateArray(island.kernel().getElementState(i));
+            // Without this the chunk is never saved and charge/fuel revert on reload.
+            if (world != null && !Arrays.equals(before, block.getStateArray())) {
+                world.markDirty(block.getPos());
+            }
         }
     }
 
@@ -327,10 +362,16 @@ public class GridManager extends PersistentState {
             return;
         }
         ChunkPos cp = chunk.getPos();
-        loadedChunks.add(new ChunkKey(cp.x, cp.z));
+        ChunkKey key = new ChunkKey(cp.x, cp.z);
+        loadedChunks.add(key);
         Map<BlockPos, ConductorType> found = new HashMap<>();
         try {
             scanChunkInto(chunk, found);
+            // The scan is authoritative: drop indexed nodes that are no longer there.
+            if (knownCables.keySet().removeIf(pos -> ChunkKey.of(pos).equals(key) && !found.containsKey(pos))) {
+                markTopologyDirty();
+                markDirty();
+            }
         } catch (Exception ignored) {
             // A chunk that cannot be scanned contributes nothing this time.
         }
@@ -349,7 +390,36 @@ public class GridManager extends PersistentState {
         } catch (Exception ignored) {
             // See above.
         }
-        markTopologyDirty();
+        markDirtyIfChunkHasNodes(key);
+    }
+
+    /**
+     * Chunks load and unload constantly while players move; only those holding a grid
+     * node or terminal may trigger the (global) island rebuild.
+     */
+    private void markDirtyIfChunkHasNodes(ChunkKey key) {
+        for (BlockPos pos : knownCables.keySet()) {
+            if (ChunkKey.of(pos).equals(key)) {
+                markTopologyDirty();
+                return;
+            }
+        }
+        for (Map.Entry<BlockPos, KernelAttachedBlock> entry : attachedBlocks.entrySet()) {
+            if (ChunkKey.of(entry.getKey()).equals(key)) {
+                markTopologyDirty();
+                return;
+            }
+            BlockPos[] terminals = entry.getValue().getTerminalPositions();
+            if (terminals == null) {
+                continue;
+            }
+            for (BlockPos terminal : terminals) {
+                if (terminal != null && ChunkKey.of(terminal).equals(key)) {
+                    markTopologyDirty();
+                    return;
+                }
+            }
+        }
     }
 
     public void onChunkLoad(ChunkPos chunkPos) {
@@ -363,20 +433,24 @@ public class GridManager extends PersistentState {
      */
     public void onChunkUnload(ChunkPos chunkPos) {
         ChunkKey key = new ChunkKey(chunkPos.x, chunkPos.z);
-        attachedBlocks.keySet().removeIf(pos -> ChunkKey.of(pos).equals(key));
+        if (attachedBlocks.keySet().removeIf(pos -> ChunkKey.of(pos).equals(key))) {
+            markTopologyDirty();
+        }
         onChunkUnload(chunkPos.x, chunkPos.z);
     }
 
     /** World-free overload so tests can drive chunk boundaries without Minecraft registries. */
     public void onChunkLoad(int chunkX, int chunkZ) {
-        loadedChunks.add(new ChunkKey(chunkX, chunkZ));
-        markTopologyDirty();
+        ChunkKey key = new ChunkKey(chunkX, chunkZ);
+        loadedChunks.add(key);
+        markDirtyIfChunkHasNodes(key);
     }
 
     /** World-free overload so tests can drive chunk boundaries without Minecraft registries. */
     public void onChunkUnload(int chunkX, int chunkZ) {
-        loadedChunks.remove(new ChunkKey(chunkX, chunkZ));
-        markTopologyDirty();
+        ChunkKey key = new ChunkKey(chunkX, chunkZ);
+        loadedChunks.remove(key);
+        markDirtyIfChunkHasNodes(key);
     }
 
     public void setCableScanner(CableScanner scanner) {
@@ -464,21 +538,27 @@ public class GridManager extends PersistentState {
         int bottomCoord = worldChunk.getBottomSectionCoord();
         for (int s = 0; s < sections.length; s++) {
             net.minecraft.world.chunk.ChunkSection section = sections[s];
-            if (section.isEmpty()) {
+            // The palette check rejects sections without grid blocks before the 16^3 walk.
+            if (section.isEmpty() || !section.hasAny(state -> state.getBlock() instanceof AbstractGridBlock)) {
                 continue;
             }
             int baseY = (bottomCoord + s) * 16;
             for (int x = 0; x < 16; x++) {
                 for (int y = 0; y < 16; y++) {
                     for (int z = 0; z < 16; z++) {
-                        if (section.getBlockState(x, y, z).getBlock() instanceof CableBlock cable) {
-                            found.put(new BlockPos(cp.x * 16 + x, baseY + y,
-                                cp.z * 16 + z).toImmutable(), cable.getConductorType());
+                        ConductorType type = nodeConductorType(section.getBlockState(x, y, z));
+                        if (type != null) {
+                            found.put(new BlockPos(cp.x * 16 + x, baseY + y, cp.z * 16 + z), type);
                         }
                     }
                 }
             }
         }
+    }
+
+    /** Conductor type of the grid node this block state holds, or null when it holds none. */
+    private static ConductorType nodeConductorType(BlockState state) {
+        return state.getBlock() instanceof AbstractGridBlock block ? block.getNodeConductorType(state) : null;
     }
 
     public boolean isTopologyDirty() {
@@ -511,6 +591,17 @@ public class GridManager extends PersistentState {
         return Collections.unmodifiableList(islands);
     }
 
+    /** Island hosting the given block's element, or null when it is not part of any. */
+    public IslandContext getIslandOf(KernelAttachedBlock block) {
+        for (IslandContext island : islands) {
+            Integer index = island.elementIndex().get(block.getPos());
+            if (index != null && island.blocks().get(index) == block) {
+                return island;
+            }
+        }
+        return null;
+    }
+
     public IslandContext getIslandAt(BlockPos pos) {
         for (IslandContext island : islands) {
             if (island.nodeIndex().containsKey(pos)) {
@@ -541,24 +632,23 @@ public class GridManager extends PersistentState {
      */
     public void rebuildIslands() {
         Map<BlockPos, com.ostapyrih.voltcraft.api.electrical.Complex> warmSnapshot = snapshotVoltages();
+        Map<Link, Double> temperatures = snapshotConductorTemperatures();
         Map<BlockPos, ConductorType> cables = activeCables();
         Map<BlockPos, KernelAttachedBlock> blocks = activeBlocks();
+        Map<KernelAttachedBlock, BlockPos[]> terminalNodes = resolveTerminals(blocks, cables);
 
         TreeSet<BlockPos> nodeSet = new TreeSet<>(POS_ORDER);
         nodeSet.addAll(cables.keySet());
-        Map<BlockPos, List<KernelAttachedBlock>> terminalOwners = new HashMap<>();
         for (KernelAttachedBlock block : blocks.values()) {
-            BlockPos[] terminals = block.getTerminalPositions();
+            BlockPos[] terminals = terminalNodes.get(block);
             if (terminals == null) {
                 continue;
             }
             for (BlockPos terminal : terminals) {
-                if (terminal == null || !isChunkLoaded(terminal)) {
+                if (terminal == null) {
                     continue;
                 }
-                BlockPos imm = terminal.toImmutable();
-                nodeSet.add(imm);
-                terminalOwners.computeIfAbsent(imm, k -> new ArrayList<>()).add(block);
+                nodeSet.add(terminal);
             }
         }
 
@@ -573,7 +663,7 @@ public class GridManager extends PersistentState {
             parent[i] = i;
         }
 
-        List<Branch> branches = buildBranches(nodes, nodeIndex, cables, terminalOwners);
+        List<Branch> branches = buildBranches(nodes, nodeIndex, cables);
         for (Branch branch : branches) {
             union(parent, nodeIndex.get(branch.a()), nodeIndex.get(branch.b()));
         }
@@ -583,13 +673,13 @@ public class GridManager extends PersistentState {
         // its chunks load, keeping the union symmetric with the buildIsland candidacy
         // filter below.
         for (KernelAttachedBlock block : blocks.values()) {
-            BlockPos[] terminals = block.getTerminalPositions();
+            BlockPos[] terminals = terminalNodes.get(block);
             if (terminals == null || terminals.length < 2) {
                 continue;
             }
             boolean fullyIndexed = true;
             for (BlockPos terminal : terminals) {
-                if (terminal == null || !nodeIndex.containsKey(terminal.toImmutable())) {
+                if (terminal == null || !nodeIndex.containsKey(terminal)) {
                     fullyIndexed = false;
                     break;
                 }
@@ -599,7 +689,7 @@ public class GridManager extends PersistentState {
             }
             Integer first = null;
             for (BlockPos terminal : terminals) {
-                Integer idx = nodeIndex.get(terminal.toImmutable());
+                Integer idx = nodeIndex.get(terminal);
                 if (idx == null) {
                     continue;
                 }
@@ -624,7 +714,7 @@ public class GridManager extends PersistentState {
         for (int g = 0; g < orderedGroups.size(); g++) {
             // Zero-terminal elements are island-agnostic: host them in exactly one island
             // (the first) so each ticks once and its state is not overwritten by copies.
-            rebuilt.add(buildIsland(orderedGroups.get(g), branches, blocks, g == 0));
+            rebuilt.add(buildIsland(orderedGroups.get(g), branches, blocks, terminalNodes, temperatures, g == 0));
         }
         for (IslandContext island : rebuilt) {
             stageWarmStart(island, warmSnapshot);
@@ -730,18 +820,108 @@ public class GridManager extends PersistentState {
         return active;
     }
 
+    /** Unordered-by-construction cable link key: {@code a} precedes {@code b} on one axis. */
+    private record Link(BlockPos a, BlockPos b) {
+    }
+
+    /** Cable temperatures survive a rebuild; otherwise every topology change would cool the grid. */
+    private Map<Link, Double> snapshotConductorTemperatures() {
+        Map<Link, Double> out = new HashMap<>();
+        for (IslandContext island : islands) {
+            for (Conductor conductor : island.conductors()) {
+                if (conductor instanceof CableConductorAdapter cable) {
+                    out.put(new Link(cable.posA(), cable.posB()), cable.temperature());
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Y offset of node keys that do not correspond to a world position (device-to-device
+     * contacts and stubs). Far outside the build height, so they never collide with a
+     * real node; the multiple keeps contacts on different axes and stubs apart.
+     */
+    private static final int VIRTUAL_NODE_Y = 10_000;
+    private static final int STUB_SLOT = 4;
+
+    private static boolean isVirtualNode(BlockPos node) {
+        return node.getY() >= VIRTUAL_NODE_Y / 2;
+    }
+
+    /**
+     * Maps every declared terminal to its node key. Null entries mark terminals in
+     * unloaded chunks; blocks without a terminal array are absent.
+     */
+    private Map<KernelAttachedBlock, BlockPos[]> resolveTerminals(
+        Map<BlockPos, KernelAttachedBlock> blocks, Map<BlockPos, ConductorType> cables) {
+        Map<BlockPos, BlockPos[]> declared = new HashMap<>();
+        for (Map.Entry<BlockPos, KernelAttachedBlock> entry : blocks.entrySet()) {
+            BlockPos[] terminals = entry.getValue().getTerminalPositions();
+            if (terminals != null) {
+                declared.put(entry.getKey(), terminals);
+            }
+        }
+        Map<BlockPos, Integer> claims = new HashMap<>();
+        for (BlockPos[] terminals : declared.values()) {
+            for (BlockPos terminal : terminals) {
+                if (terminal != null) {
+                    claims.merge(terminal.toImmutable(), 1, Integer::sum);
+                }
+            }
+        }
+        Map<KernelAttachedBlock, BlockPos[]> resolved = new IdentityHashMap<>();
+        for (Map.Entry<BlockPos, BlockPos[]> entry : declared.entrySet()) {
+            BlockPos pos = entry.getKey();
+            BlockPos[] terminals = entry.getValue();
+            BlockPos[] nodes = new BlockPos[terminals.length];
+            for (int i = 0; i < terminals.length; i++) {
+                BlockPos terminal = terminals[i];
+                if (terminal == null || !isChunkLoaded(terminal)) {
+                    continue;
+                }
+                if (cables.containsKey(terminal)) {
+                    nodes[i] = terminal.toImmutable();
+                } else if (blocks.containsKey(terminal) && pos.getManhattanDistance(terminal) == 1) {
+                    BlockPos[] facing = declared.get(terminal);
+                    boolean pointsBack = facing != null && Arrays.asList(facing).contains(pos);
+                    nodes[i] = pointsBack ? contactNode(pos, terminal) : stubNode(pos, i);
+                } else {
+                    // An empty space several devices face is a gap, not a joint.
+                    nodes[i] = claims.get(terminal) > 1 ? stubNode(pos, i) : terminal.toImmutable();
+                }
+            }
+            resolved.put(blocks.get(pos), nodes);
+        }
+        return resolved;
+    }
+
+    /** Shared node of two devices whose terminals point at each other; symmetric in its arguments. */
+    private static BlockPos contactNode(BlockPos a, BlockPos b) {
+        BlockPos low = POS_ORDER.compare(a, b) <= 0 ? a : b;
+        int axis = a.getX() != b.getX() ? 1 : a.getY() != b.getY() ? 2 : 3;
+        return low.up(VIRTUAL_NODE_Y * axis);
+    }
+
+    /** Private open node for terminal {@code index} of the block at {@code pos}. */
+    private static BlockPos stubNode(BlockPos pos, int index) {
+        return pos.up(VIRTUAL_NODE_Y * (STUB_SLOT + index));
+    }
+
     private record Branch(BlockPos a, BlockPos b, double resistance, ConductorType hint,
-                          boolean terminalLink, BlockPos cableBreak) {
+                          BlockPos cableBreak) {
     }
 
     private static List<Branch> buildBranches(
         List<BlockPos> nodes,
         Map<BlockPos, Integer> nodeIndex,
-        Map<BlockPos, ConductorType> cables,
-        Map<BlockPos, List<KernelAttachedBlock>> terminalOwners
+        Map<BlockPos, ConductorType> cables
     ) {
         List<Branch> branches = new ArrayList<>();
         for (BlockPos pos : nodes) {
+            if (isVirtualNode(pos)) {
+                continue; // Contacts and stubs belong to their devices only.
+            }
             for (Direction dir : POSITIVE_DIRECTIONS) {
                 BlockPos neighbor = pos.offset(dir);
                 if (!nodeIndex.containsKey(neighbor)) {
@@ -749,13 +929,11 @@ public class GridManager extends PersistentState {
                 }
                 ConductorType posType = cables.get(pos);
                 ConductorType neighborType = cables.get(neighbor);
+                // Both ends must be laid conductors: a bare terminal is an empty block
+                // space, and current never crosses air to a cable or terminal beside it.
                 if (posType != null && neighborType != null) {
                     double resistance = (posType.getBaseResistance() + neighborType.getBaseResistance()) / 2.0;
-                    branches.add(new Branch(pos, neighbor, resistance, posType, false, pos));
-                } else if (terminalOwners.containsKey(pos) && terminalOwners.containsKey(neighbor)) {
-                    // Pure terminal-to-terminal pair (neither endpoint is a cable).
-                    branches.add(new Branch(pos, neighbor,
-                        CableConductorAdapter.TERMINAL_LINK_R_OHM, null, true, null));
+                    branches.add(new Branch(pos, neighbor, resistance, posType, pos));
                 }
             }
         }
@@ -766,6 +944,8 @@ public class GridManager extends PersistentState {
         List<BlockPos> groupNodes,
         List<Branch> branches,
         Map<BlockPos, KernelAttachedBlock> blocks,
+        Map<KernelAttachedBlock, BlockPos[]> terminalNodes,
+        Map<Link, Double> temperatures,
         boolean hostsZeroTerminalElements
     ) {
         Set<BlockPos> groupSet = new HashSet<>(groupNodes);
@@ -785,7 +965,7 @@ public class GridManager extends PersistentState {
         // only the hosting island (the first) takes them.
         List<KernelAttachedBlock> islandBlocks = new ArrayList<>();
         for (KernelAttachedBlock block : blocks.values()) {
-            BlockPos[] terminals = block.getTerminalPositions();
+            BlockPos[] terminals = terminalNodes.get(block);
             if (terminals == null) {
                 continue;
             }
@@ -797,7 +977,7 @@ public class GridManager extends PersistentState {
             }
             boolean allPresent = true;
             for (BlockPos terminal : terminals) {
-                if (terminal == null || !groupSet.contains(terminal.toImmutable())) {
+                if (terminal == null || !groupSet.contains(terminal)) {
                     allPresent = false;
                     break;
                 }
@@ -816,10 +996,10 @@ public class GridManager extends PersistentState {
             KernelAttachedBlock block = islandBlocks.get(i);
             elementIndex.put(block.getPos().toImmutable(), i);
             elements.add(block.getElement());
-            BlockPos[] terminals = block.getTerminalPositions();
-            int[] mapped = new int[terminals == null ? 0 : terminals.length];
+            BlockPos[] terminals = terminalNodes.get(block);
+            int[] mapped = new int[terminals.length];
             for (int j = 0; j < mapped.length; j++) {
-                mapped[j] = localNodeIndex.get(terminals[j].toImmutable());
+                mapped[j] = localNodeIndex.get(terminals[j]);
             }
             terminalIndices.add(mapped);
         }
@@ -831,12 +1011,13 @@ public class GridManager extends PersistentState {
             }
             int nodeA = localNodeIndex.get(branch.a());
             int nodeB = localNodeIndex.get(branch.b());
-            if (branch.terminalLink()) {
-                conductors.add(CableConductorAdapter.terminalLink(nodeA, nodeB, branch.a(), branch.b()));
-            } else {
-                conductors.add(CableConductorAdapter.cableLink(nodeA, nodeB, branch.resistance(),
-                    branch.hint(), branch.a(), branch.b(), branch.cableBreak()));
+            CableConductorAdapter cable = CableConductorAdapter.cableLink(nodeA, nodeB, branch.resistance(),
+                branch.hint(), branch.a(), branch.b(), branch.cableBreak());
+            Double temperature = temperatures.get(new Link(branch.a(), branch.b()));
+            if (temperature != null) {
+                cable.setTemperature(temperature);
             }
+            conductors.add(cable);
         }
 
         double omega = resolveOmega(islandBlocks);
@@ -849,15 +1030,13 @@ public class GridManager extends PersistentState {
         // Sync stub: restore kernel-owned state slots from block snapshots so a
         // rebuild does not silently zero stateful elements (state slots restore from BE snapshots above).
         for (int i = 0; i < islandBlocks.size(); i++) {
-            double[] snapshot = islandBlocks.get(i).getStateArray();
-            int expected = elements.get(i).stateCount();
-            if (snapshot != null && snapshot.length == expected && expected > 0) {
-                kernel.setElementState(i, snapshot);
-            }
+            restoreElementState(kernel, i, elements.get(i), islandBlocks.get(i));
         }
 
-        return new IslandContext(kernel, elementIndex, localNodeIndex, islandBlocks,
+        IslandContext island = new IslandContext(kernel, elementIndex, localNodeIndex, islandBlocks,
             elements, terminalIndices, conductors, omega, groupNodes.size(), false);
+        island.refreshOmega();
+        return island;
     }
 
     /**
@@ -865,7 +1044,7 @@ public class GridManager extends PersistentState {
      * at least one active AC source gives {@link GridConstants#AC_OMEGA_RAD_PER_S}.
      * Conductors and passives never determine omega.
      */
-    private static double resolveOmega(List<KernelAttachedBlock> islandBlocks) {
+    static double resolveOmega(List<KernelAttachedBlock> islandBlocks) {
         for (KernelAttachedBlock block : islandBlocks) {
             if (block.isActiveSource() && block.isACSource()) {
                 return GridConstants.AC_OMEGA_RAD_PER_S;
@@ -874,7 +1053,7 @@ public class GridManager extends PersistentState {
         return 0.0;
     }
 
-    private static int find(int[] parent, int x) {
+    static int find(int[] parent, int x) {
         int root = x;
         while (parent[root] != root) {
             root = parent[root];
@@ -887,7 +1066,7 @@ public class GridManager extends PersistentState {
         return root;
     }
 
-    private static void union(int[] parent, int a, int b) {
+    static void union(int[] parent, int a, int b) {
         int rootA = find(parent, a);
         int rootB = find(parent, b);
         if (rootA != rootB) {
@@ -904,7 +1083,7 @@ public class GridManager extends PersistentState {
             // Never force-load a chunk just to break a block in it.
             if (world != null
                 && world.isChunkLoaded(pos)
-                && world.getBlockState(pos).getBlock() instanceof CableBlock) {
+                && nodeConductorType(world.getBlockState(pos)) != null) {
                 world.breakBlock(pos, false);
             }
         }
@@ -926,13 +1105,13 @@ public class GridManager extends PersistentState {
     // ---------------------------------------------------------------------
 
     /**
-     * Records a cable placement in the island discovery index. Only actual cable blocks
-     * enter the cable index (other grid blocks join islands through their attached-block
-     * terminals once discovered); connectivity is derived from adjacency at rebuild,
+     * Records a cable or passive switchgear placement in the island discovery index. Only
+     * blocks that hold a node at their own position enter it (devices join islands through
+     * their terminals once discovered); connectivity is derived from adjacency at rebuild,
      * so no manual neighbor linking is needed.
      */
     public void onConductorPlaced(ServerWorld world, BlockPos pos, ConductorType type) {
-        if (world != null && world.getBlockState(pos).getBlock() instanceof CableBlock) {
+        if (world != null && nodeConductorType(world.getBlockState(pos)) != null) {
             putCable(pos, type); // marks topology + persistence dirty
             for (Direction dir : Direction.values()) {
                 BlockEntity be = world.getBlockEntity(pos.offset(dir));
