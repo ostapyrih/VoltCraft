@@ -45,7 +45,7 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
     private final DeviceElement element;
     private final Port input = new Port();
     private final Port output = new Port();
-    /** The output met another frequency. */
+    /** The output met another frequency or phase. */
     private boolean tripped;
     @Nullable
     private ServerLevel attachedTo;
@@ -243,6 +243,11 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
     @Override
     public Waveform outputWaveform() {
         return outputSpec != null ? outputSpec.waveform() : Waveform.SINE;
+    }
+
+    @Override
+    public double spareLoadWatts() {
+        return element.outputWatts;
     }
 
     @Override

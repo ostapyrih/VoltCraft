@@ -13,6 +13,11 @@ public enum TerminalRole {
     /** Forge Energy port. */
     ENERGY;
 
+    /** Minus or neutral. */
+    public boolean isReturn() {
+        return this == NEGATIVE || this == NEUTRAL || this == NEGATIVE_OR_NEUTRAL;
+    }
+
     public static TerminalRole plus(CurrentType current) {
         return switch (current) {
             case DC -> POSITIVE;

@@ -16,6 +16,8 @@ import net.minecraft.server.level.ServerLevel;
  * grid nodes and do not implement it.</p>
  */
 public interface KernelAttachedBlock {
+    double[] SINGLE_PHASE = {0.0};
+
     ElectricalElement getElement();
 
     BlockPos[] getTerminalPositions();
@@ -66,12 +68,35 @@ public interface KernelAttachedBlock {
         return false;
     }
 
-    /** Called on an AC source whose circuit holds a source of another frequency; it must disconnect. */
+    /** Called on an AC source whose circuit holds a source of another frequency or phase; it must disconnect. */
     default void onFrequencyClash() {
     }
 
-    /** Phase angle of an AC source in radians, against the common zero of the grid. */
+    /**
+     * Phase angle of an AC source in radians, against the common zero of the grid. Only asked where
+     * {@link #ownsPhase()} is false; all others get their angle from the grid when they start.
+     */
     default double outputPhaseRadians() {
+        return 0.0;
+    }
+
+    /** Whether the source starts at an angle of its own, or that of a live line; false when it copies its input or its line. */
+    default boolean ownsPhase() {
+        return isACSource();
+    }
+
+    /** Whether the source holds the voltage of its line; false for one that only pushes current into a live line. */
+    default boolean isGridForming() {
+        return true;
+    }
+
+    /** Angle of each output against the first; three entries for a three-phase source with terminals L1, N, L2, N, L3, N. */
+    default double[] outputPhaseOffsets() {
+        return SINGLE_PHASE;
+    }
+
+    /** Power that inverters feeding the same line may take over from this source; negative when they feed too much. */
+    default double spareLoadWatts() {
         return 0.0;
     }
 }

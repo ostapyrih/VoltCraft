@@ -394,3 +394,7 @@
 ## [2026-12-24] update | Phase 10: cells in time and cold
 * Self-discharge by chemistry, for loose cells, tools, packs of other mods, racks and battery blocks.
 * Lowest charging and working temperatures by chemistry; new faults `TOO_COLD` and `FROZEN` in the API (1.1).
+
+## [2026-12-24] update | Phase 11: a real AC grid
+* Sources synchronise when they start on a live line and trip when lines out of step are joined.
+* Grid-tie and hybrid inverters do what their names say. Starting current in the API. Real trip curves for breaker and fuse.

@@ -139,12 +139,12 @@ public class SwitchgearProtectionGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 200)
+    @GameTest(template = "empty", timeoutTicks = 340)
     public void testBreakerTripsThermallyOnOverload(GameTestHelper context) {
-        build(context, Device.BREAKER, 0.75); // ~64 A = 2x rated: trips after ~3.3 s
-        context.runAtTickTime(20, () -> context.assertFalse(breaker(context).isTripped(),
+        build(context, Device.BREAKER, 0.75); // ~64 A = 2x rated: trips after ~13 s
+        context.runAtTickTime(200, () -> context.assertFalse(breaker(context).isTripped(),
             "Thermal trip must be delayed at 2x rated current"));
-        context.runAtTickTime(160, () -> {
+        context.runAtTickTime(310, () -> {
             context.assertTrue(breaker(context).isTripped(), "Breaker must trip thermally at 2x rated current");
             context.succeed();
         });

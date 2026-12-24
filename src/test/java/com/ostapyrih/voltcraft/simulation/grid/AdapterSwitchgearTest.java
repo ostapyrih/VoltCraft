@@ -493,7 +493,7 @@ class AdapterSwitchgearTest {
     }
 
     @Test
-    void breakerThermalTripsAfterAboutThreeSecondsAtTwiceRated() {
+    void breakerThermalTripsAfterAboutThirteenSecondsAtTwiceRated() {
         double current = 2.0 * BreakerElement.RATED_CURRENT_A;
         double load = 0.0;
         int ticks = 0;
@@ -502,7 +502,7 @@ class AdapterSwitchgearTest {
             ticks++;
         }
         double seconds = ticks * GridConstants.DT;
-        assertTrue(seconds > 3.0 && seconds < 3.6, "trip time at 2x rated: " + seconds + " s");
+        assertTrue(seconds > 13.0 && seconds < 14.0, "trip time at 2x rated: " + seconds + " s");
     }
 
     @Test

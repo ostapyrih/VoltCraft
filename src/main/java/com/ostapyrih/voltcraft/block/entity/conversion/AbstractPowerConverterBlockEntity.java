@@ -81,7 +81,6 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     protected double targetOutputVoltage = DEFAULT_TARGET_OUTPUT_VOLTAGE;
     protected double temperatureCelsius = DEFAULT_TEMPERATURE_C;
     protected boolean tripped = false;
-    protected int antiIslandingTicks = 0;
     protected int tripGraceTicks = 0;
 
     protected double lastDemandWatts = UNINITIALIZED_DEMAND_WATTS;
@@ -222,6 +221,11 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
 
     public double getOutputFrequency() {
         return 0.0;
+    }
+
+    @Override
+    public double spareLoadWatts() {
+        return getRawOutputPowerWatts();
     }
 
     @Override
@@ -405,7 +409,6 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         if (tripGraceTicks > 0) {
             tripGraceTicks--;
         }
-        boolean grace = tripGraceTicks > 0;
         double maxOut = Math.max(0.0, getMaxOutputCurrent());
         // Output current foldback (hiccup, non-latching): when the previous-tick
         // output current exceeds the rating, sag the staged EMF so the next solve
@@ -422,15 +425,12 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
                 outputVoltageEmf = stagedOutputEmf;
             }
         }
-        boolean islandCond = !grace && isGridTie() && teleVOut < ConverterElement.ANTI_ISLAND_MIN_VOLTS;
-        antiIslandingTicks = ConverterElement.advanceCounter(antiIslandingTicks, islandCond);
-        boolean islandNow = antiIslandingTicks >= ConverterElement.ANTI_ISLAND_TRIP_TICKS;
         // UVLO is a non-latching brownout: output staging already gates on the
         // input rail (stageEmf/computeOutputVoltage return 0 below minVin) and the
         // reported state drops to BROWNOUT/OFF, so the rail recovers by itself.
-        // Only overtemperature and grid-tie anti-islanding latch a trip.
+        // Only overtemperature latches a trip.
         boolean next = ConverterElement.tripNext(tripped, temperatureCelsius,
-            false, islandNow, false);
+            false, false, false);
         if (next != tripped) {
             tripped = next;
             setChanged();
@@ -549,7 +549,6 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
 
     public void resetTrip() {
         this.tripped = false;
-        this.antiIslandingTicks = 0;
         this.tripGraceTicks = DEFAULT_TRIP_GRACE_TICKS;
         this.lastDemandWatts = UNINITIALIZED_DEMAND_WATTS;
         setChanged();

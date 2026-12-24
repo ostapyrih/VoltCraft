@@ -39,8 +39,6 @@ public final class ConverterElement implements ElectricalElement {
     /** UVLO trip margin: sustained operation below {@code 0.9 * minVin} latches a trip. */
     public static final double UVLO_TRIP_MARGIN = 0.9;
     public static final int UVLO_TRIP_TICKS = 6;
-    public static final double ANTI_ISLAND_MIN_VOLTS = 20.0;
-    public static final int ANTI_ISLAND_TRIP_TICKS = 4;
     public static final double THERMAL_TRIP_C = 125.0;
 
     public static final int TYPE_KIND_DC_DC = 0;
@@ -71,6 +69,10 @@ public final class ConverterElement implements ElectricalElement {
     /** Waveform of the input at the last stamp; the kernel always stamps before it integrates. */
     private boolean alternatingInput;
     private double inputPhase;
+    private double outputPhase;
+    private double outputMagnitude;
+    /** Series resistance while the output pushes a set current into a live line; NaN while it holds the voltage itself. */
+    private double followOhms = Double.NaN;
 
     public ConverterElement(BooleanSupplier tripped, DoubleSupplier inputDemandWatts,
                             DoubleSupplier outputEmf, DoubleSupplier nominalInputVoltage,
@@ -174,7 +176,7 @@ public final class ConverterElement implements ElectricalElement {
         if (Double.isFinite(emf) && emf > 0.0) {
             boolean blocked = outputDiode && v[terminals[2]].re - v[terminals[3]].re > emf;
             Stamps.thevenin(y, in, terminals[2], terminals[3],
-                new Complex(1.0 / (blocked ? BLOCKED_R_OHM : sourceROhm), 0.0), Complex.polar(emf, phase));
+                new Complex(1.0 / (blocked ? BLOCKED_R_OHM : Double.isNaN(followOhms) ? sourceROhm : followOhms), 0.0), Complex.polar(emf, phase));
         }
     }
 
@@ -199,7 +201,10 @@ public final class ConverterElement implements ElectricalElement {
                 inputPhase = across.magnitude() > 0.0 ? across.phase() : 0.0;
             }
             if (vt.length > 3 && vt[2] != null && vt[3] != null) {
-                vOut = vt[2].sub(vt[3]).mul(Complex.polar(1.0, -phase)).re;
+                Complex across = vt[2].sub(vt[3]);
+                vOut = across.mul(Complex.polar(1.0, -phase)).re;
+                outputMagnitude = across.magnitude();
+                outputPhase = outputMagnitude > 0.0 ? across.phase() : 0.0;
             }
             if (it.length > 2 && it[2] != null) {
                 iOut = it[2].magnitude();
@@ -214,6 +219,19 @@ public final class ConverterElement implements ElectricalElement {
     /** Phase angle of the input voltage at the last solve; a transformer passes it on. */
     public double inputPhaseRadians() {
         return inputPhase;
+    }
+
+    /** Angle and size of the voltage on the output pair at the last solve, whoever makes it. */
+    public double outputPhaseRadians() {
+        return outputPhase;
+    }
+
+    public double outputMagnitude() {
+        return outputMagnitude;
+    }
+
+    public void setFollowOhms(double ohms) {
+        this.followOhms = ohms;
     }
 
     public static boolean isActiveSource(boolean tripped, double stagedEmf) {

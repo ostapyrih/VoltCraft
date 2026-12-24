@@ -69,6 +69,11 @@ public class TransformerBlockEntity extends AbstractPowerConverterBlockEntity {
         return ((ConverterElement) getElement()).inputPhaseRadians();
     }
 
+    @Override
+    public boolean ownsPhase() {
+        return false;
+    }
+
     /** A transformer passes the shape on: it cannot clean up a square wave. */
     @Override
     public Waveform outputWaveform() {

@@ -22,5 +22,7 @@ public enum DeviceFault {
     UNDERVOLTAGE,
     OVERVOLTAGE,
     /** A battery too cold to charge, or frozen. Since 1.1. */
-    TOO_COLD
+    TOO_COLD,
+    /** A grid-tie inverter without another AC source on its line. Since 1.1. */
+    NO_GRID
 }

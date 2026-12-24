@@ -20,7 +20,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 8 | Performance of large grids | — | ✅ Done with 6.8 |
 | 9 | API for consumer mods | Other mods can use the power | ✅ Done |
 | 10 | Cells in time and cold | Self-discharge, temperature | ✅ Done |
-| 11 | A real AC grid | Synchronisation, inrush current | Queued |
+| 11 | A real AC grid | Synchronisation, inrush current | ✅ Done |
 | 11b | Three-phase supply | Three wires instead of six | Queued |
 | 12 | Power quality | Ripple | Queued |
 | 13 | Weather | Corrosion, water | Queued |
@@ -61,7 +61,7 @@ is not simulated yet.
 | `solar_panel_concentrator` | Best in direct sun, useless without it | Works: 320 W, nothing in rain |
 | `charge_controller_mppt` | Matches panel to battery | Works |
 | `generator_hand_crank` | Emergency start | Works |
-| `generator_portable_inverter` | Power without sun, for fuel | Works; parallel running in Phase 11 |
+| `generator_portable_inverter` | Power without sun, for fuel | Works; runs in parallel when started on a live line |
 | `converter_dc_buck`, `converter_dc_boost` | One direction: cheap, strong, efficient | Works: 94% and 100 A down, 92% and 60 A up |
 | `converter_dc_buck_boost` | Input may be above or below the output, as with a battery | Works: both ways, but 90%, 40 A and a costlier recipe |
 | `regulator_linear_ldo` | Clean voltage for sensitive electronics behind a switching converter | Phase 12; today only its losses show |
@@ -70,8 +70,8 @@ is not simulated yet.
 | `rectifier_active_synchronous` | Low loss at low voltage | Works: 0.05 V drop, matters at 12–24 V |
 | `inverter_square_wave`, `inverter_modified_sine` | Cheap AC for heaters and lamps | Works: distortion lowers the rectified bus and burdens transformers; consumer mods read the waveform |
 | `inverter_pure_sine` | AC for everything | Works |
-| `inverter_grid_tie` | Feeds an AC grid that already runs, saves its fuel | Phase 11; today it behaves as a sine inverter |
-| `inverter_hybrid_ess` | Backup: battery takes over when the grid fails | Phase 11; today a strong sine inverter |
+| `inverter_grid_tie` | Feeds an AC grid that already runs, saves its fuel | Works: feeds a running line, leaves the generator 30% load |
+| `inverter_hybrid_ess` | Backup: battery takes over when the grid fails | Works: stands by beside a grid, carries the line without one |
 | `converter_eu` | Bridge to machines of other mods (FE) | Works |
 | `battery_block_lead_acid` | Cheap, heavy, short-lived | Works: 85% charge efficiency, 500 cycles |
 | `battery_block_lifepo4` | Daily storage | Works: 99%, 4000 cycles |
@@ -128,18 +128,6 @@ Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9
 | One mono panel, one day | 1.3 kWh | 2 | 12 |
 | One full LiFePO₄ block | 4.8 kWh | 8 | 44 |
 | One coal in the generator | 1.4 kWh | 2.3 | 13 |
-
-## Phase 11: A real AC grid
-
-* **Frequency and phase** belong to the running grid. Every source already has its own (6.8), and sources of different frequency in one circuit disconnect. Missing: joining two sources of one frequency but different phase.
-* **Grid-tie inverter**: follows a running AC grid and feeds current into it; stops within 2 ticks when the grid is gone (law 6). Its real use here is beside the portable generator, which then burns less fuel. The generator keeps a minimum load of about 30%.
-* **Hybrid inverter**: carries its loads from the battery when the grid fails, returns when it is back.
-* **Starting current** as a kind of load in the API: a motor draws about 6 times its running current at first. The motor itself belongs to consumer mods.
-
-**Done when**
-* a grid-tie inverter alone gives nothing, and beside a generator cuts its fuel use by the solar share;
-* pulling the generator leaves the hybrid's loads running and the grid-tie off;
-* the breaker survives a motor-like start that blows a fuse of the same rating.
 
 ## Phase 11b: Three-phase supply
 
@@ -234,15 +222,22 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * **Frost.** Lithium-ion, LiFePO₄ and NiMH refuse to charge below 0 °C, lead-acid below -15, NiCd below -20, LTO below -30. Below -10 to -55 °C, by chemistry, a cell gives nothing until it warms up. The meter reports `TOO_COLD`, a tool `FROZEN`.
 * Cells inside a tool follow the air around the player too.
 
+### Phase 11: A real AC grid
+
+* **Phase**: a source starting on a live line falls into step with it; one starting alone has an angle of its own. Two lines more than 20° apart (or with live and neutral swapped) trip every source when they are joined. Way out: reset one, then the other.
+* **Grid-tie inverter**: pushes current into a line another source keeps at 85–115% of 230 V, 84 ticks after that line became stable. It takes over load until the generator is down to 30% of its rating, or until its DC input sags to 80% of its open voltage (the best working point of a panel). Without a grid it gives nothing, from the next tick on.
+* **Hybrid inverter**: stands by while another source holds its line and carries it alone otherwise.
+* **Starting current**: `InputSpec.starting(6, 1)` in the API.
+* **Protection** corrected to real curves: the breaker takes 13 s at twice its rating, the fast fuse 1 s. Covered by `AcGridGameTests` and `StartingCurrentTest`.
+
 ## Known gaps outside the phases
 * The meter's reasons know breakers, fuses and tripped devices, but an open knife switch or contactor only shows as "no return path".
 * A multimeter never burns out, not even above its 1000 V rating: it shows OL.
-* The AC side of a converter draws power as a resistor; reactive power and phase angle are not simulated. Phase 11 decides how much of it is needed.
+* The AC side of a converter draws power as a resistor; reactive power is not simulated.
 * Battery blocks open their BMS at 60 °C and never explode; only loose cells do.
 * Overheated cables do not set fire to blocks (`Blocks.FIRE` deferred).
 * The superconductor needs no cooling.
 * Cables have resistance but no inductance. At 50 Hz that is negligible for thin wires and an error of a few percent for heavy copper.
-* All devices still start at phase 0; Phases 11 and 11b change that.
 * Air temperature ignores rain and season. Cover above a cable is measured when its network is rebuilt. Cells in chests keep their temperature until someone takes them.
 * The number of devices is now what costs time: 50 devices on one network take about 1.5 ms per tick, 100 about 10 ms.
 * A free bare end of an insulated cable does not shock anyone yet.

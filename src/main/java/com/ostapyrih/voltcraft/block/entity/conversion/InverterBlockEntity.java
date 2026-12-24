@@ -1,5 +1,10 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import java.util.List;
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.grid.IslandContext;
+import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 import com.ostapyrih.voltcraft.api.electrical.Waveform;
@@ -33,7 +38,24 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
     private static final double LOW_BATTERY_V_48 = 42.0;
 
     private final InverterType inverterType;
-    private boolean atsIslandMode = false;
+    /** Grid codes let an inverter work between 85% and 115% of the nominal voltage. */
+    private static final double MIN_GRID_SHARE = 0.85;
+    private static final double MAX_GRID_SHARE = 1.15;
+    /** Five minutes of a stable grid before an inverter joins it, at 72 game seconds per second. */
+    private static final int RECONNECT_TICKS = 84;
+    /** How far above the line the current source aims; bounds the voltage should the grid vanish within a tick. */
+    private static final double FOLLOW_OVERVOLTAGE = 0.05;
+    /** A solar module gives most power near four fifths of its open voltage. */
+    private static final double POWER_POINT_SHARE = 0.8;
+
+    /** Another source holds the voltage of the line on the output. */
+    private boolean gridPresent;
+    private int reconnectTicks = RECONNECT_TICKS;
+    private double feedWatts;
+    /** Feeding power the input has proven to give. */
+    private double feedLimitWatts;
+    private double openInputVolts;
+
     private double nominalInputVoltage = 48.0;
 
     // --- Protection state ---
@@ -57,10 +79,6 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
 
     public InverterType getInverterType() {
         return inverterType;
-    }
-
-    public boolean isAtsIslandMode() {
-        return atsIslandMode;
     }
 
     @Override
@@ -87,9 +105,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
         this.inverterTripped = false;
         this.overloadTicks = 0;
         this.cooldownTicks = 0;
-        if (inverterType.hasAutomaticTransferSwitch()) {
-            this.atsIslandMode = true;
-        }
+        this.reconnectTicks = RECONNECT_TICKS;
     }
 
     @Override
@@ -104,6 +120,86 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
         }
         super.doTickElectrical(world);
         updateKernelInverterProtection();
+        if (inverterType.isGridTie()) {
+            followGrid(world);
+        }
+    }
+
+    /**
+     * A grid-tie inverter only pushes current into a line somebody else keeps alive, and stops at once
+     * when that ends. The hybrid stands by while there is a grid and carries the line by itself without one.
+     */
+    private void followGrid(ServerLevel world) {
+        IslandContext island = world != null ? GridManager.get(world).getIslandOf(this) : null;
+        List<KernelAttachedBlock> grid = island == null ? List.of() : island.gridAtOutputOf(worldPosition).stream()
+            .filter(source -> !(inverterType.hasAutomaticTransferSwitch() && isHybrid(source))).toList();
+        gridPresent = !grid.isEmpty();
+        if (inverterType.hasAutomaticTransferSwitch()) {
+            if (gridPresent) {
+                stagedOutputEmf = 0.0;
+                outputVoltageEmf = 0.0;
+            }
+            return;
+        }
+        ConverterElement output = (ConverterElement) getElement();
+        double volts = output.outputMagnitude();
+        boolean healthy = gridPresent && !isTripped() && acceptsInputFrequency(inputFrequencyHz)
+            && volts > MIN_GRID_SHARE * targetOutputVoltage && volts < MAX_GRID_SHARE * targetOutputVoltage;
+        reconnectTicks = healthy ? Math.max(0, reconnectTicks - 1) : RECONNECT_TICKS;
+        updateFeedLimit();
+        if (healthy && reconnectTicks == 0) {
+            double spare = grid.stream().mapToDouble(KernelAttachedBlock::spareLoadWatts).sum();
+            int sharing = Math.max(1, island.followersAtOutputOf(worldPosition).size());
+            feedWatts = Math.clamp(feedWatts + 0.5 * spare / sharing, 0.0, feedLimitWatts);
+        } else {
+            feedWatts = 0.0;
+        }
+        if (feedWatts > 1.0) {
+            stagedOutputEmf = volts * (1.0 + FOLLOW_OVERVOLTAGE);
+            output.setFollowOhms(FOLLOW_OVERVOLTAGE * volts * volts / feedWatts);
+        } else {
+            stagedOutputEmf = 0.0;
+        }
+        outputVoltageEmf = stagedOutputEmf;
+    }
+
+    private static boolean isHybrid(KernelAttachedBlock source) {
+        return source instanceof InverterBlockEntity other && other.inverterType.hasAutomaticTransferSwitch();
+    }
+
+    /** Raises the power until the input sags to the best working point of a solar module. */
+    private void updateFeedLimit() {
+        openInputVolts = Math.max(inputVoltage, openInputVolts * 0.9995);
+        double hold = Math.max(getLowBatteryCutoff() * 1.05, POWER_POINT_SHARE * openInputVolts);
+        double rated = inverterType.getMaxPowerWatts();
+        feedLimitWatts = inputVoltage > hold ? Math.min(rated, feedLimitWatts + 0.02 * rated)
+            : Math.min(feedLimitWatts, Math.max(feedWatts, 0.0)) * 0.85;
+    }
+
+    /** Whether a grid-tie inverter gives current, or a hybrid leaves the line to the grid. */
+    public boolean isGridPresent() {
+        return gridPresent;
+    }
+
+    @Override
+    public boolean isGridForming() {
+        return !inverterType.isGridTie() || inverterType.hasAutomaticTransferSwitch();
+    }
+
+    @Override
+    public boolean ownsPhase() {
+        return isGridForming();
+    }
+
+    @Override
+    public double outputPhaseRadians() {
+        return ((ConverterElement) getElement()).outputPhaseRadians();
+    }
+
+    @Override
+    public DeviceFault fault(double volts, double frequencyHz) {
+        DeviceFault own = super.fault(volts, frequencyHz);
+        return own == DeviceFault.NONE && !isGridForming() && !gridPresent ? DeviceFault.NO_GRID : own;
     }
 
     @Override
@@ -155,7 +251,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
         }
 
         double ratedCurrent = getMaxOutputCurrent();
-        if (ratedCurrent <= 0.0 || targetOutputVoltage <= 1.0) {
+        if (gridPresent || ratedCurrent <= 0.0 || targetOutputVoltage <= 1.0) {
             return;
         }
 
@@ -217,7 +313,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
 
     @Override
     public boolean isGridTie() {
-        return inverterType.isGridTie() && !atsIslandMode;
+        return inverterType.isGridTie() && gridPresent;
     }
 
     @Override
@@ -259,7 +355,6 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
     @Override
     protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.loadAdditional(view, registries);
-        this.atsIslandMode = NbtAccess.getBoolean(view, "ats_island_mode", false);
         this.nominalInputVoltage = NbtAccess.getDouble(view, "nominal_input_voltage", 48.0);
         this.inverterTripped = NbtAccess.getBoolean(view, "inverter_tripped", false);
         this.cooldownTicks = NbtAccess.getInt(view, "cooldown_ticks", 0);
@@ -269,7 +364,6 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
     @Override
     protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.saveAdditional(view, registries);
-        view.putBoolean("ats_island_mode", this.atsIslandMode);
         view.putDouble("nominal_input_voltage", this.nominalInputVoltage);
         view.putBoolean("inverter_tripped", this.inverterTripped);
         view.putInt("cooldown_ticks", this.cooldownTicks);

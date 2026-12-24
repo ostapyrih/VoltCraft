@@ -73,6 +73,12 @@ If your block entity already extends something else, build the device with `Volt
 The demand is asked every tick. Return 0 when the device is off. The permitted voltage is 85–110% of nominal unless
 you set `range(min, max)`. `dc()` and `ac()` restrict the kind of current; without them both work.
 
+### Starting current
+
+`InputSpec.constantPower(230, () -> 750).ac().starting(6, 1)` draws six times its current at first and settles within a
+second, as a motor does. It starts again whenever its demand was 0 or the line was dead. A fuse rated for the running
+current blows; a breaker holds.
+
 ### Status
 
 `reading()` holds volts, amps, watts, frequency, waveform and a status. Most devices need only `isPowered()`.
@@ -87,7 +93,7 @@ you set `range(min, max)`. `dc()` and `ac()` restrict the kind of current; witho
 | `WRONG_CURRENT` | AC instead of DC, or the other way round | no |
 | `REVERSED` | plus and minus swapped | no |
 | `OVERLOAD` | an output gives all it can and its voltage sags | yes |
-| `TRIPPED` | an output met another frequency and disconnected until `reset()` | no |
+| `TRIPPED` | an output met another frequency or phase and disconnected until `reset()` | no |
 
 After a chunk loads, give the circuit a few ticks before you treat `NO_POWER` as a failure.
 

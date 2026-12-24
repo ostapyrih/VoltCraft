@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.device;
 
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 import com.ostapyrih.voltcraft.api.device.InputSpec;
 import com.ostapyrih.voltcraft.api.device.OutputSpec;
 import com.ostapyrih.voltcraft.api.device.PortStatus;
@@ -19,6 +20,7 @@ final class DeviceElement implements ElectricalElement {
     static final double SURGE_MARGIN = 1.3;
     /** Electronics wait this long after a brownout before they load the line again. */
     static final int RESTART_TICKS = 20;
+    private static final double STARTING_DIP = 0.7;
     private static final double MIN_LOAD_OHMS = 1e-3;
     private static final double BLOCKED_OHMS = 1.0e6;
     /** Keeps an unloaded bus solvable while the source works as a current source. */
@@ -32,6 +34,8 @@ final class DeviceElement implements ElectricalElement {
     private double conductance;
     private int restartTicks;
     private boolean surged;
+    /** How long the load has been running; a motor starts from standstill. */
+    private double runningSeconds;
     private double emf;
     private double limitAmps;
     private double phase;
@@ -96,7 +100,9 @@ final class DeviceElement implements ElectricalElement {
         if (volts > SURGE_MARGIN * input.maxVolts()) {
             return PortStatus.SURGE;
         }
-        if (volts < input.minVolts()) {
+        // Motors ride through the dip they cause themselves.
+        boolean isStarting = runningSeconds > 0.0 && runningSeconds < input.starting().seconds();
+        if (volts < (isStarting ? STARTING_DIP : 1.0) * input.minVolts()) {
             restartTicks = RESTART_TICKS;
             return PortStatus.BROWNOUT;
         }
@@ -114,9 +120,15 @@ final class DeviceElement implements ElectricalElement {
         boolean connected = input.load() == InputSpec.Load.RESISTANCE || status.isPowered();
         if (!connected || !Double.isFinite(demand) || demand <= 0.0) {
             conductance = 0.0;
+            runningSeconds = 0.0;
             return;
         }
-        conductance = Math.min(1.0 / MIN_LOAD_OHMS, switch (input.load()) {
+        if (volts < DEAD_VOLTS) {
+            runningSeconds = 0.0;
+        }
+        double starting = input.starting().at(runningSeconds);
+        runningSeconds += GridConstants.DT;
+        conductance = Math.min(1.0 / MIN_LOAD_OHMS, starting * switch (input.load()) {
             case RESISTANCE -> demand / (input.nominalVolts() * input.nominalVolts());
             case POWER -> demand / (volts * volts);
             case CURRENT -> demand / volts;

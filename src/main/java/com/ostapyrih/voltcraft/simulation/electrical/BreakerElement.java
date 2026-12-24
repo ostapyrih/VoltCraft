@@ -18,14 +18,14 @@ import net.minecraft.core.Direction;
  * <ul>
  *   <li>magnetic: instant trip at {@code I >= MAGNETIC_TRIP_MULTIPLE * RATED_CURRENT_A};</li>
  *   <li>thermal: a load integral {@code dL/dt = (I/In)^2 - 1}, floored at 0, trips at
- *       {@code THERMAL_TRIP_LOAD} (about 3.3 s at 2x rated, 23 s at 1.2x rated).</li>
+ *       {@code THERMAL_TRIP_LOAD} (about 13 s at 2x rated, 90 s at 1.2x rated; it sits out a motor start).</li>
  * </ul>
  */
 public final class BreakerElement implements ElectricalElement {
         public static final double R_CLOSED_OHM = 0.001;
         public static final double RATED_CURRENT_A = 32.0;
         public static final double MAGNETIC_TRIP_MULTIPLE = 10.0;
-        public static final double THERMAL_TRIP_LOAD = 10.0;
+        public static final double THERMAL_TRIP_LOAD = 40.0;
 
         public static final String KEY_STATE_ARRAY = "stateArray";
         public static final String KEY_TRIPPED = "tripped";

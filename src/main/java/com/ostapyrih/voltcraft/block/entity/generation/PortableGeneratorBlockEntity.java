@@ -30,6 +30,7 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     public static final double RATED_POWER_WATTS = 1800.0;
     public static final double SURGE_POWER_WATTS = 2200.0;
     public static final double OUTPUT_VOLTAGE_RMS = 230.0;
+    public static final double MIN_LOAD_SHARE = 0.30;
 
 
 
@@ -161,6 +162,12 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     public void closeBreaker() {
         breakerOpen = false;
         setChanged();
+    }
+
+    /** An engine that runs nearly unloaded soots up, so it keeps a share of the load. */
+    @Override
+    public double spareLoadWatts() {
+        return getLastDeliveredPowerWatts() - MIN_LOAD_SHARE * RATED_POWER_WATTS;
     }
 
     @Override

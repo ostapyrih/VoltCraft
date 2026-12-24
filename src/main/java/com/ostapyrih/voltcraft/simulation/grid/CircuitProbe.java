@@ -142,7 +142,7 @@ public final class CircuitProbe {
             ? DeviceFault.PROTECTION_OPEN : DeviceFault.NO_RETURN_PATH;
     }
 
-    private static boolean isOpen(KernelAttachedBlock block) {
+    static boolean isOpen(KernelAttachedBlock block) {
         return block.fault(0.0, 0.0) == DeviceFault.TRIPPED;
     }
 

@@ -150,6 +150,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.multimeter.fault.not_running", "It is not running: switched off, out of fuel or without sun");
         add("item.voltcraft.multimeter.fault.empty", "The battery is empty");
         add("item.voltcraft.multimeter.fault.too_cold", "The battery is too cold");
+        add("item.voltcraft.multimeter.fault.no_grid", "No AC grid to feed: another source must keep the line alive");
         add("item.voltcraft.multimeter.fault.no_return_path", "No return path: a wire is missing or a switch is open");
         add("item.voltcraft.multimeter.fault.protection_open", "A breaker, fuse or tripped device interrupts this circuit");
         add("item.voltcraft.multimeter.fault.no_voltage", "No voltage: no source in this circuit is working");

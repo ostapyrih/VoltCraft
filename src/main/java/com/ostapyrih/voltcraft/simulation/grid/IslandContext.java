@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import org.jetbrains.annotations.Nullable;
 import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
 import com.ostapyrih.voltcraft.simulation.core.PointReading;
@@ -56,6 +57,17 @@ public final class IslandContext {
     private boolean fallbackActive;
     /** Ticks for which two AC sources of different frequency have shared a circuit. */
     private int clashTicks;
+    /** Synchroscopes let two lines join while their voltages are less than this apart. */
+    private static final double MAX_PHASE_DIFFERENCE = Math.toRadians(20.0);
+    /** One tick of grace: a transformer follows a change of its input a tick later. */
+    private static final int PHASE_TRIP_TICKS = 2;
+    private int phaseClashTicks;
+    /** Angle of every running source of the level by position; null leaves the angles to the blocks. */
+    @Nullable
+    private Map<BlockPos, Double> runningPhases;
+    private long startTime;
+    private int[] tightNets;
+    private java.util.BitSet tightNetsOpen;
     private ElectricalKernel.KernelSolveResult lastSolveResult;
 
     private record AcFeed(double frequencyHz, Waveform waveform) {
@@ -154,6 +166,7 @@ public final class IslandContext {
      * its shape.
      */
     void refreshOmega() {
+        assignPhases();
         this.omega = GridManager.resolveOmega(blocks);
         this.kernel.setOmega(omega);
         acFeeds.clear();
@@ -162,16 +175,24 @@ public final class IslandContext {
             KernelAttachedBlock block = blocks.get(i);
             int[] terminals = terminalIndices.get(i);
             if (terminals.length > 0 && block.isActiveSource() && block.isACSource()) {
-                elements.get(i).setOutputPhase(block.outputPhaseRadians());
+                elements.get(i).setOutputPhase(phaseOf(i));
                 AcFeed feed = new AcFeed(block.outputFrequencyHz(), block.outputWaveform());
                 AcFeed joined = acFeeds.merge(galvanicComponents[terminals[sourcePort(i)]], feed, AcFeed::joinedBy);
                 mixed |= clashes(joined.frequencyHz(), feed.frequencyHz());
+            } else {
+                elements.get(i).setOutputPhase(0.0);
             }
         }
         clashTicks = mixed ? clashTicks + 1 : 0;
         if (clashTicks >= CLASH_TRIP_TICKS) {
             clashTicks = 0;
             tripClashingSources();
+        }
+        java.util.Set<Integer> outOfStep = sourcesOutOfStep();
+        phaseClashTicks = outOfStep.isEmpty() ? 0 : phaseClashTicks + 1;
+        if (phaseClashTicks >= PHASE_TRIP_TICKS) {
+            phaseClashTicks = 0;
+            outOfStep.forEach(i -> blocks.get(i).onFrequencyClash());
         }
         for (int i = 0; i < elementOmega.length; i++) {
             int[] terminals = terminalIndices.get(i);
@@ -182,9 +203,179 @@ public final class IslandContext {
         this.kernel.setElementOmega(elementOmega);
     }
 
+    void setRunningPhases(Map<BlockPos, Double> phases, long gameTime) {
+        this.runningPhases = phases;
+        this.startTime = gameTime;
+    }
+
+    private boolean isRunningAcSource(int i) {
+        KernelAttachedBlock block = blocks.get(i);
+        return terminalIndices.get(i).length > 0 && block.isActiveSource() && block.isACSource();
+    }
+
+    private double phaseOf(int i) {
+        KernelAttachedBlock block = blocks.get(i);
+        Double running = runningPhases != null && block.ownsPhase() ? runningPhases.get(block.getBlockPos()) : null;
+        return running != null ? running : block.outputPhaseRadians();
+    }
+
+    /**
+     * A source that starts on a live line falls into step with it; one that starts alone starts at
+     * an angle of its own, so two lines that grew up apart do not fit together.
+     */
+    private void assignPhases() {
+        if (runningPhases == null) {
+            return;
+        }
+        List<Integer> starting = new java.util.ArrayList<>();
+        for (int i = 0; i < blocks.size(); i++) {
+            KernelAttachedBlock block = blocks.get(i);
+            if (!block.ownsPhase()) {
+                continue;
+            }
+            if (!isRunningAcSource(i)) {
+                runningPhases.remove(block.getBlockPos());
+            } else if (!runningPhases.containsKey(block.getBlockPos())) {
+                starting.add(i);
+            }
+        }
+        for (int i : starting) {
+            BlockPos pos = blocks.get(i).getBlockPos();
+            Double live = livePhaseFor(i, starting);
+            runningPhases.put(pos.immutable(), live != null ? live : startPhase(pos));
+        }
+    }
+
+    /** Angle at which source {@code i} fits the sources already on its line; null on a dead line. */
+    @Nullable
+    private Double livePhaseFor(int i, List<Integer> starting) {
+        Double sameCircuit = null;
+        for (int other = 0; other < blocks.size(); other++) {
+            boolean live = other != i && isRunningAcSource(other)
+                && (!starting.contains(other) || runningPhases.containsKey(blocks.get(other).getBlockPos()));
+            if (!live) {
+                continue;
+            }
+            for (SourcePort own : sourcePorts(i)) {
+                for (SourcePort port : sourcePorts(other)) {
+                    if (own.a() == port.a() && own.b() == port.b()) {
+                        return phaseOf(other) + port.offset() - own.offset();
+                    }
+                }
+            }
+            if (sameCircuit == null && galvanicComponents[terminalIndices.get(other)[sourcePort(other)]]
+                == galvanicComponents[terminalIndices.get(i)[sourcePort(i)]]) {
+                sameCircuit = phaseOf(other);
+            }
+        }
+        return sameCircuit;
+    }
+
+    private double startPhase(BlockPos pos) {
+        long mixed = (pos.asLong() * 31L + startTime) * 0x9E3779B97F4A7C15L;
+        return Math.floorMod(mixed >> 20, 360L) * Math.PI / 180.0;
+    }
+
+    /** One output pair of a source: the live and the neutral net it feeds, and its angle against the source's first output. */
+    private record SourcePort(int a, int b, double offset) {
+    }
+
+    private List<SourcePort> sourcePorts(int i) {
+        int[] nets = tightNets();
+        int[] t = terminalIndices.get(i);
+        double[] offsets = blocks.get(i).outputPhaseOffsets();
+        TerminalRole[] roles = blocks.get(i).getTerminalRoles();
+        List<SourcePort> out = new java.util.ArrayList<>(offsets.length);
+        for (int k = 0; k < offsets.length; k++) {
+            int first = sourcePort(i) + 2 * k;
+            int live = roles[first].isReturn() ? 1 : 0;
+            out.add(new SourcePort(nets[t[first + live]], nets[t[first + 1 - live]], offsets[k]));
+        }
+        return out;
+    }
+
+    /** Node groups joined by cables and closed breakers and fuses, where nothing limits a current. */
+    private int[] tightNets() {
+        java.util.BitSet open = new java.util.BitSet();
+        List<int[]> closed = new java.util.ArrayList<>();
+        for (int i = 0; i < blocks.size(); i++) {
+            if (blocks.get(i).isSeriesDevice()) {
+                if (CircuitProbe.isOpen(blocks.get(i))) {
+                    open.set(i);
+                } else {
+                    closed.add(terminalIndices.get(i));
+                }
+            }
+        }
+        if (tightNets == null || !open.equals(tightNetsOpen)) {
+            tightNets = galvanicComponents(nodeCount, closed, conductors);
+            tightNetsOpen = open;
+        }
+        return tightNets;
+    }
+
+    /** Sources wired in parallel whose voltages differ: only the thin wires between them would limit the current. */
+    private java.util.Set<Integer> sourcesOutOfStep() {
+        java.util.Set<Integer> out = new java.util.TreeSet<>();
+        List<Integer> forming = new java.util.ArrayList<>();
+        for (int i = 0; i < blocks.size(); i++) {
+            if (runningPhases != null && isRunningAcSource(i) && blocks.get(i).isGridForming()) {
+                forming.add(i);
+            }
+        }
+        for (int x = 0; x < forming.size(); x++) {
+            for (int y = x + 1; y < forming.size(); y++) {
+                for (SourcePort a : sourcePorts(forming.get(x))) {
+                    for (SourcePort b : sourcePorts(forming.get(y))) {
+                        boolean swapped = a.a() == b.b() && a.b() == b.a();
+                        if (a.a() == a.b() || !swapped && !(a.a() == b.a() && a.b() == b.b())) {
+                            continue;
+                        }
+                        double angle = phaseOf(forming.get(x)) + a.offset() - phaseOf(forming.get(y)) - b.offset()
+                            + (swapped ? Math.PI : 0.0);
+                        if (Math.abs(Math.IEEEremainder(angle, 2.0 * Math.PI)) > MAX_PHASE_DIFFERENCE) {
+                            out.add(forming.get(x));
+                            out.add(forming.get(y));
+                        }
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Running sources that hold the voltage of the very line the output of the block at {@code pos} feeds. */
+    public List<KernelAttachedBlock> gridAtOutputOf(BlockPos pos) {
+        return parallelSources(pos, true);
+    }
+
+    /** Sources that only push current into that line, the block itself included. */
+    public List<KernelAttachedBlock> followersAtOutputOf(BlockPos pos) {
+        return parallelSources(pos, false);
+    }
+
+    private List<KernelAttachedBlock> parallelSources(BlockPos pos, boolean forming) {
+        Integer self = elementIndex.get(pos);
+        if (self == null) {
+            return List.of();
+        }
+        List<KernelAttachedBlock> out = new java.util.ArrayList<>();
+        List<SourcePort> own = sourcePorts(self);
+        for (int i = 0; i < blocks.size(); i++) {
+            if (forming && i == self || !isRunningAcSource(i) || blocks.get(i).isGridForming() != forming) {
+                continue;
+            }
+            if (sourcePorts(i).stream().anyMatch(port -> own.stream().anyMatch(mine -> mine.a() != mine.b()
+                && (mine.a() == port.a() && mine.b() == port.b() || mine.a() == port.b() && mine.b() == port.a())))) {
+                out.add(blocks.get(i));
+            }
+        }
+        return out;
+    }
+
     /** First terminal of the pair a block sources on; four-terminal converters use their output pair [2..3]. */
     private int sourcePort(int block) {
-        return terminalIndices.get(block).length >= 4 ? 2 : 0;
+        return blocks.get(block).outputPhaseOffsets().length == 1 && terminalIndices.get(block).length >= 4 ? 2 : 0;
     }
 
     private static boolean clashes(double hzA, double hzB) {

@@ -330,8 +330,6 @@ class AdapterConvertersTest {
         assertEquals(0, ConverterElement.advanceCounter(3, false));
         assertEquals(ConverterElement.UVLO_TRIP_TICKS,
             ConverterElement.advanceCounter(ConverterElement.UVLO_TRIP_TICKS - 1, true));
-        assertEquals(ConverterElement.ANTI_ISLAND_TRIP_TICKS,
-            ConverterElement.advanceCounter(ConverterElement.ANTI_ISLAND_TRIP_TICKS - 1, true));
     }
 
     // ---- source classification ----

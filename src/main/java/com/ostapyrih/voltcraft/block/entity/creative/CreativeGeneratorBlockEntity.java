@@ -244,6 +244,12 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
         return CreativeGeneratorElement.isACSource(logic.getFrequency());
     }
 
+    /** Stands in for the public grid, which takes back whatever is fed in. */
+    @Override
+    public double spareLoadWatts() {
+        return Double.POSITIVE_INFINITY;
+    }
+
     @Override
     public double outputFrequencyHz() {
         return logic.getFrequency();

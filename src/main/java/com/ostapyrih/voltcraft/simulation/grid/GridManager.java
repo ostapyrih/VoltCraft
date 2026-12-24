@@ -151,6 +151,10 @@ public class GridManager extends SavedData {
     /** Wear of cables that have any; ages with the cable and goes with it. */
     private final Map<BlockPos, Double> cableWear = new ConcurrentHashMap<>();
     private final Map<BlockPos, KernelAttachedBlock> attachedBlocks = new ConcurrentHashMap<>();
+    /** Phase angle of every running AC source, so that a rebuild does not shift it. */
+    private final Map<BlockPos, Double> runningPhases = new HashMap<>();
+    /** Game time of the running tick; -1 without a level, where all sources share angle 0. */
+    private long gameTime = -1L;
     private final List<IslandContext> islands = new ArrayList<>();
     private final Set<BlockPos> pendingBreaks = new LinkedHashSet<>();
     private volatile boolean topologyDirty = true;
@@ -274,6 +278,7 @@ public class GridManager extends SavedData {
         } else if (!seeded) {
             seeded = true;
         }
+        gameTime = world != null ? world.getGameTime() : -1L;
         if (topologyDirty) {
             applyPendingBreaks(world);
             if (world != null) {
@@ -471,12 +476,14 @@ public class GridManager extends SavedData {
     /** Removes this very block; one that already took its place stays. */
     public void removeAttachedBlock(KernelAttachedBlock block) {
         if (attachedBlocks.remove(block.getBlockPos(), block)) {
+            runningPhases.remove(block.getBlockPos());
             markTopologyDirty();
         }
     }
 
     public void removeAttachedBlock(BlockPos pos) {
         attachedBlocks.remove(pos);
+        runningPhases.remove(pos);
         markTopologyDirty();
     }
 
@@ -1211,6 +1218,7 @@ public class GridManager extends SavedData {
         IslandContext island = new IslandContext(kernel, elementIndex, localNodeIndex, islandBlocks,
             elements, terminalIndices, conductors, omega, groupNodes.size(), false);
         island.setAir(air, dayWave);
+        island.setRunningPhases(gameTime >= 0L ? runningPhases : null, gameTime);
         island.refreshOmega();
         return island;
     }
