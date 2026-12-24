@@ -81,36 +81,36 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `block/charge_controller_mppt_front.png` | сонячний контролер заряду: екран із сонцем і батареєю; внизу вихід, клема `+` |
-| `block/charge_controller_mppt_back.png` | задня стінка; внизу вхід, клема `+` |
-| `block/charge_controller_mppt_left.png` | бік із решіткою; внизу вхід, клема `−` |
-| `block/charge_controller_mppt_right.png` | бік із решіткою; внизу вихід, клема `−` |
-| `block/charge_controller_mppt_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/charge_controller_mppt_bottom.png` | основа |
-| `block/converter_dc_buck_front.png` | понижувач напруги: стрілка вниз, котушка; внизу вихід, клема `+` |
-| `block/converter_dc_buck_back.png` | задня стінка; внизу вхід, клема `+` |
-| `block/converter_dc_buck_left.png` | бік із решіткою; внизу вхід, клема `−` |
-| `block/converter_dc_buck_right.png` | бік із решіткою; внизу вихід, клема `−` |
-| `block/converter_dc_buck_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/converter_dc_buck_bottom.png` | основа |
-| `block/converter_dc_boost_front.png` | підвищувач напруги: стрілка вгору, котушка; внизу вихід, клема `+` |
-| `block/converter_dc_boost_back.png` | задня стінка; внизу вхід, клема `+` |
-| `block/converter_dc_boost_left.png` | бік із решіткою; внизу вхід, клема `−` |
-| `block/converter_dc_boost_right.png` | бік із решіткою; внизу вихід, клема `−` |
-| `block/converter_dc_boost_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/converter_dc_boost_bottom.png` | основа |
-| `block/converter_dc_buck_boost_front.png` | понижувач і підвищувач: стрілка в обидва боки, дві котушки; внизу вихід, клема `+` |
-| `block/converter_dc_buck_boost_back.png` | задня стінка; внизу вхід, клема `+` |
-| `block/converter_dc_buck_boost_left.png` | бік із решіткою; внизу вхід, клема `−` |
-| `block/converter_dc_buck_boost_right.png` | бік із решіткою; внизу вихід, клема `−` |
-| `block/converter_dc_buck_boost_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/converter_dc_buck_boost_bottom.png` | основа |
-| `block/regulator_linear_ldo_front.png` | лінійний стабілізатор: великий алюмінієвий радіатор, один транзистор; внизу вихід, клема `+` |
-| `block/regulator_linear_ldo_back.png` | задня стінка; внизу вхід, клема `+` |
-| `block/regulator_linear_ldo_left.png` | бік із решіткою; внизу вхід, клема `−` |
-| `block/regulator_linear_ldo_right.png` | бік із решіткою; внизу вихід, клема `−` |
-| `block/regulator_linear_ldo_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/regulator_linear_ldo_bottom.png` | основа |
+| ✅ `block/charge_controller_mppt_front.png` | сонячний контролер заряду: екран із сонцем і батареєю; внизу вихід, клема `+` |
+| ✅ `block/charge_controller_mppt_back.png` | задня стінка; внизу вхід, клема `+` |
+| ✅ `block/charge_controller_mppt_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| ✅ `block/charge_controller_mppt_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| ✅ `block/charge_controller_mppt_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/charge_controller_mppt_bottom.png` | основа |
+| ✅ `block/converter_dc_buck_front.png` | понижувач напруги: стрілка вниз, котушка; внизу вихід, клема `+` |
+| ✅ `block/converter_dc_buck_back.png` | задня стінка; внизу вхід, клема `+` |
+| ✅ `block/converter_dc_buck_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| ✅ `block/converter_dc_buck_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| ✅ `block/converter_dc_buck_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/converter_dc_buck_bottom.png` | основа |
+| ✅ `block/converter_dc_boost_front.png` | підвищувач напруги: стрілка вгору, котушка; внизу вихід, клема `+` |
+| ✅ `block/converter_dc_boost_back.png` | задня стінка; внизу вхід, клема `+` |
+| ✅ `block/converter_dc_boost_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| ✅ `block/converter_dc_boost_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| ✅ `block/converter_dc_boost_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/converter_dc_boost_bottom.png` | основа |
+| ✅ `block/converter_dc_buck_boost_front.png` | понижувач і підвищувач: стрілка в обидва боки, дві котушки; внизу вихід, клема `+` |
+| ✅ `block/converter_dc_buck_boost_back.png` | задня стінка; внизу вхід, клема `+` |
+| ✅ `block/converter_dc_buck_boost_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| ✅ `block/converter_dc_buck_boost_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| ✅ `block/converter_dc_buck_boost_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/converter_dc_buck_boost_bottom.png` | основа |
+| ✅ `block/regulator_linear_ldo_front.png` | лінійний стабілізатор: великий алюмінієвий радіатор, один транзистор; внизу вихід, клема `+` |
+| ✅ `block/regulator_linear_ldo_back.png` | задня стінка; внизу вхід, клема `+` |
+| ✅ `block/regulator_linear_ldo_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| ✅ `block/regulator_linear_ldo_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| ✅ `block/regulator_linear_ldo_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/regulator_linear_ldo_bottom.png` | основа |
 | `block/converter_eu_front.png` | міст енергії в FE: обертовий двигун, червоне сяйво на виході; внизу вихід, порт FE |
 | `block/converter_eu_back.png` | задня стінка; внизу вхід, клема `L` |
 | `block/converter_eu_left.png` | бік із решіткою; внизу вхід, клема `N` |
