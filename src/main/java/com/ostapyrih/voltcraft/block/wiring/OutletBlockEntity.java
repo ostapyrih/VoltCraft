@@ -44,6 +44,11 @@ public class OutletBlockEntity extends FixtureBlockEntity implements OutletHost 
     }
 
     @Override
+    public double outletRadius(int outlet) {
+        return outletBlock().radius();
+    }
+
+    @Override
     public Direction outletSide() {
         return getBlockState().getValue(FixtureBlock.FACING);
     }
@@ -51,7 +56,8 @@ public class OutletBlockEntity extends FixtureBlockEntity implements OutletHost 
     @Override
     public Vec3 outletPosition(int outlet) {
         return new Vec3(0.5, 0.5, 0.5).add(Vec3.atLowerCornerOf(outletSide().getNormal()).scale(outletBlock().type().lines() == 3 ? -0.25 : outletBlock().isLead() ? -0.31 : -0.375))
-            .add(Vec3.atLowerCornerOf(FixtureBlock.right(outletSide()).getNormal()).scale(outletBlock().offset(outlet)));
+            .add(Vec3.atLowerCornerOf(FixtureBlock.right(outletSide()).getNormal()).scale(outletBlock().offset(outlet)))
+            .add(Vec3.atLowerCornerOf(FixtureBlock.up(outletSide()).getNormal()).scale(outletBlock().isLead() ? 0.5 / 16.0 : 0.0));
     }
 
     @Override

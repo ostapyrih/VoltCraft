@@ -78,7 +78,21 @@ public class OutletBlock extends FixtureBlock {
 
     /** Offset of an outlet from the middle of the fixture, in blocks to the viewer's right. */
     public double offset(int outlet) {
-        return (outlet - (outlets - 1) / 2.0) * (outlets == 4 ? 0.21 : 0.44);
+        return switch (outlets) {
+            case 1 -> 0.0;
+            // The picture is 14 pixels wide, so its two sockets cannot be symmetrical.
+            case 2 -> (outlet == 0 ? -3.0 : 4.0) / 16.0;
+            default -> 3.0 * (outlet - (outlets - 1) / 2.0) / 16.0;
+        };
+    }
+
+    /** Half the size of an outlet in the picture. */
+    double radius() {
+        return (switch (type) {
+            case CEE_32 -> 5.8;
+            case CEE_16 -> 4.7;
+            default -> isLead() ? 1.45 : 2.85;
+        }) / 16.0;
     }
 
     int outletAt(BlockState state, BlockPos pos, Vec3 hit) {

@@ -15,6 +15,11 @@ public interface OutletHost {
     /** Middle of an outlet, in blocks from the corner of the block space. */
     Vec3 outletPosition(int outlet);
 
+    /** Half the size of the outlet in the block's picture, in blocks; a plug is drawn to fill it. */
+    default double outletRadius(int outlet) {
+        return 0.125;
+    }
+
     /** Where the outlets look. */
     Direction outletSide();
 

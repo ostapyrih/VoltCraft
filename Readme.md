@@ -27,6 +27,7 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 |---|---|
 | ![A solar panel charges a battery through a controller](docs/images/solar.png) | ![Two devices on a socket and an extension lead](docs/images/cords.png) |
 | The multimeter on a charge controller: 40.65 V from the panel, 12.53 V into the battery | Plugs, sockets and an extension lead |
+| ![Four types of plugs in their sockets](docs/images/plugs.png) | **Four plug types.** From the right: common 16 A, flat 2.5 A, three-phase 16 A, an empty 32 A socket and a 32 A plug. |
 | ![A generator earthed with a ground rod](docs/images/earth.png) | ![Three phases on the oscilloscope](docs/images/oscilloscope.png) |
 | A generator earthed with a ground rod | Three phases on the oscilloscope |
 | ![Warm wires in the thermal camera](docs/images/thermal.png) | **All of it is calculated.** The figures in these pictures come from the running simulation. |

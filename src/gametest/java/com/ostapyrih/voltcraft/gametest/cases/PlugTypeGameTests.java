@@ -105,6 +105,29 @@ public class PlugTypeGameTests {
         });
     }
 
+    /** The kettle and the lathe share L1. Together they want 14 A of it, more than it gives, so the lathe drops out. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public void testKettleOverloadsTheLineOfTheLathe(GameTestHelper context) {
+        generator(context);
+        BlockPos kettlePos = new BlockPos(5, 1, 1);
+        BlockPos radioPos = new BlockPos(1, 1, 1);
+        ApplianceBlockEntity radio = appliance(context, radioPos, Appliance.RADIO);
+        ApplianceBlockEntity lathe = appliance(context, DEVICE, Appliance.LATHE);
+        appliance(context, kettlePos, Appliance.KETTLE);
+        plug(context, GENERATOR, 2, radioPos, null);
+        plug(context, GENERATOR, 1, DEVICE, null);
+        plug(context, GENERATOR, 0, kettlePos, null);
+        context.runAfterDelay(40, () -> {
+            near(context, 0.0, 1.0, lathe.getElectricalDevice().input().reading().watts(), "lathe beside the kettle");
+            context.setBlock(kettlePos, Blocks.AIR);
+        });
+        context.runAfterDelay(90, () -> {
+            near(context, 4000.0, 20.0, lathe.getElectricalDevice().input().reading().watts(), "lathe alone");
+            near(context, 30.0, 0.5, radio.getElectricalDevice().input().reading().watts(), "radio watts");
+            context.succeed();
+        });
+    }
+
     /** Five wires from the generator to the socket on the floor; two of them swapped turn the motor backwards. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public void testWallSocketForThreePhases(GameTestHelper context) {

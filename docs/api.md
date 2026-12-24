@@ -15,7 +15,7 @@ Take both jars from a release, or build them with `./gradlew assemble`, and put 
 ```groovy
 dependencies {
     compileOnly files('libs/voltcraft-api-1.3.0.jar')                 // compile against the API only
-    runtimeOnly files('libs/voltcraft-neoforge-1.21.1-0.5.jar')       // the mod itself, for runClient and tests
+    runtimeOnly files('libs/voltcraft-neoforge-1.21.1-0.6.jar')       // the mod itself, for runClient and tests
 }
 ```
 
@@ -25,7 +25,7 @@ Do not put either jar inside your own. In `neoforge.mods.toml`:
 [[dependencies.yourmod]]
 modId = "voltcraft"
 type = "required"        # or "optional", see below
-versionRange = "[0.5,)"
+versionRange = "[0.6,)"
 ordering = "AFTER"
 side = "BOTH"
 ```
