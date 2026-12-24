@@ -21,7 +21,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 9 | API for consumer mods | Other mods can use the power | ✅ Done |
 | 10 | Cells in time and cold | Self-discharge, temperature | ✅ Done |
 | 11 | A real AC grid | Synchronisation, inrush current | ✅ Done |
-| 11b | Three-phase supply | Three wires instead of six | Queued |
+| 11b | Three-phase supply | Three wires instead of six | ✅ Done |
 | 12 | Power quality | Ripple | Queued |
 | 13 | Weather | Corrosion, water | Queued |
 | 14 | Remaining instruments, tools, bench and PPE | — | Queued |
@@ -67,6 +67,8 @@ is not simulated yet.
 | `regulator_linear_ldo` | Clean voltage for sensitive electronics behind a switching converter | Phase 12; today only its losses show |
 | `transformer_ac_step_down`, `transformer_ac_step_up` | High voltage for distance, low for use | Works |
 | `rectifier_bridge` | Cheap AC to DC | Works: 1.4 V drop |
+| `generator_three_phase` | Three wires instead of six | Works: 6 kW, 400 V |
+| `rectifier_three_phase` | DC bus for big machines without a bulk capacitor | Works: 540 V, 32 A |
 | `rectifier_active_synchronous` | Low loss at low voltage | Works: 0.05 V drop, matters at 12–24 V |
 | `inverter_square_wave`, `inverter_modified_sine` | Cheap AC for heaters and lamps | Works: distortion lowers the rectified bus and burdens transformers; consumer mods read the waveform |
 | `inverter_pure_sine` | AC for everything | Works |
@@ -128,20 +130,6 @@ Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9
 | One mono panel, one day | 1.3 kWh | 2 | 12 |
 | One full LiFePO₄ block | 4.8 kWh | 8 | 44 |
 | One coal in the generator | 1.4 kWh | 2.3 | 13 |
-
-## Phase 11b: Three-phase supply
-
-* Three AC lines, each 120° behind the last, and one neutral: 230 V from line to neutral, 400 V between lines. The kernel already solves this (`WireAccuracyTest.threePhasesShareOneNeutral`); the devices are missing.
-* **Why anyone wants it**: with equal loads the neutral carries nothing, so three wires do the work of six and waste half as much. Power is steady instead of pulsing, and a motor starts by itself.
-* **Devices**: three-phase generator, transformer and bridge rectifier (six diodes, about 540 V DC from 400 V). Three-phase loads through the API.
-* **Phase order** is given to the device, so a motor of another mod can turn backwards when two lines are swapped.
-* Insulated cables make the four wires practical: they lie side by side without touching.
-
-**Done when**
-* three equal loads leave the neutral at 0 A, and unequal ones do not;
-* the same power over three wires loses half of what it loses over single-phase pairs of the same cable;
-* a test load learns the phase order and notices a missing line;
-* the multimeter shows 230 V to neutral and 400 V between lines.
 
 ## Phase 12: Power quality
 
@@ -229,6 +217,14 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * **Hybrid inverter**: stands by while another source holds its line and carries it alone otherwise.
 * **Starting current**: `InputSpec.starting(6, 1)` in the API.
 * **Protection** corrected to real curves: the breaker takes 13 s at twice its rating, the fast fuse 1 s. Covered by `AcGridGameTests` and `StartingCurrentTest`.
+
+### Phase 11b: Three-phase supply
+
+* `generator_three_phase`: 6 kW, three lines of 230 V to neutral and 400 V between each other, 25% efficiency (one coal is 16 s at full load). L1 back, L2 left, L3 right, neutral front.
+* `rectifier_three_phase`: six diodes, no bulk capacitor. Its output is the mean of six pulses, 1.35 times the voltage between lines: 540 V. With a line missing it falls to about 310 V.
+* **Transformer**: three single-phase transformers make a bank; each keeps the angle of its line.
+* **API**: `InputSpec.threePhase` and `OutputSpec.threePhase`; the port gives each line and the `PhaseOrder`. A balanced load works with its neutral open and reports a brownout when a line is missing.
+* Covered by `ThreePhaseGameTests`, `PhaseOrderTest` and `WireAccuracyTest.threeLinesLoseHalfOfWhatThreePairsLose`.
 
 ## Known gaps outside the phases
 * The meter's reasons know breakers, fuses and tripped devices, but an open knife switch or contactor only shows as "no return path".

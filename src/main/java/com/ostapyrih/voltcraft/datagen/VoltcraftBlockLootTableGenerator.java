@@ -101,6 +101,7 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
 
         dropSelf(VoltcraftBlocks.RECTIFIER_BRIDGE);
         dropSelf(VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS);
+        dropSelf(VoltcraftBlocks.RECTIFIER_THREE_PHASE);
 
         dropSelf(VoltcraftBlocks.INVERTER_SQUARE_WAVE);
         dropSelf(VoltcraftBlocks.INVERTER_MODIFIED_SINE);
@@ -118,6 +119,7 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         dropSelf(VoltcraftBlocks.CHARGE_CONTROLLER_MPPT);
         dropSelf(VoltcraftBlocks.GENERATOR_HAND_CRANK);
         dropSelf(VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER);
+        dropSelf(VoltcraftBlocks.GENERATOR_THREE_PHASE);
 
         // Creative Testing blocks drop themselves
         dropSelf(VoltcraftBlocks.CREATIVE_GENERATOR);

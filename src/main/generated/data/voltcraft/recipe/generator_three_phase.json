@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "F": {
+      "item": "minecraft:blast_furnace"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "T": {
+      "item": "voltcraft:transformer_core_laminated"
+    },
+    "W": {
+      "item": "voltcraft:copper_magnet_wire"
+    }
+  },
+  "pattern": [
+    "IFI",
+    "WWW",
+    "ITI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:generator_three_phase"
+  }
+}

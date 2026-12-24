@@ -148,6 +148,43 @@ class WireAccuracyTest {
         }
     }
 
+    /** Three loads of 1 kW over 20 blocks: with a shared neutral three wires carry what needs six in pairs. */
+    @Test
+    void threeLinesLoseHalfOfWhatThreePairsLose() {
+        double[] loss = new double[2];
+        for (boolean shared : new boolean[] {true, false}) {
+            GridManager m = new GridManager();
+            int length = 20;
+            var loads = new AdapterTopologyTest.TestBlock[3];
+            for (int p = 0; p < 3; p++) {
+                BlockPos line = new BlockPos(0, 0, 10 * (p + 1));
+                BlockPos neutral = shared ? BlockPos.ZERO : line.above(3);
+                for (int x = 0; x < length; x++) {
+                    m.putCable(line.east(x), ConductorType.BARE_COPPER);
+                    m.putCable(neutral.east(x), ConductorType.BARE_COPPER);
+                }
+                double angle = -2.0 * Math.PI * p / 3.0;
+                m.putAttachedBlock(new AdapterTopologyTest.TestBlock(line.above(5),
+                    new Source(Complex.polar(230.0, angle)), true, true, neutral, line));
+                loads[p] = new AdapterTopologyTest.TestBlock(line.above(9), new AdapterTopologyTest.ResistorElement(53.0),
+                    false, false, line.east(length - 1), neutral.east(length - 1));
+                m.putAttachedBlock(loads[p]);
+            }
+            m.tick(null);
+            for (int p = 0; p < 3; p++) {
+                IslandContext island = m.getIslandOf(loads[p]);
+                Complex[] v = island.kernel().getLastSolution();
+                BlockPos line = new BlockPos(0, 0, 10 * (p + 1));
+                BlockPos neutral = shared ? BlockPos.ZERO : line.above(3);
+                Complex sent = v[island.nodeIndex().get(line)].sub(v[island.nodeIndex().get(neutral)]);
+                Complex got = v[island.nodeIndex().get(line.east(length - 1))]
+                    .sub(v[island.nodeIndex().get(neutral.east(length - 1))]);
+                loss[shared ? 0 : 1] += sent.sub(got).magnitude() * got.magnitude() / 53.0;
+            }
+        }
+        assertEquals(0.5, loss[0] / loss[1], 0.01);
+    }
+
     @Test
     void oneCableBetweenTwoDevicesBurnsOnOverload() {
         GridManager m = new GridManager();

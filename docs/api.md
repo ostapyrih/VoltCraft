@@ -73,6 +73,17 @@ If your block entity already extends something else, build the device with `Volt
 The demand is asked every tick. Return 0 when the device is off. The permitted voltage is 85–110% of nominal unless
 you set `range(min, max)`. `dc()` and `ac()` restrict the kind of current; without them both work.
 
+### Three phases
+
+```java
+device.input(InputSpec.constantPower(230, () -> 4000)       // volts from line to neutral, watts of all lines together
+    .threePhase(RelativeSide.BACK, RelativeSide.LEFT, RelativeSide.RIGHT, RelativeSide.FRONT));  // L1, L2, L3, N
+```
+
+`input().lines()` reads each line, `input().phaseOrder()` says which way a motor turns: `FORWARD`, `REVERSE` after two
+lines were swapped, or `NONE` when one is missing. The neutral may stay unconnected. A missing line is a `BROWNOUT`.
+`OutputSpec.threePhase` makes a source; its volts and amps are those of one line.
+
 ### Starting current
 
 `InputSpec.constantPower(230, () -> 750).ac().starting(6, 1)` draws six times its current at first and settles within a

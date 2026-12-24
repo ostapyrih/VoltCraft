@@ -752,6 +752,17 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.SCHOTTKY_DIODE), has(VoltcraftItems.SCHOTTKY_DIODE))
             .save(output);
 
+        // Three-Phase Bridge Rectifier: six diodes, no bulk capacitor
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.RECTIFIER_THREE_PHASE, 1)
+            .pattern("DDD")
+            .pattern("RBR")
+            .pattern("DDD")
+            .define('D', VoltcraftItems.SCHOTTKY_DIODE)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('B', VoltcraftBlocks.COPPER_BUSBAR)
+            .unlockedBy(getHasName(VoltcraftItems.SCHOTTKY_DIODE), has(VoltcraftItems.SCHOTTKY_DIODE))
+            .save(output);
+
         // 8. Active Synchronous Rectifier
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS, 1)
             .pattern("AMA")
@@ -932,6 +943,18 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('I', Items.IRON_INGOT)
             .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
+            .unlockedBy(getHasName(VoltcraftItems.COPPER_MAGNET_WIRE), has(VoltcraftItems.COPPER_MAGNET_WIRE))
+            .save(output);
+
+        // Three-Phase Generator (6kW 400V AC): one winding per line around a laminated core
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.GENERATOR_THREE_PHASE, 1)
+            .pattern("IFI")
+            .pattern("WWW")
+            .pattern("ITI")
+            .define('I', Items.IRON_BLOCK)
+            .define('F', Items.BLAST_FURNACE)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .define('T', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
             .unlockedBy(getHasName(VoltcraftItems.COPPER_MAGNET_WIRE), has(VoltcraftItems.COPPER_MAGNET_WIRE))
             .save(output);
 

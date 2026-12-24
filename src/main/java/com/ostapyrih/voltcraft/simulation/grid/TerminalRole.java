@@ -5,6 +5,8 @@ import com.ostapyrih.voltcraft.api.device.CurrentType;
 /** What a terminal of a device is for. */
 public enum TerminalRole {
     POSITIVE, NEGATIVE, LIVE, NEUTRAL,
+    /** Lines of a three-phase supply. */
+    LINE_1, LINE_2, LINE_3,
     /** Plus on DC, live on AC. */
     POSITIVE_OR_LIVE,
     NEGATIVE_OR_NEUTRAL,

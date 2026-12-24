@@ -138,7 +138,7 @@ public class MultimeterItem extends Item implements BatteryPowered {
         for (int i = 0; i < ports.size(); i++) {
             CircuitProbe.PortReading port = ports.get(i);
             if (i > 0) {
-                line.append(" \u2192 ");
+                line.append(2 * i == block.outputTerminal() ? " \u2192 " : " / ");
             }
             line.append(String.format(Locale.ROOT, "%s %s | %s A | ",
                 volts(port.volts()), kind(port.frequencyHz(), port.volts()), number(port.amps())));
@@ -153,7 +153,9 @@ public class MultimeterItem extends Item implements BatteryPowered {
                 reason = Component.translatable(KEY + "loose_end", Component.translatable(KEY + "side." + side.getName()))
                     .withStyle(ChatFormatting.GOLD);
             }
+            boolean threePhase = ports.size() > 2;
             faults.add(ports.size() < 2 ? reason
+                : threePhase ? Component.literal("L" + (i % 3 + 1) + ": ").append(reason).withStyle(ChatFormatting.GOLD)
                 : Component.translatable(KEY + (i == 0 ? "input" : "output"), reason).withStyle(ChatFormatting.GOLD));
         }
         List<Component> lines = new ArrayList<>();

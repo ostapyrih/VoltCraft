@@ -131,7 +131,7 @@ public final class ElectricalKernel {
     private void topologyChanged() {
         this.network = null;
         this.lastNodeComponents = null;
-        this.returnPaths = new Boolean[elements.size()][2];
+        this.returnPaths = elements.stream().map(e -> new Boolean[(e.terminalCount() + 1) / 2]).toArray(Boolean[][]::new);
     }
 
     /** Replaces the conductor list (defensive copy). */
@@ -363,21 +363,13 @@ public final class ElectricalKernel {
         stampCables(y);
         for (int idx = 0; idx < elements.size(); idx++) {
             int[] t = networkTerminals.get(idx);
-            int[] active = t;
-            if (t.length == 4) {
-                boolean port0Open = !hasReturnPath(idx, 0);
-                if (port0Open) {
-                    active = t.clone();
-                    active[0] = active[1] = t[0];
+            int[] active = t.clone();
+            for (int pair = 0; pair < elements.get(idx).inputPairs(); pair++) {
+                // Shorting both terminals onto one node cancels any stamp, so an open pair draws
+                // nothing instead of stalling Newton on a stub node.
+                if (!hasReturnPath(idx, pair)) {
+                    active[2 * pair + 1] = active[2 * pair];
                 }
-            } else if (t.length == 2 && elements.get(idx).requiresReturnPath()
-                && !hasReturnPath(idx, 0)) {
-                // Open-ported load: shorting both terminals onto one node
-                // neutralizes any stamp (admittance and injection self-cancel),
-                // so the element draws nothing instead of stalling Newton on
-                // the constant-power fallback kink of a stub node.
-                active = t.clone();
-                active[0] = active[1] = t[0];
             }
             elements.get(idx).stamp(y, inj, active, v, elementStates.get(idx), omegaOf(idx));
         }
@@ -699,12 +691,9 @@ public final class ElectricalKernel {
         element.stamp(yl, il, local, vt, elementStates.get(elementIndex), omegaOf(elementIndex));
         Stamps.clearFallbackFlag();
         Complex[] it = new Complex[k];
-        boolean port0Open = k >= 4 && !hasReturnPath(elementIndex, 0);
-        boolean port1Open = k >= 4 && !hasReturnPath(elementIndex, 1);
-        boolean loadOpen = k == 2 && element.requiresReturnPath()
-            && !hasReturnPath(elementIndex, 0);
         for (int j = 0; j < k; j++) {
-            if ((j < 2 && port0Open) || (j >= 2 && port1Open) || loadOpen) {
+            boolean guarded = k >= 4 || j / 2 < element.inputPairs();
+            if (guarded && !hasReturnPath(elementIndex, j / 2)) {
                 it[j] = Complex.ZERO;
                 continue;
             }
@@ -745,16 +734,10 @@ public final class ElectricalKernel {
         }
         for (int i = 0; i < elements.size(); i++) {
             int[] t = elementTerminals.get(i);
-            if (t.length >= 2) {
-                if (i != excludeElementIndex || excludePort != 0) {
-                    adj.get(t[0]).add(t[1]);
-                    adj.get(t[1]).add(t[0]);
-                }
-            }
-            if (t.length >= 4) {
-                if (i != excludeElementIndex || excludePort != 1) {
-                    adj.get(t[2]).add(t[3]);
-                    adj.get(t[3]).add(t[2]);
+            for (int pair = 0; 2 * pair + 1 < t.length; pair++) {
+                if (i != excludeElementIndex || pair != excludePort) {
+                    adj.get(t[2 * pair]).add(t[2 * pair + 1]);
+                    adj.get(t[2 * pair + 1]).add(t[2 * pair]);
                 }
             }
         }
@@ -778,20 +761,15 @@ public final class ElectricalKernel {
     }
 
     private void sanitizeTerminalVoltages(int[] terms, Complex[] vt, int k, int elemIdx) {
-        if (k >= 4 && terms.length >= 4) {
-            boolean ret = hasReturnPath(elemIdx, 0);
-            int c0 = lastNodeComponents != null ? lastNodeComponents[network.reducedIndex(terms[0])] : -1;
-            int c1 = lastNodeComponents != null ? lastNodeComponents[network.reducedIndex(terms[1])] : -1;
-            if (!ret || (lastNodeComponents != null && c0 != c1)) {
-                vt[0] = Complex.ZERO;
-                vt[1] = Complex.ZERO;
+        for (int pair = 0; pair < elements.get(elemIdx).inputPairs() && 2 * pair + 1 < terms.length; pair++) {
+            boolean apart = k >= 4 && lastNodeComponents != null
+                && lastNodeComponents[network.reducedIndex(terms[2 * pair])]
+                != lastNodeComponents[network.reducedIndex(terms[2 * pair + 1])];
+            // Report 0 V so readings settle at 0 W instead of freezing at their last value.
+            if (apart || !hasReturnPath(elemIdx, pair)) {
+                vt[2 * pair] = Complex.ZERO;
+                vt[2 * pair + 1] = Complex.ZERO;
             }
-        } else if (k == 2 && terms.length >= 2 && elements.get(elemIdx).requiresReturnPath()
-            && !hasReturnPath(elemIdx, 0)) {
-            // Open-ported load: report 0 V so telemetry settles at 0 W
-            // instead of freezing at pre-fault values.
-            vt[0] = Complex.ZERO;
-            vt[1] = Complex.ZERO;
         }
     }
 

@@ -398,3 +398,7 @@
 ## [2026-12-24] update | Phase 11: a real AC grid
 * Sources synchronise when they start on a live line and trip when lines out of step are joined.
 * Grid-tie and hybrid inverters do what their names say. Starting current in the API. Real trip curves for breaker and fuse.
+
+## [2026-12-24] update | Phase 11b: three-phase supply
+* Three-phase generator and rectifier, three-phase ports in the API, phase order and missing lines.
+* Fixed: several terminals of one device on the same side were counted as separate wires.

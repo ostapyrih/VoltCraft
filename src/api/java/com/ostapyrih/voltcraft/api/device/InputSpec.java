@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.api.device;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.function.DoubleSupplier;
 
@@ -12,9 +13,11 @@ import java.util.function.DoubleSupplier;
  * @param plus side of the plus or live terminal
  * @param minus side of the minus or neutral terminal
  * @param starting extra current after switching on; {@link Starting#NONE} for most devices. Since 1.1.
+ * @param moreLines sides of L2 and L3 of a three-phase input; empty otherwise. Since 1.1.
  */
 public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, double nominalVolts,
-                        double minVolts, double maxVolts, RelativeSide plus, RelativeSide minus, Starting starting) {
+                        double minVolts, double maxVolts, RelativeSide plus, RelativeSide minus, Starting starting,
+                        List<RelativeSide> moreLines) {
     /**
      * A motor or a big transformer draws several times its running current until it is up to speed.
      *
@@ -52,7 +55,8 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
         Objects.requireNonNull(demand, "demand");
         Objects.requireNonNull(current, "current");
         Objects.requireNonNull(starting, "starting");
-        OutputSpec.checkSides(plus, minus);
+        moreLines = List.copyOf(moreLines);
+        OutputSpec.checkSides(plus, minus, moreLines);
         if (!(nominalVolts > 0.0) || !(minVolts >= 0.0) || !(minVolts <= nominalVolts) || !(maxVolts >= nominalVolts)) {
             throw new IllegalArgumentException("Need 0 <= min <= nominal <= max volts, got " + minVolts + ", "
                 + nominalVolts + ", " + maxVolts);
@@ -62,12 +66,12 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
     /** Without starting current. */
     public InputSpec(Load load, DoubleSupplier demand, CurrentType current, double nominalVolts,
                      double minVolts, double maxVolts, RelativeSide plus, RelativeSide minus) {
-        this(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, Starting.NONE);
+        this(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, Starting.NONE, List.of());
     }
 
     /** Draws {@code multiple} times the current at first and settles within {@code seconds} of game time. Since 1.1. */
     public InputSpec starting(double multiple, double seconds) {
-        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, new Starting(multiple, seconds));
+        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, new Starting(multiple, seconds), moreLines);
     }
 
     /** A heater or lamp giving {@code ratedWatts} at its nominal voltage. */
@@ -99,15 +103,24 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
     }
 
     private InputSpec with(CurrentType type) {
-        return new InputSpec(load, demand, type, nominalVolts, minVolts, maxVolts, plus, minus, starting);
+        return new InputSpec(load, demand, type, nominalVolts, minVolts, maxVolts, plus, minus, starting, moreLines);
     }
 
     /** Permitted voltage, such as 100 to 240 V for a universal power supply. */
     public InputSpec range(double min, double max) {
-        return new InputSpec(load, demand, current, nominalVolts, min, max, plus, minus, starting);
+        return new InputSpec(load, demand, current, nominalVolts, min, max, plus, minus, starting, moreLines);
     }
 
     public InputSpec terminals(RelativeSide plusOrLive, RelativeSide minusOrNeutral) {
-        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plusOrLive, minusOrNeutral, starting);
+        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plusOrLive, minusOrNeutral, starting, moreLines);
+    }
+
+    /**
+     * Three AC lines and a neutral. The demand is the total of all lines and the voltage that of one line to
+     * neutral, 230 V in a 400 V supply. A balanced load works with its neutral left unconnected. Since 1.1.
+     */
+    public InputSpec threePhase(RelativeSide line1, RelativeSide line2, RelativeSide line3, RelativeSide neutral) {
+        return new InputSpec(load, demand, CurrentType.AC, nominalVolts, minVolts, maxVolts, line1, neutral, starting,
+            List.of(line2, line3));
     }
 }

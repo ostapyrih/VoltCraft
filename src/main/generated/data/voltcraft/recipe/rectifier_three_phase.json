@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": {
+      "item": "voltcraft:copper_busbar"
+    },
+    "D": {
+      "item": "voltcraft:schottky_diode"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    }
+  },
+  "pattern": [
+    "DDD",
+    "RBR",
+    "DDD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:rectifier_three_phase"
+  }
+}

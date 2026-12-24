@@ -148,6 +148,7 @@ public class VoltcraftItemGroups {
                 // Power Conversion: AC-DC Rectifiers
                 entries.accept(VoltcraftBlocks.RECTIFIER_BRIDGE);
                 entries.accept(VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS);
+                entries.accept(VoltcraftBlocks.RECTIFIER_THREE_PHASE);
 
                 // Power Conversion: DC-AC Inverters
                 entries.accept(VoltcraftBlocks.INVERTER_SQUARE_WAVE);
@@ -167,6 +168,7 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.CHARGE_CONTROLLER_MPPT);
                 entries.accept(VoltcraftBlocks.GENERATOR_HAND_CRANK);
                 entries.accept(VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER);
+                entries.accept(VoltcraftBlocks.GENERATOR_THREE_PHASE);
 
                 // Testing & Creative Hardware
                 entries.accept(VoltcraftBlocks.CREATIVE_GENERATOR);

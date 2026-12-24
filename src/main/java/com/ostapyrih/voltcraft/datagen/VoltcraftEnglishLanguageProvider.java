@@ -81,6 +81,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         // Power Conversion: AC-DC Rectifiers
         registerBlock("rectifier_bridge", "Full-Wave Bridge Rectifier");
         registerBlock("rectifier_active_synchronous", "Active Synchronous Rectifier");
+        registerBlock("rectifier_three_phase", "Three-Phase Bridge Rectifier (400V AC to 540V DC)");
 
         // Power Conversion: DC-AC Inverters
         registerBlock("inverter_square_wave", "Square Wave Inverter (1500W)");
@@ -100,6 +101,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("charge_controller_mppt", "MPPT Solar Charge Controller (60A)");
         registerBlock("generator_hand_crank", "Hand-Crank DC Dynamo (100W)");
         registerBlock("generator_portable_inverter", "Portable Inverter Generator (1.8kW 230V AC)");
+        registerBlock("generator_three_phase", "Three-Phase Generator (6kW 400V AC)");
 
         // Testing & Creative Hardware
         registerBlock("creative_generator", "Creative Power Generator");
@@ -125,6 +127,9 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("voltcraft.terminal.positive", "+ (plus, DC)");
         add("voltcraft.terminal.negative", "\u2212 (minus, DC)");
         add("voltcraft.terminal.live", "L (live, AC)");
+        add("voltcraft.terminal.line_1", "L1 (line 1, AC)");
+        add("voltcraft.terminal.line_2", "L2 (line 2, AC)");
+        add("voltcraft.terminal.line_3", "L3 (line 3, AC)");
         add("voltcraft.terminal.neutral", "N (neutral, AC)");
         add("voltcraft.terminal.positive_or_live", "+ or L");
         add("voltcraft.terminal.negative_or_neutral", "\u2212 or N");

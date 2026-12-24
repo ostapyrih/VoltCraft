@@ -33,6 +33,7 @@
     "voltcraft:transformer_ac_step_up",
     "voltcraft:rectifier_bridge",
     "voltcraft:rectifier_active_synchronous",
+    "voltcraft:rectifier_three_phase",
     "voltcraft:inverter_square_wave",
     "voltcraft:inverter_modified_sine",
     "voltcraft:inverter_pure_sine",
@@ -46,6 +47,7 @@
     "voltcraft:charge_controller_mppt",
     "voltcraft:generator_hand_crank",
     "voltcraft:generator_portable_inverter",
+    "voltcraft:generator_three_phase",
     "voltcraft:creative_generator",
     "voltcraft:creative_load"
   ]

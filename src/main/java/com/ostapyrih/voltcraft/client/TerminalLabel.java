@@ -42,9 +42,10 @@ public final class TerminalLabel {
         return switch (role) {
             case POSITIVE, POSITIVE_OR_LIVE, ENERGY -> 0xFFC8322B;
             case NEGATIVE, NEGATIVE_OR_NEUTRAL -> 0xFF1B1B1F;
-            case LIVE -> 0xFF8A4A1F;
+            case LIVE, LINE_1 -> 0xFF8A4A1F;
+            case LINE_2 -> 0xFF1B1B1F;
             case NEUTRAL -> 0xFF2F62C9;
-            case CONTACT -> 0xFF8B949E;
+            case CONTACT, LINE_3 -> 0xFF8B949E;
         };
     }
 

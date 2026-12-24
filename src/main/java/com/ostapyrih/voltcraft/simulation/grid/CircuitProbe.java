@@ -53,7 +53,7 @@ public final class CircuitProbe {
         return new WireReading(volts, here, fault != DeviceFault.NONE || volts >= DEAD_VOLTS ? fault : DeviceFault.NO_VOLTAGE);
     }
 
-    /** The input (or only) terminal pair first, then the output pair of a converter. */
+    /** The input (or only) terminal pair first, then the output pair of a converter; three pairs for a three-phase port. */
     public static List<PortReading> device(GridManager grid, KernelAttachedBlock block) {
         BlockPos pos = block.getBlockPos();
         for (IslandContext island : grid.getIslands()) {
@@ -84,7 +84,8 @@ public final class CircuitProbe {
         if (own != DeviceFault.TRIPPED && own != DeviceFault.NOT_RUNNING && own != DeviceFault.EMPTY) {
             fault = loop(island, index, first);
             if (fault == DeviceFault.NONE) {
-                boolean fed = block.isSeriesDevice() || block.isActiveSource() || first > 0 || volts >= DEAD_VOLTS;
+                boolean fed = block.isSeriesDevice() || block.isActiveSource()
+                    || first > 0 && first >= block.outputTerminal() || volts >= DEAD_VOLTS;
                 fault = fed ? own : DeviceFault.NO_VOLTAGE;
             }
         }

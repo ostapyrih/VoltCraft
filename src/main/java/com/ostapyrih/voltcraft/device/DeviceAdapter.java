@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.device;
 
+import com.ostapyrih.voltcraft.api.device.PhaseOrder;
 import com.ostapyrih.voltcraft.api.device.CurrentType;
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
 import com.ostapyrih.voltcraft.api.device.ElectricalPort;
@@ -34,6 +35,7 @@ import java.util.Set;
 public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBlock {
     private static final String KEY = "voltcraft_device";
     private static final double[] NO_STATE = {};
+    private static final List<TerminalRole> THREE_LINES = List.of(TerminalRole.LINE_1, TerminalRole.LINE_2, TerminalRole.LINE_3);
 
     private final BlockEntity owner;
     @Nullable
@@ -62,6 +64,24 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
 
     private final class Port implements ElectricalPort {
         private PortReading reading = PortReading.NONE;
+        private List<PortReading> lines = List.of(PortReading.NONE);
+        private PhaseOrder phaseOrder = PhaseOrder.NONE;
+
+        private void clear() {
+            reading = PortReading.NONE;
+            lines = List.of(PortReading.NONE);
+            phaseOrder = PhaseOrder.NONE;
+        }
+
+        @Override
+        public List<PortReading> lines() {
+            return lines;
+        }
+
+        @Override
+        public PhaseOrder phaseOrder() {
+            return phaseOrder;
+        }
 
         @Override
         public PortReading reading() {
@@ -118,8 +138,8 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
             attachedTo = null;
         }
         element.clear();
-        input.reading = PortReading.NONE;
-        output.reading = PortReading.NONE;
+        input.clear();
+        output.clear();
     }
 
     @Override
@@ -174,15 +194,30 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
     public TerminalRole[] getTerminalRoles() {
         List<TerminalRole> roles = new ArrayList<>();
         if (inputSpec != null) {
-            roles.add(TerminalRole.plus(inputSpec.current()));
-            roles.add(TerminalRole.minus(inputSpec.current()));
+            addRoles(roles, inputSpec.current(), !inputSpec.moreLines().isEmpty());
         }
         if (outputSpec != null) {
             CurrentType current = outputSpec.frequencyHz() > 0.0 ? CurrentType.AC : CurrentType.DC;
-            roles.add(TerminalRole.plus(current));
-            roles.add(TerminalRole.minus(current));
+            addRoles(roles, current, !outputSpec.moreLines().isEmpty());
         }
         return roles.toArray(TerminalRole[]::new);
+    }
+
+    private static void addRoles(List<TerminalRole> roles, CurrentType current, boolean threePhase) {
+        for (TerminalRole live : threePhase ? THREE_LINES : List.of(TerminalRole.plus(current))) {
+            roles.add(live);
+            roles.add(TerminalRole.minus(current));
+        }
+    }
+
+    @Override
+    public int outputTerminal() {
+        return inputSpec == null ? 0 : 2 * (1 + inputSpec.moreLines().size());
+    }
+
+    @Override
+    public double[] outputPhaseOffsets() {
+        return outputSpec != null && !outputSpec.moreLines().isEmpty() ? THREE_PHASE : SINGLE_PHASE;
     }
 
     @Override
@@ -212,14 +247,22 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
                 owner.setChanged();
             }
             IslandContext island = GridManager.get(world).getIslandOf(this);
-            input.reading = new PortReading(element.inputVolts, element.inputAmps, element.inputWatts, element.inputHz,
-                island != null ? island.inputWaveform(getBlockPos()) : Waveform.DC, status);
+            Waveform waveform = island != null ? island.inputWaveform(getBlockPos()) : Waveform.DC;
+            input.reading = new PortReading(element.in.volts(), element.in.amps(), element.in.watts(), element.inputHz,
+                waveform, status);
+            input.lines = element.in.lines().stream().map(line -> new PortReading(line.volts(), line.amps(), line.watts(),
+                element.inputHz, waveform, status.isPowered() || status == PortStatus.BROWNOUT
+                    ? element.lineStatus(line.volts()) : status)).toList();
+            input.phaseOrder = element.in.phaseOrder();
         }
         if (outputSpec != null) {
             PortStatus status = tripped ? PortStatus.TRIPPED : element.emf() <= 0.0 ? PortStatus.NO_POWER
                 : element.overloaded() ? PortStatus.OVERLOAD : PortStatus.NOMINAL;
-            output.reading = new PortReading(element.outputVolts, element.outputAmps, element.outputWatts,
+            output.reading = new PortReading(element.out.volts(), element.out.amps(), element.out.watts(),
                 outputSpec.frequencyHz(), outputSpec.waveform(), status);
+            output.lines = element.out.lines().stream().map(line -> new PortReading(line.volts(), line.amps(), line.watts(),
+                outputSpec.frequencyHz(), outputSpec.waveform(), status)).toList();
+            output.phaseOrder = element.out.phaseOrder();
         }
         listener.run();
         if (inputSpec != null) {
@@ -247,7 +290,7 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
 
     @Override
     public double spareLoadWatts() {
-        return element.outputWatts;
+        return element.out.watts();
     }
 
     @Override
@@ -310,14 +353,22 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
         private List<RelativeSide> sides() {
             List<RelativeSide> sides = new ArrayList<>();
             if (input != null) {
-                sides.add(input.plus());
-                sides.add(input.minus());
+                addSides(sides, input.plus(), input.minus(), input.moreLines());
             }
             if (output != null) {
-                sides.add(output.plus());
-                sides.add(output.minus());
+                addSides(sides, output.plus(), output.minus(), output.moreLines());
             }
             return sides;
+        }
+
+        /** Pairs of line and neutral; three lines share one neutral. */
+        private static void addSides(List<RelativeSide> sides, RelativeSide first, RelativeSide neutral, List<RelativeSide> more) {
+            sides.add(first);
+            sides.add(neutral);
+            for (RelativeSide line : more) {
+                sides.add(line);
+                sides.add(neutral);
+            }
         }
 
         @Override
@@ -327,7 +378,8 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
                 throw new IllegalStateException("An electrical device needs an input or an output");
             }
             Set<RelativeSide> distinct = EnumSet.copyOf(sides);
-            if (distinct.size() < sides.size()) {
+            int shared = (input != null ? input.moreLines().size() : 0) + (output != null ? output.moreLines().size() : 0);
+            if (distinct.size() < sides.size() - shared) {
                 throw new IllegalStateException("Two terminals share a side: " + sides);
             }
             return new DeviceAdapter(this);

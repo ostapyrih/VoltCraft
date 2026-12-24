@@ -26,7 +26,7 @@ public final class ElectricalGrid {
         return VoltcraftApi.provider().voltsBetween(level, a, b);
     }
 
-    /** The input or only terminal pair first, then the output; empty when no device is there. */
+    /** The input or only terminal pair first, then the output; one entry per line of a three-phase port. Empty when no device is there. */
     public static List<DeviceReading> device(ServerLevel level, BlockPos pos) {
         return VoltcraftApi.provider().device(level, pos);
     }

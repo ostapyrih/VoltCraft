@@ -1,0 +1,6 @@
+{
+  "parent": "voltcraft:block/generator_three_phase",
+  "textures": {
+    "north": "voltcraft:block/generator_three_phase_front_running"
+  }
+}

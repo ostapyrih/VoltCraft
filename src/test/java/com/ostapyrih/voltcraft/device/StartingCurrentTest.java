@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.device;
 
+import java.util.List;
 import com.ostapyrih.voltcraft.api.device.InputSpec;
 import com.ostapyrih.voltcraft.api.device.PortStatus;
 import com.ostapyrih.voltcraft.simulation.core.Complex;
@@ -17,7 +18,7 @@ class StartingCurrentTest {
     /** Amps of the load in the given tick, on a stiff 230 V line. */
     private static double amps(DeviceElement device) {
         device.inputHz = 50.0;
-        device.inputVolts = VOLTS;
+        device.in = PortState.of(List.of(new PortState.Line(VOLTS, 0.0, 0.0)), new Complex[]{new Complex(VOLTS, 0.0)});
         PortStatus status = device.nextInputStatus();
         device.stageInput(status);
         Complex[][] y = {{Complex.ZERO, Complex.ZERO}, {Complex.ZERO, Complex.ZERO}};

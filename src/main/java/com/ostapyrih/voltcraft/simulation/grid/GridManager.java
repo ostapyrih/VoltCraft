@@ -1032,6 +1032,11 @@ public class GridManager extends SavedData {
                 if (terminal == null || !isChunkLoaded(terminal)) {
                     continue;
                 }
+                int same = Arrays.asList(terminals).indexOf(terminal);
+                if (same < i) {
+                    nodes[i] = nodes[same]; // The neutral that three lines share is one screw.
+                    continue;
+                }
                 if (cables.containsKey(terminal)) {
                     // Insulation facing the device leaves the terminal open.
                     Direction toDevice = Direction.fromDelta(pos.getX() - terminal.getX(),

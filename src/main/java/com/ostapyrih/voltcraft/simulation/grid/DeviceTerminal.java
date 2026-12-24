@@ -31,7 +31,8 @@ public record DeviceTerminal(TerminalRole role, Port port) {
         TerminalRole[] roles = device.getTerminalRoles();
         for (int i = 0; i < terminals.length; i++) {
             if (device.getBlockPos().relative(side).equals(terminals[i])) {
-                return new DeviceTerminal(roles[i], terminals.length < 4 ? Port.ONLY : i < 2 ? Port.INPUT : Port.OUTPUT);
+                return new DeviceTerminal(roles[i], device.outputTerminal() == 0 || device.outputTerminal() >= terminals.length
+                    ? Port.ONLY : i < device.outputTerminal() ? Port.INPUT : Port.OUTPUT);
             }
         }
         return null;

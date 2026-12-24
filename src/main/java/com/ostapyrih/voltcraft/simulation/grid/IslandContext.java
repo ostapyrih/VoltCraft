@@ -44,6 +44,7 @@ public final class IslandContext {
     /** Galvanic component per node: converters couple an island without joining their two sides. */
     private final int[] galvanicComponents;
     private final double[] elementOmega;
+    private final int[] outputTerminals;
     private final Waveform[] elementWaveform;
     private final double[] elementAmbient;
     private AmbientTemperature.Air[] elementAir = {};
@@ -102,6 +103,7 @@ public final class IslandContext {
         this.omega = omega;
         this.nodeCount = nodeCount;
         this.galvanicComponents = galvanicComponents(nodeCount, terminalIndices, conductors);
+        this.outputTerminals = blocks.stream().mapToInt(KernelAttachedBlock::outputTerminal).toArray();
         this.elementOmega = new double[elements.size()];
         this.elementWaveform = new Waveform[elements.size()];
         java.util.Arrays.fill(elementWaveform, Waveform.DC);
@@ -373,9 +375,9 @@ public final class IslandContext {
         return out;
     }
 
-    /** First terminal of the pair a block sources on; four-terminal converters use their output pair [2..3]. */
+    /** First terminal of the pair a block sources on. */
     private int sourcePort(int block) {
-        return blocks.get(block).outputPhaseOffsets().length == 1 && terminalIndices.get(block).length >= 4 ? 2 : 0;
+        return outputTerminals[block];
     }
 
     private static boolean clashes(double hzA, double hzB) {
@@ -428,9 +430,10 @@ public final class IslandContext {
         return inputCircuits.computeIfAbsent(pos.immutable(), p -> findCircuit(p, 0));
     }
 
-    /** Same for the output pair (terminals 2 and 3) of a converter. */
+    /** Same for the output pair of a converter. */
     public List<KernelAttachedBlock> blocksInOutputCircuit(BlockPos pos) {
-        return outputCircuits.computeIfAbsent(pos.immutable(), p -> findCircuit(p, 2));
+        return outputCircuits.computeIfAbsent(pos.immutable(),
+            p -> findCircuit(p, elementIndex.containsKey(p) ? sourcePort(elementIndex.get(p)) : 0));
     }
 
     /**

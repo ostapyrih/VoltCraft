@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.datagen;
 
+import com.ostapyrih.voltcraft.block.generation.ThreePhaseGeneratorBlock;
+import com.ostapyrih.voltcraft.block.conversion.ThreePhaseRectifierBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryChargerBlock;
 import com.ostapyrih.voltcraft.block.switchgear.CircuitBreakerBlock;
 import com.ostapyrih.voltcraft.block.switchgear.ContactorRelayBlock;
@@ -56,8 +58,11 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             horizontal(block, directional(name, "_right", "_left"));
         } else if (block instanceof BatteryChargerBlock) {
             horizontal(block, directional(name, "_minus", "_plus"));
-        } else if (block instanceof PortableGeneratorBlock) {
-            ModelFile stopped = directional(name, "_side", "_side");
+        } else if (block instanceof ThreePhaseRectifierBlock) {
+            horizontal(block, directional(name, "_right", "_left"));
+        } else if (block instanceof PortableGeneratorBlock || block instanceof ThreePhaseGeneratorBlock) {
+            ModelFile stopped = block instanceof PortableGeneratorBlock ? directional(name, "_side", "_side")
+                : directional(name, "_right", "_left");
             ModelFile running = models().withExistingParent(name + "_running", modLoc("block/" + name))
                 .texture("north", texture(name, "_front_running"));
             horizontal(block, state -> state.getValue(PortableGeneratorBlock.RUNNING) ? running : stopped);

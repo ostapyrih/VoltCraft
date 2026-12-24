@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "voltcraft:block/rectifier_three_phase",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "voltcraft:block/rectifier_three_phase"
+    },
+    "facing=south": {
+      "model": "voltcraft:block/rectifier_three_phase",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "voltcraft:block/rectifier_three_phase",
+      "y": 270
+    }
+  }
+}

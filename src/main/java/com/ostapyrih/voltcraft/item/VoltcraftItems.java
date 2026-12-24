@@ -77,6 +77,7 @@ public class VoltcraftItems {
     public static final Item TRANSFORMER_AC_STEP_UP = registerBlockItem("transformer_ac_step_up", VoltcraftBlocks.TRANSFORMER_AC_STEP_UP);
 
     public static final Item RECTIFIER_BRIDGE = registerBlockItem("rectifier_bridge", VoltcraftBlocks.RECTIFIER_BRIDGE);
+    public static final Item RECTIFIER_THREE_PHASE = registerBlockItem("rectifier_three_phase", VoltcraftBlocks.RECTIFIER_THREE_PHASE);
     public static final Item RECTIFIER_ACTIVE_SYNCHRONOUS = registerBlockItem("rectifier_active_synchronous", VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS);
 
     public static final Item INVERTER_SQUARE_WAVE = registerBlockItem("inverter_square_wave", VoltcraftBlocks.INVERTER_SQUARE_WAVE);
@@ -95,6 +96,7 @@ public class VoltcraftItems {
     public static final Item CHARGE_CONTROLLER_MPPT = registerBlockItem("charge_controller_mppt", VoltcraftBlocks.CHARGE_CONTROLLER_MPPT);
     public static final Item GENERATOR_HAND_CRANK = registerBlockItem("generator_hand_crank", VoltcraftBlocks.GENERATOR_HAND_CRANK);
     public static final Item GENERATOR_PORTABLE_INVERTER = registerBlockItem("generator_portable_inverter", VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER);
+    public static final Item GENERATOR_THREE_PHASE = registerBlockItem("generator_three_phase", VoltcraftBlocks.GENERATOR_THREE_PHASE);
 
     // --- Testing & Creative Hardware ---
     public static final Item CREATIVE_GENERATOR = registerBlockItem("creative_generator", VoltcraftBlocks.CREATIVE_GENERATOR);

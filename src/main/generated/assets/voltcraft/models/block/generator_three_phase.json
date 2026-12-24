@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "voltcraft:block/generator_three_phase_bottom",
+    "east": "voltcraft:block/generator_three_phase_right",
+    "north": "voltcraft:block/generator_three_phase_front",
+    "particle": "voltcraft:block/generator_three_phase_front",
+    "south": "voltcraft:block/generator_three_phase_back",
+    "up": "voltcraft:block/generator_three_phase_top",
+    "west": "voltcraft:block/generator_three_phase_left"
+  }
+}

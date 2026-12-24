@@ -17,6 +17,9 @@ public enum Appliance {
     MINI_COMPUTER((be, device) -> device.input(InputSpec.constantPower(5.0, () -> 8.0).dc())),
     LED_PANEL((be, device) -> device.input(InputSpec.constantCurrent(24.0, () -> 2.0).dc())),
     PHONE_DOCK((be, device) -> device.input(InputSpec.constantPower(5.0, be::dockDemand).dc())),
+    /** 4 kW motor on a 400 V supply; its neutral may stay unconnected. */
+    THREE_PHASE_MOTOR((be, device) -> device.input(InputSpec.constantPower(230.0, () -> 4000.0)
+        .threePhase(RelativeSide.BACK, RelativeSide.LEFT, RelativeSide.RIGHT, RelativeSide.FRONT))),
     AC_GENERATOR((be, device) -> device.output(OutputSpec.ac(() -> 230.0, () -> 20.0))),
     DC_GENERATOR((be, device) -> device.output(OutputSpec.dc(() -> be.outputVolts, () -> 10.0))),
     /** 230 V AC in, 12 V DC out: the input pays for the output. */

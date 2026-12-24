@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block;
 
+import com.ostapyrih.voltcraft.block.generation.ThreePhaseGeneratorBlock;
+import com.ostapyrih.voltcraft.block.conversion.ThreePhaseRectifierBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryChargerBlock;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.cable.CableBlock;
@@ -247,6 +249,10 @@ public class VoltcraftBlocks {
         "rectifier_active_synchronous", s -> new RectifierBlock(s, RectifierType.ACTIVE_SYNCHRONOUS), conversionSettings()
     );
 
+    public static final Block RECTIFIER_THREE_PHASE = register(
+        "rectifier_three_phase", ThreePhaseRectifierBlock::new, conversionSettings()
+    );
+
     // --- Power Conversion: DC-AC Inverters ---
     public static final Block INVERTER_SQUARE_WAVE = register(
         "inverter_square_wave", s -> new InverterBlock(s, InverterType.SQUARE_WAVE), conversionSettings()
@@ -290,6 +296,10 @@ public class VoltcraftBlocks {
     );
     public static final Block GENERATOR_PORTABLE_INVERTER = register(
         "generator_portable_inverter", PortableGeneratorBlock::new, generatorSettings()
+    );
+
+    public static final Block GENERATOR_THREE_PHASE = register(
+        "generator_three_phase", ThreePhaseGeneratorBlock::new, generatorSettings()
     );
 
     // --- Testing & Creative Hardware ---

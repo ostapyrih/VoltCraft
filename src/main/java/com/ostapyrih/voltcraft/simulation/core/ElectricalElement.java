@@ -13,6 +13,11 @@ public interface ElectricalElement {
     /** Number of terminals (entries of the terminals index array). */
     int terminalCount();
 
+    /** Leading terminal pairs that only take power; such a pair without a return path is cut off. */
+    default int inputPairs() {
+        return terminalCount() >= 4 || requiresReturnPath() ? 1 : 0;
+    }
+
     /** Number of kernel-owned real state slots. */
     int stateCount();
 

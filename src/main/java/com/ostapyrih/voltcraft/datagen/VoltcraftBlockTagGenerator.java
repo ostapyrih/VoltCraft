@@ -56,6 +56,7 @@ public class VoltcraftBlockTagGenerator extends BlockTagsProvider {
             .add(VoltcraftBlocks.TRANSFORMER_AC_STEP_UP)
             .add(VoltcraftBlocks.RECTIFIER_BRIDGE)
             .add(VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS)
+            .add(VoltcraftBlocks.RECTIFIER_THREE_PHASE)
             .add(VoltcraftBlocks.INVERTER_SQUARE_WAVE)
             .add(VoltcraftBlocks.INVERTER_MODIFIED_SINE)
             .add(VoltcraftBlocks.INVERTER_PURE_SINE)
@@ -69,6 +70,7 @@ public class VoltcraftBlockTagGenerator extends BlockTagsProvider {
             .add(VoltcraftBlocks.CHARGE_CONTROLLER_MPPT)
             .add(VoltcraftBlocks.GENERATOR_HAND_CRANK)
             .add(VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER)
+            .add(VoltcraftBlocks.GENERATOR_THREE_PHASE)
             .add(VoltcraftBlocks.CREATIVE_GENERATOR)
             .add(VoltcraftBlocks.CREATIVE_LOAD);
 
@@ -114,6 +116,7 @@ public class VoltcraftBlockTagGenerator extends BlockTagsProvider {
             .add(VoltcraftBlocks.TRANSFORMER_AC_STEP_UP)
             .add(VoltcraftBlocks.RECTIFIER_BRIDGE)
             .add(VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS)
+            .add(VoltcraftBlocks.RECTIFIER_THREE_PHASE)
             .add(VoltcraftBlocks.INVERTER_SQUARE_WAVE)
             .add(VoltcraftBlocks.INVERTER_MODIFIED_SINE)
             .add(VoltcraftBlocks.INVERTER_PURE_SINE)
@@ -121,6 +124,7 @@ public class VoltcraftBlockTagGenerator extends BlockTagsProvider {
             .add(VoltcraftBlocks.INVERTER_HYBRID_ESS)
             .add(VoltcraftBlocks.CONVERTER_EU)
             .add(VoltcraftBlocks.CHARGE_CONTROLLER_MPPT)
-            .add(VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER);
+            .add(VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER)
+            .add(VoltcraftBlocks.GENERATOR_THREE_PHASE);
     }
 }

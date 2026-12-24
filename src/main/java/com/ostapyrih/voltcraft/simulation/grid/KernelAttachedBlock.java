@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
  */
 public interface KernelAttachedBlock {
     double[] SINGLE_PHASE = {0.0};
+    double[] THREE_PHASE = {0.0, -2.0 * Math.PI / 3.0, 2.0 * Math.PI / 3.0};
 
     ElectricalElement getElement();
 
@@ -88,6 +89,11 @@ public interface KernelAttachedBlock {
     /** Whether the source holds the voltage of its line; false for one that only pushes current into a live line. */
     default boolean isGridForming() {
         return true;
+    }
+
+    /** Index of the first output terminal; 0 for a device with one terminal pair. */
+    default int outputTerminal() {
+        return getTerminalPositions().length >= 4 ? 2 : 0;
     }
 
     /** Angle of each output against the first; three entries for a three-phase source with terminals L1, N, L2, N, L3, N. */

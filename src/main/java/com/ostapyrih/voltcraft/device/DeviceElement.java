@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.device;
 
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
+import java.util.ArrayList;
+import java.util.List;
 import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 import com.ostapyrih.voltcraft.api.device.InputSpec;
 import com.ostapyrih.voltcraft.api.device.OutputSpec;
@@ -22,6 +25,7 @@ final class DeviceElement implements ElectricalElement {
     static final int RESTART_TICKS = 20;
     private static final double STARTING_DIP = 0.7;
     private static final double MIN_LOAD_OHMS = 1e-3;
+    private static final double METERING_SIEMENS = 1.0e-6;
     private static final double BLOCKED_OHMS = 1.0e6;
     /** Keeps an unloaded bus solvable while the source works as a current source. */
     private static final double LIMITED_SHUNT_OHMS = 1.0e3;
@@ -40,13 +44,9 @@ final class DeviceElement implements ElectricalElement {
     private double limitAmps;
     private double phase;
 
-    double inputVolts;
-    double inputAmps;
-    double inputWatts;
+    PortState in = PortState.dead(1);
+    PortState out = PortState.dead(1);
     double inputHz;
-    double outputVolts;
-    double outputAmps;
-    double outputWatts;
 
     DeviceElement(@Nullable InputSpec input, @Nullable OutputSpec output) {
         this.input = input;
@@ -55,7 +55,7 @@ final class DeviceElement implements ElectricalElement {
 
     @Override
     public int terminalCount() {
-        return input != null && output != null ? 4 : 2;
+        return 2 * (inputPairs() + outputPairs());
     }
 
     @Override
@@ -73,14 +73,19 @@ final class DeviceElement implements ElectricalElement {
         this.phase = radians;
     }
 
-    private int outputTerminal() {
-        return input != null ? 2 : 0;
+    @Override
+    public int inputPairs() {
+        return input != null ? 1 + input.moreLines().size() : 0;
+    }
+
+    private int outputPairs() {
+        return output != null ? 1 + output.moreLines().size() : 0;
     }
 
     /** Status of the input by the last solve; also moves the brownout timer and the surge latch. */
     PortStatus nextInputStatus() {
         boolean electronic = input.load() != InputSpec.Load.RESISTANCE;
-        double volts = Math.abs(inputVolts);
+        double volts = in.highest();
         if (volts > SURGE_MARGIN * input.maxVolts() && electronic) {
             surged = true;
         }
@@ -94,7 +99,7 @@ final class DeviceElement implements ElectricalElement {
         if (!input.current().accepts(inputHz)) {
             return PortStatus.WRONG_CURRENT;
         }
-        if (inputVolts < 0.0 && electronic) {
+        if (in.volts() < 0.0 && electronic) {
             return PortStatus.REVERSED;
         }
         if (volts > SURGE_MARGIN * input.maxVolts()) {
@@ -102,7 +107,7 @@ final class DeviceElement implements ElectricalElement {
         }
         // Motors ride through the dip they cause themselves.
         boolean isStarting = runningSeconds > 0.0 && runningSeconds < input.starting().seconds();
-        if (volts < (isStarting ? STARTING_DIP : 1.0) * input.minVolts()) {
+        if (in.lowest() < Math.max(DEAD_VOLTS, (isStarting ? STARTING_DIP : 1.0) * input.minVolts())) {
             restartTicks = RESTART_TICKS;
             return PortStatus.BROWNOUT;
         }
@@ -113,10 +118,18 @@ final class DeviceElement implements ElectricalElement {
         return volts > input.maxVolts() ? PortStatus.OVERVOLTAGE : PortStatus.NOMINAL;
     }
 
+    /** Status of one line of a connected three-phase input. */
+    PortStatus lineStatus(double volts) {
+        double size = Math.abs(volts);
+        return size < DEAD_VOLTS ? PortStatus.NO_POWER : size < input.minVolts() ? PortStatus.BROWNOUT
+            : size > SURGE_MARGIN * input.maxVolts() ? PortStatus.SURGE
+            : size > input.maxVolts() ? PortStatus.OVERVOLTAGE : PortStatus.NOMINAL;
+    }
+
     /** Sets the load for the coming solve. */
     void stageInput(PortStatus status) {
         double demand = input.demand().getAsDouble();
-        double volts = Math.abs(inputVolts);
+        double volts = Math.abs(in.volts());
         boolean connected = input.load() == InputSpec.Load.RESISTANCE || status.isPowered();
         if (!connected || !Double.isFinite(demand) || demand <= 0.0) {
             conductance = 0.0;
@@ -128,7 +141,7 @@ final class DeviceElement implements ElectricalElement {
         }
         double starting = input.starting().at(runningSeconds);
         runningSeconds += GridConstants.DT;
-        conductance = Math.min(1.0 / MIN_LOAD_OHMS, starting * switch (input.load()) {
+        conductance = Math.min(1.0 / MIN_LOAD_OHMS, starting / inputPairs() * switch (input.load()) {
             case RESISTANCE -> demand / (input.nominalVolts() * input.nominalVolts());
             case POWER -> demand / (volts * volts);
             case CURRENT -> demand / volts;
@@ -147,7 +160,7 @@ final class DeviceElement implements ElectricalElement {
     }
 
     boolean overloaded() {
-        return emf > 0.0 && outputAmps >= 0.999 * limitAmps;
+        return emf > 0.0 && out.amps() >= 0.999 * limitAmps;
     }
 
     boolean isSurged() {
@@ -160,8 +173,9 @@ final class DeviceElement implements ElectricalElement {
 
     /** Forgets what was measured; a device outside the grid has no voltage. */
     void clear() {
-        inputVolts = inputAmps = inputWatts = inputHz = 0.0;
-        outputVolts = outputAmps = outputWatts = 0.0;
+        in = PortState.dead(1);
+        out = PortState.dead(1);
+        inputHz = 0.0;
         conductance = emf = 0.0;
     }
 
@@ -169,21 +183,27 @@ final class DeviceElement implements ElectricalElement {
     public void stamp(Complex[][] y, Complex[] in, int[] terminals, Complex[] v, double[] state, double omega) {
         if (input != null) {
             inputHz = omega / (2.0 * Math.PI);
+            // Three lines meet in a star point that floats when the neutral is open; metering holds it in place.
+            double conductance = Math.max(this.conductance, inputPairs() > 1 ? METERING_SIEMENS : 0.0);
             if (conductance > 0.0) {
-                Stamps.admittance(y, terminals[0], terminals[1], new Complex(conductance, 0.0));
+                for (int pair = 0; pair < inputPairs(); pair++) {
+                    Stamps.admittance(y, terminals[2 * pair], terminals[2 * pair + 1], new Complex(conductance, 0.0));
+                }
             }
         }
         if (output != null && emf > 0.0) {
-            int plus = terminals[outputTerminal()];
-            int minus = terminals[outputTerminal() + 1];
-            stampOutput(y, in, plus, minus, v[plus].sub(v[minus]));
+            for (int line = 0; line < outputPairs(); line++) {
+                int plus = terminals[2 * (inputPairs() + line)];
+                int minus = terminals[2 * (inputPairs() + line) + 1];
+                stampOutput(y, in, plus, minus, v[plus].sub(v[minus]), phaseOf(line));
+            }
         }
     }
 
-    private void stampOutput(Complex[][] y, Complex[] in, int plus, int minus, Complex across) {
-        Complex source = Complex.polar(emf, phase);
+    private void stampOutput(Complex[][] y, Complex[] in, int plus, int minus, Complex across, double angle) {
+        Complex source = Complex.polar(emf, angle);
         Complex drive = source.sub(across);
-        double forward = inPhase(drive);
+        double forward = inPhase(drive, angle);
         if (output.frequencyHz() == 0.0 && forward < 0.0) {
             Stamps.thevenin(y, in, plus, minus, new Complex(1.0 / BLOCKED_OHMS, 0.0), source);
         } else if (across.magnitude() > 0.0 && forward > 0.0 && drive.magnitude() / output.ohms() > limitAmps) {
@@ -199,21 +219,35 @@ final class DeviceElement implements ElectricalElement {
     @Override
     public void derivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it) {
         if (input != null) {
-            Complex across = vt[0].sub(vt[1]);
-            inputVolts = inputHz > 0.0 ? across.magnitude() : across.re;
-            inputAmps = it[0].magnitude();
-            inputWatts = Math.max(0.0, across.re * it[0].re + across.im * it[0].im);
+            in = measure(0, inputPairs(), vt, it, (line, across) -> inputHz > 0.0 ? across.magnitude() : across.re, 1.0);
         }
         if (output != null) {
-            int first = outputTerminal();
-            Complex across = vt[first].sub(vt[first + 1]);
-            outputVolts = inPhase(across);
-            outputAmps = it[first].magnitude();
-            outputWatts = Math.max(0.0, -(across.re * it[first].re + across.im * it[first].im));
+            out = measure(inputPairs(), outputPairs(), vt, it, (line, across) -> inPhase(across, phaseOf(line)), -1.0);
         }
     }
 
-    private double inPhase(Complex value) {
-        return value.mul(Complex.polar(1.0, -phase)).re;
+    private interface Voltmeter {
+        double read(int line, Complex across);
+    }
+
+    private static PortState measure(int first, int count, Complex[] vt, Complex[] it, Voltmeter volts, double sign) {
+        List<PortState.Line> lines = new ArrayList<>(count);
+        Complex[] all = new Complex[count];
+        for (int line = 0; line < count; line++) {
+            int t = 2 * (first + line);
+            Complex across = vt[t].sub(vt[t + 1]);
+            all[line] = across;
+            lines.add(new PortState.Line(volts.read(line, across), it[t].magnitude(),
+                Math.max(0.0, sign * (across.re * it[t].re + across.im * it[t].im))));
+        }
+        return PortState.of(lines, all);
+    }
+
+    private double phaseOf(int line) {
+        return phase + (outputPairs() > 1 ? KernelAttachedBlock.THREE_PHASE[line] : 0.0);
+    }
+
+    private static double inPhase(Complex value, double angle) {
+        return value.mul(Complex.polar(1.0, -angle)).re;
     }
 }
