@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import com.ostapyrih.voltcraft.util.NbtAccess;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -215,6 +216,11 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
     @Override
     public boolean isGridTie() {
         return inverterType.isGridTie() && !atsIslandMode;
+    }
+
+    @Override
+    public Waveform outputWaveform() {
+        return inverterType.getWaveform();
     }
 
     @Override

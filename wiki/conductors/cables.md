@@ -41,27 +41,36 @@ Where:
 > Per-block resistance/thermal values below are the exact enum constants. Grid MNA stamping uses
 > $R(T) = R_0 \cdot [1 + \alpha (T - T_0)]$ with $T_0 = 20^\circ\text{C}$.
 > $R_0$ is the resistance of **one block-length segment** ($\Omega$/block), not $\rho \cdot L/A$.
+> A line of N cables has the resistance of N blocks: cable to cable is one block, cable to device half a block.
+> At a joint of two gauges the resistance is the average, and the cable with the lower ampacity burns.
+
+### 2.0 Bare and insulated cables
+
+* **Bare** (`CableBlock`: bare copper, aluminium, steel, nichrome): joins everything that touches it, on all six sides.
+* **Insulated** (`InsulatedCableBlock`: insulated and heavy copper, silver, gold, superconductor): conducts through its two bare ends only. Two lines can lie side by side; insulation against a terminal connects nothing.
+* Laying: the cable continues whatever end or terminal waits beside it, otherwise it follows the player's view. Laid against the side of a cable whose other end is free, it bends that cable round the corner. Sneaking lays it straight and bends nothing.
+* A branch needs a junction box, a busbar or a bare cable.
 
 | Material | Identifier | $R_0$ ($\Omega$/block) | Temp Coeff $\alpha$ ($1/\text{K}$) | Rated $I_{\text{max}}$ | Insulation limit | Metal melt | Insulated | Shock hazard |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Superconductor** | `voltcraft:conduit_superconductor` | $1.0 \times 10^{-7}$ | $0.0$ | $100{,}000\text{ A}$ | $200^\circ\text{C}$ | $1000^\circ\text{C}$ | yes | no |
-| **Silver** | `voltcraft:cable_silver_precision` | $0.0063$ | $+0.00380$ | $48\text{ A}$ | $150^\circ\text{C}$ | $961^\circ\text{C}$ | yes | no |
+| **Superconductor** | `voltcraft:conduit_superconductor` | $1.0 \times 10^{-8}$ | $0.0$ | $100{,}000\text{ A}$ | $200^\circ\text{C}$ | $1000^\circ\text{C}$ | yes | no |
+| **Silver** | `voltcraft:cable_silver_precision` | $0.0063$ | $+0.00380$ | $34\text{ A}$ | $150^\circ\text{C}$ | $961^\circ\text{C}$ | yes | no |
 | **Copper (Bare)** | `voltcraft:cable_copper_bare` | $0.0068$ | $+0.00393$ | $32\text{ A}$ | $1085^\circ\text{C}$ (no insulation) | $1085^\circ\text{C}$ | no | **yes** |
 | **Copper (Insulated)**| `voltcraft:cable_copper_insulated` | $0.0068$ | $+0.00393$ | $32\text{ A}$ | $120^\circ\text{C}$ | $1085^\circ\text{C}$ | yes | no |
 | **Copper (Heavy)** | `voltcraft:cable_copper_heavy` | $0.0011$ | $+0.00393$ | $120\text{ A}$ | $250^\circ\text{C}$ | $1085^\circ\text{C}$ | yes | no |
-| **Gold** | `voltcraft:cable_gold_bus` | $0.0097$ | $+0.00340$ | $40\text{ A}$ | $180^\circ\text{C}$ | $1064^\circ\text{C}$ | yes | no |
+| **Gold** | `voltcraft:cable_gold_bus` | $0.0097$ | $+0.00340$ | $27\text{ A}$ | $180^\circ\text{C}$ | $1064^\circ\text{C}$ | yes | no |
 | **Aluminum** | `voltcraft:cable_aluminum_transmission` | $0.0026$ | $+0.00429$ | $64\text{ A}$ | $660^\circ\text{C}$ (bare) | $660^\circ\text{C}$ | no | **yes** |
 | **Iron / Steel** | `voltcraft:cable_steel_fence` | $0.0388$ | $+0.00500$ | $16\text{ A}$ | $1538^\circ\text{C}$ (bare) | $1538^\circ\text{C}$ | no | **yes** |
 | **Nichrome** | `voltcraft:cable_nichrome_heating` | $0.7333$ | $+0.00040$ | $8\text{ A}$ | $1400^\circ\text{C}$ (bare) | $1400^\circ\text{C}$ | no | **yes** |
 
 Thermal model per type (`heatCapacity`, `coolingRate`): Bare Cu (8.5, 0.18), Insulated Cu (9.5, 0.14),
 Heavy Cu (55.0, 0.55), Aluminum (25.0, 0.35), Silver (7.0, 0.16), Gold (6.0, 0.15),
-Steel (11.0, 0.20), Nichrome (12.0, 0.10), Superconductor (100.0, 1.0).
+Steel (11.0, 0.20), Nichrome (5.7, 0.10), Superconductor (100.0, 1.0).
 
 > **Design-only (not in code):** `voltcraft:fuse_cartridge_*` ($10\text{--}64\text{ A}$) fuse items,
 > graphite/carbon resistor blocks with negative $\alpha$, YBCO/cryogen quench mechanics at $77\text{ K}$,
 > contact-shock damage ($V/25$ hearts) and arc-to-damp-block behavior are **spec text only**.
-> Implemented: insulation/melt thermal trip via `ThermalEquilibrium`; uninsulated types flag
+> Implemented: a cable breaks at its insulation limit or metal melting point, whichever is lower (insulated 32 A copper fails above about 38 A continuous); uninsulated types flag
 > `shockHazard = true`. The superconductor in code is a $100\text{ kA}$, $\alpha = 0$ conduit
 > (recipe: Nether Star + Water Bucket), **not** infinite ampacity and **not** quench-gated.
 
@@ -125,6 +134,7 @@ Steel (11.0, 0.20), Nichrome (12.0, 0.10), Superconductor (100.0, 1.0).
 ```
 
 ### 3.8 Nichrome Heating Wire (`voltcraft:cable_nichrome_heating`)
+* At its rated 8 A it reaches several hundred degrees: burns on touch (above 70 °C) and thaws snow and ice within 2 blocks (above 100 °C).
 ```
 [ Clay Ball      ] [ Nichrome Ingot ] [ Clay Ball      ]
 [ Nichrome Ingot ] [ Terracotta     ] [ Nichrome Ingot ]

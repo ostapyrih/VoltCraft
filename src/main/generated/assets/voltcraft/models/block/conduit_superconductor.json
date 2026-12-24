@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column_horizontal",
   "textures": {
-    "all": "voltcraft:block/conduit_superconductor"
+    "end": "voltcraft:block/conduit_superconductor_end",
+    "side": "voltcraft:block/conduit_superconductor"
   }
 }

@@ -7,6 +7,7 @@ import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.entity.conversion.AbstractPowerConverterBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryRackBlockEntity;
+import com.ostapyrih.voltcraft.block.entity.storage.StorageBank;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.screen.handler.ConverterScreenHandler;
 import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
@@ -46,25 +47,11 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
      */
     private static final double CHARGER_SOURCE_R_OHM = ConverterElement.SOURCE_R_OHM;
     /**
-     * Terminal-side wiring headroom (volts) added to the stage target once
-     * output current exceeds a trickle. The stage machine regulates chemistry
-     * voltage, but the battery sits behind game-scale wiring: without
-     * headroom the drops eat the charge margin on a nearly-full bank. Gated
-     * on current so a resting full bank still sees pure absorption (no
-     * overcharge push), ramping in over 0-5 A.
+     * Share of the drop across the controller's own output resistance that is made up for.
+     * Below 1 the correction converges and the battery terminals never exceed the setpoint,
+     * so the current tapers to zero on a full bank.
      */
-    private static final double WIRING_HEADROOM_V = 0.3;
-    /** Output current over which the full headroom applies. */
-    private static final double WIRING_HEADROOM_FULL_A = 5.0;
-    /**
-     * Lagged cable-compensation gain (ohms): the staged target additionally
-     * rides up with previously delivered current. Loop gain
-     * ({@code R_COMP / R_src < 1}) is a contraction by construction, so it
-     * converges geometrically instead of hunting. Capped.
-     */
-    private static final double CABLE_COMP_R_OHM = 0.03;
-    /** Ceiling for the compensation term above the headroom-adjusted target. */
-    private static final double CABLE_COMP_MAX_V = 0.8;
+    private static final double OUTPUT_DROP_COMPENSATION = 0.8;
 
     // --- Battery bank classification (12V / 24V / 48V) ---
     private static final double BANK_12V_MAX = 15.0;
@@ -195,6 +182,31 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
         return getDownstreamRailVoltage() > DEAD_RAIL_VOLTAGE;
     }
 
+    /**
+     * Tells the charging logic what storage is wired to the output. Packs may be stacked in
+     * series up to the selected bank voltage; of several packs the most delicate sets the
+     * voltage and the emptiest decides whether to go on charging.
+     */
+    private void readConnectedBank() {
+        double full = Double.NaN;
+        double hold = Double.NaN;
+        double charge = 1.0;
+        IslandContext island = level instanceof ServerLevel sw ? GridManager.get(sw).getIslandOf(this) : null;
+        if (island != null) {
+            for (KernelAttachedBlock kab : island.blocksInOutputCircuit(worldPosition)) {
+                if (kab instanceof StorageBank bank && bank.getNominalPackVoltage() > 0.0) {
+                    long stacked = Math.max(1, Math.round(targetOutputVoltage / bank.getNominalPackVoltage()));
+                    if (!(full <= stacked * bank.getFullPackVoltage())) {
+                        full = stacked * bank.getFullPackVoltage();
+                        hold = stacked * bank.getFloatPackVoltage();
+                    }
+                    charge = Math.min(charge, bank.getStateOfCharge());
+                }
+            }
+        }
+        mpptLogic.setBank(full, hold, charge);
+    }
+
     public double getDownstreamRailVoltage() {
         return actualOutputVoltage;
     }
@@ -276,6 +288,7 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
     @Override
     protected double computeOutputVoltage(double inputVoltage) {
         mpptLogic.setBatteryBankVoltage(targetOutputVoltage);
+        readConnectedBank();
         if (tripped || inputVoltage < getMinInputVoltage()) {
             return 0.0;
         }
@@ -297,23 +310,16 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
         } else {
             targetV = mpptLogic.getFloatVoltage();
         }
-        // Compensated charge voltage: headroom (gated on delivered current so
-        // rest sees pure chemistry voltage) plus lagged cable compensation
-        // (contraction, converges). Lifts the battery to absorption through
-        // bus drops without touching the pinned stage-machine voltages.
-        double iPrev = Math.max(0.0, outputCurrentAmps);
-        targetV += WIRING_HEADROOM_V * Math.min(1.0, iPrev / WIRING_HEADROOM_FULL_A)
-            + Math.min(iPrev * CABLE_COMP_R_OHM, CABLE_COMP_MAX_V);
+        targetV += OUTPUT_DROP_COMPENSATION * getOutputSourceResistance() * Math.max(0.0, outputCurrentAmps);
 
         // CC/CV regulation: constant voltage at the stage target, held back to the EMF that
         // pushes exactly the sustainable current into the live bus. Working from the bus
         // voltage each tick approaches the limit from below, so a deeply discharged bank
         // gets the full solar power without current pulses. A dead bus stages the raw
-        // target to bootstrap; the diode OR-ing below keeps a hotter bank from backfeeding.
+        // target to bootstrap; the output diode keeps a hotter bank from backfeeding.
         if (actualOutputVoltage > DEAD_RAIL_VOLTAGE) {
-            double limit = actualOutputVoltage
-                + sustainableCurrent(getUpstreamAvailableSolarWatts(), actualOutputVoltage) * getOutputSourceResistance();
-            targetV = Math.max(actualOutputVoltage, Math.min(targetV, limit));
+            targetV = Math.min(targetV, actualOutputVoltage
+                + sustainableCurrent(getUpstreamAvailableSolarWatts(), actualOutputVoltage) * getOutputSourceResistance());
         }
 
         if (actualOutputVoltage <= DEAD_RAIL_VOLTAGE && outputCurrentAmps > getMaxOutputCurrent()) {

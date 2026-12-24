@@ -25,6 +25,7 @@ public final class CrankElement implements ElectricalElement {
     }
     public static final double EMF_AT_FULL_SPEED = 13.8;
     public static final double WINDING_RESISTANCE_OHM = 0.15;
+    private static final double BLOCKED_OHM = 1.0e6;
     public static final double FRICTION_K_PER_S = 0.61;
     public static final double RATED_POWER_W = 100.0;
     public static final double LOAD_TORQUE_K_PER_S = 1.0;
@@ -59,9 +60,12 @@ public final class CrankElement implements ElectricalElement {
             return;
         }
         // South-positive source polarity: terminals[1] (south) is positive.
+        // The dynamo's rectifier keeps a battery from driving the crank as a motor.
+        double emf = emfForSpeed(speed);
+        boolean blocked = v[terminals[1]].re - v[terminals[0]].re > emf;
         Stamps.thevenin(y, in, terminals[1], terminals[0],
-            new Complex(1.0 / WINDING_RESISTANCE_OHM, 0.0),
-            new Complex(emfForSpeed(speed), 0.0));
+            new Complex(1.0 / (blocked ? BLOCKED_OHM : WINDING_RESISTANCE_OHM), 0.0),
+            new Complex(emf, 0.0));
     }
 
     @Override

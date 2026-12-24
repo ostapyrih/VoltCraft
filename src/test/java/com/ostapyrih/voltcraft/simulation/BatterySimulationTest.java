@@ -19,21 +19,22 @@ public class BatterySimulationTest {
 
         assertEquals(2.8, vLi0, 0.01, "0% SoC should match cutoff voltage");
         assertTrue(vLi50 >= 3.6 && vLi50 <= 3.85, "50% SoC should be on nominal plateau ~3.7V: " + vLi50);
-        assertEquals(4.2, vLi100, 0.01, "100% SoC should match full charge voltage");
+        assertEquals(4.2, vLi100, 0.01, "100% SoC rests at the full charge voltage");
 
-        // LiFePO4: 2.5V cutoff, 3.65V max, extremely flat plateau around 3.25V
+        // LiFePO4: 2.5V empty, 3.4V full at rest, extremely flat plateau around 3.25V
         double vLfp0 = BatterySimulation.getOpenCircuitVoltage(BatteryChemistry.LIFEPO4, 0.0);
         double vLfp50 = BatterySimulation.getOpenCircuitVoltage(BatteryChemistry.LIFEPO4, 0.5);
         double vLfp100 = BatterySimulation.getOpenCircuitVoltage(BatteryChemistry.LIFEPO4, 1.0);
 
         assertEquals(2.5, vLfp0, 0.01);
         assertTrue(vLfp50 >= 3.2 && vLfp50 <= 3.4, "LiFePO4 50% SoC should sit around 3.3V plateau: " + vLfp50);
-        assertEquals(3.65, vLfp100, 0.01);
+        assertEquals(3.40, vLfp100, 0.01, "a rested full cell, not one on the charger");
 
         // Lead-Acid: 1.75V to 2.4V
         double vPb0 = BatterySimulation.getOpenCircuitVoltage(BatteryChemistry.LEAD_ACID, 0.0);
         double vPb100 = BatterySimulation.getOpenCircuitVoltage(BatteryChemistry.LEAD_ACID, 1.0);
-        assertTrue(vPb100 > vPb0, "Lead acid voltage should scale positively with SoC");
+        assertEquals(11.76, 6 * vPb0, 0.01, "empty 12 V block at rest");
+        assertEquals(12.78, 6 * vPb100, 0.01, "full 12 V block at rest");
     }
 
     @Test

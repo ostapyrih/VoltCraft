@@ -241,7 +241,8 @@ class AdapterCleanupTest {
 
         IslandContext island = manager.getIslandAt(pos(13, 64, 0));
         assertNotNull(island, "loaded cable net must survive without the BE");
-        assertEquals(2, island.nodeCount());
+        // Two cables and the open lead of the deferred device.
+        assertEquals(3, island.nodeCount());
         assertFalse(island.elementIndex().containsKey(bePos.immutable()),
             "partial-terminal BE must be excluded from every island");
         assertNull(manager.getIslandAt(t1), "unloaded terminal belongs to no island");
@@ -271,13 +272,13 @@ class AdapterCleanupTest {
 
         assertEquals(1, manager.getIslands().size(), "ownership unions both terminals");
         IslandContext island = manager.getIslands().get(0);
-        assertEquals(3, island.nodeCount());
+        assertEquals(4, island.nodeCount());
         Integer idx = island.elementIndex().get(bePos.immutable());
         assertNotNull(idx, "BE must be indexed after reload");
-        // Sorted node order is 13 < 14 < 16, so T0 -> 1 and T1 -> 2.
+        // T0 enters its cable through a lead of its own; T1 is a bare terminal.
         int[] mapped = island.terminalIndices().get(idx);
-        assertEquals(1, mapped[0]);
-        assertEquals(2, mapped[1]);
+        assertFalse(island.nodeIndex().get(t0) == mapped[0]);
+        assertEquals(island.nodeIndex().get(t1), mapped[1]);
         assertTrue(island.kernel().solve().converged());
     }
 
@@ -310,7 +311,7 @@ class AdapterCleanupTest {
         manager.rebuildIslands();
 
         assertEquals(1, manager.getIslands().size());
-        assertEquals(11, manager.getIslands().get(0).nodeCount());
+        assertEquals(11 + 4, manager.getIslands().get(0).nodeCount(), "11 cables, 4 device leads");
         double preBreak = terminalZeroCurrent(manager.getIslandAt(pos(0, 0, 0)), loadBe);
         assertTrue(preBreak > 0.5 && preBreak < 2.0, "sane fed load current, got " + preBreak);
 
@@ -360,7 +361,9 @@ class AdapterCleanupTest {
         assertEquals(1, manager.getIslands().size(), "shared low return keeps one island");
         IslandContext loadIsland = manager.getIslandAt(pos(2, 0, 0));
         assertNotNull(loadIsland);
-        assertTrue(loadIsland.conductors().isEmpty(), "no cable branch may survive the break");
+        assertTrue(loadIsland.conductors().stream().map(c -> (CableConductorAdapter) c)
+            .noneMatch(c -> c.posA().equals(pos(1, 0, 0)) || c.posB().equals(pos(1, 0, 0))),
+            "no branch of the broken cable may survive");
         double postBreak = terminalZeroCurrent(loadIsland, loadBe);
         assertTrue(Math.abs(postBreak) < 1e-6,
             "open load current must vanish (lingering conductor = bug), got " + postBreak);

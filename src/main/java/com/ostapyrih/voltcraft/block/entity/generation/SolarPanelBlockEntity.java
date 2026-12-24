@@ -146,7 +146,7 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
         if (world != null) {
             this.currentIrradiance = SolarIrradianceSimulation.calculateIrradiance(world, worldPosition, panelType);
             SolarIrradianceSimulation.SolarOutput output = SolarIrradianceSimulation.computeSolarOutput(
-                panelType, currentIrradiance, 20.0
+                panelType, currentIrradiance, stateArray[SolarElement.STATE_TEMP]
             );
             this.electromotiveForce = output.electromotiveForce();
             this.internalResistance = output.internalResistanceOhms();

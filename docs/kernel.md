@@ -346,6 +346,10 @@ their tests): the kernel islands are now the single subsystem.
 - Conductors form only between two 6-Manhattan adjacent cables (no diagonals), with
   the per-type base resistance, averaged for mixed gauges. Busbar, junction box and a
   closed knife switch or contactor count as cables.
+- A device terminal facing a cable is a private lead node joined to that cable by half a
+  block of its wire (half resistance, half heat capacity, half cooling).
+- `AbstractGridBlock.getOpenFaces` limits the faces a node conducts through. Two nodes join, and a
+  terminal gets its lead, only through faces open on both sides; insulated cables open their two ends.
 - A terminal is wired only by a cable at its own position. Bare terminals never link:
   neither to a neighbouring cable or terminal, nor to another device facing the same
   empty block.

@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.api.grid;
 
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
+import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
@@ -31,5 +32,10 @@ public interface KernelAttachedBlock {
 
     default boolean isACSource() {
         return false;
+    }
+
+    /** Shape of the voltage an AC source puts out; ignored for DC sources. */
+    default Waveform outputWaveform() {
+        return Waveform.SINE;
     }
 }

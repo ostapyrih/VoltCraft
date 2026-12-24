@@ -7,13 +7,13 @@ public enum RectifierType {
     BRIDGE(
         "Full-Wave Bridge Rectifier",
         1.40, // Forward diode drop (2 x 0.7V silicon diodes in series)
-        0.88,
+        0.99,
         32.0
     ),
     ACTIVE_SYNCHRONOUS(
         "Active Synchronous Rectifier",
         0.05, // Ultra-low MOSFET Rds(on) drop
-        0.985,
+        0.99,
         64.0
     );
 
@@ -42,8 +42,14 @@ public enum RectifierType {
         return forwardVoltageDrop;
     }
 
+    /** Losses besides the diode drop. */
     public double getEfficiency() {
         return efficiency;
+    }
+
+    /** Efficiency at a given output: the diode drop costs more of a low voltage than of a high one. */
+    public double calculateEfficiency(double dcVoltage) {
+        return dcVoltage > 0.0 ? efficiency * dcVoltage / (dcVoltage + forwardVoltageDrop) : 0.0;
     }
 
     public double getMaxCurrentAmps() {
@@ -51,12 +57,12 @@ public enum RectifierType {
     }
 
     /**
-     * Converts input RMS AC voltage to rectified DC bus voltage.
-     * Peak AC voltage is Vrms * sqrt(2), minus rectifier forward diode drops.
+     * Voltage of the smoothed DC bus: the capacitor charges to the peak of the input, less the
+     * diode drops. The crest factor is peak over RMS: sqrt(2) for a sine, 1 for a square wave or DC.
      */
-    public double calculateDcVoltage(double acRmsVoltage) {
-        if (acRmsVoltage <= 0.0) return 0.0;
-        double peak = acRmsVoltage * Math.sqrt(2.0);
+    public double calculateDcVoltage(double rmsVoltage, double crestFactor) {
+        if (rmsVoltage <= 0.0) return 0.0;
+        double peak = rmsVoltage * crestFactor;
         return Math.max(0.0, peak - forwardVoltageDrop);
     }
 }

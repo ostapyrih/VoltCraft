@@ -39,7 +39,7 @@ public class SolarAndGenerationPhysicsTest {
         SolarIrradianceSimulation.SolarOutput cpv = SolarIrradianceSimulation.computeSolarOutput(
             SolarPanelType.CONCENTRATOR_CPV, 1000.0, 25.0
         );
-        assertEquals(380.0, cpv.peakPowerAvailableWatts(), 1.0); // ~380W
+        assertEquals(320.0, cpv.peakPowerAvailableWatts(), 1.0); // ~320W
     }
 
     /** A panel block is 1 m2: its rating is what its efficiency makes of 1000 W/m2. */
@@ -61,9 +61,8 @@ public class SolarAndGenerationPhysicsTest {
 
         // Current is halved
         assertEquals(2.69, halfSun.maxCurrentAmps(), 0.05);
-        // Voltage drops only slightly due to logarithmic diode behavior
-        assertTrue(halfSun.electromotiveForce() < 48.0);
-        assertTrue(halfSun.electromotiveForce() > 47.9);
+        // 72 cells in series lose 18 mV each
+        assertEquals(46.7, halfSun.electromotiveForce(), 0.1);
         // Peak power is approximately halved (~107W)
         assertEquals(107.5, halfSun.peakPowerAvailableWatts(), 5.0);
 
@@ -100,8 +99,7 @@ public class SolarAndGenerationPhysicsTest {
         );
 
         // Monocrystalline PERC temp coefficient is -0.35%/°C -> 30 * (-0.0035) = -10.5% derating
-        assertTrue(hotCell.peakPowerAvailableWatts() < 215.0);
-        assertTrue(hotCell.peakPowerAvailableWatts() > 170.0);
+        assertEquals(215.0 * 0.895, hotCell.peakPowerAvailableWatts(), 0.1);
     }
 
     @Test

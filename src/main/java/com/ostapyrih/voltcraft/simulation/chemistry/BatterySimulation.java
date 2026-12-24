@@ -7,6 +7,8 @@ package com.ostapyrih.voltcraft.simulation.chemistry;
  */
 public class BatterySimulation {
 
+    private static final double END_OF_LIFE_HEALTH_LOSS = 0.2;
+
     public record SimulationStepResult(
         double newSoc,
         double terminalVoltage,
@@ -23,36 +25,7 @@ public class BatterySimulation {
      * @return Open-circuit electromotive force in Volts
      */
     public static double getOpenCircuitVoltage(BatteryChemistry chem, double soc) {
-        double s = Math.max(0.0, Math.min(1.0, soc));
-        double vMin = chem.getCutoffVoltage();
-        double vMax = chem.getFullChargeVoltage();
-        double deltaV = vMax - vMin;
-
-        return switch (chem) {
-            case LI_ION_18650, LI_ION_21700 ->
-                // Characteristic lithium-ion curve with flat 3.7V mid-plateau and steep cutoff knees
-                vMin + deltaV * (0.12 * s + 0.72 * Math.pow(s, 0.4) + 0.16 * Math.pow(s, 4.0));
-
-            case LIFEPO4 ->
-                // Extremely flat 3.25V-3.30V olivine plateau with very steep shoulders at 95% and 5%
-                vMin + deltaV * (0.05 * s + 0.80 * Math.pow(s, 0.30) + 0.15 * Math.pow(s, 6.0));
-
-            case LEAD_ACID ->
-                // Lead-acid has a nearly linear OCV-SoC relationship
-                vMin + deltaV * s;
-
-            case NICD, NIMH ->
-                // Nickel chemistries feature a long 1.22V plateau with rapid discharge knee below 15%
-                vMin + deltaV * (0.15 * s + 0.75 * Math.pow(s, 0.25) + 0.10 * Math.pow(s, 5.0));
-
-            case LTO ->
-                // Lithium titanate: very linear ramp between 2.2V and 2.5V
-                vMin + deltaV * (0.20 * s + 0.60 * Math.pow(s, 0.5) + 0.20 * Math.pow(s, 2.0));
-
-            default ->
-                // Default smooth cubic curve
-                vMin + deltaV * (s * s * (3.0 - 2.0 * s));
-        };
+        return chem.restVoltageAt(soc);
     }
 
     /**
@@ -78,6 +51,11 @@ public class BatterySimulation {
         }
 
         return baseR * tempFactor * healthFactor * socFactor;
+    }
+
+    /** Health lost per unit of SoC moved either way: rated cycle life ends at 80% health. */
+    public static double getWearPerCharge(BatteryChemistry chem) {
+        return END_OF_LIFE_HEALTH_LOSS / (2.0 * chem.getCycleLife());
     }
 
     /**
@@ -111,9 +89,8 @@ public class BatterySimulation {
         double capacityAh = chem.getCapacityAmpHours() * Math.max(0.1, health);
         double deltaSoc = (currentAmps * dtSeconds) / (3600.0 * Math.max(1e-4, capacityAh));
 
-        // Charging efficiency (~95% for Li-Ion, 75% for Lead-Acid)
         if (currentAmps < 0.0) {
-            deltaSoc *= (chem == BatteryChemistry.LEAD_ACID ? 0.75 : 0.95);
+            deltaSoc *= chem.getChargeEfficiency();
         }
 
         double newSoc = Math.max(0.0, Math.min(1.0, currentSoc - deltaSoc));
@@ -132,7 +109,7 @@ public class BatterySimulation {
         double newTemp = Math.max(ambientTemp, tempCelsius + deltaTemp);
 
         // Cycle degradation
-        double cycleDebit = (Math.abs(deltaSoc) / 2.0) / (double) chem.getCycleLife();
+        double cycleDebit = Math.abs(deltaSoc) * getWearPerCharge(chem);
         double newHealth = Math.max(0.0, health - cycleDebit);
 
         // Thermal runaway check

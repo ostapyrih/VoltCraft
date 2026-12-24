@@ -15,7 +15,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 > `ElectricalTickDedupe.java`; `api/electrical/*` + `api/data/Phasor.java`): legacy
 > `ElectricalGrid` / `GridNode` / `GridConductor` / `GridTopologyHelper` /
 > `ModifiedNodalAnalysis` / `ACSolver` / `api/energy/*` are deleted (empty legacy dir).
-> Status tags below: ✅ implemented · ⚠️ partial/stale · ❌ design-only (Phase 8 queued).
+> Status tags below: ✅ implemented · ⚠️ partial/stale · ❌ design-only (Phases 7 and 14).
 
 ---
 
@@ -45,7 +45,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 ---
 
 ## 🔁 Power Conversion & Inversion (`wiki/conversion/`) ✅
-* [[conversion/inverters|Inverters & DC-AC Conversion]] ✅ — Exact `InverterType` table (THD 48/28/2.5/2.0/2.0%, $\eta$ 90/92/96/97/96%, 1500/3000/5000/6000/8000 W @ 230 V), DC input modes 12/24/48 V with UVLO/OVP, exact `IMI/LWE/CRN`-style recipes.
+* [[conversion/inverters|Inverters & DC-AC Conversion]] ✅ — Exact `InverterType` table (THD 48/29/2.5/2.0/2.0%, $\eta$ 90/92/96/97/96%, 1500/3000/5000/6000/8000 W @ 230 V), DC input modes 12/24/48 V with UVLO/OVP, exact `IMI/LWE/CRN`-style recipes.
 * [[conversion/power-converters|Power Converters: DC-DC, Transformers, Rectifiers & Energy Bridge]] ✅ — Exact `ConverterType` / `TransformerType` (5000 VA, 96%) / `RectifierType` (bridge 1.4 V/88%/32 A, active 0.05 V/98.5%/64 A) specs; LDO is **shaped** 1x (not shapeless 2x); new §4.3 documents the **Rotary Energy Bridge** `converter_eu` (25 W → 1 E/t, 10 kE buffer, 512 E/t, 207–253 V / ≥40 Hz gate).
 
 ---
@@ -57,7 +57,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 ---
 
 ## 🛠️ Tools, Bench & Diagnostics (`wiki/tools/`)
-* [[tools/instruments-and-safety|Tools, Diagnostic Instruments & Safety PPE]] ❌ **Design-only — Phase 8 QUEUED, 0 items implemented.** Multimeters, clamp meters, oscilloscope tablets, thermal cameras, strippers, gloves, cartridge fuses, charger bench: spec text with banner.
+* [[tools/instruments-and-safety|Tools, Diagnostic Instruments & Safety PPE]] ❌ **Design-only — Phases 7 and 14, 0 items implemented.** Multimeters, clamp meters, oscilloscope tablets, thermal cameras, strippers, gloves, cartridge fuses, charger bench: spec text with banner.
 * [[tools/creative-testing|Creative Testing Blocks & Grid Diagnostic Tools]] ✅ — Both creative blocks implemented (no recipes); exact voltage/current/$R_{\text{int}}$/frequency preset arrays; `/voltcraft` command syntax corrected to raycast form (no XYZ args, no 400 Hz preset).
 
 > Note: `AGENTS.md` references a `wiki/machinery/` category (furnaces, motors, electrolyzers, pumps,

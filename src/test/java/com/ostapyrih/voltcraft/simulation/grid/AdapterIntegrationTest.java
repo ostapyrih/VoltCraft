@@ -347,7 +347,7 @@ class AdapterIntegrationTest {
         // Voltage adds: 8s EMF is exactly twice 4s EMF (power-of-two scaling is exact).
         double emf4 = BatteryElement.packEmf(BatteryChemistry.LIFEPO4, 4, 1.0);
         double emf8 = BatteryElement.packEmf(BatteryChemistry.LIFEPO4, 8, 1.0);
-        assertEquals(14.6, emf4, 1e-9);
+        assertEquals(13.6, emf4, 1e-9);
         assertEquals(2.0 * emf4, emf8, 0.0);
 
         // Capacity adds: 2p coulombs are exactly twice 1p.
@@ -395,8 +395,8 @@ class AdapterIntegrationTest {
         assertTrue(solvedB.converged());
         double vB0 = solvedB.voltage()[0].re - solvedB.voltage()[1].re;
 
-        // Perturb island A (half-discharged pack), re-solve both.
-        islandA.setElementState(0, new double[]{0.5, 25.0, 1.0});
+        // Perturb island A (nearly empty pack), re-solve both.
+        islandA.setElementState(0, new double[]{0.05, 25.0, 1.0});
         KernelSolveResult solvedA2 = islandA.solve();
         assertTrue(solvedA2.converged());
         double vA2 = solvedA2.voltage()[0].re - solvedA2.voltage()[1].re;
@@ -434,7 +434,7 @@ class AdapterIntegrationTest {
         manager.rebuildIslands();
 
         assertEquals(1, manager.getIslands().size());
-        assertEquals(3, manager.getIslands().get(0).nodeCount());
+        assertEquals(3 + 2, manager.getIslands().get(0).nodeCount(), "3 cables, 2 device leads");
 
         // ~840 A through the short loop (~3.6 kW per cable, cap 9.5 J/K) melts within ~60 ticks.
         int ticks = 0;
@@ -507,7 +507,7 @@ class AdapterIntegrationTest {
 
     @Test
     void fallbackOverloadDiscardsKernelState() {
-        // 2 kW constant-power knee at 20 V on a 14.6 V pack: no physical root, Newton
+        // 2 kW constant-power knee at 20 V on a 13.6 V pack: no physical root, Newton
         // converges onto the resistive fallback point below vMin with fallbackActive set.
         boolean[] bms = {false};
         double[] battTele = new double[2];

@@ -539,8 +539,8 @@ public class SolarMpptBatteryLoadSystemTest {
         assertTrue(mppt.inputVoltage > 30.0, "MPPT input voltage should see solar (~40V), was: " + mppt.inputVoltage);
         assertTrue(mppt.outputPowerWatts > 50.0 && mppt.outputPowerWatts <= 400.0,
             "MPPT output power should be ~100-380W, was: " + mppt.outputPowerWatts);
-        assertTrue(battery.getTerminalVoltage() > 13.5,
-            "Battery should be charging (>13.5V), was: " + battery.getTerminalVoltage());
+        assertTrue(battery.getTerminalVoltage() > 13.28,
+            "A charging pack sits above its 13.28 V at rest, was: " + battery.getTerminalVoltage());
         assertTrue(battery.getTerminalCurrent() < -5.0,
             "Battery current should be negative (charging), was: " + battery.getTerminalCurrent());
     }
@@ -1010,8 +1010,8 @@ public class SolarMpptBatteryLoadSystemTest {
         // Terminals: Bat(-) at (0, 64, 11), Bat(+) at (0, 64, 13)
         // Load(-) at (3, 64, 11), Load(+) at (3, 64, 13)
         for (int x = 0; x <= 3; x++) {
-            softManager.putCable(pos(x, 64, 11), ConductorType.INSULATED_COPPER);
-            softManager.putCable(pos(x, 64, 13), ConductorType.INSULATED_COPPER);
+            softManager.putCable(pos(x, 64, 11), ConductorType.HEAVY_COPPER);
+            softManager.putCable(pos(x, 64, 13), ConductorType.HEAVY_COPPER);
         }
 
         for (int i = 0; i < 5; i++) {

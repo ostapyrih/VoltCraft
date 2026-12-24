@@ -2,6 +2,7 @@ package com.ostapyrih.voltcraft.block;
 
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.cable.CableBlock;
+import com.ostapyrih.voltcraft.block.cable.InsulatedCableBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.conversion.ConverterBlock;
 import com.ostapyrih.voltcraft.block.conversion.EuConverterBlock;
@@ -147,19 +148,19 @@ public class VoltcraftBlocks {
         "cable_copper_bare", s -> new CableBlock(ConductorType.BARE_COPPER, s), cableSettings(false)
     );
     public static final Block CABLE_COPPER_INSULATED = register(
-        "cable_copper_insulated", s -> new CableBlock(ConductorType.INSULATED_COPPER, s), cableSettings(false)
+        "cable_copper_insulated", s -> new InsulatedCableBlock(ConductorType.INSULATED_COPPER, s), cableSettings(false)
     );
     public static final Block CABLE_COPPER_HEAVY = register(
-        "cable_copper_heavy", s -> new CableBlock(ConductorType.HEAVY_COPPER, s), cableSettings(true)
+        "cable_copper_heavy", s -> new InsulatedCableBlock(ConductorType.HEAVY_COPPER, s), cableSettings(true)
     );
     public static final Block CABLE_ALUMINUM_TRANSMISSION = register(
         "cable_aluminum_transmission", s -> new CableBlock(ConductorType.ALUMINUM_TRANSMISSION, s), cableSettings(false)
     );
     public static final Block CABLE_SILVER_PRECISION = register(
-        "cable_silver_precision", s -> new CableBlock(ConductorType.SILVER_PRECISION, s), cableSettings(false)
+        "cable_silver_precision", s -> new InsulatedCableBlock(ConductorType.SILVER_PRECISION, s), cableSettings(false)
     );
     public static final Block CABLE_GOLD_BUS = register(
-        "cable_gold_bus", s -> new CableBlock(ConductorType.GOLD_BUS, s), cableSettings(false)
+        "cable_gold_bus", s -> new InsulatedCableBlock(ConductorType.GOLD_BUS, s), cableSettings(false)
     );
     public static final Block CABLE_STEEL_FENCE = register(
         "cable_steel_fence", s -> new CableBlock(ConductorType.STEEL_FENCE, s), cableSettings(false)
@@ -168,7 +169,7 @@ public class VoltcraftBlocks {
         "cable_nichrome_heating", s -> new CableBlock(ConductorType.NICHROME_HEATING, s), cableSettings(false)
     );
     public static final Block CONDUIT_SUPERCONDUCTOR = register(
-        "conduit_superconductor", s -> new CableBlock(ConductorType.SUPERCONDUCTOR_CONDUIT, s), cableSettings(true)
+        "conduit_superconductor", s -> new InsulatedCableBlock(ConductorType.SUPERCONDUCTOR_CONDUIT, s), cableSettings(true)
     );
 
     // --- Switchgear & Distribution Hardware ---

@@ -152,7 +152,7 @@ public class GameTestCircuitBuilder {
     }
 
     public static void setCable(GameTestHelper context, BlockPos localPos, ConductorType type) {
-        context.setBlock(localPos, VoltcraftBlocks.CABLE_COPPER_HEAVY);
+        context.setBlock(localPos, VoltcraftBlocks.COPPER_BUSBAR);
         GridManager.get(context.getLevel()).onConductorPlaced(context.getLevel(), context.absolutePos(localPos), type);
     }
 

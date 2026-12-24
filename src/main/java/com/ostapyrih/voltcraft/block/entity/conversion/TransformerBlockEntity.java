@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import com.ostapyrih.voltcraft.block.conversion.TransformerBlock;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.simulation.conversion.TransformerType;
@@ -54,7 +55,18 @@ public class TransformerBlockEntity extends AbstractPowerConverterBlockEntity {
 
     @Override
     public double getEfficiency() {
+        return transformerType.calculateEfficiency(inputWaveform.distortion());
+    }
+
+    @Override
+    protected double getRatedEfficiency() {
         return transformerType.getEfficiency();
+    }
+
+    /** A transformer passes the shape on: it cannot clean up a square wave. */
+    @Override
+    public Waveform outputWaveform() {
+        return inputWaveform;
     }
 
     @Override
@@ -84,7 +96,7 @@ public class TransformerBlockEntity extends AbstractPowerConverterBlockEntity {
 
     @Override
     public double getTotalHarmonicDistortion() {
-        return 1.2; // Linear magnetic transformer core introduces minimal distortion
+        return inputWaveform.distortion() * 100.0;
     }
 
     @Override

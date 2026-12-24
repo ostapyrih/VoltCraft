@@ -98,8 +98,8 @@ class AdapterSourcesTest {
 
     @Test
     void batteryStampTheveninValues() {
-        // LIFEPO4 4s1p at soc=1, 25 C, health=1: OCV = full 3.65 V exact (curve hits 1.0 at s=1),
-        // temp/health/soc factors all 1.0, so R = 0.0006 * 4 = 0.0024 ohm, EMF = 14.6 V.
+        // LIFEPO4 4s1p at soc=1, 25 C, health=1: OCV = 3.40 V at rest,
+        // temp/health/soc factors all 1.0, so R = 0.0006 * 4 = 0.0024 ohm, EMF = 13.6 V.
         boolean[] bms = {false};
         double[] tele = new double[2];
         BatteryElement batt = new BatteryElement(BatteryChemistry.LIFEPO4, 4, 1, () -> bms[0], tele);
@@ -107,7 +107,7 @@ class AdapterSourcesTest {
         assertEquals(3, batt.stateCount());
 
         double g = 1.0 / 0.0024;
-        double emf = 14.6;
+        double emf = 13.6;
         double[] y = stampI(batt, new double[]{1.0, 25.0, 1.0}, 2);
         assertEquals(g, y[0], 1e-9);
         assertEquals(-g, y[1], 1e-9);
@@ -498,7 +498,8 @@ class AdapterSourcesTest {
         }
         BatteryElement.assignState(beState, k.getElementState(0));
         assertTrue(beState[0] < 1.0, "SoC must fall on discharge, soc=" + beState[0]);
-        assertTrue(beState[0] > 0.99, "200 ticks at ~1.7 A barely dent 3 Ah, soc=" + beState[0]);
+        // 1.64 A for 10 s of game-scaled time out of 3 Ah.
+        assertEquals(1.0 - 1.64 * 10.0 * 72.0 / 10800.0, beState[0], 0.003);
         // Telemetry observed delivery (write-only cache, previous-tick values).
         assertTrue(tele[BatteryElement.TELE_I] > 1.0, "telemetry I=" + tele[1]);
         assertTrue(tele[BatteryElement.TELE_V] > 15.0, "telemetry V=" + tele[0]);

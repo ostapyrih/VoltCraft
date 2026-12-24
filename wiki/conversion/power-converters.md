@@ -39,8 +39,8 @@ Each conversion topology enforces physical AC vs DC waveform contracts:
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Buck | `voltcraft:converter_dc_buck` | $0.94$ | $100\text{ A}$ | $12\text{ V}$ | $8\text{--}60\text{ V}$ | no |
 | Boost | `voltcraft:converter_dc_boost` | $0.92$ | $60\text{ A}$ | $48\text{ V}$ | $10\text{--}40\text{ V}$ | no |
-| Buck-Boost / SEPIC | `voltcraft:converter_dc_buck_boost` | $0.90$ | $100\text{ A}$ | $24\text{ V}$ | $8\text{--}60\text{ V}$ | no |
-| Linear LDO | `voltcraft:regulator_linear_ldo` | dynamic ($V_{\text{out}}/V_{\text{in}}$) | $20\text{ A}$ | $5\text{ V}$ | $6\text{--}35\text{ V}$ | **yes** ($P_{\text{loss}} = (V_{\text{in}} - V_{\text{out}}) \cdot I$) |
+| Buck-Boost / SEPIC | `voltcraft:converter_dc_buck_boost` | $0.90$ | $40\text{ A}$ | $24\text{ V}$ | $8\text{--}60\text{ V}$ | no |
+| Linear LDO | `voltcraft:regulator_linear_ldo` | dynamic ($V_{\text{out}}/V_{\text{in}}$) | $5\text{ A}$ | $5\text{ V}$ | $6\text{--}35\text{ V}$ | **yes** ($P_{\text{loss}} = (V_{\text{in}} - V_{\text{out}}) \cdot I$) |
 
 ```
        Buck (Step-Down)                     Boost (Step-Up)
@@ -63,16 +63,17 @@ Each conversion topology enforces physical AC vs DC waveform contracts:
 
 ### 4.1 AC Transformers
 $$\frac{V_s}{V_p} = \frac{N_s}{N_p} = a \qquad \frac{I_s}{I_p} = \frac{1}{a}$$
-* Code (`TransformerType`): both units $5000\text{ VA}$, $\eta = 0.96$.
+* Code (`TransformerType`): both units $5000\text{ VA}$, $\eta = 0.96$ on a sine, $0.943$ on a square wave.
   Step-Down $a = 24/230$ ($230\text{ V} \to 24\text{ V}$); Step-Up $a = 230/24$ ($24\text{ V} \to 230\text{ V}$).
 * Uses laminated silicon steel cores to reduce hysteresis ($P_h \propto f \cdot B_{\text{max}}^{1.6}$) and eddy current losses.
 * Strictly requires alternating magnetic flux ($f > 0$). Applying continuous DC causes zero back-EMF, resulting in near dead-short conditions and instantaneous breaker trip.
 
 ### 4.2 AC-DC Rectifiers & Filtering
 * **Bridge Rectifier** (`RectifierType.BRIDGE`): $1.40\text{ V}$ drop ($2 \times 0.7\text{ V}$ Si),
-  $\eta = 0.88$, $32\text{ A}$ max. DC bus: $V_{\text{dc}} = \max(0, V_{\text{ac,rms}} \cdot \sqrt{2} - 1.40)$.
+  $\eta = 0.99 \cdot V_{dc} / (V_{dc} + 1.40)$, $32\text{ A}$ max. DC bus: $V_{\text{dc}} = \max(0, V_{\text{rms}} \cdot k - 1.40)$,
+  where the crest factor $k$ is $\sqrt{2}$ for a sine and $1$ for a square wave or DC ([[conversion/inverters|waveforms]]).
 * **Active Synchronous Rectifier** (`ACTIVE_SYNCHRONOUS`): $0.05\text{ V}$ MOSFET drop,
-  $\eta = 0.985$, $64\text{ A}$ max.
+  $\eta = 0.99 \cdot V_{dc} / (V_{dc} + 0.05)$, $64\text{ A}$ max.
 * **Capacitor Smoothing:** Output ripple voltage $V_{\text{ripple}} \approx \frac{I_{\text{load}}}{2 f C}$. Sensitive computing logic crashes if ripple exceeds $\pm 5\%$.
 * **Mandatory for Battery Charging:** Any AC generation must be routed through a Rectifier before connecting to stationary battery blocks or battery racks.
 

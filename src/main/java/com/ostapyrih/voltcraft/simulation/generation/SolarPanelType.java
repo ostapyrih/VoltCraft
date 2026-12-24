@@ -37,12 +37,12 @@ public enum SolarPanelType {
     ),
     CONCENTRATOR_CPV(
         "Concentrator CPV",
-        380.0,
+        320.0,
         50.0,
-        7.6,
+        6.4,
         60.0,
-        8.14,
-        0.380,  // Ultra-high multi-junction efficiency
+        6.86,
+        0.320,  // Ultra-high multi-junction efficiency
         -0.0015
     );
 

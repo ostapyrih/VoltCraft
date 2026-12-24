@@ -36,6 +36,7 @@ public final class RackElement implements ElectricalElement {
     private final BooleanSupplier bmsOpen;
     private final Supplier<BatteryChemistry> chemistry;
     private final double[] telemetryCell;
+    private boolean alternating;
 
     public RackElement(IntSupplier cellCount, BooleanSupplier seriesMode,
                        BooleanSupplier bmsOpen, double[] telemetryCell) {
@@ -67,59 +68,21 @@ public final class RackElement implements ElectricalElement {
     @Override
     public void stamp(Complex[][] y, Complex[] in, int[] terminals, Complex[] v,
                       double[] state, double omega) {
+        alternating = omega != 0.0;
         if (bmsOpen.getAsBoolean() || Math.max(0, cellCount.getAsInt()) == 0) {
             return;
         }
-        int series = stagedSeries();
-        int parallel = stagedParallel();
-        double soc = Math.max(0.0, Math.min(1.0, state[BatteryElement.STATE_SOC]));
-        double emf = BatteryElement.packEmf(chemistry.get(), series, soc);
-        double r = Math.max(BatteryElement.MIN_PACK_RESISTANCE_OHM,
-            BatteryElement.packResistance(chemistry.get(), series, parallel,
-                soc, state[BatteryElement.STATE_TEMP], state[BatteryElement.STATE_HEALTH]));
-        // South-positive source polarity: terminals[1] (south) is positive.
-        Stamps.thevenin(y, in, terminals[1], terminals[0],
-            new Complex(1.0 / r, 0.0), new Complex(emf, 0.0));
+        BatteryElement.stampPack(y, in, terminals, v, chemistry.get(), stagedSeries(),
+            state[BatteryElement.STATE_SOC],
+            BatteryElement.packResistance(chemistry.get(), stagedSeries(), stagedParallel(),
+                state[BatteryElement.STATE_SOC], state[BatteryElement.STATE_TEMP],
+                state[BatteryElement.STATE_HEALTH]), alternating);
     }
 
     @Override
     public void derivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it) {
-        double intoNeg = 0.0;
-        double imag = 0.0;
-        if (it.length > 0 && it[0] != null) {
-            intoNeg = it[0].re;
-            imag = it[0].magnitude();
-        }
-        double terminalV = 0.0;
-        if (vt.length > 1 && vt[0] != null && vt[1] != null) {
-            terminalV = vt[1].re - vt[0].re;
-        }
-        telemetryCell[BatteryElement.TELE_V] = terminalV;
-        telemetryCell[BatteryElement.TELE_I] = intoNeg;
-        int series = stagedSeries();
-        int parallel = stagedParallel();
-        double soc = Math.max(0.0, Math.min(1.0, state[BatteryElement.STATE_SOC]));
-        double q = Math.max(1.0,
-            BatteryElement.packCapacityCoulombs(chemistry.get(), parallel));
-        dxdt[BatteryElement.STATE_SOC] = -intoNeg / q;
-        double r = Math.max(BatteryElement.MIN_PACK_RESISTANCE_OHM,
-            BatteryElement.packResistance(chemistry.get(), series, parallel,
-                soc, state[BatteryElement.STATE_TEMP], state[BatteryElement.STATE_HEALTH]));
-        double heatingW = imag * imag * r;
-        double hCell = Math.max(0.05, chemistry.get().getCapacityAmpHours() * 0.02);
-        double coolingW = hCell * Math.max(1, series) * Math.max(1, parallel)
-            * (state[BatteryElement.STATE_TEMP] - GridConstants.AMBIENT_C);
-        double cellMass = chemistry.get().getCapacityAmpHours() <= 5.0 ? 40.0
-            : chemistry.get().getCapacityAmpHours() * 20.0;
-        double totalMass = Math.max(10.0,
-            cellMass * Math.max(1, series) * Math.max(1, parallel));
-        dxdt[BatteryElement.STATE_TEMP] = (heatingW - coolingW) / totalMass;
-        boolean overcurrent = imag
-            > BatteryElement.maxDischargeAmps(chemistry.get(), parallel);
-        boolean overtemp = state[BatteryElement.STATE_TEMP]
-            > BatteryElement.BMS_OVERTEMP_OPEN_C;
-        dxdt[BatteryElement.STATE_HEALTH] = (overcurrent || overtemp)
-            ? -BatteryElement.HEALTH_DECAY_K * imag : 0.0;
+        BatteryElement.packDerivatives(dxdt, state, vt, it, telemetryCell, chemistry.get(),
+            stagedSeries(), stagedParallel(), alternating);
     }
 
     public int stagedSeries() {

@@ -202,7 +202,7 @@ public class VoltcraftSimulationTestCommand {
     }
 
     private static void setCable(ServerLevel world, BlockPos pos) {
-        world.setBlock(pos, VoltcraftBlocks.CABLE_COPPER_HEAVY.defaultBlockState(), 3);
+        world.setBlock(pos, VoltcraftBlocks.COPPER_BUSBAR.defaultBlockState(), 3);
         GridManager.get(world).onConductorPlaced(world, pos, com.ostapyrih.voltcraft.block.cable.ConductorType.HEAVY_COPPER);
     }
 
@@ -355,7 +355,7 @@ public class VoltcraftSimulationTestCommand {
         printStatus(world, log);
 
         log.accept("Reconnecting load cable at " + loadCablePos.toShortString() + " with setBlockState...");
-        world.setBlock(loadCablePos, VoltcraftBlocks.CABLE_COPPER_HEAVY.defaultBlockState(), 3);
+        world.setBlock(loadCablePos, VoltcraftBlocks.COPPER_BUSBAR.defaultBlockState(), 3);
         stepTicks(world, 10);
         log.accept("Status after load cable reconnected (expect: load resumes 500W, MPPT healthy):");
         printStatus(world, log);
@@ -373,7 +373,7 @@ public class VoltcraftSimulationTestCommand {
         printStatus(world, log);
 
         log.accept("Reconnecting MPPT input cable at " + mpptCablePos.toShortString() + "...");
-        world.setBlock(mpptCablePos, VoltcraftBlocks.CABLE_COPPER_HEAVY.defaultBlockState(), 3);
+        world.setBlock(mpptCablePos, VoltcraftBlocks.COPPER_BUSBAR.defaultBlockState(), 3);
         stepTicks(world, 10);
         log.accept("Status after MPPT input cable reconnected (expect: MPPT auto-recovers, Tripped=false):");
         printStatus(world, log);

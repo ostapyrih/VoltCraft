@@ -68,7 +68,9 @@ public abstract class AbstractGridBlock extends Block implements IElectricalConn
     @Override
     protected void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean notify) {
         super.onPlace(state, world, pos, oldState, notify);
-        if (!world.isClientSide() && !state.is(oldState.getBlock()) && shouldSeedNode(state)) {
+        if (!world.isClientSide() && shouldSeedNode(state)
+            && (!(oldState.getBlock() instanceof AbstractGridBlock old) || old != this
+                || getOpenFaces(state) != getOpenFaces(oldState))) {
             GridManager.get((ServerLevel) world).onConductorPlaced(
                 (ServerLevel) world, pos, getPlacementConductorType());
         }
@@ -129,6 +131,14 @@ public abstract class AbstractGridBlock extends Block implements IElectricalConn
     @Nullable
     public final ConductorType getNodeConductorType(BlockState state) {
         return shouldSeedNode(state) ? getPlacementConductorType() : null;
+    }
+
+    /** All six faces open: see {@link #getOpenFaces}. */
+    public static final int ALL_FACES = 0b111111;
+
+    /** Faces this block's grid node conducts through, as bits {@code 1 << Direction.get3DDataValue()}. */
+    public int getOpenFaces(BlockState state) {
+        return ALL_FACES;
     }
 
     /**

@@ -54,7 +54,7 @@ public class RectifierBlockEntity extends AbstractPowerConverterBlockEntity {
 
     @Override
     public double getEfficiency() {
-        return rectifierType.getEfficiency();
+        return rectifierType.calculateEfficiency(outputVoltageEmf);
     }
 
     @Override
@@ -89,6 +89,6 @@ public class RectifierBlockEntity extends AbstractPowerConverterBlockEntity {
 
     @Override
     protected double computeOutputVoltage(double inputVoltage) {
-        return rectifierType.calculateDcVoltage(inputVoltage);
+        return rectifierType.calculateDcVoltage(inputVoltage, inputWaveform.crestFactor());
     }
 }

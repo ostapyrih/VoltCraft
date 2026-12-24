@@ -6,12 +6,18 @@ import net.minecraft.data.loot.BlockLootSubProvider;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.item.VoltcraftItems;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import java.util.Set;
 
 /**
  * Generates loot tables so all VoltCraft blocks drop themselves or appropriate raw ores when mined.
  */
 public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
+
+    private static final float SILVER_CHANCE = 0.25f;
 
     public VoltcraftBlockLootTableGenerator(HolderLookup.Provider registries) {
         super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
@@ -22,13 +28,21 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         return VoltcraftBlocks.ALL_BLOCKS.values();
     }
 
+    /** Galena is the main ore of silver too: one ore in four also yields a silver nugget. */
+    private LootTable.Builder createGalenaDrop(Block block) {
+        return createOreDrop(block, VoltcraftItems.RAW_GALENA).withPool(LootPool.lootPool()
+            .when(hasSilkTouch().invert())
+            .when(LootItemRandomChanceCondition.randomChance(SILVER_CHANCE))
+            .add(applyExplosionDecay(block, LootItem.lootTableItem(VoltcraftItems.SILVER_NUGGET))));
+    }
+
     @Override
     protected void generate() {
         // Ores drop raw ore items (with Silk Touch dropping the ore block)
         add(VoltcraftBlocks.ORE_BAUXITE, block -> createOreDrop(block, VoltcraftItems.RAW_BAUXITE));
         add(VoltcraftBlocks.DEEPSLATE_ORE_BAUXITE, block -> createOreDrop(block, VoltcraftItems.RAW_BAUXITE));
-        add(VoltcraftBlocks.ORE_GALENA, block -> createOreDrop(block, VoltcraftItems.RAW_GALENA));
-        add(VoltcraftBlocks.DEEPSLATE_ORE_GALENA, block -> createOreDrop(block, VoltcraftItems.RAW_GALENA));
+        add(VoltcraftBlocks.ORE_GALENA, this::createGalenaDrop);
+        add(VoltcraftBlocks.DEEPSLATE_ORE_GALENA, this::createGalenaDrop);
         add(VoltcraftBlocks.ORE_SPHALERITE, block -> createOreDrop(block, VoltcraftItems.RAW_SPHALERITE));
         add(VoltcraftBlocks.DEEPSLATE_ORE_SPHALERITE, block -> createOreDrop(block, VoltcraftItems.RAW_SPHALERITE));
         add(VoltcraftBlocks.ORE_SPODUMENE, block -> createOreDrop(block, VoltcraftItems.RAW_SPODUMENE));

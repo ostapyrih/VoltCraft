@@ -2,6 +2,7 @@ package com.ostapyrih.voltcraft.datagen;
 
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
+import com.ostapyrih.voltcraft.block.cable.InsulatedCableBlock;
 import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
 import com.ostapyrih.voltcraft.block.conversion.EuConverterBlock;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
@@ -12,6 +13,7 @@ import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryRackBlock;
 import com.ostapyrih.voltcraft.item.VoltcraftItems;
+import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
@@ -20,6 +22,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /** Generates blockstates, block models and item models from the voltcraft textures. */
@@ -52,9 +55,34 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             || block instanceof CreativeGeneratorBlock || block instanceof CreativeLoadBlock) {
             horizontal(block, models().cubeBottomTop(name,
                 texture(name, "_side"), texture(name, "_bottom"), texture(name, "_top")));
+        } else if (block instanceof InsulatedCableBlock) {
+            insulatedCable(name, block);
         } else {
             simpleBlockWithItem(block, cubeAll(block));
         }
+    }
+
+    /** Bare metal on the two ends, insulation on the other faces: one quad per face, picked by the state. */
+    private void insulatedCable(String name, Block block) {
+        ModelFile insulation = face(name + "_insulation", modLoc("block/" + name));
+        ModelFile end = face(name + "_end", texture(name, "_end"));
+        MultiPartBlockStateBuilder parts = getMultipartBuilder(block);
+        for (Direction side : Direction.values()) {
+            int x = side == Direction.UP ? 270 : side == Direction.DOWN ? 90 : 0;
+            int y = side.getAxis().isVertical() ? 0 : ((int) side.toYRot() + 180) % 360;
+            parts.part().modelFile(end).rotationX(x).rotationY(y).addModel()
+                .condition(InsulatedCableBlock.property(side), true);
+            parts.part().modelFile(insulation).rotationX(x).rotationY(y).addModel()
+                .condition(InsulatedCableBlock.property(side), false);
+        }
+        simpleBlockItem(block, models().cubeColumnHorizontal(name, modLoc("block/" + name), texture(name, "_end")));
+    }
+
+    private ModelFile face(String name, ResourceLocation texture) {
+        return models().withExistingParent(name, mcLoc("block/block"))
+            .texture("face", texture).texture("particle", texture)
+            .element().from(0, 0, 0).to(16, 16, 16)
+            .face(Direction.NORTH).texture("#face").cullface(Direction.NORTH).end().end();
     }
 
     private ModelFile directional(String name, String east, String west) {

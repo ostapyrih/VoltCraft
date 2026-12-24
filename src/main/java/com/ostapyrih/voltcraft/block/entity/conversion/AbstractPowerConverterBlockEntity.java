@@ -9,6 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.api.data.ElectricalState;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
+import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
 import com.ostapyrih.voltcraft.screen.handler.ConverterScreenHandler;
@@ -94,6 +95,8 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     protected double stagedInputDemandWatts = 0.0;
     /** Staged output EMF in volts, consumed read-only by the stamp. */
     protected double stagedOutputEmf = 0.0;
+    /** Shape of the voltage on the input pair, refreshed every tick. */
+    protected Waveform inputWaveform = Waveform.DC;
 
 
     protected final ContainerData propertyDelegate = new ContainerData() {
@@ -357,7 +360,10 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         double minVin = getMinInputVoltage();
         double maxVin = getMaxInputVoltage();
         // A transformer needs alternating flux, a chopper needs DC: the wrong waveform powers nothing.
-        double usableVIn = acceptsInputFrequency(inputFrequencyHz(world)) ? teleVIn : 0.0;
+        IslandContext island = world != null ? GridManager.get(world).getIslandOf(this) : null;
+        this.inputWaveform = island != null ? island.inputWaveform(worldPosition) : Waveform.DC;
+        double inputHz = island != null ? island.inputFrequencyHz(worldPosition) : 0.0;
+        double usableVIn = acceptsInputFrequency(inputHz) ? teleVIn : 0.0;
         double rawTarget = computeOutputVoltage(usableVIn);
         this.stagedOutputEmf = ConverterElement.stageEmf(rawTarget, tripped, usableVIn, maxVin);
         this.outputVoltageEmf = stagedOutputEmf;
@@ -365,7 +371,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         this.stagedInputDemandWatts = ConverterElement.stageDemandWatts(
             telePOut, eff, tripped, usableVIn);
 
-        updateKernelThermal(prevDemandWatts, telePOut, eff);
+        updateKernelThermal(prevDemandWatts, telePOut, getRatedEfficiency());
 
         if (tripGraceTicks > 0) {
             tripGraceTicks--;
@@ -401,12 +407,6 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
             setChanged();
         }
         updateKernelReportedState(usableVIn, minVin, maxVin);
-    }
-
-    /** Frequency of the feed on the input pair; an unknown island reads as DC. */
-    private double inputFrequencyHz(ServerLevel world) {
-        IslandContext island = world != null ? GridManager.get(world).getIslandOf(this) : null;
-        return island != null ? island.inputFrequencyHz(worldPosition) : 0.0;
     }
 
     private void updateKernelThermal(double prevDemandWatts, double telePOutWatts, double efficiency) {
@@ -461,6 +461,11 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     }
 
     public abstract double getEfficiency();
+
+    /** Efficiency the cooling is designed for; losses beyond it make the device run hotter. */
+    protected double getRatedEfficiency() {
+        return getEfficiency();
+    }
 
     public abstract double getMinInputVoltage();
     public abstract double getMaxInputVoltage();

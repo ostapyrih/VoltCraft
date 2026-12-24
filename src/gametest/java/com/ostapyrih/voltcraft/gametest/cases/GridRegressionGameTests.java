@@ -5,6 +5,7 @@ import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
 import com.ostapyrih.voltcraft.block.conversion.EuConverterBlock;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
 import com.ostapyrih.voltcraft.block.creative.CreativeLoadBlock;
+import com.ostapyrih.voltcraft.block.entity.conversion.AbstractPowerConverterBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.conversion.EuConverterBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeGeneratorBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeLoadBlockEntity;
@@ -28,6 +29,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,7 +64,7 @@ public class GridRegressionGameTests {
     }
 
     private static void cable(GameTestHelper context, int x, int z) {
-        context.setBlock(new BlockPos(x, 1, z), VoltcraftBlocks.CABLE_COPPER_HEAVY);
+        context.setBlock(new BlockPos(x, 1, z), VoltcraftBlocks.COPPER_BUSBAR);
     }
 
     private static <T extends BlockEntity> T entity(GameTestHelper context, BlockPos pos, Class<T> type) {
@@ -184,7 +186,7 @@ public class GridRegressionGameTests {
         context.setBlock(SOURCE, VoltcraftBlocks.GENERATOR_HAND_CRANK.defaultBlockState()
             .setValue(HandCrankGeneratorBlock.FACING, Direction.NORTH));
         CreativeLoadBlockEntity load = placeLoad(context, LOAD, 10.0);
-        rails(context, VoltcraftBlocks.CABLE_COPPER_HEAVY.defaultBlockState());
+        rails(context, VoltcraftBlocks.COPPER_BUSBAR.defaultBlockState());
         context.runAtTickTime(15, () -> {
             HandCrankGeneratorBlockEntity crank = entity(context, SOURCE, HandCrankGeneratorBlockEntity.class);
             crank.crank();
@@ -220,15 +222,16 @@ public class GridRegressionGameTests {
             .setValue(BatteryRackBlock.FACING, Direction.NORTH));
         BatteryRackBlockEntity rack = entity(context, SOURCE, BatteryRackBlockEntity.class);
         CreativeLoadBlockEntity load = placeLoad(context, LOAD, 5.0);
-        rails(context, VoltcraftBlocks.CABLE_COPPER_HEAVY.defaultBlockState());
+        rails(context, VoltcraftBlocks.COPPER_BUSBAR.defaultBlockState());
         for (int i = 0; i < 4; i++) {
             rack.setItem(i, new ItemStack(VoltcraftItems.BATTERY_18650_LI_ION));
         }
         context.runAtTickTime(60, () -> {
-            assertNear(context, rack.getStateOfCharge(), 1.0, 0.01, "Displayed charge of four full cells");
+            // About 3.2 A for 3 s, 72 times faster than the clock, out of 3 Ah.
+            assertNear(context, rack.getStateOfCharge(), 0.936, 0.02, "Displayed charge of four used cells");
             assertNear(context, load.getLastMeasuredVoltage(), 16.4, 0.6, "Voltage of four full cells in series");
             double charge = BatteryCellItem.getCharge(rack.removeItemNoUpdate(0));
-            context.assertTrue(charge < 0.9999 && charge > 0.98, "A used cell must lose charge, got " + charge);
+            context.assertTrue(charge < 0.96 && charge > 0.9, "A used cell must lose charge, got " + charge);
             context.succeed();
         });
     }
@@ -278,6 +281,99 @@ public class GridRegressionGameTests {
         });
     }
 
+    /** Source 48 V, {@code inverter} at (2,1,4) and {@code device} at (2,1,6) fed by it; the device output is open. */
+    private static void inverterFeeds(GameTestHelper context, Block inverter, Block device) {
+        clear(context);
+        placeSource(context, SOURCE, 48.0);
+        placeInverter(context, inverter);
+        for (int[] c : new int[][]{{1, 2}, {2, 2}, {2, 3}, {1, 0}, {2, 0}, {3, 0}, {4, 0}, {4, 1}, {4, 2}, {4, 3},
+            {4, 4}, {3, 4}, {2, 5}, {1, 4}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {1, 7}, {2, 7}, {3, 7}, {3, 6}}) {
+            cable(context, c[0], c[1]);
+        }
+        context.setBlock(new BlockPos(2, 1, 6), device.defaultBlockState()
+            .setValue(AbstractPowerConverterBlock.FACING, Direction.SOUTH));
+    }
+
+    private static void placeInverter(GameTestHelper context, Block inverter) {
+        context.setBlock(new BlockPos(2, 1, 4), inverter.defaultBlockState()
+            .setValue(AbstractPowerConverterBlock.FACING, Direction.SOUTH));
+    }
+
+    private static AbstractPowerConverterBlockEntity device(GameTestHelper context) {
+        return entity(context, new BlockPos(2, 1, 6), AbstractPowerConverterBlockEntity.class);
+    }
+
+    /** The bus behind a rectifier follows the peak of the wave: low on a square one, 325 V on a sine. */
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public void testRectifierSeesTheWaveOfItsInverter(GameTestHelper context) {
+        inverterFeeds(context, VoltcraftBlocks.INVERTER_SQUARE_WAVE, VoltcraftBlocks.RECTIFIER_BRIDGE);
+        context.runAtTickTime(40, () -> {
+            assertNear(context, device(context).getInputVoltage(), 230.0, 1.0, "Input of the rectifier");
+            assertNear(context, device(context).getOutputVoltage(), 228.6, 1.5, "Bus on a square wave");
+            placeInverter(context, VoltcraftBlocks.INVERTER_PURE_SINE);
+        });
+        context.runAtTickTime(100, () -> {
+            assertNear(context, device(context).getInputVoltage(), 230.0, 1.0, "Input of the rectifier");
+            assertNear(context, device(context).getOutputVoltage(), 323.9, 2.0, "Bus on a sine");
+            context.succeed();
+        });
+    }
+
+    /** A transformer keeps its voltage on a square wave, but loses more and passes the wave on. */
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public void testTransformerSuffersFromSquareWave(GameTestHelper context) {
+        inverterFeeds(context, VoltcraftBlocks.INVERTER_SQUARE_WAVE, VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN);
+        context.runAtTickTime(40, () -> {
+            assertNear(context, device(context).getOutputVoltage(), 24.0, 0.5, "Secondary voltage");
+            assertNear(context, device(context).getEfficiency(), 0.943, 0.002, "Efficiency on a square wave");
+            assertNear(context, device(context).outputWaveform().crestFactor(), 1.0, 0.001, "Crest passed on");
+            placeInverter(context, VoltcraftBlocks.INVERTER_PURE_SINE);
+        });
+        context.runAtTickTime(100, () -> {
+            assertNear(context, device(context).getEfficiency(), 0.96, 0.001, "Efficiency on a sine");
+            context.succeed();
+        });
+    }
+
+    /** Diodes cannot raise direct current: 48 V in, 48 V less the drop out. */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public void testRectifierDoesNotBoostDirectCurrent(GameTestHelper context) {
+        inverterFeeds(context, VoltcraftBlocks.RECTIFIER_BRIDGE, VoltcraftBlocks.RECTIFIER_BRIDGE);
+        context.runAtTickTime(40, () -> {
+            var rectifier = entity(context, new BlockPos(2, 1, 4), AbstractPowerConverterBlockEntity.class);
+            assertNear(context, rectifier.getOutputVoltage(), 46.6, 0.3, "Rectified 48 V DC");
+            context.succeed();
+        });
+    }
+
+    /** Heating wire at 8 A thaws snow and ice beside it; copper carrying the same current does not. */
+    @GameTest(template = "empty", timeoutTicks = 500)
+    public void testHeatingWireThawsSnowAndIce(GameTestHelper context) {
+        clear(context);
+        placeSource(context, SOURCE, 17.7);
+        for (int x = 1; x <= 3; x++) {
+            cable(context, x, 0);
+        }
+        cable(context, 3, 1);
+        // Three blocks of nichrome, 2.2 ohm, close the loop: about 8 A.
+        context.setBlock(new BlockPos(3, 1, 2), VoltcraftBlocks.CABLE_NICHROME_HEATING);
+        context.setBlock(new BlockPos(2, 1, 2), VoltcraftBlocks.CABLE_NICHROME_HEATING);
+        context.setBlock(new BlockPos(1, 1, 2), VoltcraftBlocks.CABLE_NICHROME_HEATING);
+        BlockPos snow = new BlockPos(2, 1, 3);
+        BlockPos ice = new BlockPos(3, 1, 3);
+        BlockPos farSnow = new BlockPos(6, 1, 0);
+        context.setBlock(snow, Blocks.SNOW);
+        context.setBlock(ice, Blocks.ICE);
+        context.setBlock(farSnow, Blocks.SNOW);
+        context.runAtTickTime(5, () -> context.assertBlockPresent(Blocks.SNOW, snow));
+        context.succeedWhen(() -> {
+            context.assertBlockNotPresent(Blocks.SNOW, snow);
+            context.assertBlockNotPresent(Blocks.ICE, ice);
+            context.assertBlockPresent(Blocks.SNOW, farSnow);
+            context.assertBlockPresent(VoltcraftBlocks.CABLE_NICHROME_HEATING, new BlockPos(2, 1, 2));
+        });
+    }
+
     /** A supply at its current limit sags instead of feeding whatever the load asks for. */
     @GameTest(template = "empty", timeoutTicks = 60)
     public void testCreativeGeneratorHoldsItsCurrentLimit(GameTestHelper context) {
@@ -285,7 +381,7 @@ public class GridRegressionGameTests {
         CreativeGeneratorBlockEntity gen = placeSource(context, SOURCE, 48.0);
         gen.setMaxCurrent(5.0);
         CreativeLoadBlockEntity load = placeLoad(context, LOAD, 2.0);
-        rails(context, VoltcraftBlocks.CABLE_COPPER_HEAVY.defaultBlockState());
+        rails(context, VoltcraftBlocks.COPPER_BUSBAR.defaultBlockState());
         context.runAtTickTime(20, () -> {
             assertNear(context, load.getLastDeliveredCurrent(), 5.0, 0.1, "Current at the limit");
             assertNear(context, load.getLastMeasuredVoltage(), 10.0, 0.3, "Sagged load voltage");

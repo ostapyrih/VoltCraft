@@ -14,7 +14,7 @@ Part of the [[../core-idea|VoltCraft Core Idea & Architecture]] specification.
 | Ore Identifier | Deepslate Variant | Primary Mineral | Y-Range (code) | Vein size (code) | Veins/chunk | Mining Level | Smelting Product |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `voltcraft:ore_bauxite` | `voltcraft:deepslate_ore_bauxite` | Hydrous Aluminum Oxides | $Y = 32 \dots 128$ (trapezoid) | $8$ blocks | 6 | Stone Pickaxe | `voltcraft:aluminum_ingot` |
-| `voltcraft:ore_galena` | `voltcraft:deepslate_ore_galena` | Lead-Silver Sulfide ($PbS \cdot Ag_2S$) | $Y = -64 \dots 16$ (uniform) | $7$ blocks | 5 | Iron Pickaxe | `voltcraft:lead_ingot` (via `raw_galena`; **no** silver-nugget bonus in loot table) |
+| `voltcraft:ore_galena` | `voltcraft:deepslate_ore_galena` | Lead-Silver Sulfide ($PbS \cdot Ag_2S$) | $Y = -64 \dots 16$ (uniform) | $7$ blocks | 5 | Iron Pickaxe | `voltcraft:lead_ingot` (via `raw_galena`; 25% chance of a `silver_nugget` per ore, not with Silk Touch) |
 | `voltcraft:ore_sphalerite` | `voltcraft:deepslate_ore_sphalerite` | Zinc Sulfide ($ZnS$) | $Y = -16 \dots 48$ (uniform) | $6$ blocks | 5 | Stone Pickaxe | `voltcraft:zinc_ingot` |
 | `voltcraft:ore_spodumene` | `voltcraft:deepslate_ore_spodumene` | Lithium Pyroxene ($LiAl(SiO_3)_2$) | $Y = -64 \dots 8$ (uniform) | $5$ blocks | 4 | Iron Pickaxe | `voltcraft:lithium_ingot` (via `raw_spodumene`) |
 | `voltcraft:ore_pentlandite` | `voltcraft:deepslate_ore_pentlandite` | Nickel-Iron Sulfide ($(Fe,Ni)_9S_8$) | $Y = -56 \dots 0$ (uniform) | $6$ blocks | 4 | Iron Pickaxe | `voltcraft:nickel_ingot` |
@@ -22,7 +22,7 @@ Part of the [[../core-idea|VoltCraft Core Idea & Architecture]] specification.
 
 Loot (`client/VoltcraftBlockLootTableGenerator.java`): every ore drops its raw
 (`raw_bauxite/galena/sphalerite/spodumene/pentlandite`, quartz ores drop `pure_silica_dust`
-directly). No silver-nugget side drop exists. Block hardness: stone ores 3.0f, deepslate 4.5f.
+directly). Galena ores also drop one `silver_nugget` with a 25% chance: galena is the main ore of silver. Block hardness: stone ores 3.0f, deepslate 4.5f.
 
 ---
 
@@ -34,12 +34,12 @@ directly). No silver-nugget side drop exists. Block hardness: stone ores 3.0f, d
 
 ### 2.1 Smelting & Blasting (Furnace / Blast Furnace)
 * **Aluminum Ingot:** `raw_bauxite` / `ore_bauxite` / `deepslate_ore_bauxite` $\to$ `aluminum_ingot`.
-* **Lead Ingot:** `raw_galena` / `ore_galena` / `deepslate_ore_galena` $\to$ `lead_ingot` (no silver by-product).
+* **Lead Ingot:** `raw_galena` / `ore_galena` / `deepslate_ore_galena` $\to$ `lead_ingot`. The silver comes from mining, not smelting.
 * **Zinc Ingot:** `raw_sphalerite` / `ore_sphalerite` / `deepslate_ore_sphalerite` $\to$ `zinc_ingot`.
 * **Lithium Ingot:** `raw_spodumene` / `ore_spodumene` / `deepslate_ore_spodumene` $\to$ `lithium_ingot`.
 * **Nickel Ingot:** `raw_pentlandite` / `ore_pentlandite` / `deepslate_ore_pentlandite` $\to$ `nickel_ingot`.
 * **Silica Dust:** `ore_high_purity_quartz` / `deepslate_ore_quartz` $\to$ `pure_silica_dust`.
-* **Rubber Sheet:** `slime_ball` $\to$ `rubber_sheet` (furnace/blast, 0.35 XP).
+* **Rubber Sheet:** `slime_ball` $\to$ `rubber_sheet` (furnace/blast, 0.35 XP); `slime_ball` + coal or charcoal $\to$ 2; 4 dandelions + coal or charcoal $\to$ 1 (dandelion latex is natural rubber).
 * **Silver:** $9 \times$ `silver_nugget` $\to$ `silver_ingot` (shaped); $1 \times$ `silver_ingot` $\to$ $9 \times$ `silver_nugget` (shapeless).
 
 ### 2.2 Specialized Alloys (Crafting & Arc Smelting)

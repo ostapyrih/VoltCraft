@@ -13,6 +13,7 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import java.util.List;
@@ -125,6 +126,13 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .requires(Items.CHARCOAL)
             .unlockedBy(getHasName(Items.SLIME_BALL), has(Items.SLIME_BALL))
             .save(output, Voltcraft.MOD_ID + ":rubber_sheet_from_charcoal");
+
+        // Dandelion latex is real natural rubber, and does not depend on finding a swamp
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, VoltcraftItems.RUBBER_SHEET, 1)
+            .requires(Items.DANDELION, 4)
+            .requires(ItemTags.COALS)
+            .unlockedBy(getHasName(Items.DANDELION), has(Items.DANDELION))
+            .save(output, Voltcraft.MOD_ID + ":rubber_sheet_from_dandelion");
 
         // ==================== 3. SEMICONDUCTOR CHAIN ====================\
         // Silicon Boule (4x Silica Dust + Coal)

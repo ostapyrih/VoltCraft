@@ -2,6 +2,9 @@ package com.ostapyrih.voltcraft.simulation.conversion;
 
 /**
  * Specifications and physical operating parameters for DC-DC switched-mode and linear regulators.
+ *
+ * <p>Buck and boost are cheap, efficient and strong but only go one way; the buck-boost covers
+ * both at a higher price, with more loss and less current.</p>
  */
 public enum ConverterType {
     BUCK(
@@ -25,7 +28,7 @@ public enum ConverterType {
     BUCK_BOOST(
         "Universal Buck-Boost / SEPIC Converter",
         0.90,
-        100.0,
+        40.0,
         24.0,
         8.0,
         60.0,
@@ -34,7 +37,7 @@ public enum ConverterType {
     LINEAR_LDO(
         "Linear LDO Voltage Regulator",
         0.50, // Dynamic efficiency = Vout / Vin
-        20.0,
+        5.0,
         5.0,
         6.0,
         35.0,

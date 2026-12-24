@@ -19,6 +19,11 @@ public final class GridConstants {
     public static final double NEWTON_RESIDUAL_FLOOR = 1e-10;
     /** Linear solver convergence tolerance on the normalized residual. */
     public static final double LINEAR_RESIDUAL_TOL = 1e-9;
+    /**
+     * Storage fills and drains this much faster than the clock: a Minecraft day lasts 20 minutes,
+     * so one real second stands for 72. Currents, voltages and heat stay in real units.
+     */
+    public static final double STORAGE_TIME_SCALE = 72.0;
     /** Ambient temperature in Celsius. */
     public static final double AMBIENT_C = 20.0;
     /** Grid AC frequency in Hz. */

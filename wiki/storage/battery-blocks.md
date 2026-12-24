@@ -102,6 +102,9 @@ telemetry can never strand a healthy bank offline unrecoverably. Terminal-based 
 — i.e. genuine depletion — plus forced open above $60^\circ\text{C}$ (reclose below $55^\circ\text{C}$).
 Overcurrent remains the fuse/breaker domain.
 
+Two more switches need no latch: charge is blocked at 100% and always for primary cells, discharge is blocked at 0%.
+A full pack can still feed a load, an empty one can still be charged.
+
 ## 4. Waveform Realism: AC vs DC Battery Physics
 
 Electrochemical cells operate strictly on **Direct Current (DC)** via unidirectional ion transport between anode and cathode:
@@ -109,7 +112,7 @@ Electrochemical cells operate strictly on **Direct Current (DC)** via unidirecti
 ### 3.1 Unrectified AC Behavior
 > Thresholds below ($80/95/140^\circ\text{C}$) are **spec-text illustration**, not code constants.
 > Code runaway gates are per-chemistry (`BatteryChemistry`): Li-Ion $150^\circ\text{C}$,
-> Lead-Acid $70^\circ\text{C}$, LFP $270^\circ\text{C}$, LTO $200^\circ\text{C}$, NiMH $65^\circ\text{C}$, NiCd $80^\circ\text{C}$.
+> Lead-Acid $100^\circ\text{C}$, LFP $270^\circ\text{C}$, LTO $200^\circ\text{C}$, NiMH $110^\circ\text{C}$, NiCd $110^\circ\text{C}$.
 * **Zero Net Charge ($\Delta\text{SoC} = 0$):** Symmetrical alternating current cycles cancel out net faradaic charge transfer ($\int_0^T I(t)dt = 0$).
 * **Joule Heating ($P = I_{\text{rms}}^2 \cdot R_{\text{int}}$):** Alternating current continuously passes through the internal resistance of the cells, dissipating high thermal power into the pack.
 * **Electrode Degradation & Delamination:** Rapid cyclic polar reversal strips and plates dendrites, breaking down solid-electrolyte interphase (SEI) layers and rapidly degrading State of Health ($\text{SoH}$).

@@ -162,8 +162,8 @@ public class GameTestGenCircuitBuilder {
 
     public static void setCable(GameTestHelper context, BlockPos localPos, ConductorType type) {
         Block visual = type == ConductorType.INSULATED_COPPER
-            ? VoltcraftBlocks.CABLE_COPPER_INSULATED
-            : VoltcraftBlocks.CABLE_COPPER_HEAVY;
+            ? VoltcraftBlocks.CABLE_COPPER_BARE
+            : VoltcraftBlocks.COPPER_BUSBAR;
         context.setBlock(localPos, visual);
         GridManager.get(context.getLevel()).onConductorPlaced(context.getLevel(), context.absolutePos(localPos), type);
     }

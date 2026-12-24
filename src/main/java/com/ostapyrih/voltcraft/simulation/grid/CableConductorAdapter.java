@@ -32,6 +32,7 @@ public final class CableConductorAdapter implements Conductor {
     private final int nodeA;
     private final int nodeB;
     private final double resistance;
+    private final double tempCoefficient;
     private double temperature;
     private final double heatCapacity;
     private final double coolingCoeff;
@@ -44,6 +45,7 @@ public final class CableConductorAdapter implements Conductor {
         int nodeA,
         int nodeB,
         double resistance,
+        double tempCoefficient,
         double heatCapacity,
         double coolingCoeff,
         double meltingTemp,
@@ -54,6 +56,7 @@ public final class CableConductorAdapter implements Conductor {
         this.nodeA = nodeA;
         this.nodeB = nodeB;
         this.resistance = resistance;
+        this.tempCoefficient = tempCoefficient;
         this.temperature = GridConstants.AMBIENT_C;
         this.heatCapacity = heatCapacity;
         this.coolingCoeff = coolingCoeff;
@@ -68,7 +71,10 @@ public final class CableConductorAdapter implements Conductor {
         return type != null ? type.getBaseResistance() : DEFAULT_CABLE_R_OHM;
     }
 
-    /** Cable-involved branch (cable-to-cable or cable-to-terminal). */
+    /**
+     * Cable-involved branch (cable-to-cable or cable-to-terminal). {@code length} in blocks
+     * scales mass and cooling surface; {@code resistance} is that of the whole branch.
+     */
     public static CableConductorAdapter cableLink(
         int nodeA,
         int nodeB,
@@ -76,12 +82,15 @@ public final class CableConductorAdapter implements Conductor {
         ConductorType typeHint,
         BlockPos posA,
         BlockPos posB,
-        BlockPos cablePosToBreak
+        BlockPos cablePosToBreak,
+        double length
     ) {
         double heatCapacity = typeHint != null ? typeHint.getHeatCapacity() : DEFAULT_HEAT_CAPACITY_J_PER_K;
         double cooling = typeHint != null ? typeHint.getCoolingRate() : DEFAULT_COOLING_COEFF_W_PER_K;
-        double melting = typeHint != null ? typeHint.getMeltingTemp() : DEFAULT_MELTING_TEMP_C;
-        return new CableConductorAdapter(nodeA, nodeB, resistance, heatCapacity, cooling, melting,
+        double alpha = typeHint != null ? typeHint.getTempCoefficient() : 0.0;
+        // Whichever gives in first: an insulated cable fails long before its metal melts.
+        double melting = typeHint != null ? Math.min(typeHint.getMaxInsulationTemp(), typeHint.getMeltingTemp()) : DEFAULT_MELTING_TEMP_C;
+        return new CableConductorAdapter(nodeA, nodeB, resistance, alpha, heatCapacity * length, cooling * length, melting,
             posA, posB, cablePosToBreak != null ? cablePosToBreak.immutable() : posA.immutable());
     }
 
@@ -95,9 +104,10 @@ public final class CableConductorAdapter implements Conductor {
         return nodeB;
     }
 
+    /** Resistance at the present temperature: {@code R0 * (1 + alpha * (T - 20 C))}. */
     @Override
     public double resistance() {
-        return resistance;
+        return resistance * (1.0 + tempCoefficient * (temperature - GridConstants.AMBIENT_C));
     }
 
     @Override

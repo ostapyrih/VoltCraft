@@ -12,6 +12,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public class SolarIrradianceSimulation {
 
     public static final double STC_IRRADIANCE = 1000.0; // W/m² standard test conditions
+    /** Beam above the atmosphere; about 950 W/m² of it reach the ground at noon. */
+    public static final double SOLAR_CONSTANT = 1353.0;
+    /** Open-circuit voltage of one silicon cell, to tell how many a panel has in series. */
+    private static final double CELL_VOC = 0.67;
     public static final double THERMAL_VOLTAGE = 0.026;  // V (kT/q at 300K)
 
     public record SolarOutput(
@@ -44,7 +48,7 @@ public class SolarIrradianceSimulation {
 
         // Atmospheric air mass attenuation
         double airMass = 1.0 / Math.max(0.1, cosZenith);
-        double beamDirect = STC_IRRADIANCE * Math.pow(0.7, Math.pow(airMass, 0.678)) * cosZenith;
+        double beamDirect = SOLAR_CONSTANT * Math.pow(0.7, Math.pow(airMass, 0.678)) * cosZenith;
 
         // Weather attenuation
         boolean isRaining = world.isRaining();
@@ -84,11 +88,12 @@ public class SolarIrradianceSimulation {
         double tempDerating = 1.0 + (type.getTempCoefficient() * tempDelta);
 
         // Current scales linearly with irradiance
-        double imp = type.getImp() * gRatio * tempDerating;
+        double imp = type.getImp() * gRatio;
 
-        // Voltage scales logarithmically with irradiance
-        double voc = Math.max(0.0, (type.getVoc() + (THERMAL_VOLTAGE * Math.log(gRatio))) * tempDerating);
-        double vmp = Math.max(0.0, (type.getVmp() + (THERMAL_VOLTAGE * Math.log(gRatio))) * tempDerating);
+        // Every cell in series loses voltage with the logarithm of the light; heat costs voltage, not current
+        double lightDrop = type.getVoc() / CELL_VOC * THERMAL_VOLTAGE * Math.log(gRatio);
+        double voc = Math.max(0.0, (type.getVoc() + lightDrop) * tempDerating);
+        double vmp = Math.max(0.0, (type.getVmp() + lightDrop) * tempDerating);
 
         // Equivalent Thevenin resistance: R_th = (Voc - Vmp) / Imp
         double rInt = Math.max(0.05, (voc - vmp) / Math.max(0.01, imp));

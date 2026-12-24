@@ -26,7 +26,7 @@ $$\tilde{V} = V_{\text{RMS}} \angle \theta \qquad \tilde{I} = I_{\text{RMS}} \an
 | Inverter (code) | Block ID | THD | $\eta$ | Max power | Grid-tie | ATS |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Square Wave | `voltcraft:inverter_square_wave` | $48.0\%$ | $0.90$ | $1500\text{ W}$ | no | no |
-| Modified Sine | `voltcraft:inverter_modified_sine` | $28.0\%$ | $0.92$ | $3000\text{ W}$ | no | no |
+| Modified Sine | `voltcraft:inverter_modified_sine` | $29.0\%$ | $0.92$ | $3000\text{ W}$ | no | no |
 | Pure Sine SPWM | `voltcraft:inverter_pure_sine` | $2.5\%$ | $0.96$ | $5000\text{ W}$ | no | no |
 | Synchronous Grid-Tie | `voltcraft:inverter_grid_tie` | $2.0\%$ | $0.97$ | $6000\text{ W}$ | **yes** (PLL + 2-tick anti-islanding) | no |
 | Hybrid ESS Multi-Mode | `voltcraft:inverter_hybrid_ess` | $2.0\%$ | $0.96$ | $8000\text{ W}$ | **yes** | **yes** ($<10\text{ ms}$ ATS) |
@@ -40,12 +40,25 @@ Square Wave                  Modified Sine Wave           Pure Sine Wave (SPWM)
       ───┼──────┼──────      ───┼────┘    └───┼───       ───┼─────/──────────────\──
          │      │                             │  │            │    /                \
       -V └──────┘                  -V         └──┘         -V └───'                  '-
-   (THD ~ 48%)                  (THD ~ 25-30%)                 (THD < 3%)
+   (THD ~ 48%)                  (THD ~ 29%)                 (THD < 3%)
 ```
 
-1. **Square Wave (Tier 1):** Simple push-pull H-bridge ($\text{THD} \approx 48\%$). Inexpensive early game; causes buzzing, heavy motor overheating, and destroys microcontrollers.
-2. **Modified Sine (Tier 2):** 3-level stepped waveform ($\text{THD} \approx 25\text{--}30\%$). Powers resistive heaters and universal motors safely.
+1. **Square Wave (Tier 1):** Simple push-pull H-bridge ($\text{THD} \approx 48\%$). Inexpensive early game; causes buzzing and overheats motors and electronics (effects on consumers are planned for Phases 11 and 12).
+2. **Modified Sine (Tier 2):** 3-level stepped waveform ($\text{THD} \approx 29\%$). Powers resistive heaters and universal motors safely.
 3. **Pure Sine Wave SPWM (Tier 3):** High-frequency SPWM with LC filter ($\text{THD} < 3\%$). Smooth clean sinusoidal wave safe for computers, medical tools, and precision factory machines. Peak efficiency $95\text{--}98\%$.
+
+### 2.1 What the waveform does in the simulation
+The solver works with RMS phasors; each AC network also carries a `Waveform` (distortion and crest factor,
+peak over RMS). The most distorted source of a network sets it, and transformers pass it on.
+
+| Wave | Crest factor | Rectified bus at 230 V | Transformer losses |
+| :--- | :--- | :--- | :--- |
+| Square | 1.00 | 228.6 V | about 1.46 times |
+| Modified sine | 1.16 | 265.4 V | about 1.17 times |
+| Sine | 1.41 | 323.9 V | as rated |
+
+Resistive loads notice nothing, because the RMS voltage is the same. The transformer figure is an estimate
+($1 + 2 \cdot \text{THD}^2$).
 
 ---
 

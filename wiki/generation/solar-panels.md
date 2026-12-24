@@ -43,7 +43,7 @@ anywhere above in the same column (a panel shades the ones below it):
 | **Monocrystalline PERC** | `voltcraft:solar_panel_monocrystalline` | 215 W | 40.0 V | 5.375 A | 48.0 V | 5.8 A | 21.5% / $-0.35\%/^\circ\text{C}$ | High efficiency; bypass diode string protection against hot spots |
 | **Polycrystalline** | `voltcraft:solar_panel_polycrystalline` | 170 W | 32.0 V | 5.3125 A | 38.5 V | 5.72 A | 17.0% / $-0.39\%/^\circ\text{C}$ | Cost-effective mid-game solar generation |
 | **Thin-Film CdTe** | `voltcraft:solar_panel_thin_film` | 150 W | 70.0 V | 2.143 A | 88.0 V | 2.4 A | 15.0% / $-0.25\%/^\circ\text{C}$ | Superior performance in overcast/diffuse lighting & high temperatures |
-| **Concentrator CPV** | `voltcraft:solar_panel_concentrator` | 380 W | 50.0 V | 7.6 A | 60.0 V | 8.14 A | 38.0% / $-0.15\%/^\circ\text{C}$ | Multi-junction aerospace cell with Fresnel lens array; requires direct beam (0 output in rain/thunder) |
+| **Concentrator CPV** | `voltcraft:solar_panel_concentrator` | 320 W | 50.0 V | 6.4 A | 60.0 V | 6.86 A | 32.0% / $-0.15\%/^\circ\text{C}$ | Multi-junction aerospace cell with Fresnel lens array; requires direct beam (0 output in rain/thunder) |
 
 > A panel block is $1\text{ m}^2$: rated power = $1000\text{ W} \times \eta$.
 > Source: `simulation/generation/SolarPanelType.java`. Previous wiki values for Thin-Film
@@ -63,13 +63,13 @@ anywhere above in the same column (a panel shades the ones below it):
   (servo band $+0.5\text{ V}$, demand deadband $\max(2\text{ W}, 5\%)$).
 * **3-Stage Battery Charging State Machine (exact thresholds):**
   1. **Bulk:** Constant current injection at maximum available solar power until absorption voltage threshold is reached.
-  2. **Absorption:** $14.4\text{ V}$ per 12 V bank ($28.8\text{ V}$ @ 24 V, $57.6\text{ V}$ @ 48 V) until current tapers $< 0.2\text{ A}$ sustained 40 consecutive ticks (debounced: single-tick dips from cable churn/reconnect restrikes ride through) or $1200$-tick timeout.
-  3. **Float:** $13.6\text{ V}$ per 12 V bank ($27.2\text{ V}$ @ 24 V, $54.4\text{ V}$ @ 48 V); returns to Bulk when the rail is more than $0.1\text{ V}$ per 12 V below absorption. Float is itself $0.8\text{ V}$ below absorption, so in practice the stage is left almost at once.
-* **Charge-voltage compensation (terminal side):** the staged target is the stage voltage plus
-  wiring headroom $0.3\text{ V} \times \min(1, I_{\text{out}} / 5\text{ A})$ plus lagged cable
-  compensation $\min(I_{\text{out}} \times 0.03\,\Omega, 0.8\text{ V})$, so the *battery* sees
-  absorption through bus drops while a resting full bank still sees pure chemistry voltage
-  (no overcharge push). Loop gain $< 1$ by construction (converges, never hunts).
+  2. **Absorption:** constant voltage at what the connected pack needs (`StorageBank`): 54.75 V for the 48 V
+     $LiFePO_4$ block, 14.4 V for lead-acid. The BMS reports 99.9% charge when it is done.
+  3. **Float:** halfway between the pack's resting and charging voltage (13.6 V lead-acid). The sun carries the loads
+     and the pack idles; below 95% charge a new cycle starts.
+  * Without a readable pack the 12 V lead-acid table applies: 14.4 V / 13.6 V per 12 V.
+* **Output drop compensation:** 80% of the drop across the controller's own output resistance. Below 100% it
+  converges and never lifts the pack above its limit.
 * **CC/CV output regulation:** each tick the staged EMF is $\min(E_{\text{CV}}, V_{\text{bus}} + I R_s)$,
   where $I$ solves $I (V_{\text{bus}} + I R_s) = (P_{\text{sun}} - 2\text{ W}) \cdot \eta$, capped at $60\text{ A}$.
   Output power tracks the sun at any state of charge without pulses. A dead bus ($\le 1\text{ V}$)
@@ -117,7 +117,7 @@ anywhere above in the same column (a panel shades the ones below it):
 [ Quartz               ] [ Glowstone Dust       ] [ Quartz               ]
 [ Photovoltaic Cell    ] [ Photovoltaic Cell    ] [ Photovoltaic Cell    ]
 [ Aluminum Ingot       ] [ Heavy Copper Cable   ] [ Aluminum Ingot       ]
-==> Yields: 1x Concentrated Photovoltaic Panel (380W CPV)
+==> Yields: 1x Concentrated Photovoltaic Panel (320W CPV)
 ```
 
 ### 4.5 MPPT Solar Charge Controller

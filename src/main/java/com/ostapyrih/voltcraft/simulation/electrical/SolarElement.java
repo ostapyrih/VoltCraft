@@ -28,7 +28,7 @@ public final class SolarElement implements ElectricalElement {
     public static final double MIN_RESISTANCE_OHM = 0.05;
     public static final double BLOCKED_RESISTANCE_OHM = 1.0e6;
     public static final double CURRENT_SOURCE_RESISTANCE_OHM = 1.0e3;
-    public static final double IRRAD_HEAT_W_PER_W_M2 = 0.02;
+    public static final double IRRAD_HEAT_W_PER_W_M2 = 0.06;
     public static final double THERMAL_MASS_J_PER_K = 500.0;
     public static final double COOLING_COEFF_W_PER_K = 2.0;
     public static final int TELE_V = 0;
@@ -97,10 +97,8 @@ public final class SolarElement implements ElectricalElement {
     @Override
     public void derivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it) {
         double intoPos = 0.0;
-        double imag = 0.0;
         if (it.length > 0 && it[0] != null) {
             intoPos = it[0].re;
-            imag = it[0].magnitude();
         }
         double terminalV = 0.0;
         if (vt.length > 1 && vt[0] != null && vt[1] != null) {
@@ -108,9 +106,9 @@ public final class SolarElement implements ElectricalElement {
         }
         telemetryCell[TELE_V] = terminalV;
         telemetryCell[TELE_I] = intoPos;
-        double r = Math.max(MIN_RESISTANCE_OHM, internalResistance.getAsDouble());
+        // Full sun warms the cells about 30 K above the air.
         double heatingW = IRRAD_HEAT_W_PER_W_M2 * Math.max(0.0, irradiance.getAsDouble())
-            + imag * imag * r;
+;
         double coolingW = COOLING_COEFF_W_PER_K * (state[STATE_TEMP] - GridConstants.AMBIENT_C);
         dxdt[STATE_TEMP] = (heatingW - coolingW) / THERMAL_MASS_J_PER_K;
     }

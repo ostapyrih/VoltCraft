@@ -32,7 +32,7 @@ import com.ostapyrih.voltcraft.simulation.electrical.RackElement;
  * Kernel state is pack-average {@code [soc, temperatureC, health]}; an empty rack or an
  * open BMS stamps open circuit.
  */
-public class BatteryRackBlockEntity extends BlockEntity implements KernelAttachedBlock, Container {
+public class BatteryRackBlockEntity extends BlockEntity implements KernelAttachedBlock, StorageBank, Container {
 
     public enum RackWiringMode {
         SERIES,
@@ -51,6 +51,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     private boolean bmsOpen;
     /** Pack charge the cell items currently account for; the kernel state runs ahead of it. */
     private double cellSoc;
+    private double cellHealth = 1.0;
     private RackWiringMode wiringMode = RackWiringMode.SERIES;
 
     private final ElectricalElement element;
@@ -85,16 +86,19 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     private void writePackStateToCells() {
         double delta = stateArray[BatteryElement.STATE_SOC] - cellSoc;
         double temperature = stateArray[BatteryElement.STATE_TEMP];
-        if (delta == 0.0 && temperature == getAverageTemperatureCelsius()) {
+        double wear = stateArray[BatteryElement.STATE_HEALTH] - cellHealth;
+        if (delta == 0.0 && wear == 0.0 && temperature == getAverageTemperatureCelsius()) {
             return;
         }
         for (ItemStack stack : inventory) {
             if (!stack.isEmpty() && stack.getItem() instanceof BatteryCellItem) {
                 BatteryCellItem.setCharge(stack, BatteryCellItem.getCharge(stack) + delta);
+                BatteryCellItem.setHealth(stack, BatteryCellItem.getHealth(stack) + wear);
                 BatteryCellItem.setTemperature(stack, temperature);
             }
         }
         cellSoc = stateArray[BatteryElement.STATE_SOC];
+        cellHealth = stateArray[BatteryElement.STATE_HEALTH];
     }
 
     /** Restages the pack-average kernel state after the set of cells changed. */
@@ -110,7 +114,26 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         cellSoc = getStateOfCharge();
         stateArray[BatteryElement.STATE_SOC] = cellSoc;
         stateArray[BatteryElement.STATE_TEMP] = getAverageTemperatureCelsius();
-        stateArray[BatteryElement.STATE_HEALTH] = count > 0 ? health / count : 1.0;
+        cellHealth = count > 0 ? health / count : 1.0;
+        stateArray[BatteryElement.STATE_HEALTH] = cellHealth;
+    }
+
+    @Override
+    public double getNominalPackVoltage() {
+        return getSlottedCellCount() == 0 ? 0.0
+            : getChemistry().getNominalVoltage() * ((RackElement) element).stagedSeries();
+    }
+
+    @Override
+    public double getFullPackVoltage() {
+        return getSlottedCellCount() == 0 ? 0.0
+            : BatteryElement.packFullVoltage(getChemistry(), ((RackElement) element).stagedSeries());
+    }
+
+    @Override
+    public double getFloatPackVoltage() {
+        return getSlottedCellCount() == 0 ? 0.0
+            : BatteryElement.packFloatVoltage(getChemistry(), ((RackElement) element).stagedSeries());
     }
 
     public RackWiringMode getWiringMode() {
@@ -168,6 +191,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         }
     }
 
+    @Override
     public double getStateOfCharge() {
         int count = getSlottedCellCount();
         if (count == 0) return 0.0;

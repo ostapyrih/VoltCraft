@@ -23,7 +23,7 @@ import com.ostapyrih.voltcraft.simulation.electrical.BatteryElement;
  * {@code cellR * series / parallel}); an open BMS stamps open circuit.
  * Kernel state is {@code [soc, temperatureC, health]} with hysteresis reclose.
  */
-public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlock {
+public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlock, StorageBank {
 
 
 
@@ -80,6 +80,21 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
         return parallelCount;
     }
 
+    @Override
+    public double getNominalPackVoltage() {
+        return chemistry.getNominalVoltage() * seriesCount;
+    }
+
+    @Override
+    public double getFullPackVoltage() {
+        return BatteryElement.packFullVoltage(chemistry, seriesCount);
+    }
+
+    @Override
+    public double getFloatPackVoltage() {
+        return BatteryElement.packFloatVoltage(chemistry, seriesCount);
+    }
+
     public double getTemperatureCelsius() {
         return stateArray[BatteryElement.STATE_TEMP];
     }
@@ -100,6 +115,7 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
 
     // Plain display accessors for Block use; grid math reads BE-owned state only.
 
+    @Override
     public double getStateOfCharge() {
         return stateArray[BatteryElement.STATE_SOC];
     }

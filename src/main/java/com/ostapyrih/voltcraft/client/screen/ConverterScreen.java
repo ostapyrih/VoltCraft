@@ -129,7 +129,7 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
             if (preset12Btn != null) preset12Btn.setMessage(Component.literal(target == 12 ? "► 12V ◄" : "12V"));
             if (preset24Btn != null) preset24Btn.setMessage(Component.literal(target == 24 ? "► 24V ◄" : "24V"));
             if (preset48Btn != null) preset48Btn.setMessage(Component.literal(target == 48 ? "► 48V ◄" : "48V"));
-        } else if (this.menu.getTypeKind() == 1) {
+        } else if (this.menu.getTypeKind() == 1 || this.menu.getTypeKind() == 2) {
             int nom = (int) Math.round(this.menu.getNominalInputVoltage());
             if (in12Btn != null) in12Btn.setMessage(Component.literal(nom == 12 ? "► 12V In ◄" : "12V In"));
             if (in24Btn != null) in24Btn.setMessage(Component.literal(nom == 24 ? "► 24V In ◄" : "24V In"));
@@ -200,7 +200,7 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
         int tempColor = temp > 80.0 ? 0xFFFF7B72 : (temp > 50.0 ? 0xFFF1C40F : 0xFF7EE787);
         context.drawString(this.font, String.format("T: %.1f°C", temp), left + 110, top + 64, tempColor, false);
 
-        if (this.menu.getTypeKind() == 1) {
+        if (this.menu.getTypeKind() == 1 || this.menu.getTypeKind() == 2) {
             context.drawString(this.font, String.format("THD: %.1f%%", this.menu.getTHD()), left + 110, top + 76, 0xFF8B949E, false);
         }
 
@@ -218,7 +218,7 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
         if (this.menu.getTypeKind() == 0) {
             context.drawString(this.font, "Output Preset:", left + 16, top + 114, 0xFF8B949E, false);
             context.drawString(this.font, String.format("%.1f V DC", this.menu.getTargetVoltage()), left + 100, top + 114, 0xFFFFD700, false);
-        } else if (this.menu.getTypeKind() == 1) {
+        } else if (this.menu.getTypeKind() == 1 || this.menu.getTypeKind() == 2) {
             int nom = (int) Math.round(this.menu.getNominalInputVoltage());
             double minIn = nom <= 15 ? 10.0 : (nom <= 30 ? 20.0 : 40.0);
             double maxIn = nom <= 15 ? 16.5 : (nom <= 30 ? 33.0 : 66.0);

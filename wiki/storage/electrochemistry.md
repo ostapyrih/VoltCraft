@@ -15,6 +15,19 @@ Terminal voltage under open-circuit condition is determined by a non-linear chem
 $$V_{\text{ocv}} = f_{\text{chem}}(\text{SoC})$$
 For example, a Lithium-Ion cell sits at $\sim 4.2\text{ V}$ at $100\%$ SoC, remains on a flat plateau around $3.7\text{ V}$ through $80\text{--}20\%$ SoC, and plunges steeply below $3.0\text{ V}$ as it approaches $0\%$.
 
+Resting curves are tables at every 10% of charge in `BatteryChemistry`. A full cell rests below its
+charging voltage: $LiFePO_4$ 3.40 V against 3.65 V, lead-acid 2.13 V against 2.40 V, Li-Ion 4.20 V in both.
+The voltage a charger must overcome is
+$$V_{\text{chg}} = V_{\text{ocv}} + (V_{\text{max}} - V_{\text{ocv}}(1)) \cdot \text{SoC}^k$$
+with $k = 8$ for lead-acid and $30$ for the others. Between $V_{\text{ocv}}$ and $V_{\text{chg}}$ the pack idles,
+so at constant voltage the current tapers to zero as it fills.
+
+**Time scale:** charge moves 72 times faster than the clock (`GridConstants.STORAGE_TIME_SCALE`), because a
+Minecraft day lasts 20 minutes. Currents, voltages and heat stay in real units: 100 Ah at 100 A lasts 50 real seconds.
+
+**Charge stored per charge supplied:** lithium 99%, nickel 90%, lead-acid 85%. Capacity shrinks with health, and
+the rated cycle life ends at 80% health.
+
 ### 1.2 Internal Resistance & Terminal Voltage Under Load
 Every real cell possesses internal resistance $R_{\text{int}}$, which dynamically varies with SoC, temperature $T$, and cycle age $C$:
 $$R_{\text{int}} = R_0 \cdot g(\text{SoC}) \cdot \exp\left(\frac{E_a}{k_B T}\right) \cdot \left(1 + \beta_{\text{aging}} \cdot C\right)$$
@@ -54,10 +67,10 @@ If heat accumulation drives internal cell temperature above $T_{\text{runaway}}$
 
 | Chemistry (code) | Nominal / Window (V) | Capacity | Max rate | $R_{\text{int}}$ | Runaway | Cycles | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Zinc-Carbon** (`ZINC_CARBON`) | $1.5$ / $0.9\text{--}1.55$ | $800\text{ mAh}$ | $0.5C$ ($0.4\text{ A}$) | $0.350\,\Omega$ | $60^\circ\text{C}$ | 1 | Early-tier primitive cell. |
-| **Alkaline ($Zn\text{-}MnO_2$)** (`ALKALINE`) | $1.5$ / $0.8\text{--}1.6$ | $2000\text{ mAh}$ | $1.0C$ ($2.0\text{ A}$) | $0.150\,\Omega$ | $85^\circ\text{C}$ | 1 | Standard single-use cell. |
-| **Lithium-Thionyl Chloride ($Li\text{-}SOCl_2$)** (`LITHIUM_THIONYL`) | $3.6$ / $3.0\text{--}3.7$ | $1500\text{ mAh}$ | $0.5C$ ($0.75\text{ A}$) | $5.0\,\Omega$ | $120^\circ\text{C}$ | 1 | 15+ yr shelf life; toxic $SO_2$ if burned. |
-| **CR2032 ($Li\text{-}MnO_2$)** (`COIN_CR2032`) | $3.0$ / $2.0\text{--}3.3$ | $220\text{ mAh}$ | $0.2C$ ($0.044\text{ A}$) | $10.0\,\Omega$ | $70^\circ\text{C}$ | 1 | Coin cell for RTC/micro-sensors. |
+| **Zinc-Carbon** (`ZINC_CARBON`) | $1.5$ / $0.9\text{--}1.55$ | $800\text{ mAh}$ | $0.5C$ ($0.4\text{ A}$) | $0.350\,\Omega$ | $100^\circ\text{C}$ | 1 | Early-tier primitive cell. |
+| **Alkaline ($Zn\text{-}MnO_2$)** (`ALKALINE`) | $1.5$ / $0.8\text{--}1.6$ | $2000\text{ mAh}$ | $1.0C$ ($2.0\text{ A}$) | $0.150\,\Omega$ | $100^\circ\text{C}$ | 1 | Standard single-use cell. |
+| **Lithium-Thionyl Chloride ($Li\text{-}SOCl_2$)** (`LITHIUM_THIONYL`) | $3.6$ / $3.0\text{--}3.7$ | $1500\text{ mAh}$ | $0.5C$ ($0.75\text{ A}$) | $5.0\,\Omega$ | $180^\circ\text{C}$ | 1 | 15+ yr shelf life; toxic $SO_2$ if burned. |
+| **CR2032 ($Li\text{-}MnO_2$)** (`COIN_CR2032`) | $3.0$ / $2.0\text{--}3.3$ | $220\text{ mAh}$ | $0.2C$ ($0.044\text{ A}$) | $10.0\,\Omega$ | $130^\circ\text{C}$ | 1 | Coin cell for RTC/micro-sensors. |
 | Silver-Oxide ($Ag_2O$) | — | — | — | — | — | — | **Design-only, not in code.** |
 | Mercury Cell | — | — | — | — | — | — | **Design-only, not in code.** |
 
@@ -67,9 +80,9 @@ If heat accumulation drives internal cell temperature above $T_{\text{runaway}}$
 
 | Chemistry (code) | Nominal / Window (V) | Capacity (per cell) | Max rate | $R_{\text{int}}$ | Runaway | Cycles (code) | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Lead-Acid (SLA / AGM)** (`LEAD_ACID`) | $2.0$ / $1.75\text{--}2.40$ | $120{,}000\text{ mAh}$ ($120\text{ Ah}$) | $1.5C$ ($180\text{ A}$) | $0.0015\,\Omega$ | $70^\circ\text{C}$ vents $H_2$ | 500 | 6S = 12 V block. Heavy; sulfation if left flat (spec). |
-| **Nickel-Cadmium (NiCd)** (`NICD`) | $1.2$ / $0.9\text{--}1.45$ | $1200\text{ mAh}$ | $5.0C$ ($6.0\text{ A}$) | $0.020\,\Omega$ | $80^\circ\text{C}$ | 1000 | $-40^\circ\text{C}$ resilient; memory effect (spec). |
-| **Nickel-Metal Hydride (NiMH)** (`NIMH`) | $1.2$ / $1.0\text{--}1.42$ | $2500\text{ mAh}$ | $3.0C$ ($7.5\text{ A}$) | $0.030\,\Omega$ | $65^\circ\text{C}$ | 800 | No memory effect. |
+| **Lead-Acid (SLA / AGM)** (`LEAD_ACID`) | $2.0$ / $1.75\text{--}2.40$ | $120{,}000\text{ mAh}$ ($120\text{ Ah}$) | $1.5C$ ($180\text{ A}$) | $0.0015\,\Omega$ | $100^\circ\text{C}$ vents $H_2$ | 500 | 6S = 12 V block. Heavy; sulfation if left flat (spec). |
+| **Nickel-Cadmium (NiCd)** (`NICD`) | $1.2$ / $0.9\text{--}1.45$ | $1200\text{ mAh}$ | $5.0C$ ($6.0\text{ A}$) | $0.020\,\Omega$ | $110^\circ\text{C}$ | 1000 | $-40^\circ\text{C}$ resilient; memory effect (spec). |
+| **Nickel-Metal Hydride (NiMH)** (`NIMH`) | $1.2$ / $1.0\text{--}1.42$ | $2500\text{ mAh}$ | $3.0C$ ($7.5\text{ A}$) | $0.030\,\Omega$ | $110^\circ\text{C}$ | 800 | No memory effect. |
 | **Lithium-Ion 18650** (`LI_ION_18650`) | $3.7$ / $2.8\text{--}4.2$ | $3000\text{ mAh}$ | $5.0C$ ($15\text{ A}$) | $0.025\,\Omega$ | $150^\circ\text{C}$ | 1000 | Violent vent past $4.3\text{ V}$ / puncture (spec). |
 | **Lithium-Ion 21700** (`LI_ION_21700`) | $3.7$ / $2.7\text{--}4.2$ | $5000\text{ mAh}$ | $10.0C$ ($50\text{ A}$) | $0.015\,\Omega$ | $150^\circ\text{C}$ | 1200 | High-drain NMC. |
 | **Lithium Iron Phosphate ($LiFePO_4$)** (`LIFEPO4`) | $3.2$ / $2.50\text{--}3.65$ | $100{,}000\text{ mAh}$ ($100\text{ Ah}$) | $3.0C$ ($300\text{ A}$) | $0.0006\,\Omega$ | $270^\circ\text{C}$ | 4000 | 15S = 48 V block; olivine-stable. |

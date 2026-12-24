@@ -34,6 +34,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * the kernel-owned island topology ({@code GridManager}).
  */
 public class CableBlock extends AbstractGridBlock implements SimpleWaterloggedBlock {
+    /** Bare skin burns on metal this hot. */
+    private static final double BURN_TEMP_C = 70.0;
 
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
@@ -191,7 +193,7 @@ public class CableBlock extends AbstractGridBlock implements SimpleWaterloggedBl
         Entity entity
     ) {
         super.entityInside(state, world, pos, entity);
-        if (world.isClientSide() || conductorType.isInsulated() || !(entity instanceof LivingEntity living)) {
+        if (world.isClientSide() || !(entity instanceof LivingEntity living)) {
             return;
         }
 
@@ -201,6 +203,13 @@ public class CableBlock extends AbstractGridBlock implements SimpleWaterloggedBl
         double voltage = 0.0;
         IslandContext island = GridManager.get(serverWorld).getIslandAt(pos);
         if (island != null) {
+            double temperature = island.cableTemperature(pos);
+            if (temperature >= BURN_TEMP_C) {
+                living.hurt(serverWorld.damageSources().hotFloor(), (float) Math.min(6.0, temperature / BURN_TEMP_C));
+            }
+            if (conductorType.isInsulated()) {
+                return;
+            }
             Integer nodeIndex = island.nodeIndex().get(pos);
             Complex[] solved = island.kernel().getLastSolution();
             if (nodeIndex != null && solved != null

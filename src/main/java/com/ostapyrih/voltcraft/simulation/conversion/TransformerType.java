@@ -21,6 +21,12 @@ public enum TransformerType {
         230.0
     );
 
+    /**
+     * Extra loss per squared distortion. Harmonics heat windings and core through eddy currents;
+     * an estimate that gives a square wave about 1.5 times the losses of a sine.
+     */
+    private static final double DISTORTION_LOSS = 2.0;
+
     private final String displayName;
     private final double turnsRatio;
     private final double efficiency;
@@ -54,6 +60,12 @@ public enum TransformerType {
 
     public double getEfficiency() {
         return efficiency;
+    }
+
+    /** Efficiency on a supply with the given distortion (fraction). */
+    public double calculateEfficiency(double distortion) {
+        double cleanLoss = 1.0 / efficiency - 1.0;
+        return 1.0 / (1.0 + cleanLoss * (1.0 + DISTORTION_LOSS * distortion * distortion));
     }
 
     public double getMaxPowerVA() {

@@ -13,6 +13,7 @@ import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryBlock;
 import com.ostapyrih.voltcraft.simulation.creative.CreativeLoadLogic;
 import com.ostapyrih.voltcraft.simulation.electrical.BatteryElement;
+import com.ostapyrih.voltcraft.simulation.generation.MPPTLogic;
 import net.minecraft.gametest.framework.GameTest;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -62,7 +63,7 @@ public class SolarChargingGameTests {
     }
 
     private static void cable(GameTestHelper context, int... at) {
-        context.setBlock(new BlockPos(at[0], at[1], at[2]), VoltcraftBlocks.CABLE_COPPER_HEAVY);
+        context.setBlock(new BlockPos(at[0], at[1], at[2]), VoltcraftBlocks.CABLE_COPPER_BARE);
     }
 
     private static <T extends BlockEntity> T entity(GameTestHelper context, BlockPos pos, Class<T> type) {
@@ -194,6 +195,107 @@ public class SolarChargingGameTests {
     @GameTest(template = "empty", skyAccess = true, timeoutTicks = 220)
     public void testChargesEmptyNicd(GameTestHelper context) {
         assertChargesFromEmpty(context, VoltcraftBlocks.BATTERY_BLOCK_NICD, 24.0);
+    }
+
+    /** A full pack takes nothing, whatever its chemistry, and the controller settles in Float. */
+    private static void assertFullTakesNothing(GameTestHelper context, Block block, double bank) {
+        clear(context);
+        placePanel(context, PANEL);
+        ChargeControllerBlockEntity mppt = placeController(context, MPPT, bank);
+        BatteryBlockEntity battery = placeBattery(context, BATTERY, block, Direction.SOUTH, 1.0);
+        wireCharger(context);
+        for (int tick = 20; tick <= 160; tick += 5) {
+            context.runAtTickTime(tick, () -> context.assertTrue(Math.abs(battery.getLastCurrentAmps()) < 0.01,
+                "A full " + block + " must take no current, got " + chargeAmps(battery) + " A"));
+        }
+        context.runAtTickTime(165, () -> {
+            context.assertTrue(mppt.getMpptLogic().getStage() == MPPTLogic.ChargeStage.FLOAT,
+                "A full bank means Float, got " + mppt.getMpptLogic().getStage());
+            context.assertFalse(mppt.isTripped(), "A full bank must not trip the controller");
+            context.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 200)
+    public void testFullLifepo4TakesNothing(GameTestHelper context) {
+        assertFullTakesNothing(context, VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4, 48.0);
+    }
+
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 200)
+    public void testFullLeadAcidTakesNothing(GameTestHelper context) {
+        assertFullTakesNothing(context, VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID, 12.0);
+    }
+
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 200)
+    public void testFullLtoTakesNothing(GameTestHelper context) {
+        assertFullTakesNothing(context, VoltcraftBlocks.BATTERY_BLOCK_LTO, 24.0);
+    }
+
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 200)
+    public void testFullNimhTakesNothing(GameTestHelper context) {
+        assertFullTakesNothing(context, VoltcraftBlocks.BATTERY_BLOCK_NIMH, 24.0);
+    }
+
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 200)
+    public void testFullNicdTakesNothing(GameTestHelper context) {
+        assertFullTakesNothing(context, VoltcraftBlocks.BATTERY_BLOCK_NICD, 24.0);
+    }
+
+    /** The last percent: the pack never sees more than its limit, the current fades, Float follows. */
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 520)
+    public void testChargeFinishesAndStops(GameTestHelper context) {
+        clear(context);
+        placePanel(context, PANEL);
+        ChargeControllerBlockEntity mppt = placeController(context, MPPT, 48.0);
+        BatteryBlockEntity battery = placeBattery(context, BATTERY, VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4,
+            Direction.SOUTH, 0.993);
+        wireCharger(context);
+        double[] bulk = new double[1];
+        for (int tick = 20; tick <= 500; tick += 5) {
+            context.runAtTickTime(tick, () -> {
+                bulk[0] = Math.max(bulk[0], chargeAmps(battery));
+                context.assertTrue(battery.getLastTerminalVoltage() <= battery.getFullPackVoltage() + 0.01,
+                    "Overvoltage at the pack: " + battery.getLastTerminalVoltage());
+            });
+        }
+        context.runAtTickTime(501, () -> {
+            context.assertTrue(bulk[0] > 1.0, "The pack must have charged, peak " + bulk[0] + " A");
+            context.assertTrue(battery.getStateOfCharge() >= 0.999, "Must finish, SoC " + battery.getStateOfCharge());
+            context.assertTrue(Math.abs(battery.getLastCurrentAmps()) < 0.01,
+                "Then stop, got " + chargeAmps(battery) + " A");
+            context.assertTrue(mppt.getMpptLogic().getStage() == MPPTLogic.ChargeStage.FLOAT, "Float after charging");
+            context.succeed();
+        });
+    }
+
+    /** With a full bank the sun carries the load and the bank stays full. */
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 200)
+    public void testSunCarriesLoadOfFullBank(GameTestHelper context) {
+        clear(context);
+        placePanel(context, PANEL);
+        placeController(context, MPPT, 48.0);
+        BatteryBlockEntity battery = placeBattery(context, BATTERY, VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4,
+            Direction.SOUTH, 1.0);
+        wireCharger(context);
+        // Load across the battery rails: (+) taken from (1,1,4) east, (-) from (1,1,6) east.
+        for (int[] at : new int[][] {{2, 1, 4}, {3, 1, 4}, {2, 1, 6}, {3, 1, 6}}) {
+            cable(context, at);
+        }
+        BlockPos loadPos = new BlockPos(3, 1, 5);
+        context.setBlock(loadPos, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState()
+            .setValue(CreativeLoadBlock.FACING, Direction.SOUTH));
+        CreativeLoadBlockEntity load = entity(context, loadPos, CreativeLoadBlockEntity.class);
+        load.setMode(CreativeLoadLogic.LoadMode.CONSTANT_POWER);
+        load.setTargetValue(60.0);
+        load.setEnabled(true);
+        context.runAtTickTime(180, () -> {
+            context.assertTrue(Math.abs(load.getLastDeliveredPower()) > 55.0,
+                "The load must run, got " + load.getLastDeliveredPower() + " W");
+            context.assertTrue(Math.abs(battery.getLastCurrentAmps()) < 0.3,
+                "The sun must carry the load, battery gives " + battery.getLastCurrentAmps() + " A");
+            context.assertTrue(battery.getStateOfCharge() > 0.999, "The bank must stay full");
+            context.succeed();
+        });
     }
 
     /** A second panel hanging on its (+) wire only must add nothing. */

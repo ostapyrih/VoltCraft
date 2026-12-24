@@ -44,6 +44,8 @@ public final class BatteryElement implements ElectricalElement {
     private final int parallelCount;
     private final BooleanSupplier bmsOpen;
     private final double[] telemetryCell;
+    /** Waveform of the last stamp; the kernel always stamps before it integrates. */
+    private boolean alternating;
 
     public BatteryElement(BatteryChemistry chemistry, int seriesCount, int parallelCount,
                           BooleanSupplier bmsOpen, double[] telemetryCell) {
@@ -70,26 +72,53 @@ public final class BatteryElement implements ElectricalElement {
     @Override
     public void stamp(Complex[][] y, Complex[] in, int[] terminals, Complex[] v,
                       double[] state, double omega) {
-        if (bmsOpen.getAsBoolean()) {
-            double rHi = BMS_OPEN_RESISTANCE_OHM;
-            double soc = clamp01(state[STATE_SOC]);
-            double emf = packEmf(chemistry, seriesCount, soc);
-            Stamps.thevenin(y, in, terminals[1], terminals[0],
-                new Complex(1.0 / rHi, 0.0), new Complex(emf, 0.0));
+        alternating = omega != 0.0;
+        double soc = clamp01(state[STATE_SOC]);
+        double r = bmsOpen.getAsBoolean() ? BMS_OPEN_RESISTANCE_OHM
+            : packResistance(chemistry, seriesCount, parallelCount, soc, state[STATE_TEMP], state[STATE_HEALTH]);
+        stampPack(y, in, terminals, v, chemistry, seriesCount, state[STATE_SOC], r, alternating);
+    }
+
+    /**
+     * Pack behind resistance {@code r}. South-positive source polarity: terminals[1] is positive,
+     * so It[0] > 0 on discharge.
+     *
+     * <p>Current flows out below the resting voltage and in above the charging voltage; between
+     * the two the pack idles. The BMS stops charge into a full pack and into primary cells, and
+     * discharge of an empty one. On AC the EMF averages out and only the resistance is left.</p>
+     */
+    static void stampPack(Complex[][] y, Complex[] in, int[] terminals, Complex[] v,
+                          BatteryChemistry chemistry, int series, double soc, double r, boolean alternating) {
+        double ohms = Math.max(MIN_PACK_RESISTANCE_OHM, r);
+        if (alternating) {
+            Stamps.admittance(y, terminals[1], terminals[0], new Complex(1.0 / ohms, 0.0));
             return;
         }
-        double soc = clamp01(state[STATE_SOC]);
-        double emf = packEmf(chemistry, seriesCount, soc);
-        double r = Math.max(MIN_PACK_RESISTANCE_OHM,
-            packResistance(chemistry, seriesCount, parallelCount, soc,
-                state[STATE_TEMP], state[STATE_HEALTH]));
-        // South-positive source polarity: terminals[1] (south) is positive, so It[0] > 0 on discharge.
+        double emf = packEmf(chemistry, series, soc);
+        double across = v[terminals[1]].re - v[terminals[0]].re;
+        double chargeEmf = series * chemistry.chargeVoltageAt(soc);
+        if (across > chargeEmf && acceptsCharge(chemistry, soc)) {
+            emf = chargeEmf;
+        } else if (across > emf || soc <= 0.0) {
+            ohms = BMS_OPEN_RESISTANCE_OHM;
+        }
         Stamps.thevenin(y, in, terminals[1], terminals[0],
-            new Complex(1.0 / r, 0.0), new Complex(emf, 0.0));
+            new Complex(1.0 / ohms, 0.0), new Complex(emf, 0.0));
+    }
+
+    /** Whether the BMS keeps the charge switch closed. */
+    public static boolean acceptsCharge(BatteryChemistry chemistry, double soc) {
+        return chemistry.isRechargeable() && soc < 1.0;
     }
 
     @Override
     public void derivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it) {
+        packDerivatives(dxdt, state, vt, it, telemetryCell, chemistry, seriesCount, parallelCount, alternating);
+    }
+
+    /** Charge, heat and wear rates of a pack; also caches its terminal voltage and current. */
+    static void packDerivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it, double[] telemetryCell,
+                                BatteryChemistry chemistry, int series, int parallel, boolean alternating) {
         double intoNeg = 0.0;
         double imag = 0.0;
         if (it.length > 0 && it[0] != null) {
@@ -102,23 +131,36 @@ public final class BatteryElement implements ElectricalElement {
         }
         telemetryCell[TELE_V] = terminalV;
         telemetryCell[TELE_I] = intoNeg;
-        double soc = clamp01(state[STATE_SOC]);
-        double q = Math.max(1.0, packCapacityCoulombs(chemistry, parallelCount));
-        dxdt[STATE_SOC] = -intoNeg / q;
+
+        double health = clamp01(state[STATE_HEALTH]);
+        // A worn pack holds less charge; alternating current moves none on balance.
+        double q = Math.max(1.0, packCapacityCoulombs(chemistry, parallel) * Math.max(0.1, health));
+        double socRate = alternating ? 0.0 : -intoNeg / q;
+        if (socRate > 0.0) {
+            socRate *= chemistry.getChargeEfficiency();
+        }
+        socRate *= GridConstants.STORAGE_TIME_SCALE;
+        dxdt[STATE_SOC] = socRate;
+
         double r = Math.max(MIN_PACK_RESISTANCE_OHM,
-            packResistance(chemistry, seriesCount, parallelCount, soc,
-                state[STATE_TEMP], state[STATE_HEALTH]));
+            packResistance(chemistry, series, parallel, state[STATE_SOC], state[STATE_TEMP], health));
         double heatingW = imag * imag * r;
+        if (socRate > 0.0) {
+            // What the charger pushes above the resting voltage is not stored.
+            heatingW += imag * series
+                * (chemistry.chargeVoltageAt(state[STATE_SOC]) - chemistry.restVoltageAt(state[STATE_SOC]));
+        }
+        int cells = Math.max(1, series) * Math.max(1, parallel);
         double hCell = Math.max(0.05, chemistry.getCapacityAmpHours() * 0.02);
-        double coolingW = hCell * seriesCount * parallelCount
-            * (state[STATE_TEMP] - GridConstants.AMBIENT_C);
+        double coolingW = hCell * cells * (state[STATE_TEMP] - GridConstants.AMBIENT_C);
         double cellMass = chemistry.getCapacityAmpHours() <= 5.0 ? 40.0
             : chemistry.getCapacityAmpHours() * 20.0;
-        double totalMass = Math.max(10.0, cellMass * seriesCount * parallelCount);
-        dxdt[STATE_TEMP] = (heatingW - coolingW) / totalMass;
-        boolean overcurrent = imag > maxDischargeAmps(chemistry, parallelCount);
+        dxdt[STATE_TEMP] = (heatingW - coolingW) / Math.max(10.0, cellMass * cells);
+
+        boolean overcurrent = imag > maxDischargeAmps(chemistry, parallel);
         boolean overtemp = state[STATE_TEMP] > BMS_OVERTEMP_OPEN_C;
-        dxdt[STATE_HEALTH] = (overcurrent || overtemp) ? -HEALTH_DECAY_K * imag : 0.0;
+        dxdt[STATE_HEALTH] = -Math.abs(socRate) * BatterySimulation.getWearPerCharge(chemistry)
+            - ((overcurrent || overtemp) ? HEALTH_DECAY_K * imag : 0.0);
     }
 
     /** Pack open-circuit EMF: {@code series * OCV(chemistry, soc)}. */
@@ -137,6 +179,16 @@ public final class BatteryElement implements ElectricalElement {
     /** Pack charge capacity in coulombs. */
     public static double packCapacityCoulombs(BatteryChemistry chemistry, int parallel) {
         return chemistry.getCapacityAmpHours() * Math.max(1, parallel) * 3600.0;
+    }
+
+    /** Constant-voltage setpoint of a charger: at it the current tapers to zero as the pack fills. */
+    public static double packFullVoltage(BatteryChemistry chemistry, int series) {
+        return Math.max(1, series) * chemistry.getFullChargeVoltage();
+    }
+
+    /** Holding voltage of a full pack: above rest, so the bus feeds the loads, below charging. */
+    public static double packFloatVoltage(BatteryChemistry chemistry, int series) {
+        return Math.max(1, series) * (chemistry.getFullChargeVoltage() + chemistry.getFullRestVoltage()) / 2.0;
     }
 
     /** Pack undervoltage trip threshold. */

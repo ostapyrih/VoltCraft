@@ -10,7 +10,6 @@ import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -196,24 +195,20 @@ class AdapterTopologyTest {
         manager.rebuildIslands();
 
         IslandContext island = singleIsland(manager);
-        assertEquals(7, island.nodeCount());
-        assertEquals(7, island.nodeIndex().size());
+        assertEquals(7 + 2, island.nodeCount(), "7 cables, 2 device leads");
+        assertEquals(7 + 2, island.nodeIndex().size());
 
-        Map<BlockPos, Integer> expected = new HashMap<>();
-        expected.put(pos(0, 0, 0), 0);
-        expected.put(pos(1, 0, 0), 1);
-        expected.put(pos(2, 0, 0), 2);
-        expected.put(pos(2, 0, 1), 3);
-        expected.put(pos(3, 0, 0), 4);
-        expected.put(pos(4, 0, 0), 5);
-        expected.put(pos(5, 0, 0), 6);
-        assertEquals(expected, island.nodeIndex());
+        List<BlockPos> cables = List.of(pos(0, 0, 0), pos(1, 0, 0), pos(2, 0, 0), pos(2, 0, 1),
+            pos(3, 0, 0), pos(4, 0, 0), pos(5, 0, 0));
+        assertTrue(island.nodeIndex().keySet().containsAll(cables));
+        assertEquals(7 + 2, island.nodeIndex().values().stream().distinct().count());
+        Map<BlockPos, Integer> first = Map.copyOf(island.nodeIndex());
         assertFalse(island.nodeIndex().containsKey(pos(2, 0, 5)));
 
         // Deterministic: identical mapping after a second rebuild.
         manager.markTopologyDirty();
         manager.rebuildIslands();
-        assertEquals(expected, singleIsland(manager).nodeIndex());
+        assertEquals(first, singleIsland(manager).nodeIndex());
     }
 
     // ---- conductor list for T-junction (count + resistances) ----
@@ -233,12 +228,14 @@ class AdapterTopologyTest {
         manager.rebuildIslands();
 
         IslandContext island = singleIsland(manager);
-        assertEquals(6, island.nodeCount());
-        // 4 cable-cable; the bare terminal beside the cable stays unconnected.
-        assertEquals(4, island.conductors().size());
+        assertEquals(7, island.nodeCount());
+        // 4 cable-cable and one half-block lead; the bare terminal beside the cable stays unconnected.
+        assertEquals(5, island.conductors().size());
+        double total = 0.0;
         for (Conductor conductor : island.conductors()) {
-            assertEquals(type.getBaseResistance(), conductor.resistance(), 1e-12);
+            total += conductor.resistance();
         }
+        assertEquals(4.5 * type.getBaseResistance(), total, 1e-12);
     }
 
     /** Two devices facing the same empty block are apart until a cable is laid in it. */
@@ -272,7 +269,7 @@ class AdapterTopologyTest {
         manager.putCable(pos(1, 0, 1), ConductorType.INSULATED_COPPER);
         manager.rebuildIslands();
         assertEquals(2, manager.getIslands().size());
-        assertTrue(manager.getIslands().stream().allMatch(i -> i.conductors().isEmpty()));
+        assertTrue(manager.getIslands().stream().allMatch(i -> i.elements().size() == 1));
     }
 
     // ---- deterministic element index survives shuffled discovery order ----
@@ -423,10 +420,10 @@ class AdapterTopologyTest {
         assertEquals(2, manager.getIslands().size());
     }
 
-    // ---- cable coincident with terminal is a single shared node ----
+    // ---- terminal facing a cable enters it through half a block of wire ----
 
     @Test
-    void cableCoincidentWithTerminalIsOneNode() {
+    void cableCoincidentWithTerminalConnectsThroughALead() {
         GridManager manager = new GridManager();
         manager.putCable(pos(3, 0, 3), ConductorType.INSULATED_COPPER);
         manager.putAttachedBlock(new TestBlock(pos(3, 4, 3), new ResistorElement(10.0),
@@ -434,7 +431,8 @@ class AdapterTopologyTest {
         manager.rebuildIslands();
 
         IslandContext island = singleIsland(manager);
-        assertEquals(2, island.nodeCount());
+        assertEquals(3, island.nodeCount());
+        assertEquals(1, island.conductors().size());
         List<int[]> terminals = new ArrayList<>(island.terminalIndices());
         assertEquals(1, terminals.size());
         assertEquals(2, terminals.get(0).length);

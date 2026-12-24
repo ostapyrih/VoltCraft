@@ -586,7 +586,8 @@ public final class ElectricalKernel {
         for (Conductor c : conductors) {
             double r = Math.max(c.resistance(), MIN_CONDUCTOR_R_OHM);
             Complex dv = v[c.nodeA()].sub(v[c.nodeB()]);
-            double powerLossW = dv.magnitudeSquared() / r;
+            // The floor above only keeps the matrix solvable; heat follows the real resistance.
+            double powerLossW = dv.magnitudeSquared() / (r * r) * Math.min(r, c.resistance());
             double t = c.temperature();
             double cap = c.heatCapacity();
             double kc = c.coolingCoeff();

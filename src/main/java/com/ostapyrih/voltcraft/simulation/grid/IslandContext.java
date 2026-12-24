@@ -3,6 +3,7 @@ package com.ostapyrih.voltcraft.simulation.grid;
 import com.ostapyrih.voltcraft.api.electrical.Conductor;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
+import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
 import java.util.Collections;
 import java.util.List;
@@ -33,7 +34,9 @@ public final class IslandContext {
     /** Galvanic component per node: converters couple an island without joining their two sides. */
     private final int[] galvanicComponents;
     private final double[] elementOmega;
+    private final Waveform[] elementWaveform;
     private final Map<BlockPos, List<KernelAttachedBlock>> inputCircuits = new java.util.HashMap<>();
+    private final Map<BlockPos, List<KernelAttachedBlock>> outputCircuits = new java.util.HashMap<>();
     private final int nodeCount;
     private boolean fallbackActive;
     private ElectricalKernel.KernelSolveResult lastSolveResult;
@@ -65,6 +68,8 @@ public final class IslandContext {
         this.nodeCount = nodeCount;
         this.galvanicComponents = galvanicComponents(nodeCount, terminalIndices, conductors);
         this.elementOmega = new double[elements.size()];
+        this.elementWaveform = new Waveform[elements.size()];
+        java.util.Arrays.fill(elementWaveform, Waveform.DC);
         this.fallbackActive = fallbackActive;
     }
 
@@ -103,23 +108,26 @@ public final class IslandContext {
     /**
      * Re-derives AC/DC from the sources active right now. An element sees the waveform of
      * the galvanic network it draws from, so a battery feeding an inverter stays DC even
-     * though the inverter's output, in the same island, is AC.
+     * though the inverter's output, in the same island, is AC. Where several AC sources
+     * share a network, the most distorted one sets its shape.
      */
     void refreshOmega() {
         this.omega = GridManager.resolveOmega(blocks);
         this.kernel.setOmega(omega);
-        java.util.Set<Integer> acComponents = new java.util.HashSet<>();
+        Map<Integer, Waveform> acComponents = new java.util.HashMap<>();
         for (int i = 0; i < blocks.size(); i++) {
             int[] terminals = terminalIndices.get(i);
             if (terminals.length > 0 && blocks.get(i).isActiveSource() && blocks.get(i).isACSource()) {
                 // Four-terminal converters source on their output pair [2..3].
-                acComponents.add(galvanicComponents[terminals[terminals.length >= 4 ? 2 : 0]]);
+                acComponents.merge(galvanicComponents[terminals[terminals.length >= 4 ? 2 : 0]],
+                    blocks.get(i).outputWaveform(), (a, b) -> a.distortion() >= b.distortion() ? a : b);
             }
         }
         for (int i = 0; i < elementOmega.length; i++) {
             int[] terminals = terminalIndices.get(i);
-            boolean ac = terminals.length > 0 && acComponents.contains(galvanicComponents[terminals[0]]);
-            elementOmega[i] = ac ? GridConstants.AC_OMEGA_RAD_PER_S : 0.0;
+            Waveform ac = terminals.length > 0 ? acComponents.get(galvanicComponents[terminals[0]]) : null;
+            elementOmega[i] = ac != null ? GridConstants.AC_OMEGA_RAD_PER_S : 0.0;
+            elementWaveform[i] = ac != null ? ac : Waveform.DC;
         }
         this.kernel.setElementOmega(elementOmega);
     }
@@ -130,6 +138,12 @@ public final class IslandContext {
         return index == null ? 0.0 : elementOmega[index] / (2.0 * Math.PI);
     }
 
+    /** Shape of the voltage feeding the block at {@code pos}; {@link Waveform#DC} for an unknown block. */
+    public Waveform inputWaveform(BlockPos pos) {
+        Integer index = elementIndex.get(pos);
+        return index == null ? Waveform.DC : elementWaveform[index];
+    }
+
     /**
      * Blocks sharing a closed circuit with the input pair (terminals 0 and 1) of the block
      * at {@code pos}, itself included. A device hanging on one wire, or looped only with
@@ -137,16 +151,21 @@ public final class IslandContext {
      * island never changes, so the result is computed once.
      */
     public List<KernelAttachedBlock> blocksInInputCircuit(BlockPos pos) {
-        return inputCircuits.computeIfAbsent(pos.immutable(), this::findInputCircuit);
+        return inputCircuits.computeIfAbsent(pos.immutable(), p -> findCircuit(p, 0));
+    }
+
+    /** Same for the output pair (terminals 2 and 3) of a converter. */
+    public List<KernelAttachedBlock> blocksInOutputCircuit(BlockPos pos) {
+        return outputCircuits.computeIfAbsent(pos.immutable(), p -> findCircuit(p, 2));
     }
 
     /**
      * Two elements lie on a common loop iff no single net separates them. Nets are the
      * cable-connected node groups; every element port is an edge between two nets.
      */
-    private List<KernelAttachedBlock> findInputCircuit(BlockPos pos) {
+    private List<KernelAttachedBlock> findCircuit(BlockPos pos, int port) {
         Integer self = elementIndex.get(pos);
-        if (self == null || terminalIndices.get(self).length < 2) {
+        if (self == null || terminalIndices.get(self).length < port + 2) {
             return List.of();
         }
         int[] net = galvanicComponents(nodeCount, List.of(), conductors);
@@ -157,8 +176,8 @@ public final class IslandContext {
                 links.computeIfAbsent(net[t[pair + 1]], k -> new java.util.ArrayList<>()).add(net[t[pair]]);
             }
         }
-        int inA = net[terminalIndices.get(self)[0]];
-        int inB = net[terminalIndices.get(self)[1]];
+        int inA = net[terminalIndices.get(self)[port]];
+        int inB = net[terminalIndices.get(self)[port + 1]];
         boolean[] connected = new boolean[blocks.size()];
         java.util.Arrays.fill(connected, true);
         for (int removed : links.keySet()) {
@@ -208,6 +227,18 @@ public final class IslandContext {
             parent[i] = GridManager.find(parent, i);
         }
         return parent;
+    }
+
+    /** Temperature of the hottest cable link touching {@code pos}; ambient where there is none. */
+    public double cableTemperature(BlockPos pos) {
+        double hottest = GridConstants.AMBIENT_C;
+        for (Conductor conductor : conductors) {
+            if (conductor instanceof CableConductorAdapter cable && cable.temperature() > hottest
+                && (pos.equals(cable.posA()) || pos.equals(cable.posB()))) {
+                hottest = cable.temperature();
+            }
+        }
+        return hottest;
     }
 
     public int nodeCount() {

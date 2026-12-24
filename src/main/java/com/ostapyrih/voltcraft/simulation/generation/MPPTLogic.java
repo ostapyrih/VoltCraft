@@ -41,6 +41,10 @@ public class MPPTLogic {
      */
     static final int ABSORPTION_EXIT_DEBOUNCE_TICKS = 40;
 
+    /** With a known bank: charge at which it is done, and at which a new cycle starts. */
+    private static final double BANK_FULL = 0.999;
+    private static final double BANK_RECHARGE = 0.95;
+
     private ChargeStage stage = ChargeStage.BULK;
     private double targetInputVoltage = DEFAULT_TARGET_INPUT_VOLTAGE;
     private double previousPower = 0.0;
@@ -52,6 +56,11 @@ public class MPPTLogic {
 
     // Configurable battery bank nominal voltage (12, 24, or 48V)
     private double batteryBankVoltage = 24.0;
+
+    /** Full voltage of the connected bank as reported by its BMS; NaN while none is known. */
+    private double bankFullVoltage = Double.NaN;
+    private double bankFloatVoltage;
+    private double bankCharge;
 
     public MPPTLogic() {
         this(24.0);
@@ -110,12 +119,26 @@ public class MPPTLogic {
         return stage;
     }
 
+    /**
+     * Follows the connected bank instead of the 12 V lead-acid table: its charging and holding
+     * voltages, and its state of charge to tell when it is done. NaN forgets the bank.
+     */
+    public void setBank(double fullVolts, double floatVolts, double stateOfCharge) {
+        this.bankFullVoltage = fullVolts > 0.0 ? fullVolts : Double.NaN;
+        this.bankFloatVoltage = floatVolts;
+        this.bankCharge = stateOfCharge;
+    }
+
+    private boolean isBankKnown() {
+        return !Double.isNaN(bankFullVoltage);
+    }
+
     public double getAbsorptionVoltage() {
-        return (batteryBankVoltage / 12.0) * ABSORPTION_VOLTAGE_PER_12V;
+        return isBankKnown() ? bankFullVoltage : (batteryBankVoltage / 12.0) * ABSORPTION_VOLTAGE_PER_12V;
     }
 
     public double getFloatVoltage() {
-        return (batteryBankVoltage / 12.0) * FLOAT_VOLTAGE_PER_12V;
+        return isBankKnown() ? bankFloatVoltage : (batteryBankVoltage / 12.0) * FLOAT_VOLTAGE_PER_12V;
     }
 
     /**
@@ -189,6 +212,16 @@ public class MPPTLogic {
     private double runChargeStateMachine(double inputCurrent, double batteryVoltage) {
         double absorptionV = getAbsorptionVoltage();
         double floatV = getFloatVoltage();
+
+        if (isBankKnown()) {
+            double margin = (batteryBankVoltage / 12.0) * BULK_TO_ABSORPTION_MARGIN_V;
+            if (bankCharge >= BANK_FULL) {
+                stage = ChargeStage.FLOAT;
+            } else if (stage != ChargeStage.FLOAT || bankCharge < BANK_RECHARGE) {
+                stage = batteryVoltage >= absorptionV - margin ? ChargeStage.ABSORPTION : ChargeStage.BULK;
+            }
+            return stage == ChargeStage.FLOAT ? floatV : absorptionV;
+        }
 
         switch (stage) {
             case BULK -> {

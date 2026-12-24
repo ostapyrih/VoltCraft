@@ -323,3 +323,31 @@
   Energy Bridge buffer is saved; a broken rack drops cells with their current charge.
 * **Roadmap:** `implementation-plan.md` corrected where it disagreed with the code, with open problems listed
   (no time scale, tools before consumers, no performance budget).
+
+## [2026-12-24] physics | Batteries, charging, sunlight and cable heat checked against real figures
+* Cause of current into a full battery: the MPPT charged every chemistry to the lead-acid 14.4 V per 12 V and nothing stopped charge at 100%.
+* Added resting/charging voltage split, coulombic losses, health-limited capacity, AC handling, storage time scale 72.
+* Corrected: solar constant, panel temperature and low-light voltage, concentrator 320 W, silver and gold ampacity, rectifier efficiency, linear regulator 5 A, venting temperatures of water-based cells.
+* Roadmap reordered: multimeter, cable merging, then consumers.
+
+## [2026-12-24] physics | Waveform of inverters takes effect
+* AC networks carry distortion and crest factor; rectifier bus follows the peak, transformers lose more on distorted supply.
+* Fixed: a rectifier fed with DC multiplied the voltage by 1.41. Modified sine THD 28% to 29%, the least a three-level wave can have.
+
+## [2026-12-24] roadmap | Plan rewritten around the real job of every component
+* Rule: a component that seems pointless shows a missing effect in the simulation; add the effect, do not delete the component.
+* New phases with acceptance criteria: consumers and energy balance, cells in time and cold, AC grid and motor, power quality, weather.
+* Nichrome cable now heats: burns on touch, thaws snow and ice. Buck-boost limited to 40 A, so buck and boost keep their use.
+
+## [2026-12-24] roadmap | Consumer figures taken from real devices
+* Furnace 3000 W and 0.6 kWh per item (about 1 kg of iron), LED 9 W, generator 18% efficient on 27.9 MJ/kg coal, motor 4.3 A running and 26 A starting, ripple limit 1%.
+* Replaces the earlier proposal of a 1000 W furnace with one item in 5 s.
+
+## [2026-12-24] audit | Wires, AC phase and availability of parts
+* Silver was unobtainable in survival, which blocked 21 items; galena now drops it. Rubber can be made from dandelions.
+* Line resistance counted N-1 of N blocks and a single cable had none; device leads now add the missing half blocks.
+* New `WireAccuracyTest` and `SurvivalObtainabilityTest`. Plan lists the parts of every planned device.
+
+## [2026-12-24] feature | Insulated cables with two bare ends; three-phase planned
+* Insulated cables conduct through two ends only and bend round corners when laid; plus and minus can lie side by side.
+* Plan gains Phase 11b, three-phase supply. A test shows the kernel already solves three phases with a shared neutral.

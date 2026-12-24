@@ -1,7 +1,110 @@
 {
-  "variants": {
-    "": {
-      "model": "voltcraft:block/cable_gold_bus"
+  "multipart": [
+    {
+      "apply": {
+        "model": "voltcraft:block/cable_gold_bus_end",
+        "x": 90
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/cable_gold_bus_insulation",
+        "x": 90
+      },
+      "when": {
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/cable_gold_bus_end",
+        "x": 270
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/cable_gold_bus_insulation",
+        "x": 270
+      },
+      "when": {
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/cable_gold_bus_end"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/cable_gold_bus_insulation"
+      },
+      "when": {
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/cable_gold_bus_end",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/cable_gold_bus_insulation",
+        "y": 180
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/cable_gold_bus_end",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/cable_gold_bus_insulation",
+        "y": 270
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/cable_gold_bus_end",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/cable_gold_bus_insulation",
+        "y": 90
+      },
+      "when": {
+        "east": "false"
+      }
     }
-  }
+  ]
 }
