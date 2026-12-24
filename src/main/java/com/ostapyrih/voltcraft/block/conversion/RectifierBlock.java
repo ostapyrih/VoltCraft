@@ -2,9 +2,9 @@ package com.ostapyrih.voltcraft.block.conversion;
 
 import com.ostapyrih.voltcraft.block.entity.conversion.RectifierBlockEntity;
 import com.ostapyrih.voltcraft.simulation.conversion.RectifierType;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -14,7 +14,7 @@ public class RectifierBlock extends AbstractPowerConverterBlock {
 
     private final RectifierType rectifierType;
 
-    public RectifierBlock(Settings settings, RectifierType rectifierType) {
+    public RectifierBlock(Properties settings, RectifierType rectifierType) {
         super(settings);
         this.rectifierType = rectifierType;
     }
@@ -30,7 +30,7 @@ public class RectifierBlock extends AbstractPowerConverterBlock {
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new RectifierBlockEntity(pos, state, rectifierType);
     }
 }

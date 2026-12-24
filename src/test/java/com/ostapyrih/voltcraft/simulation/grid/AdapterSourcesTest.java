@@ -1,9 +1,12 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.util.NbtAccess;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.electrical.Stamps;
+import com.ostapyrih.voltcraft.simulation.electrical.CreativeGeneratorElement;
 import com.ostapyrih.voltcraft.simulation.electrical.CrankElement;
 import com.ostapyrih.voltcraft.simulation.electrical.GeneratorElement;
 import com.ostapyrih.voltcraft.simulation.electrical.SolarElement;
@@ -12,15 +15,9 @@ import com.ostapyrih.voltcraft.simulation.electrical.RackElement;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalKernel.KernelSolveResult;
 import com.ostapyrih.voltcraft.simulation.solver.ComplexNodalSolver;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Proxy;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -81,54 +78,6 @@ class AdapterSourcesTest {
         @Override
         public void derivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it) {
         }
-    }
-
-    // ---- Proxy NBT fakes (cover production writeNbt/readNbt bodies) ----
-
-    private static WriteView writeFake(Map<String, Object> store) {
-        return (WriteView) Proxy.newProxyInstance(AdapterSourcesTest.class.getClassLoader(),
-            new Class<?>[]{WriteView.class}, (proxy, method, args) -> {
-                String name = method.getName();
-                if (name.equals("isEmpty")) {
-                    return store.isEmpty();
-                }
-                if (name.equals("remove")) {
-                    store.remove(args[0]);
-                    return null;
-                }
-                if (name.startsWith("put")) {
-                    store.put((String) args[0], args[args.length - 1]);
-                    return null;
-                }
-                throw new UnsupportedOperationException("WriteView fake: " + name);
-            });
-    }
-
-    private static ReadView readFake(Map<String, Object> store) {
-        return (ReadView) Proxy.newProxyInstance(AdapterSourcesTest.class.getClassLoader(),
-            new Class<?>[]{ReadView.class}, (proxy, method, args) -> {
-                String name = method.getName();
-                if (name.equals("getRegistries")) {
-                    return null;
-                }
-                if (args != null && args.length >= 1 && args[0] instanceof String key) {
-                    Object stored = store.get(key);
-                    Class<?> rt = method.getReturnType();
-                    if (rt == Optional.class) {
-                        return Optional.ofNullable(stored);
-                    }
-                    if (rt == boolean.class) {
-                        return stored instanceof Boolean b ? b : args[args.length - 1];
-                    }
-                    if (rt == double.class) {
-                        return stored instanceof Number n ? n.doubleValue() : args[args.length - 1];
-                    }
-                    if (rt == String.class) {
-                        return stored instanceof String s ? s : args[args.length - 1];
-                    }
-                }
-                throw new UnsupportedOperationException("ReadView fake: " + name);
-            });
     }
 
     private static double[] stampI(ElectricalElement el, double[] state, int n) {
@@ -277,103 +226,103 @@ class AdapterSourcesTest {
 
     @Test
     void batteryNbtRoundTrip() {
-        Map<String, Object> store = new HashMap<>();
-        BatteryElement.writeNbt(writeFake(store), 0.42, 33.5, 0.9, true);
-        assertTrue(store.containsKey("stateArray"));
-        assertTrue(store.containsKey("bmsOpen"));
+        CompoundTag store = new CompoundTag();
+        BatteryElement.writeNbt(store, 0.42, 33.5, 0.9, true);
+        assertTrue(store.contains("stateArray"));
+        assertTrue(store.contains("bmsOpen"));
 
-        double[] restored = BatteryElement.readNbtState(readFake(store));
+        double[] restored = BatteryElement.readNbtState(store);
         assertEquals(0.42, restored[0], 0.0);
         assertEquals(33.5, restored[1], 0.0);
         assertEquals(0.9, restored[2], 0.0);
-        assertTrue(BatteryElement.readNbtBmsOpen(readFake(store)));
+        assertTrue(BatteryElement.readNbtBmsOpen(store));
 
         // Discrete flag never lives inside the state slice: same state, either flag.
-        Map<String, Object> open = new HashMap<>();
-        Map<String, Object> closed = new HashMap<>();
-        BatteryElement.writeNbt(writeFake(open), 0.5, 25.0, 1.0, true);
-        BatteryElement.writeNbt(writeFake(closed), 0.5, 25.0, 1.0, false);
-        assertArrayEquals(BatteryElement.readNbtState(readFake(open)),
-            BatteryElement.readNbtState(readFake(closed)), 0.0);
-        assertEquals(3, BatteryElement.readNbtState(readFake(open)).length);
+        CompoundTag open = new CompoundTag();
+        CompoundTag closed = new CompoundTag();
+        BatteryElement.writeNbt(open, 0.5, 25.0, 1.0, true);
+        BatteryElement.writeNbt(closed, 0.5, 25.0, 1.0, false);
+        assertArrayEquals(BatteryElement.readNbtState(open),
+            BatteryElement.readNbtState(closed), 0.0);
+        assertEquals(3, BatteryElement.readNbtState(open).length);
 
         // Malformed list falls back to fresh-pack defaults; flag still restores.
-        Map<String, Object> bad = new HashMap<>();
-        bad.put("stateArray", List.of(1.0, 2.0));
-        bad.put("bmsOpen", true);
+        CompoundTag bad = new CompoundTag();
+        NbtAccess.putDoubles(bad, "stateArray", List.of(1.0, 2.0));
+        bad.putBoolean("bmsOpen", true);
         assertArrayEquals(BatteryElement.newStateArray(),
-            BatteryElement.readNbtState(readFake(bad)), 0.0);
-        assertTrue(BatteryElement.readNbtBmsOpen(readFake(bad)));
-        assertFalse(BatteryElement.readNbtBmsOpen(readFake(new HashMap<>())));
+            BatteryElement.readNbtState(bad), 0.0);
+        assertTrue(BatteryElement.readNbtBmsOpen(bad));
+        assertFalse(BatteryElement.readNbtBmsOpen(new CompoundTag()));
     }
 
     @Test
     void rackNbtRoundTrip() {
-        Map<String, Object> store = new HashMap<>();
-        RackElement.writeNbt(writeFake(store), 0.6, 30.0, 0.95, false, false);
-        double[] restored = RackElement.readNbtState(readFake(store));
+        CompoundTag store = new CompoundTag();
+        RackElement.writeNbt(store, 0.6, 30.0, 0.95, false, false);
+        double[] restored = RackElement.readNbtState(store);
         assertEquals(0.6, restored[0], 0.0);
         assertEquals(30.0, restored[1], 0.0);
         assertEquals(0.95, restored[2], 0.0);
-        assertFalse(RackElement.readNbtBmsOpen(readFake(store)));
-        assertFalse(RackElement.readNbtSeriesMode(readFake(store)));
+        assertFalse(RackElement.readNbtBmsOpen(store));
+        assertFalse(RackElement.readNbtSeriesMode(store));
 
-        Map<String, Object> seriesStore = new HashMap<>();
-        RackElement.writeNbt(writeFake(seriesStore), 0.6, 30.0, 0.95, true, true);
-        assertTrue(RackElement.readNbtSeriesMode(readFake(seriesStore)));
-        assertTrue(RackElement.readNbtBmsOpen(readFake(seriesStore)));
-        assertEquals(3, RackElement.readNbtState(readFake(seriesStore)).length);
+        CompoundTag seriesStore = new CompoundTag();
+        RackElement.writeNbt(seriesStore, 0.6, 30.0, 0.95, true, true);
+        assertTrue(RackElement.readNbtSeriesMode(seriesStore));
+        assertTrue(RackElement.readNbtBmsOpen(seriesStore));
+        assertEquals(3, RackElement.readNbtState(seriesStore).length);
 
         // Absent wiring defaults to series; malformed state to fresh-rack defaults.
-        assertTrue(RackElement.readNbtSeriesMode(readFake(new HashMap<>())));
-        Map<String, Object> bad = new HashMap<>();
-        bad.put("stateArray", List.of(1.0));
+        assertTrue(RackElement.readNbtSeriesMode(new CompoundTag()));
+        CompoundTag bad = new CompoundTag();
+        NbtAccess.putDoubles(bad, "stateArray", List.of(1.0));
         assertArrayEquals(RackElement.newStateArray(),
-            RackElement.readNbtState(readFake(bad)), 0.0);
+            RackElement.readNbtState(bad), 0.0);
     }
 
     @Test
     void solarNbtRoundTrip() {
-        Map<String, Object> store = new HashMap<>();
-        SolarElement.writeNbt(writeFake(store), 41.5, 12345.0);
-        assertTrue(store.containsKey("stateArray"));
-        assertTrue(store.containsKey("total_energy_generated"));
+        CompoundTag store = new CompoundTag();
+        SolarElement.writeNbt(store, 41.5, 12345.0);
+        assertTrue(store.contains("stateArray"));
+        assertTrue(store.contains("total_energy_generated"));
         // Staging inputs (irradiance/EMF/resistance) are transient: never persisted.
-        assertFalse(store.containsKey("irradiance"));
-        assertFalse(store.containsKey("electromotiveForce"));
+        assertFalse(store.contains("irradiance"));
+        assertFalse(store.contains("electromotiveForce"));
 
-        double[] restored = SolarElement.readNbtState(readFake(store));
+        double[] restored = SolarElement.readNbtState(store);
         assertEquals(1, restored.length);
         assertEquals(41.5, restored[0], 0.0);
-        assertEquals(12345.0, SolarElement.readNbtTotalEnergy(readFake(store)), 0.0);
+        assertEquals(12345.0, SolarElement.readNbtTotalEnergy(store), 0.0);
 
-        Map<String, Object> bad = new HashMap<>();
-        bad.put("stateArray", List.of(1.0, 2.0));
+        CompoundTag bad = new CompoundTag();
+        NbtAccess.putDoubles(bad, "stateArray", List.of(1.0, 2.0));
         assertArrayEquals(SolarElement.newStateArray(),
-            SolarElement.readNbtState(readFake(bad)), 0.0);
-        assertEquals(0.0, SolarElement.readNbtTotalEnergy(readFake(new HashMap<>())), 0.0);
+            SolarElement.readNbtState(bad), 0.0);
+        assertEquals(0.0, SolarElement.readNbtTotalEnergy(new CompoundTag()), 0.0);
     }
 
     @Test
     void generatorNbtRoundTrip() {
-        Map<String, Object> store = new HashMap<>();
-        GeneratorElement.writeNbt(writeFake(store), 55.0, 500.0, 777.0);
-        assertTrue(store.containsKey("stateArray"));
-        assertTrue(store.containsKey("total_energy_joules"));
+        CompoundTag store = new CompoundTag();
+        GeneratorElement.writeNbt(store, 55.0, 500.0, 777.0);
+        assertTrue(store.contains("stateArray"));
+        assertTrue(store.contains("total_energy_joules"));
 
-        double[] restored = GeneratorElement.readNbtState(readFake(store));
+        double[] restored = GeneratorElement.readNbtState(store);
         assertEquals(2, restored.length);
         assertEquals(55.0, restored[0], 0.0);
         assertEquals(500.0, restored[1], 0.0);
-        assertEquals(777.0, GeneratorElement.readNbtTotalEnergy(readFake(store)), 0.0);
+        assertEquals(777.0, GeneratorElement.readNbtTotalEnergy(store), 0.0);
     }
 
     @Test
     void crankNbtRoundTrip() {
-        Map<String, Object> store = new HashMap<>();
-        CrankElement.writeNbt(writeFake(store), 0.7, 321.0);
-        assertTrue(store.containsKey("stateArray"));
-        double[] restored = CrankElement.readNbtState(readFake(store));
+        CompoundTag store = new CompoundTag();
+        CrankElement.writeNbt(store, 0.7, 321.0);
+        assertTrue(store.contains("stateArray"));
+        double[] restored = CrankElement.readNbtState(store);
         assertEquals(0.7, restored[0], 0.0);
         assertEquals(321.0, restored[1], 0.0);
     }
@@ -626,6 +575,75 @@ class AdapterSourcesTest {
         assertFalse(SolarElement.isActiveSource(emfCell[0]), "night: EMF = 0 inactive");
         double nightI = loadCurrent(day, 1);
         assertTrue(nightI < 1e-6, "night lamp current=" + nightI);
+    }
+
+    /** A lit panel feeding only a controller's 2 W idle draw settles at its open-circuit voltage at once. */
+    @Test
+    void solarColdStartWithIdleControllerConverges() {
+        SolarElement solar = new SolarElement(() -> 48.0, () -> 1.5, () -> 4.2, () -> 1000.0, new double[2]);
+        com.ostapyrih.voltcraft.simulation.electrical.ConverterElement idle =
+            new com.ostapyrih.voltcraft.simulation.electrical.ConverterElement(() -> false, () -> 2.0, () -> 0.0,
+                () -> 48.0, new double[4]);
+        ElectricalKernel k = new ElectricalKernel();
+        k.setNodeCount(4);
+        k.setOmega(0.0);
+        k.setElements(List.of(solar, idle), List.of(new int[]{0, 1}, new int[]{1, 0, 2, 3}));
+        k.setConductors(List.of());
+        k.setElementState(0, SolarElement.newStateArray());
+        ElectricalKernel.KernelSolveResult result = k.tick();
+        assertTrue(result.converged(), "residual=" + result.residual());
+        assertEquals(48.0, result.voltage()[1].re - result.voltage()[0].re, 0.5);
+    }
+
+    /** Whatever a controller asks for, below or beyond what the panel can give, every tick must solve. */
+    @Test
+    void solarSolvesForAnyDemand() {
+        double[] demand = {2.0};
+        java.util.List<String> failures = new java.util.ArrayList<>();
+        for (boolean ramp : new boolean[]{false, true}) {
+            ElectricalKernel k = null;
+            for (double watts = 2.0; watts < 300.0; watts += 0.5) {
+                demand[0] = watts;
+                if (k == null || !ramp) {
+                    SolarElement solar = new SolarElement(() -> 48.83, () -> 2.1262, () -> 4.131, () -> 800.0, new double[2]);
+                    com.ostapyrih.voltcraft.simulation.electrical.ConverterElement load =
+                        new com.ostapyrih.voltcraft.simulation.electrical.ConverterElement(() -> false,
+                            () -> demand[0], () -> 37.891, () -> 48.0, () -> 13.5, 0.05, true, new double[4]);
+                    k = new ElectricalKernel();
+                    k.setNodeCount(5);
+                    k.setOmega(0.0);
+                    k.setElements(List.of(solar, load, new TestResistor(20.0)),
+                        List.of(new int[]{0, 1}, new int[]{1, 4, 2, 3}, new int[]{2, 3}));
+                    k.setConductors(List.of(new LinearCircuitTest.TestConductor(0, 4, 0.0066)));
+                    k.setElementState(0, SolarElement.newStateArray());
+                }
+                ElectricalKernel.KernelSolveResult result = k.tick();
+                double volts = result.voltage()[1].re - result.voltage()[0].re;
+                if (!result.converged() || watts < 150.0 && volts < 35.0) {
+                    failures.add((ramp ? "ramp " : "cold ") + watts + " W: " + volts + " V");
+                }
+            }
+        }
+        assertTrue(failures.isEmpty(), failures.size() + " failures: " + failures);
+    }
+
+    /** A current-limited supply is solvable unloaded, below its limit and at it. */
+    @Test
+    void creativeGeneratorCurrentLimit() {
+        double[] ohms = {1.0e9, 10.0, 2.0};
+        double[] volts = {48.0, 48.0, 10.0};
+        for (int i = 0; i < ohms.length; i++) {
+            CreativeGeneratorElement gen =
+                new CreativeGeneratorElement(() -> true, () -> 48.0, () -> 0.01, () -> 5.0, new double[2]);
+            ElectricalKernel k = new ElectricalKernel();
+            k.setNodeCount(2);
+            k.setOmega(0.0);
+            k.setElements(List.of(gen, new TestResistor(ohms[i])), List.of(new int[]{0, 1}, new int[]{0, 1}));
+            k.setConductors(List.of());
+            ElectricalKernel.KernelSolveResult result = k.tick();
+            assertTrue(result.converged(), ohms[i] + " ohm: residual=" + result.residual());
+            assertEquals(volts[i], result.voltage()[1].re - result.voltage()[0].re, 0.1, ohms[i] + " ohm");
+        }
     }
 
     // ---- crank: speed decays, lamp current follows EMF ----

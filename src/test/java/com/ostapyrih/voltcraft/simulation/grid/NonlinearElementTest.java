@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+
 /**
  * Nonlinear element tests (tests 10-19): constant-current / constant-power /
  * one-way-Thevenin stamps, Newton convergence, overload fallback, Tellegen

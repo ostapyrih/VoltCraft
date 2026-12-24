@@ -4,11 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.ostapyrih.voltcraft.api.data.BatteryCellSpec;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 /**
  * DataComponent payload for tools with modular battery compartments.
@@ -31,11 +30,11 @@ public record BatteryBayData(List<BatteryCellData> cells, double targetVoltage, 
             ).apply(instance, BatteryCellData::new)
         );
 
-        public static final PacketCodec<ByteBuf, BatteryCellData> PACKET_CODEC = PacketCodec.tuple(
-            PacketCodecs.STRING, BatteryCellData::itemId,
-            PacketCodecs.STRING, BatteryCellData::chemistry,
-            PacketCodecs.DOUBLE, BatteryCellData::charge,
-            PacketCodecs.DOUBLE, BatteryCellData::health,
+        public static final StreamCodec<ByteBuf, BatteryCellData> PACKET_CODEC = StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8, BatteryCellData::itemId,
+            ByteBufCodecs.STRING_UTF8, BatteryCellData::chemistry,
+            ByteBufCodecs.DOUBLE, BatteryCellData::charge,
+            ByteBufCodecs.DOUBLE, BatteryCellData::health,
             BatteryCellData::new
         );
 
@@ -61,12 +60,12 @@ public record BatteryBayData(List<BatteryCellData> cells, double targetVoltage, 
         ).apply(instance, BatteryBayData::new)
     );
 
-    public static final PacketCodec<ByteBuf, BatteryBayData> PACKET_CODEC = PacketCodec.tuple(
-        BatteryCellData.PACKET_CODEC.collect(PacketCodecs.toList()),
+    public static final StreamCodec<ByteBuf, BatteryBayData> PACKET_CODEC = StreamCodec.composite(
+        BatteryCellData.PACKET_CODEC.apply(ByteBufCodecs.list()),
         BatteryBayData::cells,
-        PacketCodecs.DOUBLE,
+        ByteBufCodecs.DOUBLE,
         BatteryBayData::targetVoltage,
-        PacketCodecs.DOUBLE,
+        ByteBufCodecs.DOUBLE,
         BatteryBayData::maxSeriesVoltage,
         BatteryBayData::new
     );

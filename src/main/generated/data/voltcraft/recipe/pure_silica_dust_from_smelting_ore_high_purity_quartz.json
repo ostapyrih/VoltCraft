@@ -4,8 +4,11 @@
   "cookingtime": 200,
   "experience": 0.7,
   "group": "pure_silica_dust",
-  "ingredient": "voltcraft:ore_high_purity_quartz",
+  "ingredient": {
+    "item": "voltcraft:ore_high_purity_quartz"
+  },
   "result": {
+    "count": 1,
     "id": "voltcraft:pure_silica_dust"
   }
 }

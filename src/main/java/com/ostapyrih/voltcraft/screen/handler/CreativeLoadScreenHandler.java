@@ -3,21 +3,21 @@ package com.ostapyrih.voltcraft.screen.handler;
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeLoadBlockEntity;
 import com.ostapyrih.voltcraft.screen.VoltcraftScreenHandlers;
 import com.ostapyrih.voltcraft.simulation.creative.CreativeLoadLogic.LoadMode;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.ArrayPropertyDelegate;
-import net.minecraft.screen.PropertyDelegate;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * ScreenHandler for the Creative Electrical Load.
  * Synchronizes real-time telemetry (voltage, current, power, equivalent resistance, energy)
  * and controls load mode, setpoint values, toggling, and presets.
  */
-public class CreativeLoadScreenHandler extends ScreenHandler implements BlockBoundScreenHandler {
+public class CreativeLoadScreenHandler extends AbstractContainerMenu implements BlockBoundScreenHandler {
 
     public static final int PROP_MODE_ORDINAL = 0;
     public static final int PROP_TARGET_VALUE_LOW = 1;
@@ -55,17 +55,17 @@ public class CreativeLoadScreenHandler extends ScreenHandler implements BlockBou
     public static final int BUTTON_RESET_ENERGY = 31;
 
     private final BlockPos pos;
-    private final PropertyDelegate propertyDelegate;
+    private final ContainerData propertyDelegate;
 
-    public CreativeLoadScreenHandler(int syncId, PlayerInventory playerInventory, BlockPos pos) {
-        this(syncId, playerInventory, pos, new ArrayPropertyDelegate(PROPERTY_COUNT));
+    public CreativeLoadScreenHandler(int syncId, Inventory playerInventory, BlockPos pos) {
+        this(syncId, playerInventory, pos, new SimpleContainerData(PROPERTY_COUNT));
     }
 
-    public CreativeLoadScreenHandler(int syncId, PlayerInventory playerInventory, BlockPos pos, PropertyDelegate propertyDelegate) {
+    public CreativeLoadScreenHandler(int syncId, Inventory playerInventory, BlockPos pos, ContainerData propertyDelegate) {
         super(VoltcraftScreenHandlers.CREATIVE_LOAD_SCREEN_HANDLER, syncId);
         this.pos = pos;
         this.propertyDelegate = propertyDelegate;
-        this.addProperties(propertyDelegate);
+        this.addDataSlots(propertyDelegate);
     }
 
     public static int packLow(int val) {
@@ -129,8 +129,8 @@ public class CreativeLoadScreenHandler extends ScreenHandler implements BlockBou
     }
 
     @Override
-    public boolean onButtonClick(PlayerEntity player, int id) {
-        BlockEntity be = player.getEntityWorld().getBlockEntity(pos);
+    public boolean clickMenuButton(Player player, int id) {
+        BlockEntity be = player.level().getBlockEntity(pos);
         if (!(be instanceof CreativeLoadBlockEntity load)) {
             return false;
         }
@@ -217,12 +217,12 @@ public class CreativeLoadScreenHandler extends ScreenHandler implements BlockBou
     }
 
     @Override
-    public ItemStack quickMove(PlayerEntity player, int slot) {
+    public ItemStack quickMoveStack(Player player, int slot) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean canUse(PlayerEntity player) {
-        return player.squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0;
+    public boolean stillValid(Player player) {
+        return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0;
     }
 }

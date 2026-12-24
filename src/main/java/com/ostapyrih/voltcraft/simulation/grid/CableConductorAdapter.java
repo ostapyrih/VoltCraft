@@ -3,7 +3,7 @@ package com.ostapyrih.voltcraft.simulation.grid;
 import com.ostapyrih.voltcraft.api.electrical.Conductor;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 
 /**
  * Kernel {@link Conductor} implementation wrapping one mechanical cable-adjacency branch.
@@ -82,7 +82,7 @@ public final class CableConductorAdapter implements Conductor {
         double cooling = typeHint != null ? typeHint.getCoolingRate() : DEFAULT_COOLING_COEFF_W_PER_K;
         double melting = typeHint != null ? typeHint.getMeltingTemp() : DEFAULT_MELTING_TEMP_C;
         return new CableConductorAdapter(nodeA, nodeB, resistance, heatCapacity, cooling, melting,
-            posA, posB, cablePosToBreak != null ? cablePosToBreak.toImmutable() : posA.toImmutable());
+            posA, posB, cablePosToBreak != null ? cablePosToBreak.immutable() : posA.immutable());
     }
 
     @Override

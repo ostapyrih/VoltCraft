@@ -1,22 +1,21 @@
 package com.ostapyrih.voltcraft.block.entity.switchgear;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.switchgear.FuseBoxBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-
 import com.ostapyrih.voltcraft.simulation.electrical.FuseElement;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Sacrificial cartridge-fuse kernel adapter.
@@ -56,7 +55,7 @@ public class FuseBoxBlockEntity extends BlockEntity implements KernelAttachedBlo
         this.blown = false;
         this.stateArray[FuseElement.STATE_TEMP] = GridConstants.AMBIENT_C;
         this.stateArray[FuseElement.STATE_INTEGRITY] = 1.0;
-        markDirty();
+        setChanged();
     }
 
     public double getLastCurrentAmps() {
@@ -78,7 +77,7 @@ public class FuseBoxBlockEntity extends BlockEntity implements KernelAttachedBlo
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return FuseElement.resolveTerminals(pos, readFacing());
+        return FuseElement.resolveTerminals(worldPosition, readFacing());
     }
 
     private Direction readFacing() {
@@ -96,46 +95,46 @@ public class FuseBoxBlockEntity extends BlockEntity implements KernelAttachedBlo
     }
 
     @Override
-    public BlockPos getPos() {
-        return this.pos;
+    public BlockPos getBlockPos() {
+        return this.worldPosition;
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
         if (!legacyNodeChecked) {
             legacyNodeChecked = true;
-            SwitchgearMigration.dropLegacyNode(world, pos);
+            SwitchgearMigration.dropLegacyNode(world, worldPosition);
         }
         if (FuseElement.blowCheck(stateArray[FuseElement.STATE_INTEGRITY], blown) && !blown) {
             blown = true;
-            markDirty();
-            if (getCachedState().getBlock() instanceof FuseBoxBlock block) {
-                block.showBlow(world, pos, getCachedState());
+            setChanged();
+            if (getBlockState().getBlock() instanceof FuseBoxBlock block) {
+                block.showBlow(world, worldPosition, getBlockState());
             }
         }
     }
 
-    public void writeStateData(WriteView view) {
+    public void writeStateData(CompoundTag view) {
         FuseElement.writeNbt(view, stateArray[FuseElement.STATE_TEMP], stateArray[FuseElement.STATE_INTEGRITY], blown);
     }
 
-    public void readStateData(ReadView view) {
+    public void readStateData(CompoundTag view) {
         FuseElement.assignState(stateArray, FuseElement.readNbtState(view));
         this.blown = FuseElement.readNbtBlown(view);
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
         writeStateData(view);
     }
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
         readStateData(view);
     }
 }

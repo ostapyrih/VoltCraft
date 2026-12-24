@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "voltcraft:aluminum_ingot",
-    "C": "voltcraft:cable_copper_bare",
-    "G": "minecraft:glowstone_dust",
-    "P": "minecraft:paper",
-    "R": "voltcraft:rubber_sheet"
+    "A": {
+      "item": "voltcraft:aluminum_ingot"
+    },
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    }
   },
   "pattern": [
     "RAR",

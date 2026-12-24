@@ -5,20 +5,23 @@ import com.ostapyrih.voltcraft.block.entity.generation.SolarPanelBlockEntity;
 import com.ostapyrih.voltcraft.simulation.generation.SolarPanelType;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.block.*;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.EnumProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -30,15 +33,15 @@ import org.jetbrains.annotations.Nullable;
  */
 public class SolarPanelBlock extends AbstractGridBlock {
 
-    public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
-    protected static final VoxelShape SLAB_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 6.0, 16.0);
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    protected static final VoxelShape SLAB_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 6.0, 16.0);
 
     private final SolarPanelType panelType;
 
-    public SolarPanelBlock(Settings settings, SolarPanelType panelType) {
+    public SolarPanelBlock(Properties settings, SolarPanelType panelType) {
         super(settings);
         this.panelType = panelType;
-        setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH));
+        registerDefaultState(getStateDefinition().any().setValue(FACING, Direction.NORTH));
     }
 
     public SolarPanelType getPanelType() {
@@ -46,31 +49,31 @@ public class SolarPanelBlock extends AbstractGridBlock {
     }
 
     @Override
-    protected MapCodec<? extends Block> getCodec() {
+    protected MapCodec<? extends Block> codec() {
         return RecordCodecBuilder.mapCodec(instance ->
-            instance.group(createSettingsCodec())
+            instance.group(propertiesCodec())
                 .apply(instance, s -> new SolarPanelBlock(s, panelType))
         );
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         return SLAB_SHAPE;
     }
 
     @Override
-    public BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     // ==================== IElectricalConnectable ====================
@@ -80,8 +83,8 @@ public class SolarPanelBlock extends AbstractGridBlock {
      * This mirrors how a real panel exposes its DC terminals on the underside and edges.
      */
     @Override
-    public boolean canConnect(BlockView world, BlockPos pos, Direction side, BlockState state) {
-        Direction facing = state.get(FACING);
+    public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
+        Direction facing = state.getValue(FACING);
         return side == facing || side == facing.getOpposite();
     }
 
@@ -94,16 +97,16 @@ public class SolarPanelBlock extends AbstractGridBlock {
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new SolarPanelBlockEntity(pos, state, panelType);
     }
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        if (world.isClient()) return null;
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        if (world.isClientSide()) return null;
         return (w, pos, st, be) -> {
-            if (be instanceof SolarPanelBlockEntity spbe && w instanceof ServerWorld sw) {
+            if (be instanceof SolarPanelBlockEntity spbe && w instanceof ServerLevel sw) {
                 spbe.tick(sw);
             }
         };

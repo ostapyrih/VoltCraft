@@ -1,20 +1,19 @@
 package com.ostapyrih.voltcraft.simulation.electrical;
 
+import com.ostapyrih.voltcraft.util.NbtAccess;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.electrical.Stamps;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatterySimulation;
-import com.mojang.serialization.Codec;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 public final class BatteryElement implements ElectricalElement {
         public static final int STATE_SOC = 0;
@@ -28,7 +27,7 @@ public final class BatteryElement implements ElectricalElement {
     /** FACING-relative: {@code [FRONT (-), BACK (+)]}; null facing degrades to NORTH. */
     public static BlockPos[] resolveTerminals(BlockPos pos, Direction facing) {
         Direction f = facing != null ? facing : Direction.NORTH;
-        return new BlockPos[]{pos.offset(f), pos.offset(f.getOpposite())};
+        return new BlockPos[]{pos.relative(f), pos.relative(f.getOpposite())};
     }
     public static final double MIN_PACK_RESISTANCE_OHM = 1e-4;
     public static final double BMS_OVERTEMP_OPEN_C = 60.0;
@@ -189,26 +188,26 @@ public final class BatteryElement implements ElectricalElement {
         dst[STATE_HEALTH] = clamp01(src[STATE_HEALTH]);
     }
 
-    public static void writeNbt(WriteView view, double soc, double tempC, double health,
+    public static void writeNbt(CompoundTag view, double soc, double tempC, double health,
                                 boolean bmsOpen) {
         List<Double> boxed = new ArrayList<>(3);
         boxed.add(soc);
         boxed.add(tempC);
         boxed.add(health);
-        view.put(KEY_STATE_ARRAY, Codec.DOUBLE.listOf(), boxed);
+        NbtAccess.putDoubles(view, KEY_STATE_ARRAY, boxed);
         view.putBoolean(KEY_BMS_OPEN, bmsOpen);
     }
 
-    public static double[] readNbtState(ReadView view) {
-        List<Double> list = view.read(KEY_STATE_ARRAY, Codec.DOUBLE.listOf()).orElse(List.of());
+    public static double[] readNbtState(CompoundTag view) {
+        List<Double> list = NbtAccess.getDoubles(view, KEY_STATE_ARRAY);
         if (list.size() != 3) {
             return newStateArray();
         }
         return new double[]{list.get(0), list.get(1), list.get(2)};
     }
 
-    public static boolean readNbtBmsOpen(ReadView view) {
-        return view.getBoolean(KEY_BMS_OPEN, false);
+    public static boolean readNbtBmsOpen(CompoundTag view) {
+        return NbtAccess.getBoolean(view, KEY_BMS_OPEN, false);
     }
 
     private static double clamp01(double v) {

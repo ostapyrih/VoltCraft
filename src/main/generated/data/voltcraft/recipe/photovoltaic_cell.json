@@ -2,12 +2,24 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "voltcraft:aluminum_ingot",
-    "C": "voltcraft:cable_copper_bare",
-    "G": "minecraft:glass_pane",
-    "N": "voltcraft:doped_wafer_n",
-    "P": "voltcraft:doped_wafer_p",
-    "S": "voltcraft:silver_nugget"
+    "A": {
+      "item": "voltcraft:aluminum_ingot"
+    },
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "N": {
+      "item": "voltcraft:doped_wafer_n"
+    },
+    "P": {
+      "item": "voltcraft:doped_wafer_p"
+    },
+    "S": {
+      "item": "voltcraft:silver_nugget"
+    }
   },
   "pattern": [
     "SGS",

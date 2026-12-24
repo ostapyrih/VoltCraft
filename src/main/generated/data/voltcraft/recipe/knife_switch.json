@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "minecraft:copper_ingot",
-    "L": "minecraft:lever",
-    "S": "minecraft:smooth_stone",
-    "T": "minecraft:terracotta"
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    },
+    "T": {
+      "item": "minecraft:terracotta"
+    }
   },
   "pattern": [
     " CL",

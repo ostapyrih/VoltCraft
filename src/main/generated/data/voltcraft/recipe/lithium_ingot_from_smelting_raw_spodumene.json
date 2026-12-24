@@ -4,8 +4,11 @@
   "cookingtime": 200,
   "experience": 0.7,
   "group": "lithium_ingot",
-  "ingredient": "voltcraft:raw_spodumene",
+  "ingredient": {
+    "item": "voltcraft:raw_spodumene"
+  },
   "result": {
+    "count": 1,
     "id": "voltcraft:lithium_ingot"
   }
 }

@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
@@ -8,15 +10,12 @@ import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
 import com.ostapyrih.voltcraft.simulation.generation.SolarIrradianceSimulation;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import com.ostapyrih.voltcraft.simulation.generation.SolarPanelType;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-
 import com.ostapyrih.voltcraft.simulation.electrical.SolarElement;
 
 /**
@@ -96,7 +95,7 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
         return maxOutputCurrent;
     }
 
-    public void tick(ServerWorld world) {
+    public void tick(ServerLevel world) {
         tickElectrical(world);
     }
 
@@ -107,7 +106,7 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return SolarElement.resolveTerminals(pos, readFacing());
+        return SolarElement.resolveTerminals(worldPosition, readFacing());
     }
 
     private Direction readFacing() {
@@ -125,8 +124,8 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
     }
 
     @Override
-    public BlockPos getPos() {
-        return this.pos;
+    public BlockPos getBlockPos() {
+        return this.worldPosition;
     }
 
     @Override
@@ -140,12 +139,12 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
         if (world != null) {
-            this.currentIrradiance = SolarIrradianceSimulation.calculateIrradiance(world, pos, panelType);
+            this.currentIrradiance = SolarIrradianceSimulation.calculateIrradiance(world, worldPosition, panelType);
             SolarIrradianceSimulation.SolarOutput output = SolarIrradianceSimulation.computeSolarOutput(
                 panelType, currentIrradiance, 20.0
             );
@@ -161,24 +160,24 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
         }
     }
 
-    public void writeStateData(WriteView view) {
+    public void writeStateData(CompoundTag view) {
         SolarElement.writeNbt(view, stateArray[SolarElement.STATE_TEMP], totalEnergyGeneratedJoules);
     }
 
-    public void readStateData(ReadView view) {
+    public void readStateData(CompoundTag view) {
         SolarElement.assignState(stateArray, SolarElement.readNbtState(view));
         this.totalEnergyGeneratedJoules = SolarElement.readNbtTotalEnergy(view);
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
         writeStateData(view);
     }
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
         readStateData(view);
     }
 }

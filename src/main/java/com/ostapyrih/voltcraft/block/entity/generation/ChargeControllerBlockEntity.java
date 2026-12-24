@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.api.data.ElectricalState;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.entity.conversion.AbstractPowerConverterBlockEntity;
@@ -12,13 +14,10 @@ import com.ostapyrih.voltcraft.simulation.generation.MPPTLogic;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
 import com.ostapyrih.voltcraft.simulation.grid.IslandContext;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * MPPT solar charge controller (Perturb &amp; Observe) with multi-stage battery charging.
@@ -175,7 +174,7 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
         super.setTargetOutputVoltage(bank);
         mpptLogic.setBatteryBankVoltage(bank);
         this.tripGraceTicks = TRIP_GRACE_TICKS;
-        markDirty();
+        setChanged();
     }
 
     private static double classifyBank(double target) {
@@ -185,11 +184,11 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
     }
 
     private BlockPos getOutputPos() {
-        return pos.offset(getOutputPortDirection());
+        return worldPosition.relative(getOutputPortDirection());
     }
 
     public boolean hasDownstreamStorage() {
-        BlockEntity out = world instanceof ServerWorld sw ? sw.getBlockEntity(getOutputPos()) : null;
+        BlockEntity out = level instanceof ServerLevel sw ? sw.getBlockEntity(getOutputPos()) : null;
         if (out instanceof BatteryBlockEntity || out instanceof BatteryRackBlockEntity) {
             return true;
         }
@@ -201,7 +200,7 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
     }
 
     public boolean isBatteryStorageMismatch() {
-        BlockEntity out = world instanceof ServerWorld sw ? sw.getBlockEntity(getOutputPos()) : null;
+        BlockEntity out = level instanceof ServerLevel sw ? sw.getBlockEntity(getOutputPos()) : null;
         if (out instanceof BatteryBlockEntity battery) {
             double nominal = battery.getChemistry().getNominalVoltage()
                 * Math.max(1, battery.getSeriesCount());
@@ -250,12 +249,12 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
      * Growth beyond that share is gradual, so controllers cannot claim one surplus together.
      */
     public double getUpstreamAvailableSolarWatts() {
-        IslandContext island = world instanceof ServerWorld sw ? GridManager.get(sw).getIslandOf(this) : null;
+        IslandContext island = level instanceof ServerLevel sw ? GridManager.get(sw).getIslandOf(this) : null;
         if (island != null) {
             double total = 0.0;
             double takenByOthers = 0.0;
             int controllers = 1;
-            for (KernelAttachedBlock kab : island.blocksInInputCircuit(pos)) {
+            for (KernelAttachedBlock kab : island.blocksInInputCircuit(worldPosition)) {
                 if (kab instanceof SolarPanelBlockEntity panel) {
                     total += panel.getPeakPowerAvailable();
                 } else if (kab instanceof ChargeControllerBlockEntity other && other != this) {
@@ -343,7 +342,7 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
@@ -363,13 +362,13 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
     }
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
         mpptLogic.setBatteryBankVoltage(this.targetOutputVoltage);
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
     }
 }

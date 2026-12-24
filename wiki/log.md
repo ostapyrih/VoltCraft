@@ -308,3 +308,18 @@
   dirty; cable temperatures survive island rebuilds; AC/DC follows the active sources every tick.
 * **Battery rack:** charge is taken from and written back to the cells; one chemistry per rack.
 * **Verification:** unit tests and 56 GameTests pass. Client screens not checked by eye.
+
+## [2026-12-24] port | NeoForge 1.21.1, code review and roadmap audit
+
+* **Platform:** Fabric 1.21.11 (Yarn) to NeoForge 21.1 for Minecraft 1.21.1 (Mojang names). One `main` source
+  set, generators in `datagen/`, ores through a biome modifier, FE through the NeoForge energy capability.
+* **Solver:** a panel's current-source line extrapolated to kilovolts at a cold start; with a controller's idle
+  draw attached the solve never converged and meters froze at old readings. A controller asking 50 to 60 W
+  of a 156 W panel could also cycle around its undervoltage floor for good. Failed solves are now retried
+  from the open-circuit point, then from zero, and a diverged result no longer seeds the next tick.
+* **Recipes:** 40 smelting and silver recipes were saved under `minecraft:` by the 1.21.1 helpers; ids are explicit now.
+* **Fixed on the way:** creative generator current limit takes effect; transformers need AC and DC converters
+  need DC; lava bucket is returned by the portable generator; `/voltcraft` commands need operator rights;
+  Energy Bridge buffer is saved; a broken rack drops cells with their current charge.
+* **Roadmap:** `implementation-plan.md` corrected where it disagreed with the code, with open problems listed
+  (no time scale, tools before consumers, no performance budget).

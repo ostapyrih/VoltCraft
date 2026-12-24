@@ -1,20 +1,20 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import com.ostapyrih.voltcraft.block.generation.HandCrankGeneratorBlock;
 
 import com.ostapyrih.voltcraft.simulation.electrical.CrankElement;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 100 W hand-crank dynamo kernel adapter (12 V DC).
@@ -38,13 +38,13 @@ public class HandCrankGeneratorBlockEntity extends BlockEntity implements Kernel
 
     public void crank() {
         this.stateArray[CrankElement.STATE_SPEED] = CrankElement.crankNext(this.stateArray[CrankElement.STATE_SPEED]);
-        markDirty();
+        setChanged();
     }
 
     public void addSpeed(double delta) {
         this.stateArray[CrankElement.STATE_SPEED] =
             Math.max(0.0, Math.min(1.0, this.stateArray[CrankElement.STATE_SPEED] + delta));
-        markDirty();
+        setChanged();
     }
 
     public double getFlywheelSpeed() {
@@ -59,7 +59,7 @@ public class HandCrankGeneratorBlockEntity extends BlockEntity implements Kernel
         return stateArray[CrankElement.STATE_ENERGY];
     }
 
-    public void tick(ServerWorld world) {
+    public void tick(ServerLevel world) {
         tickElectrical(world);
     }
 
@@ -70,7 +70,7 @@ public class HandCrankGeneratorBlockEntity extends BlockEntity implements Kernel
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return CrankElement.resolveTerminals(pos, readFacing());
+        return CrankElement.resolveTerminals(worldPosition, readFacing());
     }
 
     private Direction readFacing() {
@@ -88,8 +88,8 @@ public class HandCrankGeneratorBlockEntity extends BlockEntity implements Kernel
     }
 
     @Override
-    public BlockPos getPos() {
-        return this.pos;
+    public BlockPos getBlockPos() {
+        return this.worldPosition;
     }
 
     @Override
@@ -103,29 +103,29 @@ public class HandCrankGeneratorBlockEntity extends BlockEntity implements Kernel
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
     }
 
-    public void writeStateData(WriteView view) {
+    public void writeStateData(CompoundTag view) {
         CrankElement.writeNbt(view, stateArray[CrankElement.STATE_SPEED], stateArray[CrankElement.STATE_ENERGY]);
     }
 
-    public void readStateData(ReadView view) {
+    public void readStateData(CompoundTag view) {
         CrankElement.assignState(stateArray, CrankElement.readNbtState(view));
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
         writeStateData(view);
     }
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
         readStateData(view);
     }
 }

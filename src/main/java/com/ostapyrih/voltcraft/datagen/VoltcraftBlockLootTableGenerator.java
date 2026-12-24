@@ -1,0 +1,101 @@
+package com.ostapyrih.voltcraft.datagen;
+
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.data.loot.BlockLootSubProvider;
+import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
+import com.ostapyrih.voltcraft.item.VoltcraftItems;
+import net.minecraft.core.HolderLookup;
+import java.util.Set;
+
+/**
+ * Generates loot tables so all VoltCraft blocks drop themselves or appropriate raw ores when mined.
+ */
+public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
+
+    public VoltcraftBlockLootTableGenerator(HolderLookup.Provider registries) {
+        super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
+    }
+
+    @Override
+    protected Iterable<Block> getKnownBlocks() {
+        return VoltcraftBlocks.ALL_BLOCKS.values();
+    }
+
+    @Override
+    protected void generate() {
+        // Ores drop raw ore items (with Silk Touch dropping the ore block)
+        add(VoltcraftBlocks.ORE_BAUXITE, block -> createOreDrop(block, VoltcraftItems.RAW_BAUXITE));
+        add(VoltcraftBlocks.DEEPSLATE_ORE_BAUXITE, block -> createOreDrop(block, VoltcraftItems.RAW_BAUXITE));
+        add(VoltcraftBlocks.ORE_GALENA, block -> createOreDrop(block, VoltcraftItems.RAW_GALENA));
+        add(VoltcraftBlocks.DEEPSLATE_ORE_GALENA, block -> createOreDrop(block, VoltcraftItems.RAW_GALENA));
+        add(VoltcraftBlocks.ORE_SPHALERITE, block -> createOreDrop(block, VoltcraftItems.RAW_SPHALERITE));
+        add(VoltcraftBlocks.DEEPSLATE_ORE_SPHALERITE, block -> createOreDrop(block, VoltcraftItems.RAW_SPHALERITE));
+        add(VoltcraftBlocks.ORE_SPODUMENE, block -> createOreDrop(block, VoltcraftItems.RAW_SPODUMENE));
+        add(VoltcraftBlocks.DEEPSLATE_ORE_SPODUMENE, block -> createOreDrop(block, VoltcraftItems.RAW_SPODUMENE));
+        add(VoltcraftBlocks.ORE_PENTLANDITE, block -> createOreDrop(block, VoltcraftItems.RAW_PENTLANDITE));
+        add(VoltcraftBlocks.DEEPSLATE_ORE_PENTLANDITE, block -> createOreDrop(block, VoltcraftItems.RAW_PENTLANDITE));
+        add(VoltcraftBlocks.ORE_HIGH_PURITY_QUARTZ, block -> createOreDrop(block, VoltcraftItems.PURE_SILICA_DUST));
+        add(VoltcraftBlocks.DEEPSLATE_ORE_QUARTZ, block -> createOreDrop(block, VoltcraftItems.PURE_SILICA_DUST));
+
+        // Cables drop themselves
+        dropSelf(VoltcraftBlocks.CABLE_COPPER_BARE);
+        dropSelf(VoltcraftBlocks.CABLE_COPPER_INSULATED);
+        dropSelf(VoltcraftBlocks.CABLE_COPPER_HEAVY);
+        dropSelf(VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
+        dropSelf(VoltcraftBlocks.CABLE_SILVER_PRECISION);
+        dropSelf(VoltcraftBlocks.CABLE_GOLD_BUS);
+        dropSelf(VoltcraftBlocks.CABLE_STEEL_FENCE);
+        dropSelf(VoltcraftBlocks.CABLE_NICHROME_HEATING);
+        dropSelf(VoltcraftBlocks.CONDUIT_SUPERCONDUCTOR);
+
+        // Switchgear drop themselves
+        dropSelf(VoltcraftBlocks.COPPER_BUSBAR);
+        dropSelf(VoltcraftBlocks.JUNCTION_BOX);
+        dropSelf(VoltcraftBlocks.KNIFE_SWITCH);
+        dropSelf(VoltcraftBlocks.CIRCUIT_BREAKER);
+        dropSelf(VoltcraftBlocks.FUSE_BOX);
+        dropSelf(VoltcraftBlocks.CONTACTOR_RELAY);
+
+        // Stationary BESS blocks drop themselves
+        dropSelf(VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4);
+        dropSelf(VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID);
+        dropSelf(VoltcraftBlocks.BATTERY_BLOCK_LTO);
+        dropSelf(VoltcraftBlocks.BATTERY_RACK_MODULAR);
+        dropSelf(VoltcraftBlocks.BATTERY_BLOCK_NIMH);
+        dropSelf(VoltcraftBlocks.BATTERY_BLOCK_NICD);
+
+        // Power Conversion blocks drop themselves
+        dropSelf(VoltcraftBlocks.CONVERTER_DC_BUCK);
+        dropSelf(VoltcraftBlocks.CONVERTER_DC_BOOST);
+        dropSelf(VoltcraftBlocks.CONVERTER_DC_BUCK_BOOST);
+        dropSelf(VoltcraftBlocks.REGULATOR_LINEAR_LDO);
+
+        dropSelf(VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN);
+        dropSelf(VoltcraftBlocks.TRANSFORMER_AC_STEP_UP);
+
+        dropSelf(VoltcraftBlocks.RECTIFIER_BRIDGE);
+        dropSelf(VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS);
+
+        dropSelf(VoltcraftBlocks.INVERTER_SQUARE_WAVE);
+        dropSelf(VoltcraftBlocks.INVERTER_MODIFIED_SINE);
+        dropSelf(VoltcraftBlocks.INVERTER_PURE_SINE);
+        dropSelf(VoltcraftBlocks.INVERTER_GRID_TIE);
+        dropSelf(VoltcraftBlocks.INVERTER_HYBRID_ESS);
+
+        dropSelf(VoltcraftBlocks.CONVERTER_EU);
+
+        // Power Generation & Renewable Systems drop themselves
+        dropSelf(VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE);
+        dropSelf(VoltcraftBlocks.SOLAR_PANEL_POLYCRYSTALLINE);
+        dropSelf(VoltcraftBlocks.SOLAR_PANEL_THIN_FILM);
+        dropSelf(VoltcraftBlocks.SOLAR_PANEL_CONCENTRATOR);
+        dropSelf(VoltcraftBlocks.CHARGE_CONTROLLER_MPPT);
+        dropSelf(VoltcraftBlocks.GENERATOR_HAND_CRANK);
+        dropSelf(VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER);
+
+        // Creative Testing blocks drop themselves
+        dropSelf(VoltcraftBlocks.CREATIVE_GENERATOR);
+        dropSelf(VoltcraftBlocks.CREATIVE_LOAD);
+    }
+}

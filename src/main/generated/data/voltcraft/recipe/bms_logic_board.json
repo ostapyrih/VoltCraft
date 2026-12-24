@@ -2,13 +2,27 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "voltcraft:cable_copper_bare",
-    "D": "voltcraft:schottky_diode",
-    "G": "voltcraft:cable_gold_bus",
-    "M": "voltcraft:mosfet_power_transistor",
-    "R": "minecraft:repeater",
-    "S": "voltcraft:silver_nugget",
-    "W": "voltcraft:silicon_wafer"
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "D": {
+      "item": "voltcraft:schottky_diode"
+    },
+    "G": {
+      "item": "voltcraft:cable_gold_bus"
+    },
+    "M": {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    "R": {
+      "item": "minecraft:repeater"
+    },
+    "S": {
+      "item": "voltcraft:silver_nugget"
+    },
+    "W": {
+      "item": "voltcraft:silicon_wafer"
+    }
   },
   "pattern": [
     "GMG",

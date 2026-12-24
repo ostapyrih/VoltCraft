@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.entity.storage;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
@@ -7,15 +9,12 @@ import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.storage.BatteryBlock;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 import com.ostapyrih.voltcraft.simulation.electrical.BatteryElement;
 
 /**
@@ -123,7 +122,7 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return BatteryElement.resolveTerminals(pos, readFacing());
+        return BatteryElement.resolveTerminals(worldPosition, readFacing());
     }
 
     private Direction readFacing() {
@@ -141,8 +140,8 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
     }
 
     @Override
-    public BlockPos getPos() {
-        return this.pos;
+    public BlockPos getBlockPos() {
+        return this.worldPosition;
     }
 
     @Override
@@ -156,7 +155,7 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
@@ -186,29 +185,29 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
         }
         if (next != bmsOpen) {
             bmsOpen = next;
-            markDirty();
+            setChanged();
         }
     }
 
-    public void writeStateData(WriteView view) {
+    public void writeStateData(CompoundTag view) {
         BatteryElement.writeNbt(view, stateArray[BatteryElement.STATE_SOC], stateArray[BatteryElement.STATE_TEMP],
             stateArray[BatteryElement.STATE_HEALTH], bmsOpen);
     }
 
-    public void readStateData(ReadView view) {
+    public void readStateData(CompoundTag view) {
         BatteryElement.assignState(stateArray, BatteryElement.readNbtState(view));
         this.bmsOpen = BatteryElement.readNbtBmsOpen(view);
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
         writeStateData(view);
     }
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
         readStateData(view);
     }
 }

@@ -2,170 +2,169 @@ package com.ostapyrih.voltcraft.item;
 
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Creative mode tabs for VoltCraft, separating raw metallurgy, components & batteries, and power grid hardware.
  */
 public class VoltcraftItemGroups {
 
-    public static final ItemGroup MATERIALS_GROUP = Registry.register(
-        Registries.ITEM_GROUP,
-        Identifier.of(Voltcraft.MOD_ID, "materials"),
-        FabricItemGroup.builder()
+    public static final CreativeModeTab MATERIALS_GROUP = Registry.register(
+        BuiltInRegistries.CREATIVE_MODE_TAB,
+        ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "materials"),
+        CreativeModeTab.builder()
             .icon(() -> new ItemStack(VoltcraftItems.ALUMINUM_INGOT))
-            .displayName(Text.translatable("itemGroup.voltcraft.materials"))
-            .entries((displayContext, entries) -> {
+            .title(Component.translatable("itemGroup.voltcraft.materials"))
+            .displayItems((displayContext, entries) -> {
                 // Stone & Deepslate Ores
-                entries.add(VoltcraftBlocks.ORE_BAUXITE);
-                entries.add(VoltcraftBlocks.DEEPSLATE_ORE_BAUXITE);
-                entries.add(VoltcraftBlocks.ORE_GALENA);
-                entries.add(VoltcraftBlocks.DEEPSLATE_ORE_GALENA);
-                entries.add(VoltcraftBlocks.ORE_SPHALERITE);
-                entries.add(VoltcraftBlocks.DEEPSLATE_ORE_SPHALERITE);
-                entries.add(VoltcraftBlocks.ORE_SPODUMENE);
-                entries.add(VoltcraftBlocks.DEEPSLATE_ORE_SPODUMENE);
-                entries.add(VoltcraftBlocks.ORE_PENTLANDITE);
-                entries.add(VoltcraftBlocks.DEEPSLATE_ORE_PENTLANDITE);
-                entries.add(VoltcraftBlocks.ORE_HIGH_PURITY_QUARTZ);
-                entries.add(VoltcraftBlocks.DEEPSLATE_ORE_QUARTZ);
+                entries.accept(VoltcraftBlocks.ORE_BAUXITE);
+                entries.accept(VoltcraftBlocks.DEEPSLATE_ORE_BAUXITE);
+                entries.accept(VoltcraftBlocks.ORE_GALENA);
+                entries.accept(VoltcraftBlocks.DEEPSLATE_ORE_GALENA);
+                entries.accept(VoltcraftBlocks.ORE_SPHALERITE);
+                entries.accept(VoltcraftBlocks.DEEPSLATE_ORE_SPHALERITE);
+                entries.accept(VoltcraftBlocks.ORE_SPODUMENE);
+                entries.accept(VoltcraftBlocks.DEEPSLATE_ORE_SPODUMENE);
+                entries.accept(VoltcraftBlocks.ORE_PENTLANDITE);
+                entries.accept(VoltcraftBlocks.DEEPSLATE_ORE_PENTLANDITE);
+                entries.accept(VoltcraftBlocks.ORE_HIGH_PURITY_QUARTZ);
+                entries.accept(VoltcraftBlocks.DEEPSLATE_ORE_QUARTZ);
 
                 // Raw Ores
-                entries.add(VoltcraftItems.RAW_BAUXITE);
-                entries.add(VoltcraftItems.RAW_GALENA);
-                entries.add(VoltcraftItems.RAW_SPHALERITE);
-                entries.add(VoltcraftItems.RAW_SPODUMENE);
-                entries.add(VoltcraftItems.RAW_PENTLANDITE);
+                entries.accept(VoltcraftItems.RAW_BAUXITE);
+                entries.accept(VoltcraftItems.RAW_GALENA);
+                entries.accept(VoltcraftItems.RAW_SPHALERITE);
+                entries.accept(VoltcraftItems.RAW_SPODUMENE);
+                entries.accept(VoltcraftItems.RAW_PENTLANDITE);
 
                 // Refined Ingots & Mineral Dusts
-                entries.add(VoltcraftItems.ALUMINUM_INGOT);
-                entries.add(VoltcraftItems.LEAD_INGOT);
-                entries.add(VoltcraftItems.ZINC_INGOT);
-                entries.add(VoltcraftItems.LITHIUM_INGOT);
-                entries.add(VoltcraftItems.NICKEL_INGOT);
-                entries.add(VoltcraftItems.SILVER_INGOT);
-                entries.add(VoltcraftItems.SILVER_NUGGET);
-                entries.add(VoltcraftItems.PURE_SILICA_DUST);
+                entries.accept(VoltcraftItems.ALUMINUM_INGOT);
+                entries.accept(VoltcraftItems.LEAD_INGOT);
+                entries.accept(VoltcraftItems.ZINC_INGOT);
+                entries.accept(VoltcraftItems.LITHIUM_INGOT);
+                entries.accept(VoltcraftItems.NICKEL_INGOT);
+                entries.accept(VoltcraftItems.SILVER_INGOT);
+                entries.accept(VoltcraftItems.SILVER_NUGGET);
+                entries.accept(VoltcraftItems.PURE_SILICA_DUST);
 
                 // Engineering Alloys & Insulation
-                entries.add(VoltcraftItems.NICHROME_INGOT);
-                entries.add(VoltcraftItems.FUSE_ALLOY_INGOT);
-                entries.add(VoltcraftItems.RUBBER_SHEET);
+                entries.accept(VoltcraftItems.NICHROME_INGOT);
+                entries.accept(VoltcraftItems.FUSE_ALLOY_INGOT);
+                entries.accept(VoltcraftItems.RUBBER_SHEET);
             })
             .build()
     );
 
-    public static final ItemGroup COMPONENTS_GROUP = Registry.register(
-        Registries.ITEM_GROUP,
-        Identifier.of(Voltcraft.MOD_ID, "components"),
-        FabricItemGroup.builder()
+    public static final CreativeModeTab COMPONENTS_GROUP = Registry.register(
+        BuiltInRegistries.CREATIVE_MODE_TAB,
+        ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "components"),
+        CreativeModeTab.builder()
             .icon(() -> new ItemStack(VoltcraftItems.BMS_LOGIC_BOARD))
-            .displayName(Text.translatable("itemGroup.voltcraft.components"))
-            .entries((displayContext, entries) -> {
+            .title(Component.translatable("itemGroup.voltcraft.components"))
+            .displayItems((displayContext, entries) -> {
                 // Semiconductors & Photovoltaics
-                entries.add(VoltcraftItems.SILICON_BOULE);
-                entries.add(VoltcraftItems.SILICON_WAFER);
-                entries.add(VoltcraftItems.DOPED_WAFER_P);
-                entries.add(VoltcraftItems.DOPED_WAFER_N);
-                entries.add(VoltcraftItems.PHOTOVOLTAIC_CELL);
+                entries.accept(VoltcraftItems.SILICON_BOULE);
+                entries.accept(VoltcraftItems.SILICON_WAFER);
+                entries.accept(VoltcraftItems.DOPED_WAFER_P);
+                entries.accept(VoltcraftItems.DOPED_WAFER_N);
+                entries.accept(VoltcraftItems.PHOTOVOLTAIC_CELL);
 
                 // Power Electronics & Discrete Components
-                entries.add(VoltcraftItems.MOSFET_POWER_TRANSISTOR);
-                entries.add(VoltcraftItems.SCHOTTKY_DIODE);
-                entries.add(VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC);
-                entries.add(VoltcraftItems.COPPER_MAGNET_WIRE);
-                entries.add(VoltcraftItems.TRANSFORMER_CORE_LAMINATED);
-                entries.add(VoltcraftItems.BMS_LOGIC_BOARD);
+                entries.accept(VoltcraftItems.MOSFET_POWER_TRANSISTOR);
+                entries.accept(VoltcraftItems.SCHOTTKY_DIODE);
+                entries.accept(VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC);
+                entries.accept(VoltcraftItems.COPPER_MAGNET_WIRE);
+                entries.accept(VoltcraftItems.TRANSFORMER_CORE_LAMINATED);
+                entries.accept(VoltcraftItems.BMS_LOGIC_BOARD);
 
                 // Portable Battery Cells (Item Form)
-                entries.add(VoltcraftItems.BATTERY_18650_LI_ION);
-                entries.add(VoltcraftItems.BATTERY_21700_HIGH_DRAIN);
-                entries.add(VoltcraftItems.BATTERY_CELL_ALKALINE);
-                entries.add(VoltcraftItems.BATTERY_CELL_ZINC_CARBON);
-                entries.add(VoltcraftItems.BATTERY_COIN_CR2032);
-                entries.add(VoltcraftItems.BATTERY_CELL_LISOCL2);
-                entries.add(VoltcraftItems.BATTERY_CELL_NICD);
-                entries.add(VoltcraftItems.BATTERY_CELL_NIMH);
+                entries.accept(VoltcraftItems.BATTERY_18650_LI_ION);
+                entries.accept(VoltcraftItems.BATTERY_21700_HIGH_DRAIN);
+                entries.accept(VoltcraftItems.BATTERY_CELL_ALKALINE);
+                entries.accept(VoltcraftItems.BATTERY_CELL_ZINC_CARBON);
+                entries.accept(VoltcraftItems.BATTERY_COIN_CR2032);
+                entries.accept(VoltcraftItems.BATTERY_CELL_LISOCL2);
+                entries.accept(VoltcraftItems.BATTERY_CELL_NICD);
+                entries.accept(VoltcraftItems.BATTERY_CELL_NIMH);
             })
             .build()
     );
 
-    public static final ItemGroup GRID_GROUP = Registry.register(
-        Registries.ITEM_GROUP,
-        Identifier.of(Voltcraft.MOD_ID, "grid"),
-        FabricItemGroup.builder()
+    public static final CreativeModeTab GRID_GROUP = Registry.register(
+        BuiltInRegistries.CREATIVE_MODE_TAB,
+        ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "grid"),
+        CreativeModeTab.builder()
             .icon(() -> new ItemStack(VoltcraftBlocks.KNIFE_SWITCH))
-            .displayName(Text.translatable("itemGroup.voltcraft.grid"))
-            .entries((displayContext, entries) -> {
+            .title(Component.translatable("itemGroup.voltcraft.grid"))
+            .displayItems((displayContext, entries) -> {
                 // Conductors & Transmission Lines
-                entries.add(VoltcraftBlocks.CABLE_COPPER_BARE);
-                entries.add(VoltcraftBlocks.CABLE_COPPER_INSULATED);
-                entries.add(VoltcraftBlocks.CABLE_COPPER_HEAVY);
-                entries.add(VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
-                entries.add(VoltcraftBlocks.CABLE_SILVER_PRECISION);
-                entries.add(VoltcraftBlocks.CABLE_GOLD_BUS);
-                entries.add(VoltcraftBlocks.CABLE_STEEL_FENCE);
-                entries.add(VoltcraftBlocks.CABLE_NICHROME_HEATING);
-                entries.add(VoltcraftBlocks.CONDUIT_SUPERCONDUCTOR);
+                entries.accept(VoltcraftBlocks.CABLE_COPPER_BARE);
+                entries.accept(VoltcraftBlocks.CABLE_COPPER_INSULATED);
+                entries.accept(VoltcraftBlocks.CABLE_COPPER_HEAVY);
+                entries.accept(VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
+                entries.accept(VoltcraftBlocks.CABLE_SILVER_PRECISION);
+                entries.accept(VoltcraftBlocks.CABLE_GOLD_BUS);
+                entries.accept(VoltcraftBlocks.CABLE_STEEL_FENCE);
+                entries.accept(VoltcraftBlocks.CABLE_NICHROME_HEATING);
+                entries.accept(VoltcraftBlocks.CONDUIT_SUPERCONDUCTOR);
 
                 // Switchgear & Safety Hardware
-                entries.add(VoltcraftBlocks.COPPER_BUSBAR);
-                entries.add(VoltcraftBlocks.JUNCTION_BOX);
-                entries.add(VoltcraftBlocks.KNIFE_SWITCH);
-                entries.add(VoltcraftBlocks.CIRCUIT_BREAKER);
-                entries.add(VoltcraftBlocks.FUSE_BOX);
-                entries.add(VoltcraftBlocks.CONTACTOR_RELAY);
+                entries.accept(VoltcraftBlocks.COPPER_BUSBAR);
+                entries.accept(VoltcraftBlocks.JUNCTION_BOX);
+                entries.accept(VoltcraftBlocks.KNIFE_SWITCH);
+                entries.accept(VoltcraftBlocks.CIRCUIT_BREAKER);
+                entries.accept(VoltcraftBlocks.FUSE_BOX);
+                entries.accept(VoltcraftBlocks.CONTACTOR_RELAY);
 
                 // Stationary Energy Storage Systems (BESS)
-                entries.add(VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4);
-                entries.add(VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID);
-                entries.add(VoltcraftBlocks.BATTERY_BLOCK_LTO);
-                entries.add(VoltcraftBlocks.BATTERY_RACK_MODULAR);
-                entries.add(VoltcraftBlocks.BATTERY_BLOCK_NIMH);
-                entries.add(VoltcraftBlocks.BATTERY_BLOCK_NICD);
+                entries.accept(VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4);
+                entries.accept(VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID);
+                entries.accept(VoltcraftBlocks.BATTERY_BLOCK_LTO);
+                entries.accept(VoltcraftBlocks.BATTERY_RACK_MODULAR);
+                entries.accept(VoltcraftBlocks.BATTERY_BLOCK_NIMH);
+                entries.accept(VoltcraftBlocks.BATTERY_BLOCK_NICD);
 
                 // Power Conversion: DC-DC Converters & Linear LDO
-                entries.add(VoltcraftBlocks.CONVERTER_DC_BUCK);
-                entries.add(VoltcraftBlocks.CONVERTER_DC_BOOST);
-                entries.add(VoltcraftBlocks.CONVERTER_DC_BUCK_BOOST);
-                entries.add(VoltcraftBlocks.REGULATOR_LINEAR_LDO);
+                entries.accept(VoltcraftBlocks.CONVERTER_DC_BUCK);
+                entries.accept(VoltcraftBlocks.CONVERTER_DC_BOOST);
+                entries.accept(VoltcraftBlocks.CONVERTER_DC_BUCK_BOOST);
+                entries.accept(VoltcraftBlocks.REGULATOR_LINEAR_LDO);
 
                 // Power Conversion: AC Transformers
-                entries.add(VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN);
-                entries.add(VoltcraftBlocks.TRANSFORMER_AC_STEP_UP);
+                entries.accept(VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN);
+                entries.accept(VoltcraftBlocks.TRANSFORMER_AC_STEP_UP);
 
                 // Power Conversion: AC-DC Rectifiers
-                entries.add(VoltcraftBlocks.RECTIFIER_BRIDGE);
-                entries.add(VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS);
+                entries.accept(VoltcraftBlocks.RECTIFIER_BRIDGE);
+                entries.accept(VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS);
 
                 // Power Conversion: DC-AC Inverters
-                entries.add(VoltcraftBlocks.INVERTER_SQUARE_WAVE);
-                entries.add(VoltcraftBlocks.INVERTER_MODIFIED_SINE);
-                entries.add(VoltcraftBlocks.INVERTER_PURE_SINE);
-                entries.add(VoltcraftBlocks.INVERTER_GRID_TIE);
-                entries.add(VoltcraftBlocks.INVERTER_HYBRID_ESS);
+                entries.accept(VoltcraftBlocks.INVERTER_SQUARE_WAVE);
+                entries.accept(VoltcraftBlocks.INVERTER_MODIFIED_SINE);
+                entries.accept(VoltcraftBlocks.INVERTER_PURE_SINE);
+                entries.accept(VoltcraftBlocks.INVERTER_GRID_TIE);
+                entries.accept(VoltcraftBlocks.INVERTER_HYBRID_ESS);
 
                 // Power Conversion: 230V AC to E Energy Bridge
-                entries.add(VoltcraftBlocks.CONVERTER_EU);
+                entries.accept(VoltcraftBlocks.CONVERTER_EU);
 
                 // Power Generation & Renewable Systems
-                entries.add(VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE);
-                entries.add(VoltcraftBlocks.SOLAR_PANEL_POLYCRYSTALLINE);
-                entries.add(VoltcraftBlocks.SOLAR_PANEL_THIN_FILM);
-                entries.add(VoltcraftBlocks.SOLAR_PANEL_CONCENTRATOR);
-                entries.add(VoltcraftBlocks.CHARGE_CONTROLLER_MPPT);
-                entries.add(VoltcraftBlocks.GENERATOR_HAND_CRANK);
-                entries.add(VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER);
+                entries.accept(VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE);
+                entries.accept(VoltcraftBlocks.SOLAR_PANEL_POLYCRYSTALLINE);
+                entries.accept(VoltcraftBlocks.SOLAR_PANEL_THIN_FILM);
+                entries.accept(VoltcraftBlocks.SOLAR_PANEL_CONCENTRATOR);
+                entries.accept(VoltcraftBlocks.CHARGE_CONTROLLER_MPPT);
+                entries.accept(VoltcraftBlocks.GENERATOR_HAND_CRANK);
+                entries.accept(VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER);
 
                 // Testing & Creative Hardware
-                entries.add(VoltcraftBlocks.CREATIVE_GENERATOR);
-                entries.add(VoltcraftBlocks.CREATIVE_LOAD);
+                entries.accept(VoltcraftBlocks.CREATIVE_GENERATOR);
+                entries.accept(VoltcraftBlocks.CREATIVE_LOAD);
             })
             .build()
     );

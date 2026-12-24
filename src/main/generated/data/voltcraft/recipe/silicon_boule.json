@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "voltcraft:pure_silica_dust",
-    "voltcraft:pure_silica_dust",
-    "voltcraft:pure_silica_dust",
-    "voltcraft:pure_silica_dust",
-    "minecraft:coal"
+    {
+      "item": "voltcraft:pure_silica_dust"
+    },
+    {
+      "item": "voltcraft:pure_silica_dust"
+    },
+    {
+      "item": "voltcraft:pure_silica_dust"
+    },
+    {
+      "item": "voltcraft:pure_silica_dust"
+    },
+    {
+      "item": "minecraft:coal"
+    }
   ],
   "result": {
     "count": 1,

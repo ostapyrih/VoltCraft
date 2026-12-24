@@ -4,18 +4,17 @@ import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.item.battery.BatteryCellItem;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
-import net.minecraft.block.Block;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.Identifier;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 
 /**
  * Registry of all raw metallurgy, semiconductor substrates, discrete components,
@@ -23,7 +22,7 @@ import java.util.function.Function;
  */
 public class VoltcraftItems {
 
-    public static final Map<Identifier, Item> ALL_ITEMS = new LinkedHashMap<>();
+    public static final Map<ResourceLocation, Item> ALL_ITEMS = new LinkedHashMap<>();
 
     // --- Block Items for Ores ---
     public static final Item ORE_BAUXITE = registerBlockItem("ore_bauxite", VoltcraftBlocks.ORE_BAUXITE);
@@ -146,25 +145,20 @@ public class VoltcraftItems {
     public static final Item BATTERY_CELL_NICD = registerItem("battery_cell_nicd", s -> new BatteryCellItem(s, BatteryChemistry.NICD));
     public static final Item BATTERY_CELL_NIMH = registerItem("battery_cell_nimh", s -> new BatteryCellItem(s, BatteryChemistry.NIMH));
 
-    private static Item registerItem(String name, Function<Item.Settings, Item> itemFactory) {
-        Identifier id = Identifier.of(Voltcraft.MOD_ID, name);
-        RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);
-        Item.Settings settings = new Item.Settings().registryKey(key);
-        Item item = itemFactory.apply(settings);
+    private static Item registerItem(String name, Function<Item.Properties, Item> itemFactory) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, name);
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
+        Item item = itemFactory.apply(new Item.Properties());
         ALL_ITEMS.put(id, item);
-        return Registry.register(Registries.ITEM, key, item);
+        return Registry.register(BuiltInRegistries.ITEM, key, item);
     }
 
     private static Item registerBlockItem(String name, Block block) {
-        Identifier id = Identifier.of(Voltcraft.MOD_ID, name);
-        RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);
-        Item.Settings settings = new Item.Settings()
-            .registryKey(key)
-            .useBlockPrefixedTranslationKey();
-        BlockItem item = new BlockItem(block, settings);
-        item.appendBlocks(Item.BLOCK_ITEMS, item);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, name);
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
+        BlockItem item = new BlockItem(block, new Item.Properties());
         ALL_ITEMS.put(id, item);
-        return Registry.register(Registries.ITEM, key, item);
+        return Registry.register(BuiltInRegistries.ITEM, key, item);
     }
 
     public static void initialize() {

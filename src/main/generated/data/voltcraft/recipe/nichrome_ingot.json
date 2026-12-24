@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "voltcraft:nickel_ingot",
-    "minecraft:iron_ingot"
+    {
+      "item": "voltcraft:nickel_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
   ],
   "result": {
     "count": 2,

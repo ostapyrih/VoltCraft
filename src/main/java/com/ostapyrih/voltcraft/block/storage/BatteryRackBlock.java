@@ -1,34 +1,34 @@
 package com.ostapyrih.voltcraft.block.storage;
 
+import net.minecraft.world.ItemInteractionResult;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.cable.CableBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryRackBlockEntity;
 import com.ostapyrih.voltcraft.item.battery.BatteryCellItem;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.EnumProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.ItemScatterer;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -39,26 +39,26 @@ import org.jetbrains.annotations.Nullable;
  */
 public class BatteryRackBlock extends AbstractGridBlock {
 
-    public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    public BatteryRackBlock(Settings settings) {
+    public BatteryRackBlock(Properties settings) {
         super(settings);
-        setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
+        registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public boolean canConnect(BlockView world, BlockPos pos, Direction side, BlockState state) {
-        Direction facing = state.get(FACING);
+    public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
+        Direction facing = state.getValue(FACING);
         return side == facing || side == facing.getOpposite();
     }
 
@@ -74,74 +74,74 @@ public class BatteryRackBlock extends AbstractGridBlock {
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new BatteryRackBlockEntity(pos, state);
     }
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient() ? null : (w, p, s, be) -> {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        return world.isClientSide() ? null : (w, p, s, be) -> {
             if (be instanceof BatteryRackBlockEntity rack) {
-                rack.tick((ServerWorld) w);
+                rack.tick((ServerLevel) w);
             }
         };
     }
 
     @Override
-    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!world.isClient()) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!world.isClientSide()) {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof BatteryRackBlockEntity rack) {
                 // Reconfigure busbars between Series and Parallel using Copper Busbar or Cables
-                if (stack.isOf(VoltcraftBlocks.COPPER_BUSBAR.asItem()) ||
+                if (stack.is(VoltcraftBlocks.COPPER_BUSBAR.asItem()) ||
                     (stack.getItem() instanceof BlockItem bi && bi.getBlock() instanceof CableBlock)) {
                     rack.toggleWiringMode();
-                    player.sendMessage(Text.literal("Reconfigured Internal Busbars to: " + rack.getWiringMode().name() + " Mode").formatted(Formatting.AQUA), true);
-                    return ActionResult.SUCCESS;
+                    player.displayClientMessage(Component.literal("Reconfigured Internal Busbars to: " + rack.getWiringMode().name() + " Mode").withStyle(ChatFormatting.AQUA), true);
+                    return ItemInteractionResult.SUCCESS;
                 }
 
                 if (stack.getItem() instanceof BatteryCellItem) {
-                    if (!rack.isValid(0, stack)) {
-                        player.sendMessage(Text.literal("Rack already holds " + rack.getChemistry().getDisplayName()
-                            + " cells: chemistries cannot be mixed.").formatted(Formatting.RED), true);
-                        return ActionResult.SUCCESS;
+                    if (!rack.canPlaceItem(0, stack)) {
+                        player.displayClientMessage(Component.literal("Rack already holds " + rack.getChemistry().getDisplayName()
+                            + " cells: chemistries cannot be mixed.").withStyle(ChatFormatting.RED), true);
+                        return ItemInteractionResult.SUCCESS;
                     }
                     // Try to insert cell into first empty slot
-                    for (int i = 0; i < rack.size(); i++) {
-                        if (rack.getStack(i).isEmpty()) {
+                    for (int i = 0; i < rack.getContainerSize(); i++) {
+                        if (rack.getItem(i).isEmpty()) {
                             ItemStack inserted = stack.split(1);
-                            rack.setStack(i, inserted);
-                            player.sendMessage(Text.literal(String.format("Slotted %s into Bay %d/16", inserted.getName().getString(), i + 1)).formatted(Formatting.GREEN), true);
-                            return ActionResult.SUCCESS;
+                            rack.setItem(i, inserted);
+                            player.displayClientMessage(Component.literal(String.format("Slotted %s into Bay %d/16", inserted.getHoverName().getString(), i + 1)).withStyle(ChatFormatting.GREEN), true);
+                            return ItemInteractionResult.SUCCESS;
                         }
                     }
-                    player.sendMessage(Text.literal("Battery Rack is full (16/16 bays occupied)!").formatted(Formatting.RED), true);
-                    return ActionResult.SUCCESS;
+                    player.displayClientMessage(Component.literal("Battery Rack is full (16/16 bays occupied)!").withStyle(ChatFormatting.RED), true);
+                    return ItemInteractionResult.SUCCESS;
                 }
             }
         }
-        return super.onUseWithItem(stack, state, world, pos, player, hand, hit);
+        return super.useItemOn(stack, state, world, pos, player, hand, hit);
     }
 
     @Override
-    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient()) {
+    protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!world.isClientSide()) {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof BatteryRackBlockEntity rack) {
                 // Sneak-click with empty hand extracts the last cell
-                if (player.isSneaking() && player.getMainHandStack().isEmpty()) {
-                    for (int i = rack.size() - 1; i >= 0; i--) {
-                        ItemStack slotted = rack.getStack(i);
+                if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
+                    for (int i = rack.getContainerSize() - 1; i >= 0; i--) {
+                        ItemStack slotted = rack.getItem(i);
                         if (!slotted.isEmpty()) {
-                            ItemStack removed = rack.removeStack(i);
-                            player.giveItemStack(removed);
-                            player.sendMessage(Text.literal(String.format("Extracted %s from Bay %d/16", removed.getName().getString(), i + 1)).formatted(Formatting.YELLOW), true);
-                            return ActionResult.SUCCESS;
+                            ItemStack removed = rack.removeItemNoUpdate(i);
+                            player.addItem(removed);
+                            player.displayClientMessage(Component.literal(String.format("Extracted %s from Bay %d/16", removed.getHoverName().getString(), i + 1)).withStyle(ChatFormatting.YELLOW), true);
+                            return InteractionResult.SUCCESS;
                         }
                     }
-                    player.sendMessage(Text.literal("Battery Rack is empty!").formatted(Formatting.GRAY), true);
-                    return ActionResult.SUCCESS;
+                    player.displayClientMessage(Component.literal("Battery Rack is empty!").withStyle(ChatFormatting.GRAY), true);
+                    return InteractionResult.SUCCESS;
                 }
 
                 // Regular right click displays rack telemetry
@@ -152,29 +152,29 @@ public class BatteryRackBlock extends AbstractGridBlock {
                 double avgT = rack.getAverageTemperatureCelsius();
                 double maxT = rack.getMaxCellTemperatureCelsius();
 
-                Formatting tempColor = maxT > 70.0 ? Formatting.RED : (maxT > 45.0 ? Formatting.YELLOW : Formatting.GREEN);
+                ChatFormatting tempColor = maxT > 70.0 ? ChatFormatting.RED : (maxT > 45.0 ? ChatFormatting.YELLOW : ChatFormatting.GREEN);
 
-                player.sendMessage(Text.literal("--- Modular Battery Rack (16 Bays) ---").formatted(Formatting.GOLD), false);
-                player.sendMessage(Text.literal(String.format("Occupied Bays: %d / 16", count)).formatted(Formatting.WHITE), false);
-                player.sendMessage(Text.literal(String.format("Wiring Configuration: %s (Click with Copper Busbar to toggle)", rack.getWiringMode().name())).formatted(Formatting.YELLOW), false);
-                player.sendMessage(Text.literal(String.format("Rack EMF: %.2fV", v)).formatted(Formatting.AQUA), false);
-                player.sendMessage(Text.literal(String.format("Average SoC: %.1f%%", soc)).formatted(Formatting.GREEN), false);
-                player.sendMessage(Text.literal(String.format("Temperature: %.1f°C (Max: %.1f°C)", avgT, maxT)).formatted(tempColor), false);
-                player.sendMessage(Text.literal(String.format("Capacity: %.1f kJ (%.2f Wh)", maxJ / 1000.0, maxJ / 3600.0)).formatted(Formatting.YELLOW), false);
-                player.sendMessage(Text.literal("Sneak + Right-Click with empty hand to extract cells.").formatted(Formatting.GRAY, Formatting.ITALIC), false);
+                player.displayClientMessage(Component.literal("--- Modular Battery Rack (16 Bays) ---").withStyle(ChatFormatting.GOLD), false);
+                player.displayClientMessage(Component.literal(String.format("Occupied Bays: %d / 16", count)).withStyle(ChatFormatting.WHITE), false);
+                player.displayClientMessage(Component.literal(String.format("Wiring Configuration: %s (Click with Copper Busbar to toggle)", rack.getWiringMode().name())).withStyle(ChatFormatting.YELLOW), false);
+                player.displayClientMessage(Component.literal(String.format("Rack EMF: %.2fV", v)).withStyle(ChatFormatting.AQUA), false);
+                player.displayClientMessage(Component.literal(String.format("Average SoC: %.1f%%", soc)).withStyle(ChatFormatting.GREEN), false);
+                player.displayClientMessage(Component.literal(String.format("Temperature: %.1f°C (Max: %.1f°C)", avgT, maxT)).withStyle(tempColor), false);
+                player.displayClientMessage(Component.literal(String.format("Capacity: %.1f kJ (%.2f Wh)", maxJ / 1000.0, maxJ / 3600.0)).withStyle(ChatFormatting.YELLOW), false);
+                player.displayClientMessage(Component.literal("Sneak + Right-Click with empty hand to extract cells.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
             }
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
-        if (!state.isOf(world.getBlockState(pos).getBlock())) {
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (level instanceof ServerLevel world && !state.is(newState.getBlock())) {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof BatteryRackBlockEntity rack) {
-                ItemScatterer.spawn(world, pos, rack);
+                rack.dropCells(world);
             }
         }
-        super.onStateReplaced(state, world, pos, moved);
+        super.onRemove(state, level, pos, newState, moved);
     }
 }

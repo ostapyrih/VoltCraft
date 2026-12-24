@@ -1,17 +1,32 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,running=false": {
       "model": "voltcraft:block/generator_portable_inverter",
       "y": 90
     },
-    "facing=north": {
+    "facing=east,running=true": {
+      "model": "voltcraft:block/generator_portable_inverter",
+      "y": 90
+    },
+    "facing=north,running=false": {
       "model": "voltcraft:block/generator_portable_inverter"
     },
-    "facing=south": {
+    "facing=north,running=true": {
+      "model": "voltcraft:block/generator_portable_inverter"
+    },
+    "facing=south,running=false": {
       "model": "voltcraft:block/generator_portable_inverter",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,running=true": {
+      "model": "voltcraft:block/generator_portable_inverter",
+      "y": 180
+    },
+    "facing=west,running=false": {
+      "model": "voltcraft:block/generator_portable_inverter",
+      "y": 270
+    },
+    "facing=west,running=true": {
       "model": "voltcraft:block/generator_portable_inverter",
       "y": 270
     }

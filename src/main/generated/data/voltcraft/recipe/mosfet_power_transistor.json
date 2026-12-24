@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "voltcraft:cable_copper_bare",
-    "I": "minecraft:iron_nugget",
-    "N": "voltcraft:doped_wafer_n",
-    "P": "voltcraft:doped_wafer_p",
-    "R": "voltcraft:rubber_sheet"
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "I": {
+      "item": "minecraft:iron_nugget"
+    },
+    "N": {
+      "item": "voltcraft:doped_wafer_n"
+    },
+    "P": {
+      "item": "voltcraft:doped_wafer_p"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    }
   },
   "pattern": [
     "RIR",

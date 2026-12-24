@@ -1,17 +1,16 @@
 package com.ostapyrih.voltcraft.simulation.electrical;
 
+import com.ostapyrih.voltcraft.util.NbtAccess;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.Stamps;
-import com.mojang.serialization.Codec;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 /**
  * Four-terminal kernel element: input pair draws staged demand, output pair sources
@@ -24,10 +23,10 @@ public final class ConverterElement implements ElectricalElement {
     public static BlockPos[] resolveConverterTerminals(BlockPos pos, Direction facing) {
         Direction f = facing != null ? facing : Direction.NORTH;
         return new BlockPos[]{
-            pos.offset(f.getOpposite()),
-            pos.offset(f.rotateYCounterclockwise()),
-            pos.offset(f),
-            pos.offset(f.rotateYClockwise())
+            pos.relative(f.getOpposite()),
+            pos.relative(f.getCounterClockWise()),
+            pos.relative(f),
+            pos.relative(f.getClockWise())
         };
     }
     public static final double SOURCE_R_OHM = 0.05;
@@ -282,17 +281,16 @@ public final class ConverterElement implements ElectricalElement {
         }
     }
 
-    public static void writeNbt(WriteView view, boolean tripped) {
-        view.put(KEY_STATE_ARRAY, Codec.DOUBLE.listOf(), List.<Double>of());
+    public static void writeNbt(CompoundTag view, boolean tripped) {
+        NbtAccess.putDoubles(view, KEY_STATE_ARRAY, List.<Double>of());
         view.putBoolean(KEY_TRIPPED, tripped);
     }
 
-    public static double[] readNbtState(ReadView view) {
-        view.read(KEY_STATE_ARRAY, Codec.DOUBLE.listOf());
+    public static double[] readNbtState(CompoundTag view) {
         return newStateArray();
     }
 
-    public static boolean readNbtBlown(ReadView view) {
-        return view.getBoolean(KEY_TRIPPED, false);
+    public static boolean readNbtBlown(CompoundTag view) {
+        return NbtAccess.getBoolean(view, KEY_TRIPPED, false);
     }
 }

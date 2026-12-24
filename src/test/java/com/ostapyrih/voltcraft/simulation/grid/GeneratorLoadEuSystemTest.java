@@ -8,9 +8,9 @@ import com.ostapyrih.voltcraft.simulation.conversion.EuConverterLogic;
 import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
 import com.ostapyrih.voltcraft.simulation.electrical.CreativeLoadElement;
 import com.ostapyrih.voltcraft.simulation.electrical.GeneratorElement;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -58,7 +58,7 @@ public class GeneratorLoadEuSystemTest {
         }
 
         @Override
-        public BlockPos getPos() { return pos; }
+        public BlockPos getBlockPos() { return pos; }
 
         @Override
         public BlockPos[] getTerminalPositions() {
@@ -76,7 +76,7 @@ public class GeneratorLoadEuSystemTest {
         public void setStateArray(double[] s) { System.arraycopy(s, 0, stateArray, 0, s.length); }
 
         @Override
-        public void tickElectrical(ServerWorld world) {
+        public void tickElectrical(ServerLevel world) {
             // Mirrors PortableGeneratorBlockEntity.java tickElectrical (minus blockstate sync).
             double teleI = telemetry[GeneratorElement.TELE_I];
             double teleP = telemetry[GeneratorElement.TELE_P];
@@ -128,7 +128,7 @@ public class GeneratorLoadEuSystemTest {
         }
 
         @Override
-        public BlockPos getPos() { return pos; }
+        public BlockPos getBlockPos() { return pos; }
 
         @Override
         public BlockPos[] getTerminalPositions() {
@@ -145,7 +145,7 @@ public class GeneratorLoadEuSystemTest {
         public void setStateArray(double[] s) {}
 
         @Override
-        public void tickElectrical(ServerWorld world) {
+        public void tickElectrical(ServerLevel world) {
             // Mirrors CreativeLoadBlockEntity brownout dropout (never fires on
             // a live 230V bus; guards dead-bus transients only).
             double teleV = telemetry[CreativeLoadElement.TELE_V];
@@ -203,7 +203,7 @@ public class GeneratorLoadEuSystemTest {
         static final long STORAGE_CAPACITY = 10000L;
 
         @Override
-        public BlockPos getPos() { return pos; }
+        public BlockPos getBlockPos() { return pos; }
 
         @Override
         public BlockPos[] getTerminalPositions() {
@@ -221,7 +221,7 @@ public class GeneratorLoadEuSystemTest {
         public void setStateArray(double[] s) { System.arraycopy(s, 0, stateArray, 0, s.length); }
 
         @Override
-        public void tickElectrical(ServerWorld world) {
+        public void tickElectrical(ServerLevel world) {
             // Mirrors EuConverterBlockEntity.java tickElectrical: measurement
             // seam (input power into the logic, demand/thermal update), then
             // staging. Test rigs are AC-fed, so the feed frequency is 50 Hz;

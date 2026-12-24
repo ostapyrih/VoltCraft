@@ -1,5 +1,9 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.Voltcraft;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.CompoundTag;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.ostapyrih.voltcraft.api.electrical.Conductor;
@@ -8,19 +12,17 @@ import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.datafixer.DataFixTypes;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.PersistentState;
-import net.minecraft.world.PersistentStateType;
-import net.minecraft.world.chunk.WorldChunk;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -83,12 +85,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * topology mutations are queued ({@code pendingBreaks}, dirty flag) and applied
  * at the next rebuild boundary only, never mid-tick.</p>
  */
-public class GridManager extends PersistentState {
+public class GridManager extends SavedData {
 
     /** Deterministic position order used for every index map and island ordering.
      * Node {@code 0} in each island (the lowest-position node) is the kernel reference (V = 0). */
     public static final Comparator<BlockPos> POS_ORDER = Comparator
-        .comparingInt(BlockPos::getX)
+        .comparingInt((BlockPos pos) -> pos.getX())
         .thenComparingInt(BlockPos::getY)
         .thenComparingInt(BlockPos::getZ);
 
@@ -142,7 +144,7 @@ public class GridManager extends PersistentState {
     /** World-scan hook, replaceable in tests (mockable seed source). */
     @FunctionalInterface
     public interface CableScanner {
-        Map<BlockPos, ConductorType> scan(ServerWorld world, Set<ChunkKey> chunks);
+        Map<BlockPos, ConductorType> scan(ServerLevel world, Set<ChunkKey> chunks);
     }
 
     public static final Codec<GridManager> CODEC = GridManagerSaveData.CODEC.xmap(
@@ -150,12 +152,8 @@ public class GridManager extends PersistentState {
         GridManager::toSaveData
     );
 
-    public static final PersistentStateType<GridManager> TYPE = new PersistentStateType<>(
-        PERSISTENCE_KEY,
-        GridManager::new,
-        CODEC,
-        DataFixTypes.LEVEL
-    );
+    private static final SavedData.Factory<GridManager> FACTORY =
+        new SavedData.Factory<>(GridManager::new, GridManager::load);
 
     public GridManager() {}
 
@@ -163,12 +161,23 @@ public class GridManager extends PersistentState {
     // Persistence
     // ---------------------------------------------------------------------
 
+    private static GridManager load(CompoundTag tag, HolderLookup.Provider registries) {
+        return CODEC.parse(NbtOps.INSTANCE, tag)
+            .resultOrPartial(error -> Voltcraft.LOGGER.error("Cable index is unreadable: {}", error))
+            .orElseGet(GridManager::new);
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        return (CompoundTag) CODEC.encode(this, NbtOps.INSTANCE, tag).getOrThrow();
+    }
+
     public GridManagerSaveData toSaveData() {
         List<CableSaveData> list = new ArrayList<>();
         List<Map.Entry<BlockPos, ConductorType>> entries = new ArrayList<>(knownCables.entrySet());
         entries.sort(Map.Entry.comparingByKey(POS_ORDER));
         for (Map.Entry<BlockPos, ConductorType> entry : entries) {
-            list.add(new CableSaveData(entry.getKey().toImmutable(), entry.getValue().name()));
+            list.add(new CableSaveData(entry.getKey().immutable(), entry.getValue().name()));
         }
         return new GridManagerSaveData(list);
     }
@@ -182,7 +191,7 @@ public class GridManager extends PersistentState {
             if (cable == null || cable.pos() == null) {
                 continue;
             }
-            manager.putCableRaw(cable.pos().toImmutable(), parseConductorType(cable.type()));
+            manager.putCableRaw(cable.pos().immutable(), parseConductorType(cable.type()));
         }
         manager.topologyDirty = true;
         return manager;
@@ -203,21 +212,33 @@ public class GridManager extends PersistentState {
     // Lifecycle wiring
     // ---------------------------------------------------------------------
 
-    public static GridManager get(ServerWorld world) {
-        return world.getPersistentStateManager().getOrCreate(TYPE);
+    public static GridManager get(ServerLevel world) {
+        return world.getDataStorage().computeIfAbsent(FACTORY, PERSISTENCE_KEY);
     }
 
-    public static void initialize() {
+    public static void register(IEventBus bus) {
         // Register server tick event: centralized kernel-island tick execution
-        ServerTickEvents.END_WORLD_TICK.register(world -> get(world).tick(world));
+        bus.addListener(LevelTickEvent.Post.class, event -> {
+            if (event.getLevel() instanceof ServerLevel world) {
+                get(world).tick(world);
+            }
+        });
 
         // Chunk boundaries: load scans the chunk for cables and attached block entities,
         // unload drops the chunk's attached-block references.
-        ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> get(world).onChunkLoad(world, chunk));
-        ServerChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> get(world).onChunkUnload(chunk.getPos()));
+        bus.addListener(ChunkEvent.Load.class, event -> {
+            if (event.getLevel() instanceof ServerLevel world && event.getChunk() instanceof LevelChunk chunk) {
+                get(world).onChunkLoad(world, chunk);
+            }
+        });
+        bus.addListener(ChunkEvent.Unload.class, event -> {
+            if (event.getLevel() instanceof ServerLevel world) {
+                get(world).onChunkUnload(event.getChunk().getPos());
+            }
+        });
     }
 
-    public void tick(ServerWorld world) {
+    public void tick(ServerLevel world) {
         // Kernel island path. Tick order: rebuild if dirty -> per-island kernel.tick() ->
         // fallback branch stub -> melted scan (converged solutions only) -> queue break + dirty.
         // Mutations queued during island ticks apply at the next rebuild boundary only.
@@ -241,7 +262,7 @@ public class GridManager extends PersistentState {
         }
     }
 
-    private void tickIsland(IslandContext island, ServerWorld world) {
+    private void tickIsland(IslandContext island, ServerLevel world) {
         // Block pre-tick seam: each attached block runs its discrete phase (staging, trips, bookkeeping).
         for (KernelAttachedBlock block : island.blocks()) {
             block.tickElectrical(world);
@@ -287,7 +308,7 @@ public class GridManager extends PersistentState {
         }
     }
 
-    private static void syncKernelStatesToBlocks(IslandContext island, ServerWorld world) {
+    private static void syncKernelStatesToBlocks(IslandContext island, ServerLevel world) {
         List<KernelAttachedBlock> blocks = island.blocks();
         for (int i = 0; i < blocks.size(); i++) {
             KernelAttachedBlock block = blocks.get(i);
@@ -295,7 +316,7 @@ public class GridManager extends PersistentState {
             block.setStateArray(island.kernel().getElementState(i));
             // Without this the chunk is never saved and charge/fuel revert on reload.
             if (world != null && !Arrays.equals(before, block.getStateArray())) {
-                world.markDirty(block.getPos());
+                world.blockEntityChanged(block.getBlockPos());
             }
         }
     }
@@ -309,31 +330,31 @@ public class GridManager extends PersistentState {
      * (topology and persistence). World-free so tests can drive the index directly.
      */
     public void putCable(BlockPos pos, ConductorType type) {
-        BlockPos imm = pos.toImmutable();
+        BlockPos imm = pos.immutable();
         knownCables.put(imm, type != null ? type : ConductorType.INSULATED_COPPER);
         loadedChunks.add(ChunkKey.of(imm));
         markTopologyDirty();
-        markDirty();
+        setDirty();
     }
 
     /** Records a cable without touching chunk state (used when restoring persisted data). */
     void putCableRaw(BlockPos pos, ConductorType type) {
-        knownCables.put(pos.toImmutable(), type != null ? type : ConductorType.INSULATED_COPPER);
+        knownCables.put(pos.immutable(), type != null ? type : ConductorType.INSULATED_COPPER);
         markTopologyDirty();
     }
 
     public void removeCable(BlockPos pos) {
         knownCables.remove(pos);
         markTopologyDirty();
-        markDirty();
+        setDirty();
     }
 
     /** Records a kernel-attached block; implies its chunk and its terminals' chunks are loaded. Marks dirty. */
     public void putAttachedBlock(KernelAttachedBlock block) {
-        if (block == null || block.getPos() == null) {
+        if (block == null || block.getBlockPos() == null) {
             return;
         }
-        BlockPos imm = block.getPos().toImmutable();
+        BlockPos imm = block.getBlockPos().immutable();
         attachedBlocks.put(imm, block);
         loadedChunks.add(ChunkKey.of(imm));
         BlockPos[] terminals = block.getTerminalPositions();
@@ -357,7 +378,7 @@ public class GridManager extends PersistentState {
      * kernel-attached block entities so chunks that were not part of the initial seed
      * are discovered.
      */
-    public void onChunkLoad(ServerWorld world, WorldChunk chunk) {
+    public void onChunkLoad(ServerLevel world, LevelChunk chunk) {
         if (chunk == null) {
             return;
         }
@@ -370,7 +391,7 @@ public class GridManager extends PersistentState {
             // The scan is authoritative: drop indexed nodes that are no longer there.
             if (knownCables.keySet().removeIf(pos -> ChunkKey.of(pos).equals(key) && !found.containsKey(pos))) {
                 markTopologyDirty();
-                markDirty();
+                setDirty();
             }
         } catch (Exception ignored) {
             // A chunk that cannot be scanned contributes nothing this time.
@@ -462,7 +483,7 @@ public class GridManager extends PersistentState {
      * then seeds kernel-attached block entities from the same chunks.
      * Runs at most once per manager lifetime (first tick with a non-empty loaded set).
      */
-    public void seedFromLoadedChunks(ServerWorld world) {
+    public void seedFromLoadedChunks(ServerLevel world) {
         if (world == null || loadedChunks.isEmpty()) {
             return;
         }
@@ -472,23 +493,23 @@ public class GridManager extends PersistentState {
         }
         for (Map.Entry<BlockPos, ConductorType> entry : found.entrySet()) {
             if (entry.getKey() != null) {
-                putCableRaw(entry.getKey().toImmutable(), entry.getValue());
+                putCableRaw(entry.getKey().immutable(), entry.getValue());
             }
         }
         seedAttachedBlocks(world);
         markTopologyDirty();
-        markDirty();
+        setDirty();
     }
 
     /**
      * Production seed path for {@link KernelAttachedBlock} block entities. Walks only
      * chunks already in the loaded set (never touches unloaded chunks) and registers
-     * every attached BE found via {@code WorldChunk.getBlockEntities()}. Null/world-safe:
+     * every attached BE found via {@code LevelChunk.getBlockEntities()}. Null/world-safe:
      * a null world, an empty loaded set, or an unloadable chunk simply seeds nothing.
      * {@link #putAttachedBlock} re-marks each BE's chunk loaded, so the set only
      * grows by chunks that genuinely hold attached blocks.
      */
-    public void seedAttachedBlocks(ServerWorld world) {
+    public void seedAttachedBlocks(ServerLevel world) {
         if (world == null || loadedChunks.isEmpty()) {
             return;
         }
@@ -496,7 +517,7 @@ public class GridManager extends PersistentState {
             if (chunk == null) {
                 continue;
             }
-            WorldChunk worldChunk;
+            LevelChunk worldChunk;
             try {
                 worldChunk = world.getChunk(chunk.x(), chunk.z());
             } catch (Exception e) {
@@ -523,7 +544,7 @@ public class GridManager extends PersistentState {
         markTopologyDirty();
     }
 
-    private static Map<BlockPos, ConductorType> defaultScan(ServerWorld world, Set<ChunkKey> chunks) {
+    private static Map<BlockPos, ConductorType> defaultScan(ServerLevel world, Set<ChunkKey> chunks) {
         Map<BlockPos, ConductorType> found = new HashMap<>();
         for (ChunkKey chunk : chunks) {
             scanChunkInto(world.getChunk(chunk.x(), chunk.z()), found);
@@ -532,14 +553,14 @@ public class GridManager extends PersistentState {
     }
 
     /** Section walk skips empty sections; far cheaper than a full height-column scan. */
-    private static void scanChunkInto(WorldChunk worldChunk, Map<BlockPos, ConductorType> found) {
+    private static void scanChunkInto(LevelChunk worldChunk, Map<BlockPos, ConductorType> found) {
         ChunkPos cp = worldChunk.getPos();
-        net.minecraft.world.chunk.ChunkSection[] sections = worldChunk.getSectionArray();
-        int bottomCoord = worldChunk.getBottomSectionCoord();
+        net.minecraft.world.level.chunk.LevelChunkSection[] sections = worldChunk.getSections();
+        int bottomCoord = worldChunk.getMinSection();
         for (int s = 0; s < sections.length; s++) {
-            net.minecraft.world.chunk.ChunkSection section = sections[s];
+            net.minecraft.world.level.chunk.LevelChunkSection section = sections[s];
             // The palette check rejects sections without grid blocks before the 16^3 walk.
-            if (section.isEmpty() || !section.hasAny(state -> state.getBlock() instanceof AbstractGridBlock)) {
+            if (section.hasOnlyAir() || !section.maybeHas(state -> state.getBlock() instanceof AbstractGridBlock)) {
                 continue;
             }
             int baseY = (bottomCoord + s) * 16;
@@ -594,7 +615,7 @@ public class GridManager extends PersistentState {
     /** Island hosting the given block's element, or null when it is not part of any. */
     public IslandContext getIslandOf(KernelAttachedBlock block) {
         for (IslandContext island : islands) {
-            Integer index = island.elementIndex().get(block.getPos());
+            Integer index = island.elementIndex().get(block.getBlockPos());
             if (index != null && island.blocks().get(index) == block) {
                 return island;
             }
@@ -742,7 +763,7 @@ public class GridManager extends PersistentState {
                 }
                 com.ostapyrih.voltcraft.api.electrical.Complex v = sol[i];
                 if (v != null && v.isFinite()) {
-                    out.put(entry.getKey().toImmutable(), v);
+                    out.put(entry.getKey().immutable(), v);
                 }
             }
         }
@@ -866,7 +887,7 @@ public class GridManager extends PersistentState {
         for (BlockPos[] terminals : declared.values()) {
             for (BlockPos terminal : terminals) {
                 if (terminal != null) {
-                    claims.merge(terminal.toImmutable(), 1, Integer::sum);
+                    claims.merge(terminal.immutable(), 1, Integer::sum);
                 }
             }
         }
@@ -881,14 +902,14 @@ public class GridManager extends PersistentState {
                     continue;
                 }
                 if (cables.containsKey(terminal)) {
-                    nodes[i] = terminal.toImmutable();
-                } else if (blocks.containsKey(terminal) && pos.getManhattanDistance(terminal) == 1) {
+                    nodes[i] = terminal.immutable();
+                } else if (blocks.containsKey(terminal) && pos.distManhattan(terminal) == 1) {
                     BlockPos[] facing = declared.get(terminal);
                     boolean pointsBack = facing != null && Arrays.asList(facing).contains(pos);
                     nodes[i] = pointsBack ? contactNode(pos, terminal) : stubNode(pos, i);
                 } else {
                     // An empty space several devices face is a gap, not a joint.
-                    nodes[i] = claims.get(terminal) > 1 ? stubNode(pos, i) : terminal.toImmutable();
+                    nodes[i] = claims.get(terminal) > 1 ? stubNode(pos, i) : terminal.immutable();
                 }
             }
             resolved.put(blocks.get(pos), nodes);
@@ -900,12 +921,12 @@ public class GridManager extends PersistentState {
     private static BlockPos contactNode(BlockPos a, BlockPos b) {
         BlockPos low = POS_ORDER.compare(a, b) <= 0 ? a : b;
         int axis = a.getX() != b.getX() ? 1 : a.getY() != b.getY() ? 2 : 3;
-        return low.up(VIRTUAL_NODE_Y * axis);
+        return low.above(VIRTUAL_NODE_Y * axis);
     }
 
     /** Private open node for terminal {@code index} of the block at {@code pos}. */
     private static BlockPos stubNode(BlockPos pos, int index) {
-        return pos.up(VIRTUAL_NODE_Y * (STUB_SLOT + index));
+        return pos.above(VIRTUAL_NODE_Y * (STUB_SLOT + index));
     }
 
     private record Branch(BlockPos a, BlockPos b, double resistance, ConductorType hint,
@@ -923,7 +944,7 @@ public class GridManager extends PersistentState {
                 continue; // Contacts and stubs belong to their devices only.
             }
             for (Direction dir : POSITIVE_DIRECTIONS) {
-                BlockPos neighbor = pos.offset(dir);
+                BlockPos neighbor = pos.relative(dir);
                 if (!nodeIndex.containsKey(neighbor)) {
                     continue;
                 }
@@ -987,14 +1008,14 @@ public class GridManager extends PersistentState {
             }
             islandBlocks.add(block);
         }
-        islandBlocks.sort(Comparator.comparing(KernelAttachedBlock::getPos, POS_ORDER));
+        islandBlocks.sort(Comparator.comparing(KernelAttachedBlock::getBlockPos, POS_ORDER));
 
         List<ElectricalElement> elements = new ArrayList<>();
         List<int[]> terminalIndices = new ArrayList<>();
         Map<BlockPos, Integer> elementIndex = new HashMap<>();
         for (int i = 0; i < islandBlocks.size(); i++) {
             KernelAttachedBlock block = islandBlocks.get(i);
-            elementIndex.put(block.getPos().toImmutable(), i);
+            elementIndex.put(block.getBlockPos().immutable(), i);
             elements.add(block.getElement());
             BlockPos[] terminals = terminalNodes.get(block);
             int[] mapped = new int[terminals.length];
@@ -1074,7 +1095,7 @@ public class GridManager extends PersistentState {
         }
     }
 
-    private void applyPendingBreaks(ServerWorld world) {
+    private void applyPendingBreaks(ServerLevel world) {
         if (pendingBreaks.isEmpty()) {
             return;
         }
@@ -1082,14 +1103,14 @@ public class GridManager extends PersistentState {
             knownCables.remove(pos);
             // Never force-load a chunk just to break a block in it.
             if (world != null
-                && world.isChunkLoaded(pos)
+                && world.hasChunkAt(pos)
                 && nodeConductorType(world.getBlockState(pos)) != null) {
-                world.breakBlock(pos, false);
+                world.destroyBlock(pos, false);
             }
         }
         pendingBreaks.clear();
         // Melted cables were removed from the persisted index.
-        markDirty();
+        setDirty();
     }
 
     public Set<ChunkKey> getLoadedChunks() {
@@ -1110,11 +1131,11 @@ public class GridManager extends PersistentState {
      * their terminals once discovered); connectivity is derived from adjacency at rebuild,
      * so no manual neighbor linking is needed.
      */
-    public void onConductorPlaced(ServerWorld world, BlockPos pos, ConductorType type) {
+    public void onConductorPlaced(ServerLevel world, BlockPos pos, ConductorType type) {
         if (world != null && nodeConductorType(world.getBlockState(pos)) != null) {
             putCable(pos, type); // marks topology + persistence dirty
             for (Direction dir : Direction.values()) {
-                BlockEntity be = world.getBlockEntity(pos.offset(dir));
+                BlockEntity be = world.getBlockEntity(pos.relative(dir));
                 if (be instanceof KernelAttachedBlock kab) {
                     putAttachedBlock(kab);
                 }
@@ -1126,7 +1147,7 @@ public class GridManager extends PersistentState {
      * Drops a cable index entry on removal. Mutations apply at the next rebuild boundary
      * through the normal dirty flag.
      */
-    public void onConductorRemoved(ServerWorld world, BlockPos pos) {
+    public void onConductorRemoved(ServerLevel world, BlockPos pos) {
         removeCable(pos); // marks topology + persistence dirty
     }
 }

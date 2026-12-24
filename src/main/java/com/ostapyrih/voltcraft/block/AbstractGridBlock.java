@@ -4,21 +4,21 @@ import com.ostapyrih.voltcraft.api.grid.IElectricalConnectable;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockEntityProvider;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -28,18 +28,18 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>Extends plain {@link Block} (not {@code BlockWithEntity}) so passive blocks without
  * block entities (cables, busbars, switches) need no codec or entity boilerplate.
- * Blocks with entities implement {@link BlockEntityProvider} via this base, which
+ * Blocks with entities implement {@link EntityBlock} via this base, which
  * returns {@code null} by default.
  */
-public abstract class AbstractGridBlock extends Block implements IElectricalConnectable, BlockEntityProvider {
+public abstract class AbstractGridBlock extends Block implements IElectricalConnectable, EntityBlock {
 
-    protected AbstractGridBlock(Settings settings) {
+    protected AbstractGridBlock(Properties settings) {
         super(settings);
     }
 
     /** Default: connect on all sides. Override to restrict (e.g. solar panels exclude UP). */
     @Override
-    public boolean canConnect(BlockView world, BlockPos pos, Direction side, BlockState state) {
+    public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
         return true;
     }
 
@@ -50,30 +50,30 @@ public abstract class AbstractGridBlock extends Block implements IElectricalConn
     }
 
     @Override
-    protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return VoxelShapes.fullCube();
+    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return Shapes.block();
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return VoxelShapes.fullCube();
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return Shapes.block();
     }
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return null;
     }
 
     @Override
-    protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        super.onBlockAdded(state, world, pos, oldState, notify);
-        if (!world.isClient() && !state.isOf(oldState.getBlock()) && shouldSeedNode(state)) {
-            GridManager.get((ServerWorld) world).onConductorPlaced(
-                (ServerWorld) world, pos, getPlacementConductorType());
+    protected void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean notify) {
+        super.onPlace(state, world, pos, oldState, notify);
+        if (!world.isClientSide() && !state.is(oldState.getBlock()) && shouldSeedNode(state)) {
+            GridManager.get((ServerLevel) world).onConductorPlaced(
+                (ServerLevel) world, pos, getPlacementConductorType());
         }
-        if (!world.isClient() && world instanceof ServerWorld sw) {
-            sw.scheduleBlockTick(pos, this, 1);
+        if (!world.isClientSide() && world instanceof ServerLevel sw) {
+            sw.scheduleTick(pos, this, 1);
             BlockEntity be = sw.getBlockEntity(pos);
             if (be instanceof KernelAttachedBlock kab) {
                 GridManager.get(sw).putAttachedBlock(kab);
@@ -82,9 +82,9 @@ public abstract class AbstractGridBlock extends Block implements IElectricalConn
     }
 
     @Override
-    public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
-        super.onPlaced(world, pos, state, placer, itemStack);
-        if (!world.isClient() && world instanceof ServerWorld sw) {
+    public void setPlacedBy(Level world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
+        super.setPlacedBy(world, pos, state, placer, itemStack);
+        if (!world.isClientSide() && world instanceof ServerLevel sw) {
             BlockEntity be = sw.getBlockEntity(pos);
             if (be instanceof KernelAttachedBlock kab) {
                 GridManager.get(sw).putAttachedBlock(kab);
@@ -93,8 +93,8 @@ public abstract class AbstractGridBlock extends Block implements IElectricalConn
     }
 
     @Override
-    protected void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        super.scheduledTick(state, world, pos, random);
+    protected void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        super.tick(state, world, pos, random);
         BlockEntity be = world.getBlockEntity(pos);
         if (be instanceof KernelAttachedBlock kab) {
             GridManager.get(world).putAttachedBlock(kab);
@@ -102,8 +102,8 @@ public abstract class AbstractGridBlock extends Block implements IElectricalConn
     }
 
     @Override
-    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
-        if (!state.isOf(world.getBlockState(pos).getBlock())) {
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (level instanceof ServerLevel world && !state.is(newState.getBlock())) {
             if (shouldSeedNode(state)) {
                 GridManager.get(world).onConductorRemoved(world, pos);
             }
@@ -112,7 +112,7 @@ public abstract class AbstractGridBlock extends Block implements IElectricalConn
             // A safe no-op when no block entity was registered.
             GridManager.get(world).removeAttachedBlock(pos);
         }
-        super.onStateReplaced(state, world, pos, moved);
+        super.onRemove(state, level, pos, newState, moved);
     }
 
     /**
@@ -145,8 +145,8 @@ public abstract class AbstractGridBlock extends Block implements IElectricalConn
      * Re-seeds ({@code connected}) or removes this block's grid node after a switching
      * operation such as a breaker trip or a knife-switch flip. No-op on the client.
      */
-    protected void updateGridNode(World world, BlockPos pos, boolean connected) {
-        if (world instanceof ServerWorld serverWorld) {
+    protected void updateGridNode(Level world, BlockPos pos, boolean connected) {
+        if (world instanceof ServerLevel serverWorld) {
             GridManager grid = GridManager.get(serverWorld);
             if (connected) {
                 grid.onConductorPlaced(serverWorld, pos, getPlacementConductorType());

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:slime_ball",
-    "minecraft:coal"
+    {
+      "item": "minecraft:slime_ball"
+    },
+    {
+      "item": "minecraft:coal"
+    }
   ],
   "result": {
     "count": 2,

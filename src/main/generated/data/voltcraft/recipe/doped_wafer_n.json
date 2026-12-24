@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "voltcraft:silicon_wafer",
-    "minecraft:glowstone_dust"
+    {
+      "item": "voltcraft:silicon_wafer"
+    },
+    {
+      "item": "minecraft:glowstone_dust"
+    }
   ],
   "result": {
     "count": 1,

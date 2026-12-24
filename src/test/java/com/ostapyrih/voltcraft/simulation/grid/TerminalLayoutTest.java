@@ -3,9 +3,9 @@ package com.ostapyrih.voltcraft.simulation.grid;
 import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
 import com.ostapyrih.voltcraft.simulation.electrical.BatteryElement;
 import com.ostapyrih.voltcraft.simulation.electrical.CreativeLoadElement;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import com.ostapyrih.voltcraft.simulation.electrical.CreativeGeneratorElement;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -71,8 +71,8 @@ class TerminalLayoutTest {
         BlockPos p = pos(10, 64, -3);
         int[] plus = BatteryElement.TERMINAL_OFFSETS[0];
         int[] minus = BatteryElement.TERMINAL_OFFSETS[1];
-        BlockPos t0 = p.add(plus[0], plus[1], plus[2]);
-        BlockPos t1 = p.add(minus[0], minus[1], minus[2]);
+        BlockPos t0 = p.offset(plus[0], plus[1], plus[2]);
+        BlockPos t1 = p.offset(minus[0], minus[1], minus[2]);
         assertEquals(p.north(), t0);
         assertEquals(p.south(), t1);
         assertEquals(1, manhattan(p, t0));
@@ -167,7 +167,7 @@ class TerminalLayoutTest {
     @Test
     void allTwoTerminalBlocksShareConsistentLayout() {
         BlockPos p = pos(5, 64, 5);
-        for (Direction dir : Direction.Type.HORIZONTAL) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockPos[] batt = BatteryElement.resolveTerminals(p, dir);
             BlockPos[] load = CreativeLoadElement.resolveTerminals(p, dir);
             BlockPos[] gen = CreativeGeneratorElement.resolveTerminals(p, dir);

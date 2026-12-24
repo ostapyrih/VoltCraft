@@ -4,8 +4,11 @@
   "cookingtime": 100,
   "experience": 0.7,
   "group": "lead_ingot",
-  "ingredient": "voltcraft:ore_galena",
+  "ingredient": {
+    "item": "voltcraft:ore_galena"
+  },
   "result": {
+    "count": 1,
     "id": "voltcraft:lead_ingot"
   }
 }

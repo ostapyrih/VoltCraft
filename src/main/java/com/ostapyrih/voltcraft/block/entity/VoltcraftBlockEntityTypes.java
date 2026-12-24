@@ -17,13 +17,12 @@ import com.ostapyrih.voltcraft.block.entity.storage.BatteryBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryRackBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.switchgear.CircuitBreakerBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.switchgear.FuseBoxBlockEntity;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-import net.minecraft.block.Block;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /**
  * Registry for VoltCraft BlockEntity types.
@@ -140,13 +139,13 @@ public class VoltcraftBlockEntityTypes {
 
     private static <T extends BlockEntity> BlockEntityType<T> register(
         String name,
-        FabricBlockEntityTypeBuilder.Factory<? extends T> factory,
+        BlockEntityType.BlockEntitySupplier<? extends T> factory,
         Block... blocks
     ) {
         return Registry.register(
-            Registries.BLOCK_ENTITY_TYPE,
-            Identifier.of(Voltcraft.MOD_ID, name),
-            FabricBlockEntityTypeBuilder.<T>create(factory, blocks).build()
+            BuiltInRegistries.BLOCK_ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, name),
+            BlockEntityType.Builder.<T>of(factory, blocks).build(null)
         );
     }
 

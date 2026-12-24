@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.entity.storage;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
@@ -7,18 +9,18 @@ import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.item.battery.BatteryCellItem;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventories;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import com.ostapyrih.voltcraft.block.storage.BatteryRackBlock;
 
 import com.ostapyrih.voltcraft.simulation.electrical.BatteryElement;
@@ -30,7 +32,7 @@ import com.ostapyrih.voltcraft.simulation.electrical.RackElement;
  * Kernel state is pack-average {@code [soc, temperatureC, health]}; an empty rack or an
  * open BMS stamps open circuit.
  */
-public class BatteryRackBlockEntity extends BlockEntity implements KernelAttachedBlock, Inventory {
+public class BatteryRackBlockEntity extends BlockEntity implements KernelAttachedBlock, Container {
 
     public enum RackWiringMode {
         SERIES,
@@ -42,7 +44,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
 
 
 
-    private final DefaultedList<ItemStack> inventory = DefaultedList.ofSize(INVENTORY_SIZE, ItemStack.EMPTY);
+    private final NonNullList<ItemStack> inventory = NonNullList.withSize(INVENTORY_SIZE, ItemStack.EMPTY);
 
     private final double[] stateArray = RackElement.newStateArray();
     private final double[] telemetryCell = new double[]{Double.NaN, Double.NaN};
@@ -69,7 +71,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         return count;
     }
 
-    /** Chemistry of the slotted cells; a rack holds one chemistry at a time (see {@link #isValid}). */
+    /** Chemistry of the slotted cells; a rack holds one chemistry at a time (see {@link #canPlaceItem}). */
     public BatteryChemistry getChemistry() {
         for (ItemStack stack : inventory) {
             if (!stack.isEmpty() && stack.getItem() instanceof BatteryCellItem cell) {
@@ -117,12 +119,12 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
 
     public void setWiringMode(RackWiringMode mode) {
         this.wiringMode = mode;
-        markDirty();
+        setChanged();
     }
 
     public void toggleWiringMode() {
         this.wiringMode = (this.wiringMode == RackWiringMode.SERIES) ? RackWiringMode.PARALLEL : RackWiringMode.SERIES;
-        markDirty();
+        setChanged();
     }
 
     public boolean isBmsOpen() {
@@ -160,8 +162,8 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         return maxT;
     }
 
-    public void tick(ServerWorld world) {
-        if (world.getTime() % CELL_WRITEBACK_TICKS == 0) {
+    public void tick(ServerLevel world) {
+        if (world.getGameTime() % CELL_WRITEBACK_TICKS == 0) {
             writePackStateToCells();
         }
     }
@@ -216,7 +218,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return RackElement.resolveTerminals(pos, readFacing());
+        return RackElement.resolveTerminals(worldPosition, readFacing());
     }
 
     private Direction readFacing() {
@@ -234,8 +236,8 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     }
 
     @Override
-    public BlockPos getPos() {
-        return this.pos;
+    public BlockPos getBlockPos() {
+        return this.worldPosition;
     }
 
     @Override
@@ -249,7 +251,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
@@ -275,14 +277,14 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         }
         if (next != bmsOpen) {
             bmsOpen = next;
-            markDirty();
+            setChanged();
         }
     }
 
     // ==================== Inventory Implementation ====================
 
     @Override
-    public int size() {
+    public int getContainerSize() {
         return INVENTORY_SIZE;
     }
 
@@ -295,73 +297,73 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     }
 
     @Override
-    public ItemStack getStack(int slot) {
+    public ItemStack getItem(int slot) {
         return inventory.get(slot);
     }
 
     @Override
-    public ItemStack removeStack(int slot, int amount) {
+    public ItemStack removeItem(int slot, int amount) {
         writePackStateToCells();
-        ItemStack result = Inventories.splitStack(inventory, slot, amount);
+        ItemStack result = ContainerHelper.removeItem(inventory, slot, amount);
         readPackStateFromCells();
-        if (!result.isEmpty()) markDirty();
+        if (!result.isEmpty()) setChanged();
         return result;
     }
 
     @Override
-    public ItemStack removeStack(int slot) {
+    public ItemStack removeItemNoUpdate(int slot) {
         writePackStateToCells();
-        ItemStack result = Inventories.removeStack(inventory, slot);
+        ItemStack result = ContainerHelper.takeItem(inventory, slot);
         readPackStateFromCells();
-        if (!result.isEmpty()) markDirty();
+        if (!result.isEmpty()) setChanged();
         return result;
     }
 
     @Override
-    public void setStack(int slot, ItemStack stack) {
+    public void setItem(int slot, ItemStack stack) {
         writePackStateToCells();
         inventory.set(slot, stack);
         readPackStateFromCells();
-        markDirty();
+        setChanged();
     }
 
     @Override
-    public int getMaxCountPerStack() {
+    public int getMaxStackSize() {
         return 1; // One cell per bay
     }
 
     /** Only cells, and only of the chemistry already slotted: the pack is simulated as one string. */
     @Override
-    public boolean isValid(int slot, ItemStack stack) {
+    public boolean canPlaceItem(int slot, ItemStack stack) {
         return stack.getItem() instanceof BatteryCellItem cell
             && (getSlottedCellCount() == 0 || cell.getChemistry() == getChemistry());
     }
 
-    @Override
-    public void onBlockReplaced(BlockPos pos, BlockState oldState) {
+    /** Drops the cells with their charge up to date; call while the block is being removed. */
+    public void dropCells(Level world) {
         writePackStateToCells();
-        super.onBlockReplaced(pos, oldState); // drops the cells
+        Containers.dropContents(world, worldPosition, this);
     }
 
     @Override
-    public boolean canPlayerUse(PlayerEntity player) {
-        return Inventory.canPlayerUse(this, player);
+    public boolean stillValid(Player player) {
+        return Container.stillValidBlockEntity(this, player);
     }
 
     @Override
-    public void clear() {
+    public void clearContent() {
         inventory.clear();
         readPackStateFromCells();
-        markDirty();
+        setChanged();
     }
 
-    public void writeStateData(WriteView view) {
+    public void writeStateData(CompoundTag view) {
         RackElement.writeNbt(view, stateArray[BatteryElement.STATE_SOC],
             stateArray[BatteryElement.STATE_TEMP], stateArray[BatteryElement.STATE_HEALTH],
             bmsOpen, wiringMode == RackWiringMode.SERIES);
     }
 
-    public void readStateData(ReadView view) {
+    public void readStateData(CompoundTag view) {
         BatteryElement.assignState(stateArray, RackElement.readNbtState(view));
         this.bmsOpen = RackElement.readNbtBmsOpen(view);
         this.wiringMode = RackElement.readNbtSeriesMode(view)
@@ -369,17 +371,17 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
         writePackStateToCells();
-        Inventories.writeData(view, this.inventory);
+        ContainerHelper.saveAllItems(view, this.inventory, registries);
         writeStateData(view);
     }
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
-        Inventories.readData(view, this.inventory);
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
+        ContainerHelper.loadAllItems(view, this.inventory, registries);
         readStateData(view);
         readPackStateFromCells(); // the cells are the source of truth
     }

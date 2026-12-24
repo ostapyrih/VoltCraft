@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "voltcraft:cable_copper_bare",
-    "D": "voltcraft:schottky_diode",
-    "E": "voltcraft:filter_capacitor_electrolytic",
-    "R": "voltcraft:rubber_sheet"
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "D": {
+      "item": "voltcraft:schottky_diode"
+    },
+    "E": {
+      "item": "voltcraft:filter_capacitor_electrolytic"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    }
   },
   "pattern": [
     "RDR",

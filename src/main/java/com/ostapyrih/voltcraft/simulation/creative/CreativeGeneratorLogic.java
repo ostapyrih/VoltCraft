@@ -1,7 +1,7 @@
 package com.ostapyrih.voltcraft.simulation.creative;
 
 import com.ostapyrih.voltcraft.api.data.ElectricalState;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 
 /**
  * Pure simulation logic for the Creative Generator.

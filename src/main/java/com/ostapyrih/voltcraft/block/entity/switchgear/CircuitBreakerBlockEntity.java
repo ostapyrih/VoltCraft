@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.entity.switchgear;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
@@ -8,14 +10,12 @@ import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.switchgear.CircuitBreakerBlock;
 import com.ostapyrih.voltcraft.simulation.electrical.BreakerElement;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Thermal-magnetic circuit-breaker kernel adapter.
@@ -62,7 +62,7 @@ public class CircuitBreakerBlockEntity extends BlockEntity implements KernelAtta
             this.thermalLoad = 0.0;
             this.telemetryCell[0] = 0.0;
         }
-        markDirty();
+        setChanged();
     }
 
     /** Clears a latched trip. */
@@ -77,7 +77,7 @@ public class CircuitBreakerBlockEntity extends BlockEntity implements KernelAtta
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return BreakerElement.resolveTerminals(pos, readFacing());
+        return BreakerElement.resolveTerminals(worldPosition, readFacing());
     }
 
     private Direction readFacing() {
@@ -95,18 +95,18 @@ public class CircuitBreakerBlockEntity extends BlockEntity implements KernelAtta
     }
 
     @Override
-    public BlockPos getPos() {
-        return this.pos;
+    public BlockPos getBlockPos() {
+        return this.worldPosition;
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
         if (!legacyNodeChecked) {
             legacyNodeChecked = true;
-            SwitchgearMigration.dropLegacyNode(world, pos);
+            SwitchgearMigration.dropLegacyNode(world, worldPosition);
         }
         if (tripped) {
             return;
@@ -115,29 +115,29 @@ public class CircuitBreakerBlockEntity extends BlockEntity implements KernelAtta
         thermalLoad = BreakerElement.nextThermalLoad(thermalLoad, current, GridConstants.DT);
         if (BreakerElement.shouldTrip(thermalLoad, current)) {
             setTripped(true);
-            if (getCachedState().getBlock() instanceof CircuitBreakerBlock block) {
-                block.showTrip(world, pos, getCachedState());
+            if (getBlockState().getBlock() instanceof CircuitBreakerBlock block) {
+                block.showTrip(world, worldPosition, getBlockState());
             }
         }
     }
 
-    public void writeStateData(WriteView view) {
+    public void writeStateData(CompoundTag view) {
         BreakerElement.writeNbt(view, tripped);
     }
 
-    public void readStateData(ReadView view) {
+    public void readStateData(CompoundTag view) {
         this.tripped = BreakerElement.readNbtTripped(view);
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
         writeStateData(view);
     }
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
         readStateData(view);
     }
 }

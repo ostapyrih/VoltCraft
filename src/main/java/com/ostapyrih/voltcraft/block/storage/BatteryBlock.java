@@ -4,22 +4,22 @@ import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryBlockEntity;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.EnumProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -28,28 +28,28 @@ import org.jetbrains.annotations.Nullable;
  */
 public class BatteryBlock extends AbstractGridBlock {
 
-    public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     private final BatteryChemistry chemistry;
     private final int seriesCount;
     private final int parallelCount;
 
-    public BatteryBlock(Settings settings, BatteryChemistry chemistry, int seriesCount, int parallelCount) {
+    public BatteryBlock(Properties settings, BatteryChemistry chemistry, int seriesCount, int parallelCount) {
         super(settings);
         this.chemistry = chemistry;
         this.seriesCount = seriesCount;
         this.parallelCount = parallelCount;
-        setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
+        registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
     public BatteryChemistry getChemistry() {
@@ -65,8 +65,8 @@ public class BatteryBlock extends AbstractGridBlock {
     }
 
     @Override
-    public boolean canConnect(BlockView world, BlockPos pos, Direction side, BlockState state) {
-        Direction facing = state.get(FACING);
+    public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
+        Direction facing = state.getValue(FACING);
         return side == facing || side == facing.getOpposite();
     }
 
@@ -82,7 +82,7 @@ public class BatteryBlock extends AbstractGridBlock {
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new BatteryBlockEntity(pos, state, chemistry, seriesCount, parallelCount);
     }
 
@@ -90,8 +90,8 @@ public class BatteryBlock extends AbstractGridBlock {
     // discovered centrally by GridManager.
 
     @Override
-    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient()) {
+    protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!world.isClientSide()) {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof BatteryBlockEntity battery) {
                 double soc = battery.getStateOfCharge() * 100.0;
@@ -99,13 +99,13 @@ public class BatteryBlock extends AbstractGridBlock {
                 double v = battery.getElectromotiveForce();
                 double temp = battery.getTemperatureCelsius();
 
-                player.sendMessage(Text.literal("--- " + chemistry.getDisplayName() + " Bank ---").formatted(Formatting.GOLD), false);
-                player.sendMessage(Text.literal(String.format("Voltage: %.2fV (Nominal: %.2fV)", v, seriesCount * chemistry.getNominalVoltage())).formatted(Formatting.AQUA), false);
-                player.sendMessage(Text.literal(String.format("State of Charge (SoC): %.1f%%", soc)).formatted(Formatting.GREEN), false);
-                player.sendMessage(Text.literal(String.format("State of Health (SOH): %.1f%%", soh)).formatted(Formatting.DARK_GREEN), false);
-                player.sendMessage(Text.literal(String.format("Core Temperature: %.1f°C", temp)).formatted(temp > 60.0 ? Formatting.RED : Formatting.YELLOW), false);
+                player.displayClientMessage(Component.literal("--- " + chemistry.getDisplayName() + " Bank ---").withStyle(ChatFormatting.GOLD), false);
+                player.displayClientMessage(Component.literal(String.format("Voltage: %.2fV (Nominal: %.2fV)", v, seriesCount * chemistry.getNominalVoltage())).withStyle(ChatFormatting.AQUA), false);
+                player.displayClientMessage(Component.literal(String.format("State of Charge (SoC): %.1f%%", soc)).withStyle(ChatFormatting.GREEN), false);
+                player.displayClientMessage(Component.literal(String.format("State of Health (SOH): %.1f%%", soh)).withStyle(ChatFormatting.DARK_GREEN), false);
+                player.displayClientMessage(Component.literal(String.format("Core Temperature: %.1f°C", temp)).withStyle(temp > 60.0 ? ChatFormatting.RED : ChatFormatting.YELLOW), false);
             }
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 }

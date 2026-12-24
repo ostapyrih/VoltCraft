@@ -2,59 +2,59 @@ package com.ostapyrih.voltcraft.block.conversion;
 
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.entity.conversion.EuConverterBlockEntity;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.EnumProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Industrial rotary AC-to-energy bridge block.
  * Connects upstream to the 230V AC VoltCraft electrical grid at its rear terminal,
- * converting 25W continuous electrical power into 1 E/t of standard Fabric energy
- * (TeamReborn Energy API, 1 E bridged 1:1 with FE by interop mods) for any energy consumer.
- * Directional: Rear face is 230V AC Input; Front, Top, Bottom, and Sides export E.
+ * converting 25W continuous electrical power into 1 FE/t
+ * for any mod that uses the NeoForge energy capability.
+ * Directional: Rear face is 230V AC Input; Front, Top, Bottom, and Sides export FE.
  */
 public class EuConverterBlock extends AbstractGridBlock {
 
-    public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    public EuConverterBlock(Settings settings) {
+    public EuConverterBlock(Properties settings) {
         super(settings);
-        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 
     @Nullable
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public boolean canConnect(BlockView world, BlockPos pos, Direction side, BlockState state) {
-        Direction facing = state.get(FACING);
+    public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
+        Direction facing = state.getValue(FACING);
         // The 230V AC input pair: rear (+) and left (-)
-        return side == facing.getOpposite() || side == facing.rotateYCounterclockwise();
+        return side == facing.getOpposite() || side == facing.getCounterClockWise();
     }
 
     // Endpoint (not through): the base default isThroughConductor() == false is kept,
@@ -71,34 +71,34 @@ public class EuConverterBlock extends AbstractGridBlock {
     }
 
     @Override
-    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient()) {
+    protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!world.isClientSide()) {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof EuConverterBlockEntity converter) {
-                if (player.isSneaking() && converter.isTripped()) {
+                if (player.isShiftKeyDown() && converter.isTripped()) {
                     converter.resetTrip();
-                    player.sendMessage(Text.literal("Rotary EU Converter protection trip reset.").formatted(Formatting.GREEN), false);
-                    return ActionResult.SUCCESS;
+                    player.displayClientMessage(Component.literal("Rotary EU Converter protection trip reset.").withStyle(ChatFormatting.GREEN), false);
+                    return InteractionResult.SUCCESS;
                 }
-                player.openHandledScreen(converter);
+                player.openMenu(converter, pos);
             }
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new EuConverterBlockEntity(pos, state);
     }
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        if (world.isClient()) return null;
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        if (world.isClientSide()) return null;
         return (w, p, s, be) -> {
             if (be instanceof EuConverterBlockEntity converter) {
-                converter.tick((ServerWorld) w);
+                converter.tick((ServerLevel) w);
             }
         };
     }

@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "A": "voltcraft:aluminum_ingot",
-    "C": "voltcraft:cable_copper_bare",
-    "E": "voltcraft:filter_capacitor_electrolytic",
-    "M": "voltcraft:mosfet_power_transistor",
-    "R": "voltcraft:rubber_sheet"
+    "A": {
+      "item": "voltcraft:aluminum_ingot"
+    },
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "E": {
+      "item": "voltcraft:filter_capacitor_electrolytic"
+    },
+    "M": {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    }
   },
   "pattern": [
     "AAA",

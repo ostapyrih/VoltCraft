@@ -7,11 +7,13 @@ import com.ostapyrih.voltcraft.block.entity.storage.BatteryBlockEntity;
 import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
 import com.ostapyrih.voltcraft.gametest.framework.GameTestCircuitBuilder;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.block.Blocks;
-import net.minecraft.test.TestContext;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * Parallel-solar bug traps for the MPPT charge controller.
@@ -42,6 +44,8 @@ import net.minecraft.util.math.Direction;
  *   2 from the y=1 minus rail, so no cable-cable branch forms).
  * </pre>
  */
+@GameTestHolder("voltcrafttest")
+@PrefixGameTestTemplate(false)
 public class SolarMpptParallelGameTests {
 
     /**
@@ -66,17 +70,17 @@ public class SolarMpptParallelGameTests {
     };
 
     /** Places a second MONO panel in parallel, far from the MPPT input node. Call synchronously after buildCircuit. */
-    public static void addFarParallelPanel(TestContext context) {
+    public static void addFarParallelPanel(GameTestHelper context) {
         // Sky access for the far panel (mirror the builder's clear above the tight panel).
-        BlockPos absFar = context.getAbsolutePos(FAR_PANEL_POS);
+        BlockPos absFar = context.absolutePos(FAR_PANEL_POS);
         for (int y = absFar.getY() + 1; y <= 320; y++) {
-            context.getWorld().setBlockState(
+            context.getLevel().setBlock(
                 new BlockPos(absFar.getX(), y, absFar.getZ()),
-                Blocks.AIR.getDefaultState(), 2);
+                Blocks.AIR.defaultBlockState(), 2);
         }
 
-        context.setBlockState(FAR_PANEL_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.getDefaultState()
-            .with(SolarPanelBlock.FACING, Direction.NORTH));
+        context.setBlock(FAR_PANEL_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.defaultBlockState()
+            .setValue(SolarPanelBlock.FACING, Direction.NORTH));
 
         GameTestCircuitBuilder.setCable(context, FAR_MINUS_TERM, ConductorType.HEAVY_COPPER);
         GameTestCircuitBuilder.setCable(context, FAR_MINUS_BRIDGE, ConductorType.HEAVY_COPPER);
@@ -89,16 +93,16 @@ public class SolarMpptParallelGameTests {
         // BE materialization right after placement is not guaranteed; retry like the other rigs.
         for (int t = 1; t <= 5; t++) {
             final int tick = t;
-            context.runAtTick(tick, () -> GameTestCircuitBuilder.registerAttached(context, FAR_PANEL_POS));
+            context.runAtTickTime(tick, () -> GameTestCircuitBuilder.registerAttached(context, FAR_PANEL_POS));
         }
-        GridManager.get(context.getWorld()).rebuildIslands();
+        GridManager.get(context.getLevel()).rebuildIslands();
     }
 
-    private static void logBus(TestContext context, String tag) {
+    private static void logBus(GameTestHelper context, String tag) {
         var mppt = GameTestCircuitBuilder.getMppt(context);
         var bat = GameTestCircuitBuilder.getBattery(context);
         var load = GameTestCircuitBuilder.getLoad(context);
-        var far = context.getWorld().getBlockEntity(context.getAbsolutePos(FAR_PANEL_POS));
+        var far = context.getLevel().getBlockEntity(context.absolutePos(FAR_PANEL_POS));
         System.out.println("GT PARALLEL " + tag
             + ": avail=" + (mppt == null ? "null" : String.format("%.1f", mppt.getUpstreamAvailableSolarWatts()))
             + " Vin=" + (mppt == null ? "null" : String.format("%.2f", mppt.getInputVoltage()))
@@ -110,17 +114,17 @@ public class SolarMpptParallelGameTests {
             + " farBE=" + (far == null ? "null" : far.getClass().getSimpleName()));
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 80)
-    public void testSingleTightPanelControl(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 80)
+    public void testSingleTightPanelControl(GameTestHelper context) {
         GameTestCircuitBuilder.buildCircuit(context);
         GameTestCircuitBuilder.setBatterySoc(context, 0.5);
         GameTestCircuitBuilder.setLoad(context, 200.0);
-        context.runAtTick(5, () -> {
+        context.runAtTickTime(5, () -> {
             GameTestCircuitBuilder.setBatterySoc(context, 0.5);
             GameTestCircuitBuilder.setLoad(context, 200.0);
         });
 
-        context.runAtTick(60, () -> {
+        context.runAtTickTime(60, () -> {
             logBus(context, "control");
             ChargeControllerBlockEntity mppt = GameTestCircuitBuilder.getMppt(context);
             BatteryBlockEntity bat = GameTestCircuitBuilder.getBattery(context);
@@ -134,30 +138,30 @@ public class SolarMpptParallelGameTests {
                 "Control: MPPT must see solar (>20V), got: " + mppt.getInputVoltage());
             context.assertTrue(load.getLastDeliveredPower() > 150.0,
                 "Control: 200W load must be fed from the tight panel, got: " + load.getLastDeliveredPower());
-            context.complete();
+            context.succeed();
         });
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 100)
-    public void testParallelFarPanelDoublesAvailableSolar(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 100)
+    public void testParallelFarPanelDoublesAvailableSolar(GameTestHelper context) {
         GameTestCircuitBuilder.buildCircuit(context);
         addFarParallelPanel(context);
         // Discharged bank + 500W load: a single panel caps at ~150W out,
         // two in parallel should hold ~300W. Demands >500W to separate them.
         GameTestCircuitBuilder.setBatterySoc(context, 0.5);
         GameTestCircuitBuilder.setLoad(context, 500.0);
-        context.runAtTick(5, () -> {
+        context.runAtTickTime(5, () -> {
             GameTestCircuitBuilder.setBatterySoc(context, 0.5);
             GameTestCircuitBuilder.setLoad(context, 500.0);
             GameTestCircuitBuilder.registerAttached(context, FAR_PANEL_POS);
         });
 
-        context.runAtTick(70, () -> {
+        context.runAtTickTime(70, () -> {
             logBus(context, "parallel");
             ChargeControllerBlockEntity mppt = GameTestCircuitBuilder.getMppt(context);
             BatteryBlockEntity bat = GameTestCircuitBuilder.getBattery(context);
             var load = GameTestCircuitBuilder.getLoad(context);
-            var farBe = context.getWorld().getBlockEntity(context.getAbsolutePos(FAR_PANEL_POS));
+            var farBe = context.getLevel().getBlockEntity(context.absolutePos(FAR_PANEL_POS));
             context.assertTrue(mppt != null && bat != null && load != null
                 && farBe instanceof com.ostapyrih.voltcraft.block.entity.generation.SolarPanelBlockEntity,
                 "MPPT, battery, load and the FAR panel BE must all exist (farBE=" + farBe + ")");
@@ -172,29 +176,29 @@ public class SolarMpptParallelGameTests {
                     + mppt.getOutputPowerWatts() + "W, expected more than one panel can give into a 500W load");
             context.assertTrue(load.getLastDeliveredPower() > 400.0,
                 "500W load must stay fed by two panels, got: " + load.getLastDeliveredPower());
-            context.complete();
+            context.succeed();
         });
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 100)
-    public void testFarPanelKeepsFeedingAfterTightRemoved(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 100)
+    public void testFarPanelKeepsFeedingAfterTightRemoved(GameTestHelper context) {
         GameTestCircuitBuilder.buildCircuit(context);
         addFarParallelPanel(context);
         GameTestCircuitBuilder.setBatterySoc(context, 0.5);
         GameTestCircuitBuilder.setLoad(context, 200.0);
-        context.runAtTick(5, () -> {
+        context.runAtTickTime(5, () -> {
             GameTestCircuitBuilder.setBatterySoc(context, 0.5);
             GameTestCircuitBuilder.setLoad(context, 200.0);
             GameTestCircuitBuilder.registerAttached(context, FAR_PANEL_POS);
         });
 
         // Remove the TIGHT panel at tick 10: the far panel alone (~155W) must keep the bus alive.
-        context.runAtTick(10, () -> {
-            context.getWorld().breakBlock(
-                context.getAbsolutePos(GameTestCircuitBuilder.SOLAR_POS), false);
+        context.runAtTickTime(10, () -> {
+            context.getLevel().destroyBlock(
+                context.absolutePos(GameTestCircuitBuilder.SOLAR_POS), false);
         });
 
-        context.runAtTick(70, () -> {
+        context.runAtTickTime(70, () -> {
             logBus(context, "far-alone");
             ChargeControllerBlockEntity mppt = GameTestCircuitBuilder.getMppt(context);
             var load = GameTestCircuitBuilder.getLoad(context);
@@ -209,7 +213,7 @@ public class SolarMpptParallelGameTests {
                 "MPPT must keep charging/feeding from the far panel alone, got: " + mppt.getOutputPowerWatts());
             context.assertTrue(load.getLastDeliveredPower() > 150.0,
                 "200W load must stay fed by the far panel alone, got: " + load.getLastDeliveredPower());
-            context.complete();
+            context.succeed();
         });
     }
 }

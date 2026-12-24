@@ -9,7 +9,7 @@
 
 * **Goal:** A physically grounded electrical power simulation mod for modern Minecraft.
 * **Core Philosophy:** Electricity is not an abstract liquid buffer ("FE/RF/EU"). It operates on real electrical principles: Voltage ($V$), Current ($I$), Resistance ($R$), Impedance ($Z$), Power ($W$), Joule heating ($P = I^2 \cdot R$), and realistic electrochemistry for energy storage. Focus is placed cleanly on generation, transportation, storage, power conversion, and diagnostic tools.
-* **Platform:** Fabric Loader & Fabric API on modern Minecraft (1.21.x+).
+* **Platform:** NeoForge on Minecraft 1.21.1.
 * **Language & Runtime:** Java 21+ (strict standard, leveraging Records, Pattern Matching, Sealed Interfaces, Data Components).
 * **Package Contract:** `com.ostapyrih.voltcraft.*` with external contracts in `com.ostapyrih.voltcraft.api.*`.
 * **Licensing:** MIT License for source code (maximum ecosystem compatibility and openness).
@@ -68,7 +68,7 @@ All machines, cables, and storage devices operate under a centralized state mach
 * **Chunk Boundary Safety:**
   * `GridManager` tracks loaded chunks; rebuilds include only positions whose own chunk is loaded.
   * Nodes in unloaded chunks contribute nothing this rebuild without destroying the persisted cable index; BlockEntity state arrays survive unload gaps and re-seed the kernel after reload.
-  * Power networks persist across world restarts via Minecraft's `PersistentState` — cables only (`PERSISTENCE_KEY = "voltcraft_power_grids"`); voltages and kernel states are transient.
+  * Power networks persist across world restarts via Minecraft's `SavedData` — cables only (`PERSISTENCE_KEY = "voltcraft_power_grids"`); voltages and kernel states are transient.
 
 ---
 

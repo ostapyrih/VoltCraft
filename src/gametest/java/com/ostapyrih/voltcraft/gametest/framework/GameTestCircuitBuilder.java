@@ -13,14 +13,14 @@ import com.ostapyrih.voltcraft.block.storage.BatteryBlock;
 import com.ostapyrih.voltcraft.simulation.creative.CreativeLoadLogic;
 import com.ostapyrih.voltcraft.simulation.electrical.BatteryElement;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
-import net.minecraft.block.Blocks;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.test.TestContext;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
 
 /**
- * Reusable test circuit builder for Fabric GameTests.
+ * Reusable test circuit builder for GameTests.
  * Constructs and manipulates a complete Solar -> MPPT -> Battery -> Load circuit
  * within an 8x8x8 GameTest structure boundary.
  */
@@ -50,45 +50,45 @@ public class GameTestCircuitBuilder {
     public static final BlockPos BUS_MID_PLUS = new BlockPos(4, 1, 7);
     public static final BlockPos BUS_MID_MINUS = new BlockPos(4, 1, 5);
 
-    public static void buildCircuit(TestContext context) {
-        ServerWorld world = context.getWorld();
-        world.setTimeOfDay(6000);
-        world.setWeather(0, 100000, false, false);
+    public static void buildCircuit(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        world.setDayTime(6000);
+        world.setWeatherParameters(0, 100000, false, false);
 
-        BlockPos absSolar = context.getAbsolutePos(SOLAR_POS);
+        BlockPos absSolar = context.absolutePos(SOLAR_POS);
         for (int y = absSolar.getY() + 1; y <= 320; y++) {
-            world.setBlockState(new BlockPos(absSolar.getX(), y, absSolar.getZ()), Blocks.AIR.getDefaultState(), 2);
+            world.setBlock(new BlockPos(absSolar.getX(), y, absSolar.getZ()), Blocks.AIR.defaultBlockState(), 2);
         }
 
         // Lay stone floor at Y=0
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
-                context.setBlockState(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
+                context.setBlock(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
                 for (int y = 1; y < 8; y++) {
-                    context.setBlockState(new BlockPos(x, y, z), Blocks.AIR);
+                    context.setBlock(new BlockPos(x, y, z), Blocks.AIR);
                 }
             }
         }
 
         // 1. Solar Panel at (2, 1, 1) facing NORTH
-        context.setBlockState(SOLAR_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.getDefaultState()
-            .with(SolarPanelBlock.FACING, Direction.NORTH));
+        context.setBlock(SOLAR_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.defaultBlockState()
+            .setValue(SolarPanelBlock.FACING, Direction.NORTH));
 
         // 2. MPPT at (2, 1, 3) facing SOUTH
-        context.setBlockState(MPPT_POS, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT.getDefaultState()
-            .with(AbstractPowerConverterBlock.FACING, Direction.SOUTH));
+        context.setBlock(MPPT_POS, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT.defaultBlockState()
+            .setValue(AbstractPowerConverterBlock.FACING, Direction.SOUTH));
         if (getMppt(context) != null) {
             getMppt(context).setTargetOutputVoltage(12.0);
         }
 
         // 3. Battery at (0, 1, 6) facing NORTH (kept clear of the MPPT output
         // terminals: (2,1,4)/(2,1,5) adjacency used to short the bus)
-        context.setBlockState(BATTERY_POS, VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID.getDefaultState()
-            .with(BatteryBlock.FACING, Direction.NORTH));
+        context.setBlock(BATTERY_POS, VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID.defaultBlockState()
+            .setValue(BatteryBlock.FACING, Direction.NORTH));
 
         // 4. Creative Load at (5, 1, 6) facing NORTH
-        context.setBlockState(LOAD_POS, VoltcraftBlocks.CREATIVE_LOAD.getDefaultState()
-            .with(CreativeLoadBlock.FACING, Direction.NORTH));
+        context.setBlock(LOAD_POS, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState()
+            .setValue(CreativeLoadBlock.FACING, Direction.NORTH));
         if (getLoad(context) != null) {
             getLoad(context).setMode(CreativeLoadLogic.LoadMode.CONSTANT_POWER);
             getLoad(context).setTargetValue(0.0);
@@ -141,9 +141,9 @@ public class GameTestCircuitBuilder {
             }
         }
 
-        GridManager grids = GridManager.get(context.getWorld());
+        GridManager grids = GridManager.get(context.getLevel());
         for (BlockPos p : new BlockPos[]{SOLAR_POS, MPPT_POS, BATTERY_POS, LOAD_POS}) {
-            var be = context.getWorld().getBlockEntity(context.getAbsolutePos(p));
+            var be = context.getLevel().getBlockEntity(context.absolutePos(p));
             if (be instanceof com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock kab) {
                 grids.putAttachedBlock(kab);
             }
@@ -151,29 +151,29 @@ public class GameTestCircuitBuilder {
         grids.rebuildIslands();
     }
 
-    public static void setCable(TestContext context, BlockPos localPos, ConductorType type) {
-        context.setBlockState(localPos, VoltcraftBlocks.CABLE_COPPER_HEAVY);
-        GridManager.get(context.getWorld()).onConductorPlaced(context.getWorld(), context.getAbsolutePos(localPos), type);
+    public static void setCable(GameTestHelper context, BlockPos localPos, ConductorType type) {
+        context.setBlock(localPos, VoltcraftBlocks.CABLE_COPPER_HEAVY);
+        GridManager.get(context.getLevel()).onConductorPlaced(context.getLevel(), context.absolutePos(localPos), type);
     }
 
-    public static void breakCable(TestContext context, BlockPos localPos) {
-        context.setBlockState(localPos, Blocks.AIR);
-        GridManager.get(context.getWorld()).removeCable(context.getAbsolutePos(localPos));
+    public static void breakCable(GameTestHelper context, BlockPos localPos) {
+        context.setBlock(localPos, Blocks.AIR);
+        GridManager.get(context.getLevel()).removeCable(context.absolutePos(localPos));
     }
 
-    public static void restoreCable(TestContext context, BlockPos localPos) {
+    public static void restoreCable(GameTestHelper context, BlockPos localPos) {
         setCable(context, localPos, ConductorType.HEAVY_COPPER);
     }
 
     /** Idempotent attached-block registration (safe to retry until the BE materializes). */
-    public static void registerAttached(TestContext context, BlockPos localPos) {
-        var be = context.getWorld().getBlockEntity(context.getAbsolutePos(localPos));
+    public static void registerAttached(GameTestHelper context, BlockPos localPos) {
+        var be = context.getLevel().getBlockEntity(context.absolutePos(localPos));
         if (be instanceof com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock kab) {
-            GridManager.get(context.getWorld()).putAttachedBlock(kab);
+            GridManager.get(context.getLevel()).putAttachedBlock(kab);
         }
     }
 
-    public static void setBatterySoc(TestContext context, double soc) {
+    public static void setBatterySoc(GameTestHelper context, double soc) {
         BatteryBlockEntity bat = getBattery(context);
         if (bat != null) {
             double[] s = bat.getStateArray();
@@ -182,7 +182,7 @@ public class GameTestCircuitBuilder {
         }
     }
 
-    public static void setLoad(TestContext context, double watts) {        CreativeLoadBlockEntity load = getLoad(context);
+    public static void setLoad(GameTestHelper context, double watts) {        CreativeLoadBlockEntity load = getLoad(context);
         if (load != null) {
             if (watts <= 0.0) {
                 load.setEnabled(false);
@@ -195,19 +195,19 @@ public class GameTestCircuitBuilder {
         }
     }
 
-    public static SolarPanelBlockEntity getSolar(TestContext context) {
-        return context.getWorld().getBlockEntity(context.getAbsolutePos(SOLAR_POS)) instanceof SolarPanelBlockEntity sp ? sp : null;
+    public static SolarPanelBlockEntity getSolar(GameTestHelper context) {
+        return context.getLevel().getBlockEntity(context.absolutePos(SOLAR_POS)) instanceof SolarPanelBlockEntity sp ? sp : null;
     }
 
-    public static ChargeControllerBlockEntity getMppt(TestContext context) {
-        return context.getWorld().getBlockEntity(context.getAbsolutePos(MPPT_POS)) instanceof ChargeControllerBlockEntity cc ? cc : null;
+    public static ChargeControllerBlockEntity getMppt(GameTestHelper context) {
+        return context.getLevel().getBlockEntity(context.absolutePos(MPPT_POS)) instanceof ChargeControllerBlockEntity cc ? cc : null;
     }
 
-    public static BatteryBlockEntity getBattery(TestContext context) {
-        return context.getWorld().getBlockEntity(context.getAbsolutePos(BATTERY_POS)) instanceof BatteryBlockEntity bb ? bb : null;
+    public static BatteryBlockEntity getBattery(GameTestHelper context) {
+        return context.getLevel().getBlockEntity(context.absolutePos(BATTERY_POS)) instanceof BatteryBlockEntity bb ? bb : null;
     }
 
-    public static CreativeLoadBlockEntity getLoad(TestContext context) {
-        return context.getWorld().getBlockEntity(context.getAbsolutePos(LOAD_POS)) instanceof CreativeLoadBlockEntity cl ? cl : null;
+    public static CreativeLoadBlockEntity getLoad(GameTestHelper context) {
+        return context.getLevel().getBlockEntity(context.absolutePos(LOAD_POS)) instanceof CreativeLoadBlockEntity cl ? cl : null;
     }
 }

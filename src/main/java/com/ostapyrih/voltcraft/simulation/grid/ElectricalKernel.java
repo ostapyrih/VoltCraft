@@ -75,6 +75,8 @@ public final class ElectricalKernel {
     private double[] elementOmega;
     private Complex[] pendingInitialVoltage;
     private Complex[] lastSolution;
+    /** Whether {@link #lastSolution} is a valid operating point to warm-start from. */
+    private boolean lastSolutionUsable;
     private int[] lastNodeComponents;
 
     /**
@@ -245,7 +247,20 @@ public final class ElectricalKernel {
                 Stamps.setConstantPowerSubstitution(false);
             }
         }
+        if (!result.converged() && !result.singular()) {
+            // Next from the open-circuit point, which lies above the stable operating point.
+            // A load beyond what the source can give has no such point, only the collapsed
+            // one, and that is reached from zero.
+            KernelSolveResult retry = newtonSolve(initialBiasPoint(n));
+            if (!retry.converged()) {
+                retry = newtonSolve(ComplexNodalSolver.zeroVector(n));
+            }
+            if (retry.converged()) {
+                result = retry;
+            }
+        }
         lastSolution = result.voltage().clone();
+        lastSolutionUsable = result.converged() && !result.singular();
         return result;
     }
 
@@ -764,13 +779,24 @@ public final class ElectricalKernel {
                 return w.clone();
             }
         }
-        if (lastSolution != null && lastSolution.length == n) {
+        // A diverged iterate would trap the next tick as well: start over from the bias point.
+        if (lastSolutionUsable && lastSolution != null && lastSolution.length == n) {
             return lastSolution.clone();
         }
         return initialBiasPoint(n);
     }
 
+    /** Open-circuit estimate: every source linearised at 0 V, constant-power loads left out. */
     private Complex[] initialBiasPoint(int n) {
+        Stamps.setConstantPowerOmitted(true);
+        try {
+            return solveBiasPoint(n);
+        } finally {
+            Stamps.setConstantPowerOmitted(false);
+        }
+    }
+
+    private Complex[] solveBiasPoint(int n) {
         Complex[] zero = ComplexNodalSolver.zeroVector(n);
         if (conductors.isEmpty() && elements.isEmpty()) {
             return zero;

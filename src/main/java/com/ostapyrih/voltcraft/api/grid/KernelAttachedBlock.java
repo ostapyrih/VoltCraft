@@ -1,8 +1,8 @@
 package com.ostapyrih.voltcraft.api.grid;
 
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 /**
  * Server-side contract for a block entity whose electrical behavior is simulated
@@ -21,9 +21,9 @@ public interface KernelAttachedBlock {
 
     void setStateArray(double[] state);
 
-    BlockPos getPos();
+    BlockPos getBlockPos();
 
-    void tickElectrical(ServerWorld world);
+    void tickElectrical(ServerLevel world);
 
     default boolean isActiveSource() {
         return false;

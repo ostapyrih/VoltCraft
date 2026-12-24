@@ -1,21 +1,17 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.util.NbtAccess;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.electrical.Stamps;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalKernel.KernelSolveResult;
 import com.ostapyrih.voltcraft.simulation.solver.ComplexNodalSolver;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Proxy;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import net.minecraft.core.BlockPos;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.ostapyrih.voltcraft.simulation.electrical.BreakerElement;
 import com.ostapyrih.voltcraft.simulation.electrical.FuseElement;
 
@@ -33,10 +30,9 @@ import com.ostapyrih.voltcraft.simulation.electrical.FuseElement;
  *
  * <p>Pure Java + kernel + adapter logic, no server, no registries. A hard
  * environment constraint shapes this suite: {@code BlockEntity.&lt;clinit&gt;}
- * touches {@code Registries} (verified against 1.21.11 bytecode), and
- * {@code Bootstrap.initialize()} itself crashes in plain unit-test runtimes
- * (vanilla registry code needs Fabric access-wideners, which only the mod loader
- * applies). Hence no test here may load/initialize a {@code BlockEntity} subclass
+ * touches {@code Registries}, and
+ * these tests do not bootstrap them.
+ * Hence no test here may load/initialize a {@code BlockEntity} subclass
  * — the same reason the entire existing suite is registry-free.</p>
  *
  * <p>Consequently every branch of switchgear adapter logic (stamps, derivatives, discrete
@@ -114,51 +110,6 @@ class AdapterSwitchgearTest {
         @Override
         public void derivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it) {
         }
-    }
-
-    // ---- Proxy NBT fakes (cover production writeNbt/readNbt bodies) ----
-
-    private static WriteView writeFake(Map<String, Object> store) {
-        return (WriteView) Proxy.newProxyInstance(AdapterSwitchgearTest.class.getClassLoader(),
-            new Class<?>[]{WriteView.class}, (proxy, method, args) -> {
-                String name = method.getName();
-                if (name.equals("isEmpty")) {
-                    return store.isEmpty();
-                }
-                if (name.equals("remove")) {
-                    store.remove(args[0]);
-                    return null;
-                }
-                if (name.startsWith("put")) {
-                    store.put((String) args[0], args[args.length - 1]);
-                    return null;
-                }
-                throw new UnsupportedOperationException("WriteView fake: " + name);
-            });
-    }
-
-    private static ReadView readFake(Map<String, Object> store) {
-        return (ReadView) Proxy.newProxyInstance(AdapterSwitchgearTest.class.getClassLoader(),
-            new Class<?>[]{ReadView.class}, (proxy, method, args) -> {
-                String name = method.getName();
-                if (name.equals("getRegistries")) {
-                    return null;
-                }
-                if (args != null && args.length >= 1 && args[0] instanceof String key) {
-                    Object stored = store.get(key);
-                    Class<?> rt = method.getReturnType();
-                    if (rt == Optional.class) {
-                        return Optional.ofNullable(stored);
-                    }
-                    if (rt == boolean.class) {
-                        return stored instanceof Boolean b ? b : args[args.length - 1];
-                    }
-                    if (rt == double.class) {
-                        return stored instanceof Number n ? n.doubleValue() : args[args.length - 1];
-                    }
-                }
-                throw new UnsupportedOperationException("ReadView fake: " + name);
-            });
     }
 
     // ---- kernel helpers: 3-node series loop source{0,2} / device{0,1} / load{1,2} / earth{2} ----
@@ -409,38 +360,38 @@ class AdapterSwitchgearTest {
 
     @Test
     void breakerNbtRoundTrip() {
-        Map<String, Object> store = new HashMap<>();
-        BreakerElement.writeNbt(writeFake(store), true);
-        assertTrue(BreakerElement.readNbtTripped(readFake(store)));
+        CompoundTag store = new CompoundTag();
+        BreakerElement.writeNbt(store, true);
+        assertTrue(BreakerElement.readNbtTripped(store));
         assertEquals(BreakerElement.DEFAULT_TRIPPED,
-            BreakerElement.readNbtTripped(readFake(new HashMap<>())));
+            BreakerElement.readNbtTripped(new CompoundTag()));
     }
 
     @Test
     void fuseNbtRoundTrip() {
-        Map<String, Object> store = new HashMap<>();
-        FuseElement.writeNbt(writeFake(store), 123.5, 0.42, false);
-        double[] restored = FuseElement.readNbtState(readFake(store));
+        CompoundTag store = new CompoundTag();
+        FuseElement.writeNbt(store, 123.5, 0.42, false);
+        double[] restored = FuseElement.readNbtState(store);
         assertEquals(123.5, restored[0], 0.0);
         assertEquals(0.42, restored[1], 0.0);
-        assertFalse(FuseElement.readNbtBlown(readFake(store)));
+        assertFalse(FuseElement.readNbtBlown(store));
 
-        Map<String, Object> blownStore = new HashMap<>();
-        FuseElement.writeNbt(writeFake(blownStore), 90.0, 0.0, true);
-        assertTrue(FuseElement.readNbtBlown(readFake(blownStore)));
-        assertEquals(0.0, FuseElement.readNbtState(readFake(blownStore))[1], 0.0);
+        CompoundTag blownStore = new CompoundTag();
+        FuseElement.writeNbt(blownStore, 90.0, 0.0, true);
+        assertTrue(FuseElement.readNbtBlown(blownStore));
+        assertEquals(0.0, FuseElement.readNbtState(blownStore)[1], 0.0);
     }
 
     @Test
     void fuseNbtIgnoresMalformedStateList() {
-        Map<String, Object> store = new HashMap<>();
-        store.put(FuseElement.KEY_STATE_ARRAY, List.of(1.0));
-        store.put(FuseElement.KEY_BLOWN, true);
-        double[] restored = FuseElement.readNbtState(readFake(store));
+        CompoundTag store = new CompoundTag();
+        NbtAccess.putDoubles(store, FuseElement.KEY_STATE_ARRAY, List.of(1.0));
+        store.putBoolean(FuseElement.KEY_BLOWN, true);
+        double[] restored = FuseElement.readNbtState(store);
         // Malformed state keeps fresh-fuse defaults; the discrete flag still restores.
         assertEquals(GridConstants.AMBIENT_C, restored[0], 0.0);
         assertEquals(1.0, restored[1], 0.0);
-        assertTrue(FuseElement.readNbtBlown(readFake(store)));
+        assertTrue(FuseElement.readNbtBlown(store));
     }
 
     // ---- fuse lifecycle end to end ----
@@ -512,14 +463,14 @@ class AdapterSwitchgearTest {
             assertArrayEquals(new int[]{0, 0, -1}, offsets[0]);
             assertArrayEquals(new int[]{0, 0, 1}, offsets[1]);
             for (int[] o : offsets) {
-                BlockPos t = p.add(o[0], o[1], o[2]);
+                BlockPos t = p.offset(o[0], o[1], o[2]);
                 int manhattan = Math.abs(t.getX() - p.getX()) + Math.abs(t.getY() - p.getY())
                     + Math.abs(t.getZ() - p.getZ());
                 assertEquals(1, manhattan, "terminal must be adjacent: " + t);
             }
         }
-        assertEquals(p.north(), p.add(0, 0, -1));
-        assertEquals(p.south(), p.add(0, 0, 1));
+        assertEquals(p.north(), p.offset(0, 0, -1));
+        assertEquals(p.south(), p.offset(0, 0, 1));
     }
 
     // ---- breaker trip curve ----

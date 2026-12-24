@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "K": "minecraft:charcoal",
-    "P": "minecraft:paper",
-    "U": "minecraft:copper_ingot",
-    "Y": "minecraft:clay_ball",
-    "Z": "voltcraft:zinc_ingot"
+    "K": {
+      "item": "minecraft:charcoal"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "U": {
+      "item": "minecraft:copper_ingot"
+    },
+    "Y": {
+      "item": "minecraft:clay_ball"
+    },
+    "Z": {
+      "item": "voltcraft:zinc_ingot"
+    }
   },
   "pattern": [
     "PZP",

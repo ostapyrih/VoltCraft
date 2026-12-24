@@ -1,15 +1,16 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.util.NbtAccess;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.api.data.ElectricalState;
 import com.ostapyrih.voltcraft.block.conversion.InverterBlock;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.simulation.conversion.InverterType;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
-import net.minecraft.block.BlockState;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
 import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
 
 /**
@@ -74,7 +75,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
         } else {
             this.nominalInputVoltage = 48.0;
         }
-        markDirty();
+        setChanged();
     }
 
     @Override
@@ -94,7 +95,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
@@ -248,18 +249,18 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
     }
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
-        this.atsIslandMode = view.getBoolean("ats_island_mode", false);
-        this.nominalInputVoltage = view.getDouble("nominal_input_voltage", 48.0);
-        this.inverterTripped = view.getBoolean("inverter_tripped", false);
-        this.cooldownTicks = view.getInt("cooldown_ticks", 0);
-        this.overloadTicks = view.getInt("overload_ticks", 0);
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
+        this.atsIslandMode = NbtAccess.getBoolean(view, "ats_island_mode", false);
+        this.nominalInputVoltage = NbtAccess.getDouble(view, "nominal_input_voltage", 48.0);
+        this.inverterTripped = NbtAccess.getBoolean(view, "inverter_tripped", false);
+        this.cooldownTicks = NbtAccess.getInt(view, "cooldown_ticks", 0);
+        this.overloadTicks = NbtAccess.getInt(view, "overload_ticks", 0);
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
         view.putBoolean("ats_island_mode", this.atsIslandMode);
         view.putDouble("nominal_input_voltage", this.nominalInputVoltage);
         view.putBoolean("inverter_tripped", this.inverterTripped);

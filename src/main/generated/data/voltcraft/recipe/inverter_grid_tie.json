@@ -2,14 +2,30 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "B": "voltcraft:bms_logic_board",
-    "E": "voltcraft:filter_capacitor_electrolytic",
-    "H": "voltcraft:cable_copper_heavy",
-    "L": "voltcraft:transformer_core_laminated",
-    "M": "voltcraft:mosfet_power_transistor",
-    "N": "voltcraft:cable_copper_insulated",
-    "R": "voltcraft:contactor_relay",
-    "S": "voltcraft:silver_ingot"
+    "B": {
+      "item": "voltcraft:bms_logic_board"
+    },
+    "E": {
+      "item": "voltcraft:filter_capacitor_electrolytic"
+    },
+    "H": {
+      "item": "voltcraft:cable_copper_heavy"
+    },
+    "L": {
+      "item": "voltcraft:transformer_core_laminated"
+    },
+    "M": {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    "N": {
+      "item": "voltcraft:cable_copper_insulated"
+    },
+    "R": {
+      "item": "voltcraft:contactor_relay"
+    },
+    "S": {
+      "item": "voltcraft:silver_ingot"
+    }
   },
   "pattern": [
     "SMS",

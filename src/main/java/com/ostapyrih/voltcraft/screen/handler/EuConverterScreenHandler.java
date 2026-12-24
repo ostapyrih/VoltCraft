@@ -2,19 +2,19 @@ package com.ostapyrih.voltcraft.screen.handler;
 
 import com.ostapyrih.voltcraft.api.data.ElectricalState;
 import com.ostapyrih.voltcraft.screen.VoltcraftScreenHandlers;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.ArrayPropertyDelegate;
-import net.minecraft.screen.PropertyDelegate;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * ScreenHandler synchronizing live telemetry between the energy bridge BlockEntity and client screen.
  * Property IDs preserved for client/server protocol compatibility.
  */
-public class EuConverterScreenHandler extends ScreenHandler implements BlockBoundScreenHandler {
+public class EuConverterScreenHandler extends AbstractContainerMenu implements BlockBoundScreenHandler {
 
     public static final int PROP_INPUT_VOLTAGE_X10 = 0;
     public static final int PROP_INPUT_CURRENT_X100 = 1;
@@ -36,17 +36,17 @@ public class EuConverterScreenHandler extends ScreenHandler implements BlockBoun
     public static final int BUTTON_RESET_TRIP = 0;
 
     private final BlockPos pos;
-    private final PropertyDelegate propertyDelegate;
+    private final ContainerData propertyDelegate;
 
-    public EuConverterScreenHandler(int syncId, PlayerInventory playerInventory, BlockPos pos) {
-        this(syncId, playerInventory, pos, new ArrayPropertyDelegate(PROPERTY_COUNT));
+    public EuConverterScreenHandler(int syncId, Inventory playerInventory, BlockPos pos) {
+        this(syncId, playerInventory, pos, new SimpleContainerData(PROPERTY_COUNT));
     }
 
-    public EuConverterScreenHandler(int syncId, PlayerInventory playerInventory, BlockPos pos, PropertyDelegate propertyDelegate) {
+    public EuConverterScreenHandler(int syncId, Inventory playerInventory, BlockPos pos, ContainerData propertyDelegate) {
         super(VoltcraftScreenHandlers.EU_CONVERTER_SCREEN_HANDLER, syncId);
         this.pos = pos;
         this.propertyDelegate = propertyDelegate;
-        this.addProperties(propertyDelegate);
+        this.addDataSlots(propertyDelegate);
     }
 
     public static int packLow(long val) {
@@ -117,7 +117,7 @@ public class EuConverterScreenHandler extends ScreenHandler implements BlockBoun
     }
 
     @Override
-    public boolean onButtonClick(PlayerEntity player, int id) {
+    public boolean clickMenuButton(Player player, int id) {
         if (id == BUTTON_RESET_TRIP) {
             propertyDelegate.set(PROP_FLAGS, propertyDelegate.get(PROP_FLAGS) & ~1);
             return true;
@@ -126,12 +126,12 @@ public class EuConverterScreenHandler extends ScreenHandler implements BlockBoun
     }
 
     @Override
-    public ItemStack quickMove(PlayerEntity player, int slot) {
+    public ItemStack quickMoveStack(Player player, int slot) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean canUse(PlayerEntity player) {
-        return player.squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0;
+    public boolean stillValid(Player player) {
+        return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0;
     }
 }

@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "B": "voltcraft:copper_busbar",
-    "C": "voltcraft:cable_copper_insulated",
-    "I": "minecraft:iron_ingot",
-    "M": "voltcraft:bms_logic_board",
-    "T": "minecraft:chest"
+    "B": {
+      "item": "voltcraft:copper_busbar"
+    },
+    "C": {
+      "item": "voltcraft:cable_copper_insulated"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "M": {
+      "item": "voltcraft:bms_logic_board"
+    },
+    "T": {
+      "item": "minecraft:chest"
+    }
   },
   "pattern": [
     "IBI",

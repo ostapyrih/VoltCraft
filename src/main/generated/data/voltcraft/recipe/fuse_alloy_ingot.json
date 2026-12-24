@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "voltcraft:lead_ingot",
-    "voltcraft:zinc_ingot"
+    {
+      "item": "voltcraft:lead_ingot"
+    },
+    {
+      "item": "voltcraft:zinc_ingot"
+    }
   ],
   "result": {
     "count": 2,

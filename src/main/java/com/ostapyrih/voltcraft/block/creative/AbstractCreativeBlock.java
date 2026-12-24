@@ -1,21 +1,21 @@
 package com.ostapyrih.voltcraft.block.creative;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.EnumProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.Direction;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
  * Shared base for the creative test source and sink blocks: horizontal facing,
@@ -26,27 +26,27 @@ import net.minecraft.util.math.Direction;
  */
 public abstract class AbstractCreativeBlock extends AbstractGridBlock {
 
-    public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    protected AbstractCreativeBlock(Settings settings) {
+    protected AbstractCreativeBlock(Properties settings) {
         super(settings);
-        setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
+        registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
     /** Two terminals: front (-) and back (+). */
     @Override
-    public boolean canConnect(BlockView world, BlockPos pos, Direction side, BlockState state) {
-        return side.getAxis() == state.get(FACING).getAxis();
+    public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
+        return side.getAxis() == state.getValue(FACING).getAxis();
     }
 
     /**
@@ -65,14 +65,14 @@ public abstract class AbstractCreativeBlock extends AbstractGridBlock {
 
     /** Redstone items (dust, lever, torch, block) toggle a creative device ON/OFF. */
     protected static boolean isToggleItem(ItemStack stack) {
-        return stack.isOf(Items.REDSTONE) || stack.isOf(Items.LEVER)
-            || stack.isOf(Items.REDSTONE_TORCH) || stack.isOf(Items.REDSTONE_BLOCK);
+        return stack.is(Items.REDSTONE) || stack.is(Items.LEVER)
+            || stack.is(Items.REDSTONE_TORCH) || stack.is(Items.REDSTONE_BLOCK);
     }
 
     /** Sends the action-bar ON/OFF message shown after a toggle. */
-    protected static void sendToggleMessage(PlayerEntity player, String prefix, boolean enabled) {
-        player.sendMessage(Text.literal(String.format("%s: %s",
+    protected static void sendToggleMessage(Player player, String prefix, boolean enabled) {
+        player.displayClientMessage(Component.literal(String.format("%s: %s",
             prefix, enabled ? "ENABLED (ON)" : "DISABLED (OFF)"))
-            .formatted(enabled ? Formatting.GREEN : Formatting.RED), true);
+            .withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.RED), true);
     }
 }

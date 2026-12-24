@@ -2,9 +2,9 @@ package com.ostapyrih.voltcraft.block.conversion;
 
 import com.ostapyrih.voltcraft.block.entity.conversion.TransformerBlockEntity;
 import com.ostapyrih.voltcraft.simulation.conversion.TransformerType;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -14,7 +14,7 @@ public class TransformerBlock extends AbstractPowerConverterBlock {
 
     private final TransformerType transformerType;
 
-    public TransformerBlock(Settings settings, TransformerType transformerType) {
+    public TransformerBlock(Properties settings, TransformerType transformerType) {
         super(settings);
         this.transformerType = transformerType;
     }
@@ -30,7 +30,7 @@ public class TransformerBlock extends AbstractPowerConverterBlock {
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TransformerBlockEntity(pos, state, transformerType);
     }
 }

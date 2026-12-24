@@ -1,5 +1,11 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.minecraft.world.MenuProvider;
+import com.ostapyrih.voltcraft.util.NbtAccess;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.api.data.ElectricalState;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
@@ -13,31 +19,24 @@ import com.ostapyrih.voltcraft.simulation.conversion.EuConverterLogic;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
 import com.ostapyrih.voltcraft.simulation.grid.IslandContext;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.screen.PropertyDelegate;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
-import team.reborn.energy.api.EnergyStorage;
-import team.reborn.energy.api.EnergyStorageUtil;
-import team.reborn.energy.api.base.SimpleEnergyStorage;
 
 /**
- * 230 V AC to E rotary energy bridge (25 W continuous to 1 E/t).
+ * 230 V AC to FE rotary energy bridge (25 W continuous to 1 FE/t).
  * Grid-side input draws staged demand; the output pair stays reserved open because
- * energy leaves through the TeamReborn storage API. Reuses the shared converter element.
+ * energy leaves through the NeoForge energy capability. Reuses the shared converter element.
  */
-public class EuConverterBlockEntity extends BlockEntity implements KernelAttachedBlock, ExtendedScreenHandlerFactory<BlockPos> {
+public class EuConverterBlockEntity extends BlockEntity implements KernelAttachedBlock, MenuProvider {
 
     public static final double NOMINAL_VOLTAGE = EuConverterLogic.NOMINAL_VOLTAGE;
     public static final double MIN_OPERATING_VOLTAGE = EuConverterLogic.MIN_OPERATING_VOLTAGE;
@@ -46,9 +45,9 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
     public static final double WATTS_PER_EU_TICK = EuConverterLogic.WATTS_PER_EU_TICK;
 
     public final EuConverterLogic logic;
-    public final SimpleEnergyStorage energyStorage;
+    public final BridgeEnergyBuffer energyStorage;
 
-    protected final PropertyDelegate propertyDelegate = new PropertyDelegate() {
+    protected final ContainerData propertyDelegate = new ContainerData() {
         @Override
         public int get(int index) {
             return switch (index) {
@@ -85,7 +84,7 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
         }
 
         @Override
-        public int size() {
+        public int getCount() {
             return EuConverterScreenHandler.PROPERTY_COUNT;
         }
     };
@@ -93,26 +92,25 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
     public EuConverterBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.EU_CONVERTER_BLOCK_ENTITY, pos, state);
         this.logic = new EuConverterLogic(pos);
-        this.energyStorage = new SimpleEnergyStorage(EuConverterLogic.DEFAULT_CAPACITY, 0L, EuConverterLogic.MAX_EXTRACT_RATE) {
-            @Override
-            protected void onFinalCommit() {
-                super.onFinalCommit();
-                logic.setStoredEu(this.amount);
-                markDirty();
-            }
-        };
+        this.energyStorage = new BridgeEnergyBuffer(
+            EuConverterLogic.DEFAULT_CAPACITY, EuConverterLogic.MAX_EXTRACT_RATE, this::onEnergyExtracted);
+    }
+
+    private void onEnergyExtracted() {
+        logic.setStoredEu(energyStorage.amount);
+        setChanged();
     }
 
     public Direction getInputPortDirection() {
-        if (getCachedState().contains(EuConverterBlock.FACING)) {
-            return getCachedState().get(EuConverterBlock.FACING).getOpposite();
+        if (getBlockState().hasProperty(EuConverterBlock.FACING)) {
+            return getBlockState().getValue(EuConverterBlock.FACING).getOpposite();
         }
         return Direction.NORTH;
     }
 
     @Nullable
-    public EnergyStorage getEnergyStorage(@Nullable Direction side) {
-        // Rear side is the 230V AC input; all other sides expose E storage.
+    public IEnergyStorage getEnergyStorage(@Nullable Direction side) {
+        // Rear side is the 230V AC input; all other sides expose FE storage.
         if (side != null && side == getInputPortDirection()) {
             return null;
         }
@@ -129,7 +127,7 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
 
     public void resetTrip() {
         logic.resetTrip();
-        markDirty();
+        setChanged();
     }
 
     public ElectricalState getElectricalState() {
@@ -141,7 +139,7 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
     private final double[] telemetryCell =
         new double[ConverterElement.TELE_LEN];
     private double stagedInputDemandWatts = 0.0;
-    /** EU moved out through the TR API on the last vanilla tick; consumed by demand staging. */
+    /** FE moved out through the energy capability on the last vanilla tick; consumed by demand staging. */
     private long lastMovedEu = 0L;
     private final ElectricalElement element =
         new ConverterElement(
@@ -160,7 +158,7 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
     @Override
     public BlockPos[] getTerminalPositions() {
         return ConverterElement
-            .resolveConverterTerminals(pos, readFacing());
+            .resolveConverterTerminals(worldPosition, readFacing());
     }
 
     private Direction readFacing() {
@@ -194,7 +192,7 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
@@ -209,7 +207,7 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
         logic.onPowerReceived(teleVIn, inCurrent, GridConstants.DT, resolveInputFrequencyHz(world));
         logic.updatePowerDemand(lastMovedEu);
         logic.updateThermal(GridConstants.DT);
-        // Single source of truth for stored energy is the TR storage: move
+        // Single source of truth for stored energy is the energy buffer: move
         // what conversion produced this tick into the buffer (capacity
         // clamped; overgeneration past a full buffer is lost as heat, which
         // updateThermal above already booked). Without this the logic counter
@@ -220,6 +218,7 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
             long space = energyStorage.capacity - energyStorage.amount;
             long moved = Math.min(converted, Math.max(0L, space));
             energyStorage.amount += moved;
+            setChanged();
         }
         logic.setStoredEu(energyStorage.amount);
         double base = logic.getNominalPowerDemand();
@@ -232,14 +231,14 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
     }
 
     /** Input feed frequency; an unknown island (or null world) reads as DC, which the bridge rejects. */
-    private double resolveInputFrequencyHz(ServerWorld world) {
+    private double resolveInputFrequencyHz(ServerLevel world) {
         IslandContext island = world != null ? GridManager.get(world).getIslandOf(this) : null;
-        return island != null ? island.inputFrequencyHz(pos) : 0.0;
+        return island != null ? island.inputFrequencyHz(worldPosition) : 0.0;
     }
 
     @Override
-    public BlockPos getPos() {
-        return this.pos;
+    public BlockPos getBlockPos() {
+        return this.worldPosition;
     }
 
     public void setElectricalState(ElectricalState state) {
@@ -291,31 +290,27 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
     }
 
     @Override
-    public Text getDisplayName() {
-        return Text.translatable("block.voltcraft.converter_eu");
+    public Component getDisplayName() {
+        return Component.translatable("block.voltcraft.converter_eu");
     }
 
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
-        return new EuConverterScreenHandler(syncId, playerInventory, this.pos, this.propertyDelegate);
+    public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
+        return new EuConverterScreenHandler(syncId, playerInventory, this.worldPosition, this.propertyDelegate);
     }
 
-    @Override
-    public BlockPos getScreenOpeningData(ServerPlayerEntity player) {
-        return this.pos;
-    }
-
-    public void tick(ServerWorld world) {
+    public void tick(ServerLevel world) {
         Direction inDir = getInputPortDirection();
 
         long movedThisTick = 0;
         for (Direction dir : Direction.values()) {
             if (dir == inDir) continue;
-            BlockPos targetPos = pos.offset(dir);
-            EnergyStorage target = EnergyStorage.SIDED.find(world, targetPos, dir.getOpposite());
-            if (target != null && target.supportsInsertion()) {
-                long moved = EnergyStorageUtil.move(this.energyStorage, target, EuConverterLogic.MAX_EXTRACT_RATE, null);
-                movedThisTick += moved;
+            BlockPos targetPos = worldPosition.relative(dir);
+            IEnergyStorage target = world.getCapability(Capabilities.EnergyStorage.BLOCK, targetPos, dir.getOpposite());
+            if (target != null && target.canReceive()) {
+                int offered = energyStorage.extractEnergy(Integer.MAX_VALUE, true);
+                int accepted = target.receiveEnergy(offered, false);
+                movedThisTick += energyStorage.extractEnergy(accepted, false);
             }
         }
 
@@ -324,29 +319,25 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
         // thermal, conversion bookkeeping) runs in tickElectrical, which owns
         // the measurement seam. Hand over this tick's transfer volume.
         lastMovedEu = movedThisTick;
-
-        if (logic.isTripped() && !this.logic.isTripped()) {
-            markDirty();
-        }
     }
 
     // ==================== Serialization ====================\
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
-        this.energyStorage.amount = view.getLong("stored_eu", 0L);
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
+        this.energyStorage.amount = NbtAccess.getLong(view, "stored_eu", 0L);
         this.logic.setStoredEu(this.energyStorage.amount);
-        this.logic.setTotalEuGenerated(view.getLong("total_eu", 0L));
-        this.logic.setTemperatureCelsius(view.getDouble("temperature", 20.0));
-        this.logic.setTripped(view.getBoolean("tripped", false));
+        this.logic.setTotalEuGenerated(NbtAccess.getLong(view, "total_eu", 0L));
+        this.logic.setTemperatureCelsius(NbtAccess.getDouble(view, "temperature", 20.0));
+        this.logic.setTripped(NbtAccess.getBoolean(view, "tripped", false));
         ConverterElement.assignState(
             kernelState, ConverterElement.readNbtState(view));
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
         view.putLong("stored_eu", this.energyStorage.amount);
         view.putLong("total_eu", this.logic.getTotalEuGenerated());
         view.putDouble("temperature", this.logic.getTemperatureCelsius());

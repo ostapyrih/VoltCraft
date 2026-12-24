@@ -1,18 +1,17 @@
 package com.ostapyrih.voltcraft.simulation.electrical;
 
+import com.ostapyrih.voltcraft.util.NbtAccess;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.electrical.Stamps;
-import com.mojang.serialization.Codec;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.DoubleSupplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 public final class SolarElement implements ElectricalElement {
         public static final int STATE_TEMP = 0;
@@ -24,7 +23,7 @@ public final class SolarElement implements ElectricalElement {
     /** FACING-relative: {@code [FRONT (-), BACK (+)]}; null facing degrades to NORTH. */
     public static BlockPos[] resolveTerminals(BlockPos pos, Direction facing) {
         Direction f = facing != null ? facing : Direction.NORTH;
-        return new BlockPos[]{pos.offset(f), pos.offset(f.getOpposite())};
+        return new BlockPos[]{pos.relative(f), pos.relative(f.getOpposite())};
     }
     public static final double MIN_RESISTANCE_OHM = 0.05;
     public static final double BLOCKED_RESISTANCE_OHM = 1.0e6;
@@ -81,9 +80,11 @@ public final class SolarElement implements ElectricalElement {
         double across = v[terminals[1]].re - v[terminals[0]].re;
         double r = Math.max(MIN_RESISTANCE_OHM, internalResistance.getAsDouble());
         double isc = shortCircuitCurrent.getAsDouble();
+        // Exactly 0 V is the kernel's cold-start probe: answer with the open-circuit line, because
+        // the current-source line extrapolates to kilovolts and Newton cannot walk back from there.
         if (across > emf) {
             r = BLOCKED_RESISTANCE_OHM;
-        } else if ((emf - across) / r > isc - across / CURRENT_SOURCE_RESISTANCE_OHM) {
+        } else if (across != 0.0 && (emf - across) / r > isc - across / CURRENT_SOURCE_RESISTANCE_OHM) {
             // Below the knee the panel is a current source: a low rail gets Isc, not more power.
             r = CURRENT_SOURCE_RESISTANCE_OHM;
             emf = isc * r;
@@ -136,22 +137,22 @@ public final class SolarElement implements ElectricalElement {
         dst[STATE_TEMP] = src[STATE_TEMP];
     }
 
-    public static void writeNbt(WriteView view, double temperatureC, double totalEnergyJoules) {
+    public static void writeNbt(CompoundTag view, double temperatureC, double totalEnergyJoules) {
         List<Double> boxed = new ArrayList<>(1);
         boxed.add(temperatureC);
-        view.put(KEY_STATE_ARRAY, Codec.DOUBLE.listOf(), boxed);
+        NbtAccess.putDoubles(view, KEY_STATE_ARRAY, boxed);
         view.putDouble(KEY_TOTAL_ENERGY, totalEnergyJoules);
     }
 
-    public static double[] readNbtState(ReadView view) {
-        List<Double> list = view.read(KEY_STATE_ARRAY, Codec.DOUBLE.listOf()).orElse(List.of());
+    public static double[] readNbtState(CompoundTag view) {
+        List<Double> list = NbtAccess.getDoubles(view, KEY_STATE_ARRAY);
         if (list.size() != 1) {
             return newStateArray();
         }
         return new double[]{list.get(0)};
     }
 
-    public static double readNbtTotalEnergy(ReadView view) {
-        return view.getDouble(KEY_TOTAL_ENERGY, 0.0);
+    public static double readNbtTotalEnergy(CompoundTag view) {
+        return NbtAccess.getDouble(view, KEY_TOTAL_ENERGY, 0.0);
     }
 }

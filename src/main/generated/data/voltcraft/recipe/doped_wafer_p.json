@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "voltcraft:silicon_wafer",
-    "minecraft:redstone"
+    {
+      "item": "voltcraft:silicon_wafer"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
   ],
   "result": {
     "count": 1,

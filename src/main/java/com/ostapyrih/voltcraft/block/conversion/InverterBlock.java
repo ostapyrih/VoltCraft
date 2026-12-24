@@ -2,9 +2,9 @@ package com.ostapyrih.voltcraft.block.conversion;
 
 import com.ostapyrih.voltcraft.block.entity.conversion.InverterBlockEntity;
 import com.ostapyrih.voltcraft.simulation.conversion.InverterType;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -14,7 +14,7 @@ public class InverterBlock extends AbstractPowerConverterBlock {
 
     private final InverterType inverterType;
 
-    public InverterBlock(Settings settings, InverterType inverterType) {
+    public InverterBlock(Properties settings, InverterType inverterType) {
         super(settings);
         this.inverterType = inverterType;
     }
@@ -30,7 +30,7 @@ public class InverterBlock extends AbstractPowerConverterBlock {
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new InverterBlockEntity(pos, state, inverterType);
     }
 }

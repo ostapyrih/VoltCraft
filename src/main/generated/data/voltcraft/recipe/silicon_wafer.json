@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "voltcraft:silicon_boule",
-    "minecraft:iron_ingot"
+    {
+      "item": "voltcraft:silicon_boule"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
   ],
   "result": {
     "count": 8,

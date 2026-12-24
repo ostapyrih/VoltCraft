@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "voltcraft:cable_copper_bare",
-    "G": "minecraft:glass_pane",
-    "I": "minecraft:iron_ingot",
-    "P": "voltcraft:photovoltaic_cell"
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "voltcraft:photovoltaic_cell"
+    }
   },
   "pattern": [
     "GGG",

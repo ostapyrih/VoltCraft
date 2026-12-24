@@ -7,20 +7,21 @@ import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.electrical.Stamps;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
 
 /**
  * Island-topology adapter tests. Drives {@link GridManager} purely through its
@@ -68,13 +69,13 @@ class AdapterTopologyTest {
         private double[] state;
 
         TestBlock(BlockPos pos, ElectricalElement element, boolean active, boolean ac, BlockPos... terminals) {
-            this.pos = pos.toImmutable();
+            this.pos = pos.immutable();
             this.element = element;
             this.active = active;
             this.ac = ac;
             this.terminals = new BlockPos[terminals.length];
             for (int i = 0; i < terminals.length; i++) {
-                this.terminals[i] = terminals[i].toImmutable();
+                this.terminals[i] = terminals[i].immutable();
             }
             this.state = new double[element.stateCount()];
         }
@@ -100,12 +101,12 @@ class AdapterTopologyTest {
         }
 
         @Override
-        public BlockPos getPos() {
+        public BlockPos getBlockPos() {
             return pos;
         }
 
         @Override
-        public void tickElectrical(ServerWorld world) {
+        public void tickElectrical(ServerLevel world) {
             // No-op double: this suite covers topology only, no electrical ticking.
         }
 

@@ -10,12 +10,12 @@ import com.ostapyrih.voltcraft.block.entity.generation.PortableGeneratorBlockEnt
 import com.ostapyrih.voltcraft.block.generation.PortableGeneratorBlock;
 import com.ostapyrih.voltcraft.simulation.creative.CreativeLoadLogic;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.test.TestContext;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * Reusable test circuit builder for generator GameTests.
@@ -57,40 +57,40 @@ public class GameTestGenCircuitBuilder {
     public static final BlockPos LOAD2_PLUS_CABLE = new BlockPos(0, 1, 2);
     public static final BlockPos DIRECT_PLUS_MID = new BlockPos(1, 1, 2);
 
-    public static void buildPlant(TestContext context) {
-        ServerWorld world = context.getWorld();
+    public static void buildPlant(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
         // Lay stone floor at Y=0, clear the 8x8x8 volume.
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
-                context.setBlockState(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
+                context.setBlock(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
                 for (int y = 1; y < 8; y++) {
-                    context.setBlockState(new BlockPos(x, y, z), Blocks.AIR);
+                    context.setBlock(new BlockPos(x, y, z), Blocks.AIR);
                 }
             }
         }
 
         // 1. Portable generator at (2,1,1) facing NORTH (fuel added by each test).
-        context.setBlockState(GEN_POS, VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER.getDefaultState()
-            .with(PortableGeneratorBlock.FACING, Direction.NORTH));
+        context.setBlock(GEN_POS, VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER.defaultBlockState()
+            .setValue(PortableGeneratorBlock.FACING, Direction.NORTH));
 
         // 2. EU converter at (2,1,3) facing SOUTH (input from the north side).
-        context.setBlockState(EU_POS, VoltcraftBlocks.CONVERTER_EU.getDefaultState()
-            .with(EuConverterBlock.FACING, Direction.SOUTH));
+        context.setBlock(EU_POS, VoltcraftBlocks.CONVERTER_EU.defaultBlockState()
+            .setValue(EuConverterBlock.FACING, Direction.SOUTH));
 
         // 3. Creative load behind the EU output at (5,1,6) facing NORTH.
-        context.setBlockState(LOAD_POS, VoltcraftBlocks.CREATIVE_LOAD.getDefaultState()
-            .with(CreativeLoadBlock.FACING, Direction.NORTH));
+        context.setBlock(LOAD_POS, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState()
+            .setValue(CreativeLoadBlock.FACING, Direction.NORTH));
 
         // 4. Direct load at the west rail end, (0,1,1) facing NORTH:
         // terminals (-) (0,1,0) and (+) (0,1,2) sit on the rail cables.
-        context.setBlockState(LOAD2_POS, VoltcraftBlocks.CREATIVE_LOAD.getDefaultState()
-            .with(CreativeLoadBlock.FACING, Direction.NORTH));
+        context.setBlock(LOAD2_POS, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState()
+            .setValue(CreativeLoadBlock.FACING, Direction.NORTH));
 
         // 5. Second direct load above the rail mid at (1,2,1) facing NORTH:
         // terminals (-) (1,2,0) and (+) (1,2,2) sit on riser cables above the
         // rail cables (1,1,0) and (1,1,2), which stay pure cable nodes.
-        context.setBlockState(LOAD3_POS, VoltcraftBlocks.CREATIVE_LOAD.getDefaultState()
-            .with(CreativeLoadBlock.FACING, Direction.NORTH));
+        context.setBlock(LOAD3_POS, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState()
+            .setValue(CreativeLoadBlock.FACING, Direction.NORTH));
 
         // Generator (-) -> EU In(-): (2,1,0) -> (3,1,0) -> (4,1,0) -> (4,1,1)
         // -> (4,1,2) -> (4,1,3) -> (3,1,3). (Generator (+) meets EU In(+) at the
@@ -153,32 +153,32 @@ public class GameTestGenCircuitBuilder {
         grids.rebuildIslands();
     }
 
-    private static void registerAttached(TestContext context, GridManager grids, BlockPos localPos) {
-        var be = context.getWorld().getBlockEntity(context.getAbsolutePos(localPos));
+    private static void registerAttached(GameTestHelper context, GridManager grids, BlockPos localPos) {
+        var be = context.getLevel().getBlockEntity(context.absolutePos(localPos));
         if (be instanceof com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock kab) {
             grids.putAttachedBlock(kab);
         }
     }
 
-    public static void setCable(TestContext context, BlockPos localPos, ConductorType type) {
+    public static void setCable(GameTestHelper context, BlockPos localPos, ConductorType type) {
         Block visual = type == ConductorType.INSULATED_COPPER
             ? VoltcraftBlocks.CABLE_COPPER_INSULATED
             : VoltcraftBlocks.CABLE_COPPER_HEAVY;
-        context.setBlockState(localPos, visual);
-        GridManager.get(context.getWorld()).onConductorPlaced(context.getWorld(), context.getAbsolutePos(localPos), type);
+        context.setBlock(localPos, visual);
+        GridManager.get(context.getLevel()).onConductorPlaced(context.getLevel(), context.absolutePos(localPos), type);
     }
 
-    public static void breakCable(TestContext context, BlockPos localPos) {
-        context.setBlockState(localPos, Blocks.AIR);
-        GridManager.get(context.getWorld()).removeCable(context.getAbsolutePos(localPos));
+    public static void breakCable(GameTestHelper context, BlockPos localPos) {
+        context.setBlock(localPos, Blocks.AIR);
+        GridManager.get(context.getLevel()).removeCable(context.absolutePos(localPos));
     }
 
-    public static void restoreCable(TestContext context, BlockPos localPos, ConductorType type) {
+    public static void restoreCable(GameTestHelper context, BlockPos localPos, ConductorType type) {
         setCable(context, localPos, type);
     }
 
-    public static void setLoadWatts(TestContext context, BlockPos localPos, double watts) {
-        var be = context.getWorld().getBlockEntity(context.getAbsolutePos(localPos));
+    public static void setLoadWatts(GameTestHelper context, BlockPos localPos, double watts) {
+        var be = context.getLevel().getBlockEntity(context.absolutePos(localPos));
         if (be instanceof CreativeLoadBlockEntity load) {
             if (watts <= 0.0) {
                 load.setEnabled(false);
@@ -191,30 +191,30 @@ public class GameTestGenCircuitBuilder {
         }
     }
 
-    public static void addFuel(TestContext context, int ticks) {
-        var be = context.getWorld().getBlockEntity(context.getAbsolutePos(GEN_POS));
+    public static void addFuel(GameTestHelper context, int ticks) {
+        var be = context.getLevel().getBlockEntity(context.absolutePos(GEN_POS));
         if (be instanceof PortableGeneratorBlockEntity gen) {
             gen.addFuel(ticks);
         }
     }
 
-    public static PortableGeneratorBlockEntity getGen(TestContext context) {
-        return context.getWorld().getBlockEntity(context.getAbsolutePos(GEN_POS)) instanceof PortableGeneratorBlockEntity gen ? gen : null;
+    public static PortableGeneratorBlockEntity getGen(GameTestHelper context) {
+        return context.getLevel().getBlockEntity(context.absolutePos(GEN_POS)) instanceof PortableGeneratorBlockEntity gen ? gen : null;
     }
 
-    public static EuConverterBlockEntity getEu(TestContext context) {
-        return context.getWorld().getBlockEntity(context.getAbsolutePos(EU_POS)) instanceof EuConverterBlockEntity eu ? eu : null;
+    public static EuConverterBlockEntity getEu(GameTestHelper context) {
+        return context.getLevel().getBlockEntity(context.absolutePos(EU_POS)) instanceof EuConverterBlockEntity eu ? eu : null;
     }
 
-    public static CreativeLoadBlockEntity getLoad(TestContext context) {
-        return context.getWorld().getBlockEntity(context.getAbsolutePos(LOAD_POS)) instanceof CreativeLoadBlockEntity load ? load : null;
+    public static CreativeLoadBlockEntity getLoad(GameTestHelper context) {
+        return context.getLevel().getBlockEntity(context.absolutePos(LOAD_POS)) instanceof CreativeLoadBlockEntity load ? load : null;
     }
 
-    public static CreativeLoadBlockEntity getLoad2(TestContext context) {
-        return context.getWorld().getBlockEntity(context.getAbsolutePos(LOAD2_POS)) instanceof CreativeLoadBlockEntity load ? load : null;
+    public static CreativeLoadBlockEntity getLoad2(GameTestHelper context) {
+        return context.getLevel().getBlockEntity(context.absolutePos(LOAD2_POS)) instanceof CreativeLoadBlockEntity load ? load : null;
     }
 
-    public static CreativeLoadBlockEntity getLoad3(TestContext context) {
-        return context.getWorld().getBlockEntity(context.getAbsolutePos(LOAD3_POS)) instanceof CreativeLoadBlockEntity load ? load : null;
+    public static CreativeLoadBlockEntity getLoad3(GameTestHelper context) {
+        return context.getLevel().getBlockEntity(context.absolutePos(LOAD3_POS)) instanceof CreativeLoadBlockEntity load ? load : null;
     }
 }

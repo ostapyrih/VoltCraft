@@ -2,14 +2,30 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "voltcraft:cable_copper_bare",
-    "E": "voltcraft:filter_capacitor_electrolytic",
-    "I": "minecraft:iron_ingot",
-    "L": "voltcraft:transformer_core_laminated",
-    "M": "voltcraft:mosfet_power_transistor",
-    "N": "voltcraft:cable_copper_insulated",
-    "R": "minecraft:repeater",
-    "W": "voltcraft:copper_magnet_wire"
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "E": {
+      "item": "voltcraft:filter_capacitor_electrolytic"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "voltcraft:transformer_core_laminated"
+    },
+    "M": {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    "N": {
+      "item": "voltcraft:cable_copper_insulated"
+    },
+    "R": {
+      "item": "minecraft:repeater"
+    },
+    "W": {
+      "item": "voltcraft:copper_magnet_wire"
+    }
   },
   "pattern": [
     "IMI",

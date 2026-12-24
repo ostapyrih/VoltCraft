@@ -16,7 +16,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class RecipeValidationTest {
 
-    private static final Path RECIPE_DIR = Paths.get("src/main/generated/data/voltcraft/recipe");
+    private static final Path RECIPE_DIR = Paths.get(System.getProperty("voltcraft.projectDir", "."),
+        "src/main/generated/data/voltcraft/recipe");
 
     @Test
     void testAllGeneratedRecipeFilesAreValidJson() {

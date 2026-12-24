@@ -2,21 +2,21 @@ package com.ostapyrih.voltcraft.screen.handler;
 
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeGeneratorBlockEntity;
 import com.ostapyrih.voltcraft.screen.VoltcraftScreenHandlers;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.ArrayPropertyDelegate;
-import net.minecraft.screen.PropertyDelegate;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * ScreenHandler for the Creative Power Generator.
  * Handles synchronizing live output telemetry and controlling EMF voltage, current limit,
  * waveform frequency, internal resistance, and generator state.
  */
-public class CreativeGeneratorScreenHandler extends ScreenHandler implements BlockBoundScreenHandler {
+public class CreativeGeneratorScreenHandler extends AbstractContainerMenu implements BlockBoundScreenHandler {
 
     public static final int PROP_VOLTAGE_LOW = 0;
     public static final int PROP_VOLTAGE_HIGH = 1;
@@ -56,17 +56,17 @@ public class CreativeGeneratorScreenHandler extends ScreenHandler implements Blo
     public static final int BUTTON_RESET_ENERGY = 24;
 
     private final BlockPos pos;
-    private final PropertyDelegate propertyDelegate;
+    private final ContainerData propertyDelegate;
 
-    public CreativeGeneratorScreenHandler(int syncId, PlayerInventory playerInventory, BlockPos pos) {
-        this(syncId, playerInventory, pos, new ArrayPropertyDelegate(PROPERTY_COUNT));
+    public CreativeGeneratorScreenHandler(int syncId, Inventory playerInventory, BlockPos pos) {
+        this(syncId, playerInventory, pos, new SimpleContainerData(PROPERTY_COUNT));
     }
 
-    public CreativeGeneratorScreenHandler(int syncId, PlayerInventory playerInventory, BlockPos pos, PropertyDelegate propertyDelegate) {
+    public CreativeGeneratorScreenHandler(int syncId, Inventory playerInventory, BlockPos pos, ContainerData propertyDelegate) {
         super(VoltcraftScreenHandlers.CREATIVE_GENERATOR_SCREEN_HANDLER, syncId);
         this.pos = pos;
         this.propertyDelegate = propertyDelegate;
-        this.addProperties(propertyDelegate);
+        this.addDataSlots(propertyDelegate);
     }
 
     public static int packLow(int val) {
@@ -127,8 +127,8 @@ public class CreativeGeneratorScreenHandler extends ScreenHandler implements Blo
     }
 
     @Override
-    public boolean onButtonClick(PlayerEntity player, int id) {
-        BlockEntity be = player.getEntityWorld().getBlockEntity(pos);
+    public boolean clickMenuButton(Player player, int id) {
+        BlockEntity be = player.level().getBlockEntity(pos);
         if (!(be instanceof CreativeGeneratorBlockEntity gen)) {
             return false;
         }
@@ -158,12 +158,12 @@ public class CreativeGeneratorScreenHandler extends ScreenHandler implements Blo
     }
 
     @Override
-    public ItemStack quickMove(PlayerEntity player, int slot) {
+    public ItemStack quickMoveStack(Player player, int slot) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean canUse(PlayerEntity player) {
-        return player.squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0;
+    public boolean stillValid(Player player) {
+        return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0;
     }
 }

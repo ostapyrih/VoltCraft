@@ -1,9 +1,9 @@
 package com.ostapyrih.voltcraft.block.entity;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.state.property.EnumProperty;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
  * Shared, fail-safe lookup of a block entity's facing for terminal resolution.
@@ -20,9 +20,9 @@ public final class BlockEntityFacing {
      */
     public static Direction readOrNorth(BlockEntity blockEntity, EnumProperty<Direction> facing) {
         try {
-            BlockState cached = blockEntity.getCachedState();
-            if (cached != null && cached.contains(facing)) {
-                Direction direction = cached.get(facing);
+            BlockState cached = blockEntity.getBlockState();
+            if (cached != null && cached.hasProperty(facing)) {
+                Direction direction = cached.getValue(facing);
                 if (direction != null) {
                     return direction;
                 }

@@ -9,41 +9,51 @@ import com.ostapyrih.voltcraft.item.VoltcraftItems;
 import com.ostapyrih.voltcraft.network.VoltcraftNetworking;
 import com.ostapyrih.voltcraft.screen.VoltcraftScreenHandlers;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
-import com.ostapyrih.voltcraft.world.VoltcraftBiomeModifications;
-import net.fabricmc.api.ModInitializer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import team.reborn.energy.api.EnergyStorage;
 
-public class Voltcraft implements ModInitializer {
+@Mod(Voltcraft.MOD_ID)
+public class Voltcraft {
     public static final String MOD_ID = "voltcraft";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    @Override
-    public void onInitialize() {
-        LOGGER.info("Initializing VoltCraft Materials, Ores & Components...");
-        VoltcraftDataComponents.initialize();
-        VoltcraftBlocks.initialize();
-        VoltcraftBlockEntityTypes.initialize();
-        VoltcraftItems.initialize();
-        VoltcraftItemGroups.initialize();
-        VoltcraftBiomeModifications.initialize();
+    public Voltcraft(IEventBus modBus) {
+        modBus.addListener(RegisterEvent.class, Voltcraft::registerContent);
+        modBus.addListener(RegisterCapabilitiesEvent.class, event -> event.registerBlockEntity(
+            Capabilities.EnergyStorage.BLOCK, VoltcraftBlockEntityTypes.EU_CONVERTER_BLOCK_ENTITY,
+            (bridge, side) -> bridge.getEnergyStorage(side)));
+        modBus.addListener(VoltcraftNetworking::register);
 
-        LOGGER.info("Registering VoltCraft Energy API integrations...");
-        EnergyStorage.SIDED.registerForBlockEntity((be, side) -> be.getEnergyStorage(side), VoltcraftBlockEntityTypes.EU_CONVERTER_BLOCK_ENTITY);
+        GridManager.register(NeoForge.EVENT_BUS);
+        VoltcraftCreativeCommands.register(NeoForge.EVENT_BUS);
+    }
 
-        LOGGER.info("Initializing VoltCraft Screens & Handlers...");
-        VoltcraftScreenHandlers.initialize();
-
-        LOGGER.info("Registering VoltCraft Network Payloads...");
-        VoltcraftNetworking.initialize();
-
-        LOGGER.info("Initializing VoltCraft Physics Simulation Engine...");
-        GridManager.initialize();
-
-        LOGGER.info("Registering VoltCraft Commands...");
-        VoltcraftCreativeCommands.register();
-
-        LOGGER.info("VoltCraft initialized successfully.");
+    /**
+     * Content classes register from their static initialisers, so each one may only be
+     * loaded once its own registry is open.
+     */
+    private static void registerContent(RegisterEvent event) {
+        ResourceKey<?> registry = event.getRegistryKey();
+        if (registry.equals(Registries.DATA_COMPONENT_TYPE)) {
+            VoltcraftDataComponents.initialize();
+        } else if (registry.equals(Registries.BLOCK)) {
+            VoltcraftBlocks.initialize();
+        } else if (registry.equals(Registries.ITEM)) {
+            VoltcraftItems.initialize();
+        } else if (registry.equals(Registries.BLOCK_ENTITY_TYPE)) {
+            VoltcraftBlockEntityTypes.initialize();
+        } else if (registry.equals(Registries.MENU)) {
+            VoltcraftScreenHandlers.initialize();
+        } else if (registry.equals(Registries.CREATIVE_MODE_TAB)) {
+            VoltcraftItemGroups.initialize();
+        }
     }
 }

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "voltcraft:cable_copper_bare",
-    "R": "voltcraft:rubber_sheet"
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    }
   },
   "pattern": [
     "RRR",

@@ -2,12 +2,24 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "voltcraft:aluminum_ingot",
-    "C": "minecraft:copper_ingot",
-    "I": "minecraft:iron_ingot",
-    "K": "minecraft:coal",
-    "L": "voltcraft:lithium_ingot",
-    "S": "voltcraft:pure_silica_dust"
+    "A": {
+      "item": "voltcraft:aluminum_ingot"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "K": {
+      "item": "minecraft:coal"
+    },
+    "L": {
+      "item": "voltcraft:lithium_ingot"
+    },
+    "S": {
+      "item": "voltcraft:pure_silica_dust"
+    }
   },
   "pattern": [
     "ACA",

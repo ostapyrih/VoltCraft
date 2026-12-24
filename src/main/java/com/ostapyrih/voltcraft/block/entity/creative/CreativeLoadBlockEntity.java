@@ -1,5 +1,9 @@
 package com.ostapyrih.voltcraft.block.entity.creative;
 
+import net.minecraft.world.MenuProvider;
+import com.ostapyrih.voltcraft.util.NbtAccess;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.api.data.ElectricalState;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
@@ -10,20 +14,16 @@ import com.ostapyrih.voltcraft.screen.handler.CreativeLoadScreenHandler;
 import com.ostapyrih.voltcraft.simulation.creative.CreativeLoadLogic;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
 import com.ostapyrih.voltcraft.simulation.creative.CreativeLoadLogic.LoadMode;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.screen.PropertyDelegate;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import com.ostapyrih.voltcraft.block.creative.CreativeLoadBlock;
 
 import com.ostapyrih.voltcraft.simulation.electrical.CreativeLoadElement;
@@ -33,7 +33,7 @@ import com.ostapyrih.voltcraft.simulation.electrical.CreativeLoadElement;
  * Disabled or non-positive targets stamp open circuit; holds no kernel state.
  * Sign convention is T0-referenced: {@code V = Vt[0] - Vt[1]}.
  */
-public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttachedBlock, ExtendedScreenHandlerFactory<BlockPos> {
+public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttachedBlock, MenuProvider {
 
 
     private final CreativeLoadLogic logic;
@@ -52,7 +52,7 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
     public static final double PICKUP_VOLTS = 10.0;
     private boolean droppedOut = false;
 
-    private final PropertyDelegate propertyDelegate = new PropertyDelegate() {
+    private final ContainerData propertyDelegate = new ContainerData() {
         @Override
         public int get(int index) {
             int targetVal = (int) Math.round(logic.getTargetValue() * 100.0);
@@ -86,7 +86,7 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
         public void set(int index, int value) {}
 
         @Override
-        public int size() {
+        public int getCount() {
             return CreativeLoadScreenHandler.PROPERTY_COUNT;
         }
     };
@@ -107,23 +107,18 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
         return logic.isEnabled() && !droppedOut;
     }
 
-    public PropertyDelegate getPropertyDelegate() {
+    public ContainerData getPropertyDelegate() {
         return propertyDelegate;
     }
 
     @Override
-    public Text getDisplayName() {
-        return Text.translatable(getCachedState().getBlock().getTranslationKey());
+    public Component getDisplayName() {
+        return Component.translatable(getBlockState().getBlock().getDescriptionId());
     }
 
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
-        return new CreativeLoadScreenHandler(syncId, playerInventory, this.pos, this.propertyDelegate);
-    }
-
-    @Override
-    public BlockPos getScreenOpeningData(ServerPlayerEntity player) {
-        return this.pos;
+    public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
+        return new CreativeLoadScreenHandler(syncId, playerInventory, this.worldPosition, this.propertyDelegate);
     }
 
     public CreativeLoadLogic getLogic() {
@@ -136,7 +131,7 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
 
     public void setMode(LoadMode mode) {
         logic.setMode(mode);
-        markDirty();
+        setChanged();
     }
 
     public double getTargetValue() {
@@ -145,7 +140,7 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
 
     public void setTargetValue(double targetValue) {
         logic.setTargetValue(targetValue);
-        markDirty();
+        setChanged();
     }
 
     public boolean isEnabled() {
@@ -154,12 +149,12 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
 
     public void setEnabled(boolean enabled) {
         logic.setEnabled(enabled);
-        markDirty();
+        setChanged();
     }
 
     public void toggleEnabled() {
         logic.toggleEnabled();
-        markDirty();
+        setChanged();
     }
 
     public double getLastMeasuredVoltage() {
@@ -180,7 +175,7 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
 
     public void resetEnergy() {
         logic.resetEnergy();
-        markDirty();
+        setChanged();
     }
 
     public String getTargetDisplay() {
@@ -189,13 +184,13 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
 
     public LoadMode cycleMode() {
         LoadMode m = logic.cycleMode();
-        markDirty();
+        setChanged();
         return m;
     }
 
     public double cycleTargetValue() {
         double val = logic.cycleTargetValue();
-        markDirty();
+        setChanged();
         return val;
     }
 
@@ -208,7 +203,7 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return CreativeLoadElement.resolveTerminals(pos, readFacing());
+        return CreativeLoadElement.resolveTerminals(worldPosition, readFacing());
     }
 
     private Direction readFacing() {
@@ -226,8 +221,8 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
     }
 
     @Override
-    public BlockPos getPos() {
-        return this.pos;
+    public BlockPos getBlockPos() {
+        return this.worldPosition;
     }
 
     @Override
@@ -236,7 +231,7 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
@@ -292,20 +287,20 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
     // ==================== Serialization ====================
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
-        int modeOrdinal = view.getInt("mode", 0);
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
+        int modeOrdinal = NbtAccess.getInt(view, "mode", 0);
         if (modeOrdinal >= 0 && modeOrdinal < LoadMode.values().length) {
             logic.setMode(LoadMode.values()[modeOrdinal]);
         }
-        logic.setTargetValue(view.getDouble("target_value", 10.0));
-        logic.setEnabled(view.getBoolean("enabled", true));
-        logic.setTotalEnergyConsumedJoules(view.getDouble("total_energy", 0.0));
+        logic.setTargetValue(NbtAccess.getDouble(view, "target_value", 10.0));
+        logic.setEnabled(NbtAccess.getBoolean(view, "enabled", true));
+        logic.setTotalEnergyConsumedJoules(NbtAccess.getDouble(view, "total_energy", 0.0));
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
         view.putInt("mode", logic.getMode().ordinal());
         view.putDouble("target_value", logic.getTargetValue());
         view.putBoolean("enabled", logic.isEnabled());

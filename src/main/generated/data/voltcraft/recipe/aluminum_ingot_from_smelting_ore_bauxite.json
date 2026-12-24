@@ -4,8 +4,11 @@
   "cookingtime": 200,
   "experience": 0.7,
   "group": "aluminum_ingot",
-  "ingredient": "voltcraft:ore_bauxite",
+  "ingredient": {
+    "item": "voltcraft:ore_bauxite"
+  },
   "result": {
+    "count": 1,
     "id": "voltcraft:aluminum_ingot"
   }
 }

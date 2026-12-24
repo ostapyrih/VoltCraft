@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
@@ -7,15 +8,9 @@ import com.ostapyrih.voltcraft.api.electrical.Stamps;
 import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalKernel.KernelSolveResult;
 import com.ostapyrih.voltcraft.simulation.solver.ComplexNodalSolver;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Proxy;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -120,54 +115,6 @@ class AdapterConvertersTest {
         @Override
         public void derivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it) {
         }
-    }
-
-    // ---- Proxy NBT fakes (cover production writeNbt/readNbt bodies) ----
-
-    private static WriteView writeFake(Map<String, Object> store) {
-        return (WriteView) Proxy.newProxyInstance(AdapterConvertersTest.class.getClassLoader(),
-            new Class<?>[]{WriteView.class}, (proxy, method, args) -> {
-                String name = method.getName();
-                if (name.equals("isEmpty")) {
-                    return store.isEmpty();
-                }
-                if (name.equals("remove")) {
-                    store.remove(args[0]);
-                    return null;
-                }
-                if (name.startsWith("put")) {
-                    store.put((String) args[0], args[args.length - 1]);
-                    return null;
-                }
-                throw new UnsupportedOperationException("WriteView fake: " + name);
-            });
-    }
-
-    private static ReadView readFake(Map<String, Object> store) {
-        return (ReadView) Proxy.newProxyInstance(AdapterConvertersTest.class.getClassLoader(),
-            new Class<?>[]{ReadView.class}, (proxy, method, args) -> {
-                String name = method.getName();
-                if (name.equals("getRegistries")) {
-                    return null;
-                }
-                if (args != null && args.length >= 1 && args[0] instanceof String key) {
-                    Object stored = store.get(key);
-                    Class<?> rt = method.getReturnType();
-                    if (rt == Optional.class) {
-                        return Optional.ofNullable(stored);
-                    }
-                    if (rt == boolean.class) {
-                        return stored instanceof Boolean b ? b : args[args.length - 1];
-                    }
-                    if (rt == double.class) {
-                        return stored instanceof Number n ? n.doubleValue() : args[args.length - 1];
-                    }
-                    if (rt == String.class) {
-                        return stored instanceof String s ? s : args[args.length - 1];
-                    }
-                }
-                throw new UnsupportedOperationException("ReadView fake: " + name);
-            });
     }
 
     private static double inputDifferential(Complex[] v) {
@@ -436,24 +383,24 @@ class AdapterConvertersTest {
 
     @Test
     void nbtRoundTrip() {
-        Map<String, Object> store = new HashMap<>();
-        ConverterElement.writeNbt(writeFake(store), true);
-        assertTrue(store.containsKey("stateArray"));
-        assertTrue(store.containsKey("tripped"));
-        assertEquals(0, ConverterElement.readNbtState(readFake(store)).length);
-        assertTrue(ConverterElement.readNbtBlown(readFake(store)));
+        CompoundTag store = new CompoundTag();
+        ConverterElement.writeNbt(store, true);
+        assertTrue(store.contains("stateArray"));
+        assertTrue(store.contains("tripped"));
+        assertEquals(0, ConverterElement.readNbtState(store).length);
+        assertTrue(ConverterElement.readNbtBlown(store));
 
-        Map<String, Object> clear = new HashMap<>();
-        ConverterElement.writeNbt(writeFake(clear), false);
-        assertFalse(ConverterElement.readNbtBlown(readFake(clear)));
+        CompoundTag clear = new CompoundTag();
+        ConverterElement.writeNbt(clear, false);
+        assertFalse(ConverterElement.readNbtBlown(clear));
 
         // Discrete flag never lives inside the state slice: identical (empty) either way.
-        assertArrayEquals(ConverterElement.readNbtState(readFake(store)),
-            ConverterElement.readNbtState(readFake(clear)), 0.0);
+        assertArrayEquals(ConverterElement.readNbtState(store),
+            ConverterElement.readNbtState(clear), 0.0);
 
         // Absent keys default to a fresh untripped converter.
-        assertEquals(0, ConverterElement.readNbtState(readFake(new HashMap<>())).length);
-        assertFalse(ConverterElement.readNbtBlown(readFake(new HashMap<>())));
+        assertEquals(0, ConverterElement.readNbtState(new CompoundTag()).length);
+        assertFalse(ConverterElement.readNbtBlown(new CompoundTag()));
     }
 
     @Test

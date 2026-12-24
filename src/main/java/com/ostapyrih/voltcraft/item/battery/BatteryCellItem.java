@@ -3,19 +3,16 @@ package com.ostapyrih.voltcraft.item.battery;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatterySimulation;
-import net.minecraft.component.type.TooltipDisplayComponent;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
-
-import java.util.function.Consumer;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 
 /**
  * Portable electrochemical battery cell carried in inventories or inserted into tools and racks.
@@ -25,8 +22,8 @@ public class BatteryCellItem extends Item {
 
     private final BatteryChemistry chemistry;
 
-    public BatteryCellItem(Settings settings, BatteryChemistry chemistry) {
-        super(settings.maxCount(16));
+    public BatteryCellItem(Properties settings, BatteryChemistry chemistry) {
+        super(settings.stacksTo(16));
         this.chemistry = chemistry;
     }
 
@@ -70,18 +67,18 @@ public class BatteryCellItem extends Item {
     }
 
     @Override
-    public boolean isItemBarVisible(ItemStack stack) {
+    public boolean isBarVisible(ItemStack stack) {
         return true;
     }
 
     @Override
-    public int getItemBarStep(ItemStack stack) {
+    public int getBarWidth(ItemStack stack) {
         double charge = getCharge(stack);
         return (int) Math.round(charge * 13.0);
     }
 
     @Override
-    public int getItemBarColor(ItemStack stack) {
+    public int getBarColor(ItemStack stack) {
         double charge = getCharge(stack);
         if (charge > 0.6) {
             return 0x00FF00; // Green
@@ -93,8 +90,11 @@ public class BatteryCellItem extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerWorld world, Entity entity, EquipmentSlot slot) {
-        super.inventoryTick(stack, world, entity, slot);
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        super.inventoryTick(stack, level, entity, slot, selected);
+        if (!(level instanceof ServerLevel world)) {
+            return;
+        }
 
         double temp = getTemperature(stack);
 
@@ -107,40 +107,39 @@ public class BatteryCellItem extends Item {
         // Thermal runaway safety check
         if (temp >= chemistry.getThermalRunawayTempCelsius()) {
             if (entity instanceof LivingEntity living) {
-                living.setOnFireFor(5.0f);
-                living.damage(world, world.getDamageSources().onFire(), 4.0f);
+                living.igniteForSeconds(5.0f);
+                living.hurt(world.damageSources().onFire(), 4.0f);
             }
-            world.createExplosion(null, entity.getX(), entity.getY(), entity.getZ(), 1.5f, World.ExplosionSourceType.MOB);
-            stack.decrement(1);
+            world.explode(null, entity.getX(), entity.getY(), entity.getZ(), 1.5f, Level.ExplosionInteraction.MOB);
+            stack.shrink(1);
         }
     }
 
     @Override
-    public void appendTooltip(
+    public void appendHoverText(
         ItemStack stack,
         TooltipContext context,
-        TooltipDisplayComponent displayComponent,
-        Consumer<Text> textConsumer,
-        TooltipType type
+        List<Component> tooltip,
+        TooltipFlag type
     ) {
-        super.appendTooltip(stack, context, displayComponent, textConsumer, type);
+        super.appendHoverText(stack, context, tooltip, type);
 
         double charge = getCharge(stack);
         double health = getHealth(stack);
         double temp = getTemperature(stack);
         double v = charge <= 0.001 ? 0.0 : BatterySimulation.getOpenCircuitVoltage(chemistry, charge);
 
-        textConsumer.accept(Text.literal("Chemistry: " + chemistry.getDisplayName()).formatted(Formatting.GRAY));
-        textConsumer.accept(Text.literal(String.format("Voltage: %.2fV / %.2fV nom", v, chemistry.getNominalVoltage())).formatted(Formatting.AQUA));
-        textConsumer.accept(Text.literal(String.format("Capacity: %.0f mAh", chemistry.getCapacityMilliAmpHours())).formatted(Formatting.YELLOW));
-        textConsumer.accept(Text.literal(String.format("State of Charge: %.1f%%", charge * 100.0)).formatted(Formatting.GREEN));
-        textConsumer.accept(Text.literal(String.format("Health: %.1f%%", health * 100.0)).formatted(Formatting.DARK_GREEN));
+        tooltip.add(Component.literal("Chemistry: " + chemistry.getDisplayName()).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal(String.format("Voltage: %.2fV / %.2fV nom", v, chemistry.getNominalVoltage())).withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal(String.format("Capacity: %.0f mAh", chemistry.getCapacityMilliAmpHours())).withStyle(ChatFormatting.YELLOW));
+        tooltip.add(Component.literal(String.format("State of Charge: %.1f%%", charge * 100.0)).withStyle(ChatFormatting.GREEN));
+        tooltip.add(Component.literal(String.format("Health: %.1f%%", health * 100.0)).withStyle(ChatFormatting.DARK_GREEN));
 
-        Formatting tempFormat = temp > 60.0 ? Formatting.RED : (temp > 40.0 ? Formatting.GOLD : Formatting.DARK_AQUA);
-        textConsumer.accept(Text.literal(String.format("Temperature: %.1f°C", temp)).formatted(tempFormat));
+        ChatFormatting tempFormat = temp > 60.0 ? ChatFormatting.RED : (temp > 40.0 ? ChatFormatting.GOLD : ChatFormatting.DARK_AQUA);
+        tooltip.add(Component.literal(String.format("Temperature: %.1f°C", temp)).withStyle(tempFormat));
 
         if (!chemistry.isRechargeable()) {
-            textConsumer.accept(Text.literal("Primary Cell (Single-Use)").formatted(Formatting.ITALIC, Formatting.DARK_GRAY));
+            tooltip.add(Component.literal("Primary Cell (Single-Use)").withStyle(ChatFormatting.ITALIC, ChatFormatting.DARK_GRAY));
         }
     }
 }

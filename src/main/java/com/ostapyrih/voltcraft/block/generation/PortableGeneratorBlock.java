@@ -1,36 +1,38 @@
 package com.ostapyrih.voltcraft.block.generation;
 
+import net.minecraft.world.ItemInteractionResult;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.entity.generation.PortableGeneratorBlockEntity;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.block.*;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.FuelRegistry;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsage;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.EnumProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -40,48 +42,48 @@ import org.jetbrains.annotations.Nullable;
  */
 public class PortableGeneratorBlock extends AbstractGridBlock {
 
-    public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
-    public static final BooleanProperty RUNNING = BooleanProperty.of("running");
-    public static final MapCodec<PortableGeneratorBlock> CODEC = createCodec(PortableGeneratorBlock::new);
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final BooleanProperty RUNNING = BooleanProperty.create("running");
+    public static final MapCodec<PortableGeneratorBlock> CODEC = simpleCodec(PortableGeneratorBlock::new);
 
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
+    protected static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
 
-    public PortableGeneratorBlock(Settings settings) {
+    public PortableGeneratorBlock(Properties settings) {
         super(settings);
-        setDefaultState(getStateManager().getDefaultState()
-            .with(FACING, Direction.NORTH)
-            .with(RUNNING, false)
+        registerDefaultState(getStateDefinition().any()
+            .setValue(FACING, Direction.NORTH)
+            .setValue(RUNNING, false)
         );
     }
 
     @Override
-    protected MapCodec<? extends Block> getCodec() {
+    protected MapCodec<? extends Block> codec() {
         return CODEC;
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, RUNNING);
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    public BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override
-    public boolean canConnect(BlockView world, BlockPos pos, Direction side, BlockState state) {
-        Direction facing = state.get(FACING);
+    public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
+        Direction facing = state.getValue(FACING);
         // Two terminals: front (-) and back (+)
         return side.getAxis() == facing.getAxis();
     }
@@ -93,84 +95,83 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
 
    
     @Override
-    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        FuelRegistry fuelRegistry = world.getFuelRegistry();
-        if (fuelRegistry.isFuel(stack)) {
-            if (!world.isClient()) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        int burnTicks = stack.getBurnTime(null);
+        if (burnTicks > 0) {
+            if (!world.isClientSide()) {
                 BlockEntity be = world.getBlockEntity(pos);
                 if (be instanceof PortableGeneratorBlockEntity gen) {
-                    int burnTicks = fuelRegistry.getFuelTicks(stack);
                     gen.addFuel(burnTicks);
 
-                    world.playSound(null, pos, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.BLOCKS, 0.7f, 0.9f);
-                    player.sendMessage(Text.literal("Added fuel: +" + (burnTicks / 20) + "s burn time.").formatted(Formatting.GOLD), true);
+                    world.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.7f, 0.9f);
+                    player.displayClientMessage(Component.literal("Added fuel: +" + (burnTicks / 20) + "s burn time.").withStyle(ChatFormatting.GOLD), true);
 
-                    if (!player.getAbilities().creativeMode) {
-                        ItemStack recipeRemainder = stack.getRecipeRemainder();
-                        stack.decrement(1);
-                        if (!recipeRemainder.isEmpty()) {
-                            ItemUsage.exchangeStack(stack, player, recipeRemainder);
+                    if (!player.getAbilities().instabuild) {
+                        ItemStack remainder = stack.getCraftingRemainingItem();
+                        stack.shrink(1);
+                        if (!remainder.isEmpty()) {
+                            player.getInventory().placeItemBackInInventory(remainder);
                         }
                     }
                 }
             }
-            return ActionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
 
-        return super.onUseWithItem(stack, state, world, pos, player, hand, hit);
+        return super.useItemOn(stack, state, world, pos, player, hand, hit);
     }
 
     @Override
-    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient()) {
+    protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!world.isClientSide()) {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof PortableGeneratorBlockEntity gen) {
                 int fuelSec = (int) Math.round(gen.getRemainingFuelTicks() / 20.0);
                 double loadW = gen.getLastDeliveredPowerWatts();
                 boolean running = gen.isRunning();
-                player.sendMessage(
-                    Text.literal(String.format("Generator %s | Fuel: %ds | Output: %.0f W / 1800 W @ 230V AC",
+                player.displayClientMessage(
+                    Component.literal(String.format("Generator %s | Fuel: %ds | Output: %.0f W / 1800 W @ 230V AC",
                         running ? "RUNNING" : "STOPPED (EMPTY)", fuelSec, loadW)
-                    ).formatted(running ? Formatting.GREEN : Formatting.GRAY),
+                    ).withStyle(running ? ChatFormatting.GREEN : ChatFormatting.GRAY),
                     false
                 );
             }
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-        if (state.get(RUNNING)) {
-            Direction facing = state.get(FACING);
-            Direction exhaustDir = facing.rotateYClockwise(); // Exhaust pipe on side
+    public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
+        if (state.getValue(RUNNING)) {
+            Direction facing = state.getValue(FACING);
+            Direction exhaustDir = facing.getClockWise(); // Exhaust pipe on side
 
-            double px = pos.getX() + 0.5 + exhaustDir.getOffsetX() * 0.45;
+            double px = pos.getX() + 0.5 + exhaustDir.getStepX() * 0.45;
             double py = pos.getY() + 0.65;
-            double pz = pos.getZ() + 0.5 + exhaustDir.getOffsetZ() * 0.45;
+            double pz = pos.getZ() + 0.5 + exhaustDir.getStepZ() * 0.45;
 
-            world.addParticleClient(ParticleTypes.SMOKE, px, py, pz,
-                exhaustDir.getOffsetX() * 0.05, 0.05, exhaustDir.getOffsetZ() * 0.05);
+            world.addParticle(ParticleTypes.SMOKE, px, py, pz,
+                exhaustDir.getStepX() * 0.05, 0.05, exhaustDir.getStepZ() * 0.05);
 
             if (random.nextInt(6) == 0) {
-                world.playSoundClient(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                    SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE, SoundCategory.BLOCKS, 0.4f, 1.2f, false);
+                world.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                    SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.4f, 1.2f, false);
             }
         }
     }
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new PortableGeneratorBlockEntity(pos, state);
     }
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        if (world.isClient()) return null;
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        if (world.isClientSide()) return null;
         return (w, pos, st, be) -> {
-            if (be instanceof PortableGeneratorBlockEntity gen && w instanceof ServerWorld sw) {
+            if (be instanceof PortableGeneratorBlockEntity gen && w instanceof ServerLevel sw) {
                 gen.tick(sw);
             }
         };

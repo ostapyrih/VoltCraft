@@ -3,11 +3,11 @@ package com.ostapyrih.voltcraft.simulation.electrical;
 import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.Stamps;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 public final class CreativeGeneratorElement implements ElectricalElement {
     public static final int[][] TERMINAL_OFFSETS = {{0, 0, -1}, {0, 0, 1}};
@@ -15,20 +15,30 @@ public final class CreativeGeneratorElement implements ElectricalElement {
     /** FACING-relative: {@code [FRONT (-), BACK (+)]}; null facing degrades to NORTH. */
     public static BlockPos[] resolveTerminals(BlockPos pos, Direction facing) {
         Direction f = facing != null ? facing : Direction.NORTH;
-        return new BlockPos[]{pos.offset(f), pos.offset(f.getOpposite())};
+        return new BlockPos[]{pos.relative(f), pos.relative(f.getOpposite())};
     }
 
     public static final double MIN_RESISTANCE_OHM = 1e-4;
+    private static final double LIMITED_SHUNT_OHM = 1.0e3;
     public static final int TELE_V = 0;
     public static final int TELE_I = 1;
 
     private final BooleanSupplier enabled;
     private final DoubleSupplier electromotiveForce;
     private final DoubleSupplier internalResistance;
+    private final DoubleSupplier maxCurrent;
     private final double[] telemetryCell;
 
+    /** Source without a current limit. */
     public CreativeGeneratorElement(BooleanSupplier enabled, DoubleSupplier electromotiveForce,
                                     DoubleSupplier internalResistance, double[] telemetryCell) {
+        this(enabled, electromotiveForce, internalResistance, () -> Double.POSITIVE_INFINITY, telemetryCell);
+    }
+
+    public CreativeGeneratorElement(BooleanSupplier enabled, DoubleSupplier electromotiveForce,
+                                    DoubleSupplier internalResistance, DoubleSupplier maxCurrent,
+                                    double[] telemetryCell) {
+        this.maxCurrent = Objects.requireNonNull(maxCurrent, "maxCurrent");
         this.enabled = Objects.requireNonNull(enabled, "enabled");
         this.electromotiveForce = Objects.requireNonNull(electromotiveForce, "electromotiveForce");
         this.internalResistance = Objects.requireNonNull(internalResistance, "internalResistance");
@@ -59,6 +69,18 @@ public final class CreativeGeneratorElement implements ElectricalElement {
             return;
         }
         double r = Math.max(MIN_RESISTANCE_OHM, internalResistance.getAsDouble());
+        Complex across = v[terminals[1]].sub(v[terminals[0]]);
+        Complex drive = new Complex(emf, 0.0).sub(across);
+        double limit = maxCurrent.getAsDouble();
+        // Exactly 0 V is the cold-start probe and takes the open-circuit line below.
+        if (across.magnitude() > 0.0 && drive.re > 0.0 && drive.magnitude() / r > limit) {
+            // At its limit the supply is a current source: the bus sags to limit * load.
+            // The shunt keeps an unloaded bus solvable and carries nothing at the solution.
+            Complex current = drive.mul(new Complex(limit / drive.magnitude(), 0.0));
+            Stamps.thevenin(y, in, terminals[1], terminals[0], new Complex(1.0 / LIMITED_SHUNT_OHM, 0.0),
+                across.add(current.mul(new Complex(LIMITED_SHUNT_OHM, 0.0))));
+            return;
+        }
         // South-positive source polarity: terminals[1] (south) is positive.
         Stamps.thevenin(y, in, terminals[1], terminals[0],
             new Complex(1.0 / r, 0.0), new Complex(emf, 0.0));

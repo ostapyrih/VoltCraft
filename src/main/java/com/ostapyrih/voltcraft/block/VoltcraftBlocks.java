@@ -23,20 +23,19 @@ import com.ostapyrih.voltcraft.simulation.conversion.InverterType;
 import com.ostapyrih.voltcraft.simulation.conversion.RectifierType;
 import com.ostapyrih.voltcraft.simulation.conversion.TransformerType;
 import com.ostapyrih.voltcraft.simulation.generation.SolarPanelType;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.MapColor;
-import net.minecraft.block.enums.NoteBlockInstrument;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.util.Identifier;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
 
 /**
  * Natural mineral ores, conductors, switchgear, stationary BESS storage, power conversion,
@@ -44,89 +43,89 @@ import java.util.function.Function;
  */
 public class VoltcraftBlocks {
 
-    public static final Map<Identifier, Block> ALL_BLOCKS = new LinkedHashMap<>();
+    public static final Map<ResourceLocation, Block> ALL_BLOCKS = new LinkedHashMap<>();
 
     // Standard stone settings
-    private static AbstractBlock.Settings stoneOreSettings() {
-        return AbstractBlock.Settings.create()
-            .mapColor(MapColor.STONE_GRAY)
+    private static BlockBehaviour.Properties stoneOreSettings() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
             .instrument(NoteBlockInstrument.BASEDRUM)
-            .requiresTool()
+            .requiresCorrectToolForDrops()
             .strength(3.0f, 3.0f);
     }
 
     // Deepslate settings
-    private static AbstractBlock.Settings deepslateOreSettings() {
-        return AbstractBlock.Settings.create()
-            .mapColor(MapColor.DEEPSLATE_GRAY)
+    private static BlockBehaviour.Properties deepslateOreSettings() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.DEEPSLATE)
             .instrument(NoteBlockInstrument.BASEDRUM)
-            .requiresTool()
+            .requiresCorrectToolForDrops()
             .strength(4.5f, 3.0f)
-            .sounds(BlockSoundGroup.DEEPSLATE);
+            .sound(SoundType.DEEPSLATE);
     }
 
     // Cable settings
-    private static AbstractBlock.Settings cableSettings(boolean heavy) {
-        return AbstractBlock.Settings.create()
-            .mapColor(MapColor.OAK_TAN)
-            .nonOpaque()
+    private static BlockBehaviour.Properties cableSettings(boolean heavy) {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD)
+            .noOcclusion()
             .strength(heavy ? 1.5f : 0.5f)
-            .sounds(heavy ? BlockSoundGroup.METAL : BlockSoundGroup.WOOL);
+            .sound(heavy ? SoundType.METAL : SoundType.WOOL);
     }
 
     // Switchgear settings
-    private static AbstractBlock.Settings switchgearSettings() {
-        return AbstractBlock.Settings.create()
-            .mapColor(MapColor.IRON_GRAY)
-            .requiresTool()
+    private static BlockBehaviour.Properties switchgearSettings() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .requiresCorrectToolForDrops()
             .strength(2.0f, 3.0f)
-            .nonOpaque()
-            .sounds(BlockSoundGroup.COPPER);
+            .noOcclusion()
+            .sound(SoundType.COPPER);
     }
 
     // Stationary BESS storage settings
-    private static AbstractBlock.Settings batterySettings() {
-        return AbstractBlock.Settings.create()
-            .mapColor(MapColor.IRON_GRAY)
-            .requiresTool()
+    private static BlockBehaviour.Properties batterySettings() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .requiresCorrectToolForDrops()
             .strength(3.5f, 6.0f)
-            .sounds(BlockSoundGroup.METAL);
+            .sound(SoundType.METAL);
     }
 
     // Power conversion hardware settings
-    private static AbstractBlock.Settings conversionSettings() {
-        return AbstractBlock.Settings.create()
-            .mapColor(MapColor.IRON_GRAY)
-            .requiresTool()
+    private static BlockBehaviour.Properties conversionSettings() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .requiresCorrectToolForDrops()
             .strength(2.5f, 5.0f)
-            .sounds(BlockSoundGroup.METAL);
+            .sound(SoundType.METAL);
     }
 
     // Solar PV settings
-    private static AbstractBlock.Settings solarSettings() {
-        return AbstractBlock.Settings.create()
-            .mapColor(MapColor.LAPIS_BLUE)
-            .requiresTool()
-            .nonOpaque()
+    private static BlockBehaviour.Properties solarSettings() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.LAPIS)
+            .requiresCorrectToolForDrops()
+            .noOcclusion()
             .strength(1.5f, 3.0f)
-            .sounds(BlockSoundGroup.GLASS);
+            .sound(SoundType.GLASS);
     }
 
     // Mechanical & combustion generator settings
-    private static AbstractBlock.Settings generatorSettings() {
-        return AbstractBlock.Settings.create()
-            .mapColor(MapColor.IRON_GRAY)
-            .requiresTool()
+    private static BlockBehaviour.Properties generatorSettings() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .requiresCorrectToolForDrops()
             .strength(3.0f, 6.0f)
-            .sounds(BlockSoundGroup.METAL);
+            .sound(SoundType.METAL);
     }
 
     // Testing & Creative Hardware settings
-    private static AbstractBlock.Settings creativeSettings() {
-        return AbstractBlock.Settings.create()
-            .mapColor(MapColor.PURPLE)
+    private static BlockBehaviour.Properties creativeSettings() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_PURPLE)
             .strength(-1.0f, 3600000.0f)
-            .sounds(BlockSoundGroup.METAL);
+            .sound(SoundType.METAL);
     }
 
     // --- Natural Ores ---
@@ -295,13 +294,12 @@ public class VoltcraftBlocks {
         "creative_load", CreativeLoadBlock::new, creativeSettings()
     );
 
-    private static Block register(String name, Function<AbstractBlock.Settings, Block> blockFactory, AbstractBlock.Settings baseSettings) {
-        Identifier id = Identifier.of(Voltcraft.MOD_ID, name);
-        RegistryKey<Block> key = RegistryKey.of(RegistryKeys.BLOCK, id);
-        AbstractBlock.Settings settings = baseSettings.registryKey(key);
-        Block block = blockFactory.apply(settings);
+    private static Block register(String name, Function<BlockBehaviour.Properties, Block> blockFactory, BlockBehaviour.Properties baseSettings) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, name);
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, id);
+        Block block = blockFactory.apply(baseSettings);
         ALL_BLOCKS.put(id, block);
-        return Registry.register(Registries.BLOCK, key, block);
+        return Registry.register(BuiltInRegistries.BLOCK, key, block);
     }
 
     public static void initialize() {

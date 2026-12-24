@@ -3,21 +3,21 @@ package com.ostapyrih.voltcraft.screen.handler;
 import com.ostapyrih.voltcraft.api.data.ElectricalState;
 import com.ostapyrih.voltcraft.block.entity.conversion.AbstractPowerConverterBlockEntity;
 import com.ostapyrih.voltcraft.screen.VoltcraftScreenHandlers;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.ArrayPropertyDelegate;
-import net.minecraft.screen.PropertyDelegate;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * ScreenHandler for power converters, inverters, transformers, rectifiers, and MPPT charge controllers.
  * Synchronizes real-time telemetry (input/output V, I, P, efficiency, temp, THD, status, ports)
  * and handles voltage step adjustments, preset selections, and trip resets.
  */
-public class ConverterScreenHandler extends ScreenHandler implements BlockBoundScreenHandler {
+public class ConverterScreenHandler extends AbstractContainerMenu implements BlockBoundScreenHandler {
 
     public static final int PROP_INPUT_VOLTAGE_X10 = 0;
     public static final int PROP_INPUT_CURRENT_LOW = 1;
@@ -69,21 +69,21 @@ public class ConverterScreenHandler extends ScreenHandler implements BlockBoundS
     public static final int BUTTON_INVERTER_IN_48V = 22;
 
     private final BlockPos pos;
-    private final PropertyDelegate propertyDelegate;
+    private final ContainerData propertyDelegate;
 
-    public ConverterScreenHandler(int syncId, PlayerInventory playerInventory, BlockPos pos) {
-        this(syncId, playerInventory, pos, new ArrayPropertyDelegate(PROPERTY_COUNT));
+    public ConverterScreenHandler(int syncId, Inventory playerInventory, BlockPos pos) {
+        this(syncId, playerInventory, pos, new SimpleContainerData(PROPERTY_COUNT));
     }
 
-    public ConverterScreenHandler(int syncId, PlayerInventory playerInventory, BlockPos pos, PropertyDelegate propertyDelegate) {
+    public ConverterScreenHandler(int syncId, Inventory playerInventory, BlockPos pos, ContainerData propertyDelegate) {
         super(VoltcraftScreenHandlers.CONVERTER_SCREEN_HANDLER, syncId);
         this.pos = pos;
         this.propertyDelegate = propertyDelegate;
-        this.addProperties(propertyDelegate);
+        this.addDataSlots(propertyDelegate);
 
         // Pre-populate client-side delegate from world block entity immediately upon creation
-        if (playerInventory != null && playerInventory.player != null && playerInventory.player.getEntityWorld() != null) {
-            net.minecraft.block.entity.BlockEntity be = playerInventory.player.getEntityWorld().getBlockEntity(pos);
+        if (playerInventory != null && playerInventory.player != null && playerInventory.player.level() != null) {
+            net.minecraft.world.level.block.entity.BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
             if (be instanceof AbstractPowerConverterBlockEntity converter) {
                 propertyDelegate.set(PROP_TYPE_KIND, converter.getTypeKind());
                 propertyDelegate.set(PROP_FLAGS, (converter.isOutputConfigurable() ? 2 : 0) | (converter.isGridTie() ? 4 : 0));
@@ -193,7 +193,7 @@ public class ConverterScreenHandler extends ScreenHandler implements BlockBoundS
     // ==================== Button Interactions ====================
 
     @Override
-    public boolean onButtonClick(PlayerEntity player, int id) {
+    public boolean clickMenuButton(Player player, int id) {
         if (!isConfigurable() && id != BUTTON_RESET_TRIP) {
             return false;
         }
@@ -249,12 +249,12 @@ public class ConverterScreenHandler extends ScreenHandler implements BlockBoundS
     }
 
     @Override
-    public ItemStack quickMove(PlayerEntity player, int slot) {
+    public ItemStack quickMoveStack(Player player, int slot) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean canUse(PlayerEntity player) {
-        return player.squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0;
+    public boolean stillValid(Player player) {
+        return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0;
     }
 }

@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "D": "voltcraft:lead_ingot",
-    "K": "voltcraft:nickel_ingot",
-    "N": "minecraft:iron_nugget",
-    "R": "minecraft:redstone",
-    "Y": "minecraft:clay_ball"
+    "D": {
+      "item": "voltcraft:lead_ingot"
+    },
+    "K": {
+      "item": "voltcraft:nickel_ingot"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "Y": {
+      "item": "minecraft:clay_ball"
+    }
   },
   "pattern": [
     "NKN",

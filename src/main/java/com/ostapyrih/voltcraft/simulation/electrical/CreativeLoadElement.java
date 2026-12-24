@@ -3,12 +3,12 @@ package com.ostapyrih.voltcraft.simulation.electrical;
 import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.Stamps;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntSupplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 public final class CreativeLoadElement implements ElectricalElement {
     public static final int[][] TERMINAL_OFFSETS = {{0, 0, -1}, {0, 0, 1}};
@@ -16,7 +16,7 @@ public final class CreativeLoadElement implements ElectricalElement {
     /** FACING-relative: {@code [FRONT (-), BACK (+)]}; null facing degrades to NORTH. */
     public static BlockPos[] resolveTerminals(BlockPos pos, Direction facing) {
         Direction f = facing != null ? facing : Direction.NORTH;
-        return new BlockPos[]{pos.offset(f), pos.offset(f.getOpposite())};
+        return new BlockPos[]{pos.relative(f), pos.relative(f.getOpposite())};
     }
 
     public static final int MODE_RESISTANCE = 0;

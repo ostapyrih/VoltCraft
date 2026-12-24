@@ -13,16 +13,15 @@ import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryBlock;
 import com.ostapyrih.voltcraft.simulation.creative.CreativeLoadLogic;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
-import net.minecraft.block.Blocks;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-
 import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * Live in-world integration test for full Solar -> MPPT -> Battery -> Load circuit.
@@ -31,75 +30,75 @@ public class VoltcraftSimulationTestCommand {
 
     public static final BlockPos ORIGIN = new BlockPos(100, 64, 100);
 
-    public static final BlockPos SOLAR_POS = ORIGIN.add(0, 0, 0);       // (100, 64, 100)
-    public static final BlockPos MPPT_POS = ORIGIN.add(0, 0, 6);        // (100, 64, 106)
-    public static final BlockPos BATTERY_POS = ORIGIN.add(0, 0, 12);    // (100, 64, 112)
-    public static final BlockPos LOAD_POS = ORIGIN.add(4, 0, 12);       // (104, 64, 112)
+    public static final BlockPos SOLAR_POS = ORIGIN.offset(0, 0, 0);       // (100, 64, 100)
+    public static final BlockPos MPPT_POS = ORIGIN.offset(0, 0, 6);        // (100, 64, 106)
+    public static final BlockPos BATTERY_POS = ORIGIN.offset(0, 0, 12);    // (100, 64, 112)
+    public static final BlockPos LOAD_POS = ORIGIN.offset(4, 0, 12);       // (104, 64, 112)
 
-    public static LiteralArgumentBuilder<ServerCommandSource> register() {
-        return CommandManager.literal("test")
-            .then(CommandManager.literal("setup")
+    public static LiteralArgumentBuilder<CommandSourceStack> register() {
+        return Commands.literal("test")
+            .then(Commands.literal("setup")
                 .executes(ctx -> {
-                    ServerWorld world = ctx.getSource().getWorld();
-                    buildCircuit(world, msg -> ctx.getSource().sendFeedback(() -> Text.literal(msg).formatted(Formatting.GREEN), false));
+                    ServerLevel world = ctx.getSource().getLevel();
+                    buildCircuit(world, msg -> ctx.getSource().sendSuccess(() -> Component.literal(msg).withStyle(ChatFormatting.GREEN), false));
                     return 1;
                 })
             )
-            .then(CommandManager.literal("clear")
+            .then(Commands.literal("clear")
                 .executes(ctx -> {
-                    ServerWorld world = ctx.getSource().getWorld();
-                    clearCircuit(world, msg -> ctx.getSource().sendFeedback(() -> Text.literal(msg).formatted(Formatting.YELLOW), false));
+                    ServerLevel world = ctx.getSource().getLevel();
+                    clearCircuit(world, msg -> ctx.getSource().sendSuccess(() -> Component.literal(msg).withStyle(ChatFormatting.YELLOW), false));
                     return 1;
                 })
             )
-            .then(CommandManager.literal("status")
+            .then(Commands.literal("status")
                 .executes(ctx -> {
-                    ServerWorld world = ctx.getSource().getWorld();
-                    printStatus(world, msg -> ctx.getSource().sendFeedback(() -> Text.literal(msg).formatted(Formatting.AQUA), false));
+                    ServerLevel world = ctx.getSource().getLevel();
+                    printStatus(world, msg -> ctx.getSource().sendSuccess(() -> Component.literal(msg).withStyle(ChatFormatting.AQUA), false));
                     return 1;
                 })
             )
-            .then(CommandManager.literal("load")
-                .then(CommandManager.argument("watts", DoubleArgumentType.doubleArg(0.0, 100_000.0))
+            .then(Commands.literal("load")
+                .then(Commands.argument("watts", DoubleArgumentType.doubleArg(0.0, 100_000.0))
                     .executes(ctx -> {
                         double watts = DoubleArgumentType.getDouble(ctx, "watts");
-                        ServerWorld world = ctx.getSource().getWorld();
-                        setLoad(world, watts, msg -> ctx.getSource().sendFeedback(() -> Text.literal(msg).formatted(Formatting.GREEN), false));
+                        ServerLevel world = ctx.getSource().getLevel();
+                        setLoad(world, watts, msg -> ctx.getSource().sendSuccess(() -> Component.literal(msg).withStyle(ChatFormatting.GREEN), false));
                         return 1;
                     })
                 )
             )
-            .then(CommandManager.literal("run")
+            .then(Commands.literal("run")
                 .executes(ctx -> executeSuite(ctx.getSource(), "all"))
-                .then(CommandManager.literal("all").executes(ctx -> executeSuite(ctx.getSource(), "all")))
-                .then(CommandManager.literal("baseline").executes(ctx -> executeSuite(ctx.getSource(), "baseline")))
-                .then(CommandManager.literal("cases").executes(ctx -> executeSuite(ctx.getSource(), "cases")))
+                .then(Commands.literal("all").executes(ctx -> executeSuite(ctx.getSource(), "all")))
+                .then(Commands.literal("baseline").executes(ctx -> executeSuite(ctx.getSource(), "baseline")))
+                .then(Commands.literal("cases").executes(ctx -> executeSuite(ctx.getSource(), "cases")))
             )
-            .then(CommandManager.literal("suite")
+            .then(Commands.literal("suite")
                 .executes(ctx -> executeSuite(ctx.getSource(), "all"))
             )
-            .then(CommandManager.literal("case")
-                .then(CommandManager.literal("solar_cutoff").executes(ctx -> executeCase(ctx.getSource(), 1)))
-                .then(CommandManager.literal("load_disconnect").executes(ctx -> executeCase(ctx.getSource(), 2)))
-                .then(CommandManager.literal("mppt_recovery").executes(ctx -> executeCase(ctx.getSource(), 3)))
-                .then(CommandManager.literal("battery_swap").executes(ctx -> executeCase(ctx.getSource(), 4)))
-                .then(CommandManager.literal("mppt_swap").executes(ctx -> executeCase(ctx.getSource(), 5)))
-                .then(CommandManager.literal("solar_swap").executes(ctx -> executeCase(ctx.getSource(), 6)))
-                .then(CommandManager.literal("heavy_load").executes(ctx -> executeCase(ctx.getSource(), 7)))
-                .then(CommandManager.literal("cable_churn").executes(ctx -> executeCase(ctx.getSource(), 8)))
-                .then(CommandManager.literal("all").executes(ctx -> executeSuite(ctx.getSource(), "cases")))
+            .then(Commands.literal("case")
+                .then(Commands.literal("solar_cutoff").executes(ctx -> executeCase(ctx.getSource(), 1)))
+                .then(Commands.literal("load_disconnect").executes(ctx -> executeCase(ctx.getSource(), 2)))
+                .then(Commands.literal("mppt_recovery").executes(ctx -> executeCase(ctx.getSource(), 3)))
+                .then(Commands.literal("battery_swap").executes(ctx -> executeCase(ctx.getSource(), 4)))
+                .then(Commands.literal("mppt_swap").executes(ctx -> executeCase(ctx.getSource(), 5)))
+                .then(Commands.literal("solar_swap").executes(ctx -> executeCase(ctx.getSource(), 6)))
+                .then(Commands.literal("heavy_load").executes(ctx -> executeCase(ctx.getSource(), 7)))
+                .then(Commands.literal("cable_churn").executes(ctx -> executeCase(ctx.getSource(), 8)))
+                .then(Commands.literal("all").executes(ctx -> executeSuite(ctx.getSource(), "cases")))
             )
             // Backward compatibility alias for 'bugs'
-            .then(CommandManager.literal("bugs")
+            .then(Commands.literal("bugs")
                 .executes(ctx -> executeSuite(ctx.getSource(), "cases"))
             );
     }
 
-    private static int executeSuite(ServerCommandSource source, String type) {
-        ServerWorld world = source.getWorld();
+    private static int executeSuite(CommandSourceStack source, String type) {
+        ServerLevel world = source.getLevel();
         Consumer<String> log = msg -> {
             System.out.println("[VoltcraftTest] " + msg);
-            source.sendFeedback(() -> Text.literal(msg).formatted(Formatting.GOLD), false);
+            source.sendSuccess(() -> Component.literal(msg).withStyle(ChatFormatting.GOLD), false);
         };
         if ("baseline".equalsIgnoreCase(type)) {
             runFullAutomatedTest(world, log);
@@ -112,11 +111,11 @@ public class VoltcraftSimulationTestCommand {
         return 1;
     }
 
-    private static int executeCase(ServerCommandSource source, int caseNum) {
-        ServerWorld world = source.getWorld();
+    private static int executeCase(CommandSourceStack source, int caseNum) {
+        ServerLevel world = source.getLevel();
         Consumer<String> log = msg -> {
             System.out.println("[VoltcraftTest] " + msg);
-            source.sendFeedback(() -> Text.literal(msg).formatted(Formatting.GOLD), false);
+            source.sendSuccess(() -> Component.literal(msg).withStyle(ChatFormatting.GOLD), false);
         };
         switch (caseNum) {
             case 1 -> runTestCaseSolarCutoff(world, log);
@@ -132,7 +131,7 @@ public class VoltcraftSimulationTestCommand {
         return 1;
     }
 
-    public static void buildCircuit(ServerWorld world, Consumer<String> log) {
+    public static void buildCircuit(ServerLevel world, Consumer<String> log) {
         // Force load chunk (6, 6) containing (100, 100)
         world.setChunkForced(ORIGIN.getX() >> 4, ORIGIN.getZ() >> 4, true);
         world.setChunkForced((ORIGIN.getX() + 16) >> 4, (ORIGIN.getZ() + 16) >> 4, true);
@@ -140,35 +139,35 @@ public class VoltcraftSimulationTestCommand {
         // Clear platform
         for (int x = ORIGIN.getX() - 5; x <= ORIGIN.getX() + 10; x++) {
             for (int z = ORIGIN.getZ() - 5; z <= ORIGIN.getZ() + 20; z++) {
-                world.setBlockState(new BlockPos(x, ORIGIN.getY() - 1, z), Blocks.BEDROCK.getDefaultState(), 3);
+                world.setBlock(new BlockPos(x, ORIGIN.getY() - 1, z), Blocks.BEDROCK.defaultBlockState(), 3);
                 for (int y = ORIGIN.getY(); y <= ORIGIN.getY() + 3; y++) {
-                    world.setBlockState(new BlockPos(x, y, z), Blocks.AIR.getDefaultState(), 3);
+                    world.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }
 
         // Set daytime and clear weather for 100% solar irradiance
-        world.setTimeOfDay(6000);
-        world.setWeather(0, 100000, false, false);
+        world.setDayTime(6000);
+        world.setWeatherParameters(0, 100000, false, false);
 
         // 1. Solar Panel at (100, 64, 100) facing NORTH
-        world.setBlockState(SOLAR_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.getDefaultState()
-            .with(SolarPanelBlock.FACING, Direction.NORTH), 3);
+        world.setBlock(SOLAR_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.defaultBlockState()
+            .setValue(SolarPanelBlock.FACING, Direction.NORTH), 3);
 
         // 2. MPPT at (100, 64, 106) facing SOUTH
-        world.setBlockState(MPPT_POS, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT.getDefaultState()
-            .with(AbstractPowerConverterBlock.FACING, Direction.SOUTH), 3);
+        world.setBlock(MPPT_POS, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT.defaultBlockState()
+            .setValue(AbstractPowerConverterBlock.FACING, Direction.SOUTH), 3);
         if (world.getBlockEntity(MPPT_POS) instanceof ChargeControllerBlockEntity mppt) {
             mppt.setTargetOutputVoltage(12.0); // 12V rail
         }
 
         // 3. Battery at (100, 64, 112) facing NORTH (12V Lead-Acid)
-        world.setBlockState(BATTERY_POS, VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID.getDefaultState()
-            .with(BatteryBlock.FACING, Direction.NORTH), 3);
+        world.setBlock(BATTERY_POS, VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID.defaultBlockState()
+            .setValue(BatteryBlock.FACING, Direction.NORTH), 3);
 
         // 4. Creative Load at (104, 64, 112) facing NORTH
-        world.setBlockState(LOAD_POS, VoltcraftBlocks.CREATIVE_LOAD.getDefaultState()
-            .with(CreativeLoadBlock.FACING, Direction.NORTH), 3);
+        world.setBlock(LOAD_POS, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState()
+            .setValue(CreativeLoadBlock.FACING, Direction.NORTH), 3);
         if (world.getBlockEntity(LOAD_POS) instanceof CreativeLoadBlockEntity load) {
             load.setMode(CreativeLoadLogic.LoadMode.CONSTANT_POWER);
             load.setTargetValue(0.0);
@@ -202,17 +201,17 @@ public class VoltcraftSimulationTestCommand {
         log.accept("Built live test circuit at " + ORIGIN.toShortString());
     }
 
-    private static void setCable(ServerWorld world, BlockPos pos) {
-        world.setBlockState(pos, VoltcraftBlocks.CABLE_COPPER_HEAVY.getDefaultState(), 3);
+    private static void setCable(ServerLevel world, BlockPos pos) {
+        world.setBlock(pos, VoltcraftBlocks.CABLE_COPPER_HEAVY.defaultBlockState(), 3);
         GridManager.get(world).onConductorPlaced(world, pos, com.ostapyrih.voltcraft.block.cable.ConductorType.HEAVY_COPPER);
     }
 
-    public static void clearCircuit(ServerWorld world, Consumer<String> log) {
+    public static void clearCircuit(ServerLevel world, Consumer<String> log) {
         for (int x = ORIGIN.getX() - 5; x <= ORIGIN.getX() + 10; x++) {
             for (int z = ORIGIN.getZ() - 5; z <= ORIGIN.getZ() + 20; z++) {
                 for (int y = ORIGIN.getY(); y <= ORIGIN.getY() + 3; y++) {
                     BlockPos p = new BlockPos(x, y, z);
-                    world.setBlockState(p, Blocks.AIR.getDefaultState(), 3);
+                    world.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
                     GridManager.get(world).removeCable(p);
                     GridManager.get(world).removeAttachedBlock(p);
                 }
@@ -222,7 +221,7 @@ public class VoltcraftSimulationTestCommand {
         log.accept("Cleared test circuit.");
     }
 
-    public static void setLoad(ServerWorld world, double watts, Consumer<String> log) {
+    public static void setLoad(ServerLevel world, double watts, Consumer<String> log) {
         if (world.getBlockEntity(LOAD_POS) instanceof CreativeLoadBlockEntity load) {
             if (watts <= 0.0) {
                 load.setEnabled(false);
@@ -238,7 +237,7 @@ public class VoltcraftSimulationTestCommand {
         }
     }
 
-    public static void printStatus(ServerWorld world, Consumer<String> log) {
+    public static void printStatus(ServerLevel world, Consumer<String> log) {
         // Step tick once to ensure latest state
         GridManager.get(world).tick(world);
 
@@ -276,7 +275,7 @@ public class VoltcraftSimulationTestCommand {
         }
     }
 
-    public static void runFullAutomatedTest(ServerWorld world, Consumer<String> log) {
+    public static void runFullAutomatedTest(ServerLevel world, Consumer<String> log) {
         log.accept("=== STARTING IN-GAME INTEGRATION TEST ===");
         buildCircuit(world, log);
 
@@ -311,7 +310,7 @@ public class VoltcraftSimulationTestCommand {
 
         // Step 6: Disconnect Solar (+) cable
         BlockPos solarPlusCable = new BlockPos(100, 64, 101);
-        world.setBlockState(solarPlusCable, Blocks.AIR.getDefaultState(), 3);
+        world.setBlock(solarPlusCable, Blocks.AIR.defaultBlockState(), 3);
         GridManager.get(world).removeCable(solarPlusCable);
         stepTicks(world, 10);
         log.accept("--- Step 6: Solar (+) Disconnected ---");
@@ -326,7 +325,7 @@ public class VoltcraftSimulationTestCommand {
         log.accept("=== IN-GAME INTEGRATION TEST COMPLETED SUCCESSFULLY ===");
     }
 
-    public static void runTestCaseSolarCutoff(ServerWorld world, Consumer<String> log) {
+    public static void runTestCaseSolarCutoff(ServerLevel world, Consumer<String> log) {
         log.accept("=== TEST CASE 1: Solar Panel Break & Charging Cutoff ===");
         buildCircuit(world, log);
         stepTicks(world, 10);
@@ -334,13 +333,13 @@ public class VoltcraftSimulationTestCommand {
         printStatus(world, log);
 
         log.accept("Breaking Solar Panel block at " + SOLAR_POS.toShortString() + " with world.breakBlock...");
-        world.breakBlock(SOLAR_POS, false);
+        world.destroyBlock(SOLAR_POS, false);
         stepTicks(world, 10);
         log.accept("Status after Solar Panel block broken (expect: Vin=0, Pin=0, Pout=0, no phantom charge):");
         printStatus(world, log);
     }
 
-    public static void runTestCaseLoadCableDisconnect(ServerWorld world, Consumer<String> log) {
+    public static void runTestCaseLoadCableDisconnect(ServerLevel world, Consumer<String> log) {
         log.accept("=== TEST CASE 2: Load Cable Disconnect & Stale Telemetry Check ===");
         buildCircuit(world, log);
         setLoad(world, 500.0, log);
@@ -350,37 +349,37 @@ public class VoltcraftSimulationTestCommand {
 
         BlockPos loadCablePos = new BlockPos(104, 64, 111);
         log.accept("Breaking load cable at " + loadCablePos.toShortString() + " with world.breakBlock...");
-        world.breakBlock(loadCablePos, false);
+        world.destroyBlock(loadCablePos, false);
         stepTicks(world, 10);
         log.accept("Status after load cable broken (expect: load power drops to 0W, not frozen at 500W):");
         printStatus(world, log);
 
         log.accept("Reconnecting load cable at " + loadCablePos.toShortString() + " with setBlockState...");
-        world.setBlockState(loadCablePos, VoltcraftBlocks.CABLE_COPPER_HEAVY.getDefaultState(), 3);
+        world.setBlock(loadCablePos, VoltcraftBlocks.CABLE_COPPER_HEAVY.defaultBlockState(), 3);
         stepTicks(world, 10);
         log.accept("Status after load cable reconnected (expect: load resumes 500W, MPPT healthy):");
         printStatus(world, log);
     }
 
-    public static void runTestCaseMpptRecovery(ServerWorld world, Consumer<String> log) {
+    public static void runTestCaseMpptRecovery(ServerLevel world, Consumer<String> log) {
         log.accept("=== TEST CASE 3: MPPT Cable Disconnect & Auto-Recovery ===");
         buildCircuit(world, log);
         stepTicks(world, 10);
         BlockPos mpptCablePos = new BlockPos(100, 64, 105);
         log.accept("Breaking MPPT input cable at " + mpptCablePos.toShortString() + "...");
-        world.breakBlock(mpptCablePos, false);
+        world.destroyBlock(mpptCablePos, false);
         stepTicks(world, 10);
         log.accept("Status after MPPT input cable broken:");
         printStatus(world, log);
 
         log.accept("Reconnecting MPPT input cable at " + mpptCablePos.toShortString() + "...");
-        world.setBlockState(mpptCablePos, VoltcraftBlocks.CABLE_COPPER_HEAVY.getDefaultState(), 3);
+        world.setBlock(mpptCablePos, VoltcraftBlocks.CABLE_COPPER_HEAVY.defaultBlockState(), 3);
         stepTicks(world, 10);
         log.accept("Status after MPPT input cable reconnected (expect: MPPT auto-recovers, Tripped=false):");
         printStatus(world, log);
     }
 
-    public static void runTestCaseBatteryHotSwap(ServerWorld world, Consumer<String> log) {
+    public static void runTestCaseBatteryHotSwap(ServerLevel world, Consumer<String> log) {
         log.accept("=== TEST CASE 4: Battery Hot-Swap Under 500W Load ===");
         buildCircuit(world, log);
         setLoad(world, 500.0, log);
@@ -389,29 +388,29 @@ public class VoltcraftSimulationTestCommand {
         printStatus(world, log);
 
         log.accept("Breaking Battery block with world.breakBlock...");
-        world.breakBlock(BATTERY_POS, false);
+        world.destroyBlock(BATTERY_POS, false);
         stepTicks(world, 10);
         log.accept("Status after Battery block broken (MPPT alone under 500W load, expect no over-unity):");
         printStatus(world, log);
 
         log.accept("Placing new Battery block with setBlockState...");
-        world.setBlockState(BATTERY_POS, VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID.getDefaultState()
-            .with(BatteryBlock.FACING, Direction.NORTH), 3);
+        world.setBlock(BATTERY_POS, VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID.defaultBlockState()
+            .setValue(BatteryBlock.FACING, Direction.NORTH), 3);
         stepTicks(world, 10);
         log.accept("Status after Battery placed back (expect: MPPT resumes charging, Tripped=false):");
         printStatus(world, log);
     }
 
-    public static void runTestCaseMpptHotSwap(ServerWorld world, Consumer<String> log) {
+    public static void runTestCaseMpptHotSwap(ServerLevel world, Consumer<String> log) {
         log.accept("=== TEST CASE 5: MPPT Hot-Swap While Live ===");
         buildCircuit(world, log);
         stepTicks(world, 10);
         log.accept("Breaking MPPT block with world.breakBlock...");
-        world.breakBlock(MPPT_POS, false);
+        world.destroyBlock(MPPT_POS, false);
         stepTicks(world, 10);
         log.accept("Placing new MPPT block with setBlockState...");
-        world.setBlockState(MPPT_POS, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT.getDefaultState()
-            .with(AbstractPowerConverterBlock.FACING, Direction.SOUTH), 3);
+        world.setBlock(MPPT_POS, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT.defaultBlockState()
+            .setValue(AbstractPowerConverterBlock.FACING, Direction.SOUTH), 3);
         if (world.getBlockEntity(MPPT_POS) instanceof ChargeControllerBlockEntity cc) {
             cc.setTargetOutputVoltage(12.0);
         }
@@ -420,25 +419,25 @@ public class VoltcraftSimulationTestCommand {
         printStatus(world, log);
     }
 
-    public static void runTestCaseSolarHotSwap(ServerWorld world, Consumer<String> log) {
+    public static void runTestCaseSolarHotSwap(ServerLevel world, Consumer<String> log) {
         log.accept("=== TEST CASE 6: Solar Panel Hot-Swap While Live ===");
         buildCircuit(world, log);
         stepTicks(world, 10);
         log.accept("Breaking Solar Panel block with world.breakBlock...");
-        world.breakBlock(SOLAR_POS, false);
+        world.destroyBlock(SOLAR_POS, false);
         stepTicks(world, 10);
         log.accept("Status with Solar Panel broken:");
         printStatus(world, log);
 
         log.accept("Placing new Solar Panel with setBlockState...");
-        world.setBlockState(SOLAR_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.getDefaultState()
-            .with(SolarPanelBlock.FACING, Direction.NORTH), 3);
+        world.setBlock(SOLAR_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.defaultBlockState()
+            .setValue(SolarPanelBlock.FACING, Direction.NORTH), 3);
         stepTicks(world, 10);
         log.accept("Status after new Solar Panel placed (expect: solar charging resumes):");
         printStatus(world, log);
     }
 
-    public static void runTestCaseHeavyLoadRampAndColdStart(ServerWorld world, Consumer<String> log) {
+    public static void runTestCaseHeavyLoadRampAndColdStart(ServerLevel world, Consumer<String> log) {
         log.accept("=== TEST CASE 7: Heavy Load Soft-Start Ramp vs Cold-Start (100W -> 1000W -> 2500W) ===");
         buildCircuit(world, log);
         stepTicks(world, 10);
@@ -460,7 +459,7 @@ public class VoltcraftSimulationTestCommand {
         printStatus(world, log);
     }
 
-    public static void runTestCaseCableChurn(ServerWorld world, Consumer<String> log) {
+    public static void runTestCaseCableChurn(ServerLevel world, Consumer<String> log) {
         log.accept("=== TEST CASE 8: Active Circuit Cable Churn (Disconnect/Reconnect Across Working Circuit) ===");
         buildCircuit(world, log);
         setLoad(world, 500.0, log);
@@ -471,7 +470,7 @@ public class VoltcraftSimulationTestCommand {
         // A. MPPT Out(+) disconnect & reconnect
         BlockPos mpptOutPlus = new BlockPos(100, 64, 107);
         log.accept("--- 2. Disconnecting MPPT Out(+) cable at " + mpptOutPlus.toShortString() + " (Battery should carry load alone) ---");
-        world.breakBlock(mpptOutPlus, false);
+        world.destroyBlock(mpptOutPlus, false);
         stepTicks(world, 10);
         printStatus(world, log);
 
@@ -483,7 +482,7 @@ public class VoltcraftSimulationTestCommand {
         // B. MPPT Out(-) disconnect & reconnect
         BlockPos mpptOutMinus = new BlockPos(99, 64, 106);
         log.accept("--- 4. Disconnecting MPPT Out(-) cable at " + mpptOutMinus.toShortString() + " ---");
-        world.breakBlock(mpptOutMinus, false);
+        world.destroyBlock(mpptOutMinus, false);
         stepTicks(world, 10);
         printStatus(world, log);
 
@@ -495,7 +494,7 @@ public class VoltcraftSimulationTestCommand {
         // C. Bus segment between Battery and Load (splits into 2 islands)
         BlockPos busMidPlus = new BlockPos(102, 64, 113);
         log.accept("--- 6. Disconnecting Bus (+) cable between Battery and Load at " + busMidPlus.toShortString() + " ---");
-        world.breakBlock(busMidPlus, false);
+        world.destroyBlock(busMidPlus, false);
         stepTicks(world, 10);
         printStatus(world, log);
 
@@ -507,7 +506,7 @@ public class VoltcraftSimulationTestCommand {
         // D. Battery(+) disconnect & reconnect under 500W load
         BlockPos batPlusCable = new BlockPos(100, 64, 113);
         log.accept("--- 8. Disconnecting Battery (+) cable at " + batPlusCable.toShortString() + " under 500W load ---");
-        world.breakBlock(batPlusCable, false);
+        world.destroyBlock(batPlusCable, false);
         stepTicks(world, 10);
         printStatus(world, log);
 
@@ -519,7 +518,7 @@ public class VoltcraftSimulationTestCommand {
         // E. Solar(+) disconnect & reconnect under 500W load
         BlockPos solarPlusCable = new BlockPos(100, 64, 103);
         log.accept("--- 10. Disconnecting Solar (+) cable at " + solarPlusCable.toShortString() + " ---");
-        world.breakBlock(solarPlusCable, false);
+        world.destroyBlock(solarPlusCable, false);
         stepTicks(world, 10);
         printStatus(world, log);
 
@@ -531,7 +530,7 @@ public class VoltcraftSimulationTestCommand {
         log.accept("=== TEST CASE 8 FINISHED ===");
     }
 
-    public static void runAllTestCases(ServerWorld world, Consumer<String> log) {
+    public static void runAllTestCases(ServerLevel world, Consumer<String> log) {
         log.accept("=== RUNNING FULL VOLTCRAFT SIMULATION TEST SUITE ===");
         runTestCaseSolarCutoff(world, log);
         runTestCaseLoadCableDisconnect(world, log);
@@ -544,11 +543,11 @@ public class VoltcraftSimulationTestCommand {
         log.accept("=== VOLTCRAFT TEST SUITE EXECUTION FINISHED ===");
     }
 
-    public static void runUserReportedBugsTest(ServerWorld world, Consumer<String> log) {
+    public static void runUserReportedBugsTest(ServerLevel world, Consumer<String> log) {
         runAllTestCases(world, log);
     }
 
-    private static void stepTicks(ServerWorld world, int count) {
+    private static void stepTicks(ServerLevel world, int count) {
         for (int i = 0; i < count; i++) {
             GridManager.get(world).tick(world);
         }

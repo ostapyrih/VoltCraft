@@ -1,21 +1,20 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.generation.PortableGeneratorBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-
 import com.ostapyrih.voltcraft.simulation.electrical.GeneratorElement;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 1.8-2.2 kW portable inverter generator kernel adapter (230 V 50 Hz).
@@ -48,7 +47,7 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
 
     public void addFuel(int ticks) {
         this.stateArray[GeneratorElement.STATE_FUEL] = Math.max(0.0, this.stateArray[GeneratorElement.STATE_FUEL] + ticks);
-        markDirty();
+        setChanged();
     }
 
     public double getRemainingFuelTicks() {
@@ -76,18 +75,18 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     }
 
     public Direction getOutputFacing() {
-        BlockState state = getCachedState();
-        if (state.contains(PortableGeneratorBlock.FACING)) {
-            return state.get(PortableGeneratorBlock.FACING);
+        BlockState state = getBlockState();
+        if (state.hasProperty(PortableGeneratorBlock.FACING)) {
+            return state.getValue(PortableGeneratorBlock.FACING);
         }
         return Direction.NORTH;
     }
 
     public BlockPos getOutputPos() {
-        return pos.offset(getOutputFacing());
+        return worldPosition.relative(getOutputFacing());
     }
 
-    public void tick(ServerWorld world) {
+    public void tick(ServerLevel world) {
         tickElectrical(world);
     }
 
@@ -98,7 +97,7 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return GeneratorElement.resolveTerminals(pos, readFacing());
+        return GeneratorElement.resolveTerminals(worldPosition, readFacing());
     }
 
     private Direction readFacing() {
@@ -116,8 +115,8 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     }
 
     @Override
-    public BlockPos getPos() {
-        return this.pos;
+    public BlockPos getBlockPos() {
+        return this.worldPosition;
     }
 
     @Override
@@ -131,7 +130,7 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
@@ -152,34 +151,34 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
             }
         }
         if (world != null) {
-            BlockState cached = getCachedState();
-            if (cached.contains(PortableGeneratorBlock.RUNNING)
-                    && cached.get(PortableGeneratorBlock.RUNNING) != running) {
-                world.setBlockState(pos, cached.with(PortableGeneratorBlock.RUNNING, running),
+            BlockState cached = getBlockState();
+            if (cached.hasProperty(PortableGeneratorBlock.RUNNING)
+                    && cached.getValue(PortableGeneratorBlock.RUNNING) != running) {
+                world.setBlock(worldPosition, cached.setValue(PortableGeneratorBlock.RUNNING, running),
                     BLOCKSTATE_UPDATE_FLAGS);
             }
         }
     }
 
-    public void writeStateData(WriteView view) {
+    public void writeStateData(CompoundTag view) {
         GeneratorElement.writeNbt(view, stateArray[GeneratorElement.STATE_TEMP], stateArray[GeneratorElement.STATE_FUEL],
             totalEnergyJoules);
     }
 
-    public void readStateData(ReadView view) {
+    public void readStateData(CompoundTag view) {
         GeneratorElement.assignState(stateArray, GeneratorElement.readNbtState(view));
         this.totalEnergyJoules = GeneratorElement.readNbtTotalEnergy(view);
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
         writeStateData(view);
     }
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
         readStateData(view);
     }
 }

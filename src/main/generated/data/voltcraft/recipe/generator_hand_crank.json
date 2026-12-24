@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "voltcraft:cable_copper_bare",
-    "I": "minecraft:iron_ingot",
-    "L": "minecraft:lever",
-    "W": "voltcraft:copper_magnet_wire"
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    },
+    "W": {
+      "item": "voltcraft:copper_magnet_wire"
+    }
   },
   "pattern": [
     " L ",

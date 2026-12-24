@@ -1,5 +1,9 @@
 package com.ostapyrih.voltcraft.block.entity.creative;
 
+import net.minecraft.world.MenuProvider;
+import com.ostapyrih.voltcraft.util.NbtAccess;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.api.data.ElectricalState;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
@@ -9,20 +13,16 @@ import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.screen.handler.CreativeGeneratorScreenHandler;
 import com.ostapyrih.voltcraft.simulation.creative.CreativeGeneratorLogic;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.screen.PropertyDelegate;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
 
 import com.ostapyrih.voltcraft.simulation.electrical.CreativeGeneratorElement;
@@ -32,7 +32,7 @@ import com.ostapyrih.voltcraft.simulation.electrical.CreativeGeneratorElement;
  * Disabled or non-positive EMF stamps open circuit; holds no kernel state.
  * Frequency selects island AC/DC class; the stamp itself is waveform-agnostic.
  */
-public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelAttachedBlock, ExtendedScreenHandlerFactory<BlockPos> {
+public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelAttachedBlock, MenuProvider {
 
 
     private final CreativeGeneratorLogic logic;
@@ -40,7 +40,7 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
     private final double[] stateArray = CreativeGeneratorElement.newStateArray();
     private final ElectricalElement element;
 
-    private final PropertyDelegate propertyDelegate = new PropertyDelegate() {
+    private final ContainerData propertyDelegate = new ContainerData() {
         @Override
         public int get(int index) {
             int v = (int) Math.round(logic.getVoltage() * 10.0);
@@ -73,7 +73,7 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
         public void set(int index, int value) {}
 
         @Override
-        public int size() {
+        public int getCount() {
             return CreativeGeneratorScreenHandler.PROPERTY_COUNT;
         }
     };
@@ -83,26 +83,21 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
         this.logic = new CreativeGeneratorLogic(pos);
         this.element = new CreativeGeneratorElement(
             () -> logic.isEnabled(), () -> logic.getElectromotiveForce(),
-            () -> logic.getInternalResistance(), telemetryCell);
+            () -> logic.getInternalResistance(), () -> logic.getMaxCurrent(), telemetryCell);
     }
 
-    public PropertyDelegate getPropertyDelegate() {
+    public ContainerData getPropertyDelegate() {
         return propertyDelegate;
     }
 
     @Override
-    public Text getDisplayName() {
-        return Text.translatable(getCachedState().getBlock().getTranslationKey());
+    public Component getDisplayName() {
+        return Component.translatable(getBlockState().getBlock().getDescriptionId());
     }
 
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
-        return new CreativeGeneratorScreenHandler(syncId, playerInventory, this.pos, this.propertyDelegate);
-    }
-
-    @Override
-    public BlockPos getScreenOpeningData(ServerPlayerEntity player) {
-        return this.pos;
+    public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
+        return new CreativeGeneratorScreenHandler(syncId, playerInventory, this.worldPosition, this.propertyDelegate);
     }
 
     public CreativeGeneratorLogic getLogic() {
@@ -115,17 +110,17 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
 
     public void setVoltage(double voltage) {
         logic.setVoltage(voltage);
-        markDirty();
+        setChanged();
     }
 
     public void setMaxCurrent(double maxCurrent) {
         logic.setMaxCurrent(maxCurrent);
-        markDirty();
+        setChanged();
     }
 
     public void setInternalResistance(double internalResistance) {
         logic.setInternalResistance(internalResistance);
-        markDirty();
+        setChanged();
     }
 
     public double getFrequency() {
@@ -134,7 +129,7 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
 
     public void setFrequency(double frequency) {
         logic.setFrequency(frequency);
-        markDirty();
+        setChanged();
     }
 
     public boolean isEnabled() {
@@ -143,12 +138,12 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
 
     public void setEnabled(boolean enabled) {
         logic.setEnabled(enabled);
-        markDirty();
+        setChanged();
     }
 
     public void toggleEnabled() {
         logic.toggleEnabled();
-        markDirty();
+        setChanged();
     }
 
     public double getLastDeliveredCurrent() {
@@ -165,7 +160,7 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
 
     public void resetEnergy() {
         logic.resetEnergy();
-        markDirty();
+        setChanged();
     }
 
     public String getFrequencyDisplay() {
@@ -174,25 +169,25 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
 
     public double cycleVoltage() {
         double v = logic.cycleVoltage();
-        markDirty();
+        setChanged();
         return v;
     }
 
     public double cycleCurrentLimit() {
         double c = logic.cycleCurrentLimit();
-        markDirty();
+        setChanged();
         return c;
     }
 
     public double cycleInternalResistance() {
         double r = logic.cycleInternalResistance();
-        markDirty();
+        setChanged();
         return r;
     }
 
     public double cycleFrequency() {
         double f = logic.cycleFrequency();
-        markDirty();
+        setChanged();
         return f;
     }
 
@@ -205,7 +200,7 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return CreativeGeneratorElement.resolveTerminals(pos, readFacing());
+        return CreativeGeneratorElement.resolveTerminals(worldPosition, readFacing());
     }
 
     private Direction readFacing() {
@@ -223,8 +218,8 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
     }
 
     @Override
-    public BlockPos getPos() {
-        return this.pos;
+    public BlockPos getBlockPos() {
+        return this.worldPosition;
     }
 
     @Override
@@ -238,7 +233,7 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
@@ -274,19 +269,19 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
     // ==================== Serialization ====================
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
-        logic.setVoltage(view.getDouble("voltage", 230.0));
-        logic.setMaxCurrent(view.getDouble("max_current", 1000.0));
-        logic.setInternalResistance(view.getDouble("internal_resistance", 0.001));
-        logic.setFrequency(view.getDouble("frequency", 0.0));
-        logic.setEnabled(view.getBoolean("enabled", true));
-        logic.setTotalEnergyJoules(view.getDouble("total_energy", 0.0));
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
+        logic.setVoltage(NbtAccess.getDouble(view, "voltage", 230.0));
+        logic.setMaxCurrent(NbtAccess.getDouble(view, "max_current", 1000.0));
+        logic.setInternalResistance(NbtAccess.getDouble(view, "internal_resistance", 0.001));
+        logic.setFrequency(NbtAccess.getDouble(view, "frequency", 0.0));
+        logic.setEnabled(NbtAccess.getBoolean(view, "enabled", true));
+        logic.setTotalEnergyJoules(NbtAccess.getDouble(view, "total_energy", 0.0));
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
         view.putDouble("voltage", logic.getVoltage());
         view.putDouble("max_current", logic.getMaxCurrent());
         view.putDouble("internal_resistance", logic.getInternalResistance());

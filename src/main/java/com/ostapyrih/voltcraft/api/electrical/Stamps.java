@@ -60,6 +60,14 @@ public final class Stamps {
     /** Turns constant-power substitution mode on or off for this thread. */
     public static void setConstantPowerSubstitution(boolean on) { CP_SUBSTITUTION.set(on); }
 
+    private static final ThreadLocal<Boolean> CP_OMITTED = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    /**
+     * While on, {@link #constantPower} stamps nothing on this thread. The kernel uses it to
+     * find the open-circuit point, from which Newton reaches the stable operating point.
+     */
+    public static void setConstantPowerOmitted(boolean on) { CP_OMITTED.set(on); }
+
     /**
      * Stamps a series admittance between nodes {@code a} and {@code b}.
      */
@@ -181,6 +189,9 @@ public final class Stamps {
         Objects.requireNonNull(y, "y");
         Objects.requireNonNull(in, "in");
         Objects.requireNonNull(v, "v");
+        if (Boolean.TRUE.equals(CP_OMITTED.get())) {
+            return;
+        }
         double v0 = v[a].sub(v[b]).real();
         double g;
         double iEq;

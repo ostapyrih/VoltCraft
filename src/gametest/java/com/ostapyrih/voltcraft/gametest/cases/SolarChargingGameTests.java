@@ -13,14 +13,15 @@ import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryBlock;
 import com.ostapyrih.voltcraft.simulation.creative.CreativeLoadLogic;
 import com.ostapyrih.voltcraft.simulation.electrical.BatteryElement;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.test.TestContext;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-
+import net.minecraft.gametest.framework.GameTest;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,6 +35,8 @@ import java.util.List;
  *   BATTERY (1,1,5) SOUTH: (+) (1,1,4), (-) (1,1,6)
  * </pre>
  */
+@GameTestHolder("voltcrafttest")
+@PrefixGameTestTemplate(false)
 public class SolarChargingGameTests {
 
     private static final BlockPos PANEL = new BlockPos(1, 1, 1);
@@ -47,46 +50,46 @@ public class SolarChargingGameTests {
         {0, 1, 3}, {0, 2, 3}, {0, 2, 4}, {0, 2, 5}, {0, 2, 6}, {0, 1, 6}, {1, 1, 6},
     };
 
-    private static void clear(TestContext context) {
+    private static void clear(GameTestHelper context) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
-                context.setBlockState(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
+                context.setBlock(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
                 for (int y = 1; y < 5; y++) {
-                    context.setBlockState(new BlockPos(x, y, z), Blocks.AIR);
+                    context.setBlock(new BlockPos(x, y, z), Blocks.AIR);
                 }
             }
         }
     }
 
-    private static void cable(TestContext context, int... at) {
-        context.setBlockState(new BlockPos(at[0], at[1], at[2]), VoltcraftBlocks.CABLE_COPPER_HEAVY);
+    private static void cable(GameTestHelper context, int... at) {
+        context.setBlock(new BlockPos(at[0], at[1], at[2]), VoltcraftBlocks.CABLE_COPPER_HEAVY);
     }
 
-    private static <T extends BlockEntity> T entity(TestContext context, BlockPos pos, Class<T> type) {
-        return type.cast(context.getWorld().getBlockEntity(context.getAbsolutePos(pos)));
+    private static <T extends BlockEntity> T entity(GameTestHelper context, BlockPos pos, Class<T> type) {
+        return type.cast(context.getLevel().getBlockEntity(context.absolutePos(pos)));
     }
 
-    private static SolarPanelBlockEntity placePanel(TestContext context, BlockPos pos) {
-        BlockPos abs = context.getAbsolutePos(pos);
+    private static SolarPanelBlockEntity placePanel(GameTestHelper context, BlockPos pos) {
+        BlockPos abs = context.absolutePos(pos);
         for (int y = abs.getY() + 1; y <= 320; y++) {
-            context.getWorld().setBlockState(new BlockPos(abs.getX(), y, abs.getZ()), Blocks.AIR.getDefaultState(), 2);
+            context.getLevel().setBlock(new BlockPos(abs.getX(), y, abs.getZ()), Blocks.AIR.defaultBlockState(), 2);
         }
-        context.setBlockState(pos, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.getDefaultState()
-            .with(SolarPanelBlock.FACING, Direction.NORTH));
+        context.setBlock(pos, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.defaultBlockState()
+            .setValue(SolarPanelBlock.FACING, Direction.NORTH));
         return entity(context, pos, SolarPanelBlockEntity.class);
     }
 
-    private static ChargeControllerBlockEntity placeController(TestContext context, BlockPos pos, double bank) {
-        context.setBlockState(pos, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT.getDefaultState()
-            .with(AbstractPowerConverterBlock.FACING, Direction.SOUTH));
+    private static ChargeControllerBlockEntity placeController(GameTestHelper context, BlockPos pos, double bank) {
+        context.setBlock(pos, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT.defaultBlockState()
+            .setValue(AbstractPowerConverterBlock.FACING, Direction.SOUTH));
         ChargeControllerBlockEntity mppt = entity(context, pos, ChargeControllerBlockEntity.class);
         mppt.setTargetOutputVoltage(bank);
         return mppt;
     }
 
-    private static BatteryBlockEntity placeBattery(TestContext context, BlockPos pos, Block block,
+    private static BatteryBlockEntity placeBattery(GameTestHelper context, BlockPos pos, Block block,
                                                    Direction facing, double soc) {
-        context.setBlockState(pos, block.getDefaultState().with(BatteryBlock.FACING, facing));
+        context.setBlock(pos, block.defaultBlockState().setValue(BatteryBlock.FACING, facing));
         BatteryBlockEntity battery = entity(context, pos, BatteryBlockEntity.class);
         double[] state = battery.getStateArray();
         state[BatteryElement.STATE_SOC] = soc;
@@ -99,24 +102,24 @@ public class SolarChargingGameTests {
         return -battery.getLastCurrentAmps();
     }
 
-    private static void wireCharger(TestContext context) {
+    private static void wireCharger(GameTestHelper context) {
         for (int[] wire : WIRES) {
             cable(context, wire);
         }
     }
 
     /** Takes out every single cable of the charging circuit in turn: each one must stop the charge. */
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 500)
-    public void testEveryPanelSideCableIsNeeded(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 500)
+    public void testEveryPanelSideCableIsNeeded(GameTestHelper context) {
         assertEveryCableNeeded(context, 0, 8);
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 500)
-    public void testEveryBatterySideCableIsNeeded(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 500)
+    public void testEveryBatterySideCableIsNeeded(GameTestHelper context) {
         assertEveryCableNeeded(context, 8, WIRES.length);
     }
 
-    private static void assertEveryCableNeeded(TestContext context, int from, int to) {
+    private static void assertEveryCableNeeded(GameTestHelper context, int from, int to) {
         clear(context);
         placePanel(context, PANEL);
         placeController(context, MPPT, 12.0);
@@ -127,13 +130,13 @@ public class SolarChargingGameTests {
         int t = 60;
         for (int[] wire : List.of(WIRES).subList(from, to)) {
             String name = "(" + wire[0] + "," + wire[1] + "," + wire[2] + ")";
-            context.runAtTick(t, () -> {
+            context.runAtTickTime(t, () -> {
                 if (chargeAmps(battery) < 5.0) {
                     failures.add("complete circuit before " + name + " charges at only " + chargeAmps(battery) + " A");
                 }
-                context.setBlockState(new BlockPos(wire[0], wire[1], wire[2]), Blocks.AIR);
+                context.setBlock(new BlockPos(wire[0], wire[1], wire[2]), Blocks.AIR);
             });
-            context.runAtTick(t + 10, () -> {
+            context.runAtTickTime(t + 10, () -> {
                 if (Math.abs(chargeAmps(battery)) > 0.05) {
                     failures.add("without " + name + " still " + chargeAmps(battery) + " A");
                 }
@@ -141,21 +144,21 @@ public class SolarChargingGameTests {
             });
             t += 50;
         }
-        context.runAtTick(t, () -> {
+        context.runAtTickTime(t, () -> {
             context.assertTrue(failures.isEmpty(), String.join("; ", failures));
-            context.complete();
+            context.succeed();
         });
     }
 
-    private static void assertChargesFromEmpty(TestContext context, Block block, double bank) {
+    private static void assertChargesFromEmpty(GameTestHelper context, Block block, double bank) {
         clear(context);
         SolarPanelBlockEntity panel = placePanel(context, PANEL);
         ChargeControllerBlockEntity mppt = placeController(context, MPPT, bank);
         BatteryBlockEntity battery = placeBattery(context, BATTERY, block, Direction.SOUTH, 0.0);
         wireCharger(context);
         double[] mark = new double[1];
-        context.runAtTick(80, () -> mark[0] = battery.getStateOfCharge());
-        context.runAtTick(180, () -> {
+        context.runAtTickTime(80, () -> mark[0] = battery.getStateOfCharge());
+        context.runAtTickTime(180, () -> {
             context.assertFalse(mppt.isTripped(), "The controller must not trip on an empty " + block);
             context.assertTrue(battery.getStateOfCharge() > mark[0],
                 "An empty " + block + " must take charge, current " + chargeAmps(battery) + " A");
@@ -164,38 +167,38 @@ public class SolarChargingGameTests {
                 "Charging must use the sun: " + watts + " W of " + panel.getPeakPowerAvailable());
             context.assertTrue(watts < 1.02 * panel.getPeakPowerAvailable(),
                 "Charging must not create energy: " + watts + " W of " + panel.getPeakPowerAvailable());
-            context.complete();
+            context.succeed();
         });
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 220)
-    public void testChargesEmptyLifepo4(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 220)
+    public void testChargesEmptyLifepo4(GameTestHelper context) {
         assertChargesFromEmpty(context, VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4, 48.0);
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 220)
-    public void testChargesEmptyLeadAcid(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 220)
+    public void testChargesEmptyLeadAcid(GameTestHelper context) {
         assertChargesFromEmpty(context, VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID, 12.0);
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 220)
-    public void testChargesEmptyLto(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 220)
+    public void testChargesEmptyLto(GameTestHelper context) {
         assertChargesFromEmpty(context, VoltcraftBlocks.BATTERY_BLOCK_LTO, 24.0);
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 220)
-    public void testChargesEmptyNimh(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 220)
+    public void testChargesEmptyNimh(GameTestHelper context) {
         assertChargesFromEmpty(context, VoltcraftBlocks.BATTERY_BLOCK_NIMH, 24.0);
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 220)
-    public void testChargesEmptyNicd(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 220)
+    public void testChargesEmptyNicd(GameTestHelper context) {
         assertChargesFromEmpty(context, VoltcraftBlocks.BATTERY_BLOCK_NICD, 24.0);
     }
 
     /** A second panel hanging on its (+) wire only must add nothing. */
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 200)
-    public void testPanelOnOneWireAddsNoPower(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 200)
+    public void testPanelOnOneWireAddsNoPower(GameTestHelper context) {
         clear(context);
         SolarPanelBlockEntity panel = placePanel(context, PANEL);
         placePanel(context, new BlockPos(5, 1, 1));
@@ -204,18 +207,18 @@ public class SolarChargingGameTests {
             Direction.SOUTH, 0.5);
         wireCharger(context);
         bridgePlus(context);
-        context.runAtTick(150, () -> {
+        context.runAtTickTime(150, () -> {
             double watts = chargeAmps(battery) * battery.getLastTerminalVoltage();
             double sun = panel.getPeakPowerAvailable();
             context.assertTrue(mppt.getUpstreamAvailableSolarWatts() < 1.02 * sun,
                 "Only the wired panel counts: " + mppt.getUpstreamAvailableSolarWatts() + " W of " + sun);
             context.assertTrue(watts > 0.7 * sun && watts < 1.02 * sun, "Charge power " + watts + " W of " + sun);
-            context.complete();
+            context.succeed();
         });
     }
 
     /** (1,1,2) to (5,1,2) at height 3, clear of the (-) column at x=3. */
-    private static void bridgePlus(TestContext context) {
+    private static void bridgePlus(GameTestHelper context) {
         cable(context, 1, 2, 2);
         for (int x = 1; x <= 5; x++) {
             cable(context, x, 3, 2);
@@ -225,8 +228,8 @@ public class SolarChargingGameTests {
     }
 
     /** Two controllers on one panel split its power instead of each taking all of it. */
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 260)
-    public void testTwoControllersShareOnePanel(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 260)
+    public void testTwoControllersShareOnePanel(GameTestHelper context) {
         clear(context);
         SolarPanelBlockEntity panel = placePanel(context, PANEL);
         placeController(context, MPPT, 12.0);
@@ -244,18 +247,18 @@ public class SolarChargingGameTests {
         for (int[] wire : more) {
             cable(context, wire);
         }
-        context.runAtTick(200, () -> {
+        context.runAtTickTime(200, () -> {
             double sun = panel.getPeakPowerAvailable();
             double a = chargeAmps(first) * first.getLastTerminalVoltage();
             double b = chargeAmps(second) * second.getLastTerminalVoltage();
             String got = "charging " + a + " W + " + b + " W from " + sun + " W";
             context.assertTrue(a + b < 1.02 * sun, "Energy from nowhere: " + got);
             context.assertTrue(a > 0.2 * sun && b > 0.2 * sun, "Both must charge: " + got);
-            context.complete();
+            context.succeed();
         });
     }
 
-    private static void rails(TestContext context) {
+    private static void rails(GameTestHelper context) {
         for (int x = 1; x <= 3; x++) {
             cable(context, x, 1, 0);
             cable(context, x, 1, 2);
@@ -263,95 +266,95 @@ public class SolarChargingGameTests {
     }
 
     /** A 48 V pack on a ~38 V panel must not discharge through it. */
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 80)
-    public void testBatteryDoesNotDischargeThroughAPanel(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 80)
+    public void testBatteryDoesNotDischargeThroughAPanel(GameTestHelper context) {
         clear(context);
         placePanel(context, PANEL);
         BatteryBlockEntity battery = placeBattery(context, new BlockPos(3, 1, 1),
             VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4, Direction.NORTH, 0.8);
         rails(context);
-        context.runAtTick(40, () -> {
+        context.runAtTickTime(40, () -> {
             context.assertTrue(Math.abs(chargeAmps(battery)) < 0.05,
                 "Battery current into the panel must be zero, got " + chargeAmps(battery));
-            context.complete();
+            context.succeed();
         });
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 80)
-    public void testPanelChargesABatteryDirectly(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 80)
+    public void testPanelChargesABatteryDirectly(GameTestHelper context) {
         clear(context);
         SolarPanelBlockEntity panel = placePanel(context, PANEL);
         BatteryBlockEntity battery = placeBattery(context, new BlockPos(3, 1, 1),
             VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID, Direction.NORTH, 0.5);
         rails(context);
-        context.runAtTick(40, () -> {
+        context.runAtTickTime(40, () -> {
             double amps = chargeAmps(battery);
             context.assertTrue(amps > 3.0, "The panel must charge the battery, got " + amps + " A");
             double watts = amps * battery.getLastTerminalVoltage();
             context.assertTrue(watts < 1.02 * panel.getPeakPowerAvailable(),
                 "Charging must not create energy: " + watts + " W of " + panel.getPeakPowerAvailable());
-            context.complete();
+            context.succeed();
         });
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", skyAccess = true, maxTicks = 80)
-    public void testPanelUnderAPanelIsShaded(TestContext context) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 80)
+    public void testPanelUnderAPanelIsShaded(GameTestHelper context) {
         clear(context);
         SolarPanelBlockEntity lower = placePanel(context, PANEL);
-        SolarPanelBlockEntity upper = placePanel(context, PANEL.up(2));
-        context.runAtTick(40, () -> {
+        SolarPanelBlockEntity upper = placePanel(context, PANEL.above(2));
+        context.runAtTickTime(40, () -> {
             context.assertTrue(upper.getPeakPowerAvailable() > 135.0, "The top panel works: "
                 + upper.getPeakPowerAvailable());
             context.assertTrue(lower.getPeakPowerAvailable() < 1.0, "The panel below is in its shadow: "
                 + lower.getPeakPowerAvailable());
-            context.complete();
+            context.succeed();
         });
     }
 
     /** Source and load side by side: no wires, only (+), only (-), then both. */
-    @GameTest(structure = "fabric-gametest-api-v1:empty", maxTicks = 120)
-    public void testSideBySideDevicesNeedBothWires(TestContext context) {
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public void testSideBySideDevicesNeedBothWires(GameTestHelper context) {
         clear(context);
-        context.setBlockState(PANEL, VoltcraftBlocks.CREATIVE_GENERATOR.getDefaultState()
-            .with(CreativeGeneratorBlock.FACING, Direction.NORTH));
+        context.setBlock(PANEL, VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState()
+            .setValue(CreativeGeneratorBlock.FACING, Direction.NORTH));
         CreativeGeneratorBlockEntity gen = entity(context, PANEL, CreativeGeneratorBlockEntity.class);
         gen.setVoltage(48.0);
         gen.setFrequency(0.0);
         gen.setInternalResistance(0.01);
         BlockPos loadPos = new BlockPos(2, 1, 1);
-        context.setBlockState(loadPos, VoltcraftBlocks.CREATIVE_LOAD.getDefaultState()
-            .with(CreativeLoadBlock.FACING, Direction.NORTH));
+        context.setBlock(loadPos, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState()
+            .setValue(CreativeLoadBlock.FACING, Direction.NORTH));
         CreativeLoadBlockEntity load = entity(context, loadPos, CreativeLoadBlockEntity.class);
         load.setMode(CreativeLoadLogic.LoadMode.CONSTANT_RESISTANCE);
         load.setTargetValue(10.0);
 
-        context.runAtTick(15, () -> {
+        context.runAtTickTime(15, () -> {
             assertAmps(context, load, 0.0, "no wires");
             cable(context, 1, 1, 2);
             cable(context, 2, 1, 2);
         });
-        context.runAtTick(30, () -> {
+        context.runAtTickTime(30, () -> {
             assertAmps(context, load, 0.0, "only the (+) wire");
-            context.setBlockState(new BlockPos(1, 1, 2), Blocks.AIR);
-            context.setBlockState(new BlockPos(2, 1, 2), Blocks.AIR);
+            context.setBlock(new BlockPos(1, 1, 2), Blocks.AIR);
+            context.setBlock(new BlockPos(2, 1, 2), Blocks.AIR);
             cable(context, 1, 1, 0);
             cable(context, 2, 1, 0);
         });
-        context.runAtTick(45, () -> {
+        context.runAtTickTime(45, () -> {
             assertAmps(context, load, 0.0, "only the (-) wire");
             cable(context, 1, 1, 2);
         });
-        context.runAtTick(60, () -> {
+        context.runAtTickTime(60, () -> {
             assertAmps(context, load, 0.0, "the last cable missing");
             cable(context, 2, 1, 2);
         });
-        context.runAtTick(75, () -> {
+        context.runAtTickTime(75, () -> {
             assertAmps(context, load, 4.8, "both wires");
-            context.complete();
+            context.succeed();
         });
     }
 
-    private static void assertAmps(TestContext context, CreativeLoadBlockEntity load, double expected, String with) {
+    private static void assertAmps(GameTestHelper context, CreativeLoadBlockEntity load, double expected, String with) {
         context.assertTrue(Math.abs(load.getLastDeliveredCurrent() - expected) < 0.1,
             "With " + with + ": expected " + expected + " A, got " + load.getLastDeliveredCurrent());
     }

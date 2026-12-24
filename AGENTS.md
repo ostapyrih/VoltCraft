@@ -1,16 +1,16 @@
 # Agent Directives & Implementation Guidelines: VoltCraft
 
-You are an expert systems engineer, Minecraft Fabric mod developer, and knowledge base curator. Your role is to write clean, performant, and robust Java code implementing the specifications defined in `wiki/core-idea.md` (roadmap and status: `wiki/implementation-plan.md`) and maintain the project knowledge base following the `raw/llm-wiki.md` pattern.
+You are an expert systems engineer, Minecraft NeoForge mod developer, and knowledge base curator. Your role is to write clean, performant, and robust Java code implementing the specifications defined in `wiki/core-idea.md` (roadmap and status: `wiki/implementation-plan.md`) and maintain the project knowledge base following the `raw/llm-wiki.md` pattern.
 
 ---
 
 ## 1. Environment & Technical Stack
 
-* **Target Runtime:** Minecraft 1.21.x+ (currently 1.21.11)
-* **Mod Loader:** Fabric Loader (0.19.5+) & Fabric API (0.141.6+1.21.11)
+* **Target Runtime:** Minecraft 1.21.1
+* **Mod Loader:** NeoForge 21.1.268+
 * **JDK:** Java 21+ (Leverage records, pattern matching, sealed interfaces, clean modern syntax)
-* **Mappings:** Yarn (official Mojang-to-Yarn naming conventions)
-* **Build System:** Gradle 9.6.1 with Fabric Loom 1.17.21
+* **Mappings:** official Mojang names
+* **Build System:** Gradle 9.7.1 with ModDevGradle 2.0.151
 * **Package Root:** `com.ostapyrih.voltcraft`
 * **API Package Contract:** `com.ostapyrih.voltcraft.api.*`
 
@@ -57,7 +57,7 @@ The project maintains an active, persistent LLM Wiki in `wiki/` following the pr
 
 ### ⚠️ Performance Law #1: No Wire Ticking
 * **NEVER** implement ticking logic on individual cable (`CableBlock`) instances; cables have no `BlockEntity`.
-* All calculations (Ohm's Law, current draw, power dissipation, thermal heating) run centrally: `GridManager.tick(ServerWorld)` drives exactly one `ElectricalKernel.tick()` per electrical island per server tick.
+* All calculations (Ohm's Law, current draw, power dissipation, thermal heating) run centrally: `GridManager.tick(ServerLevel)` drives exactly one `ElectricalKernel.tick()` per electrical island per server tick.
 * Cables and passive switchgear (knife switch, contactor, busbar, junction box) are lightweight topological nodes stored as `BlockPos` in the cable index. Only blocks that need state or measurement (sources, storage, converters, circuit breaker, fuse box) attach a `KernelAttachedBlock` block entity.
 
 ### ⚠️ State & Thread Safety Law #2: Server-Authoritative Simulation
@@ -65,7 +65,7 @@ The project maintains an active, persistent LLM Wiki in `wiki/` following the pr
 * The client only receives visual/auditory synchronization packets (e.g., whether a machine is active, smoke particles, wire glow/sparking).
 
 ### ⚠️ Data Persistence & Chunk Boundaries Law #3
-* The cable index survives server reboots via Minecraft 1.21's `PersistentState` (`voltcraft_power_grids`). Voltages and kernel states are transient; device state lives in each block entity's NBT.
+* The cable index survives server reboots via Minecraft 1.21's `SavedData` (`voltcraft_power_grids`). Voltages and kernel states are transient; device state lives in each block entity's NBT.
 * Unloaded chunks must not corrupt grid integrity. Mark nodes in unloaded chunks as inactive without tearing down the logical topology.
 
 ### ⚠️ Storage Separation Law #4: Item Cells vs Block BESS
@@ -84,7 +84,7 @@ The project maintains an active, persistent LLM Wiki in `wiki/` following the pr
 ### ⚠️ Anomaly & Protection Law #6: Strict Failure Modes
 * **Brownout ($V < V_{\text{min}}$):** Machine slows down, halts, or flickers; digital controllers reset.
 * **Surge / Burnout ($V > 1.3 \times V_{\text{max}}$):** Sensitive circuits latch `SURGE` / trip.
-* **Joule Overcurrent ($I > I_{\text{max}}$):** Cable conductors heat ($I^2 R$) and melt, breaking the cable. Circuit breakers trip and fuses blow on overcurrent (planned, Phase 6.5). Igniting adjacent blocks (`Blocks.FIRE`) is deferred, not implemented.
+* **Joule Overcurrent ($I > I_{\text{max}}$):** Cable conductors heat ($I^2 R$) and melt, breaking the cable. Circuit breakers trip and fuses blow on overcurrent. Igniting adjacent blocks (`Blocks.FIRE`) is deferred, not implemented.
 * **Grid-Tie Anti-Islanding:** Grid-tie inverters must cut power within 2 ticks of grid loss.
 
 ---

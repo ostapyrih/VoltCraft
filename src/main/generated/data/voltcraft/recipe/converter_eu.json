@@ -2,12 +2,24 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "G": "voltcraft:cable_gold_bus",
-    "I": "minecraft:iron_ingot",
-    "L": "voltcraft:cable_copper_heavy",
-    "M": "voltcraft:mosfet_power_transistor",
-    "R": "minecraft:redstone",
-    "T": "voltcraft:transformer_core_laminated"
+    "G": {
+      "item": "voltcraft:cable_gold_bus"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "voltcraft:cable_copper_heavy"
+    },
+    "M": {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "T": {
+      "item": "voltcraft:transformer_core_laminated"
+    }
   },
   "pattern": [
     "GMG",

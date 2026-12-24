@@ -261,7 +261,7 @@ Mechanism notes:
 - `setInitialVoltage(v)` installs a one-shot override consumed (cleared)
   by the next `solve()`; it never modifies the stored last solution.
   `setInitialVoltage(null)` clears the pending override, so the next
-  solve warm-starts from `lastSolution` (verified by a stamp spy that
+  solve warm-starts from `lastSolution` if that solve converged (otherwise from the bias point; verified by a stamp spy that
   records the first-iteration voltage: after override-then-null the
   first stamped `V` equals `lastSolution` to `1e-12`, not the discarded
   override — warm-start override clearing). A length-mismatched override is ignored

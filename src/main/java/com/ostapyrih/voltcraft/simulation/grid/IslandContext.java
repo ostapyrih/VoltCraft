@@ -4,11 +4,10 @@ import com.ostapyrih.voltcraft.api.electrical.Conductor;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
-import net.minecraft.util.math.BlockPos;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
 
 /**
  * Structural snapshot of one electrically isolated island.
@@ -138,7 +137,7 @@ public final class IslandContext {
      * island never changes, so the result is computed once.
      */
     public List<KernelAttachedBlock> blocksInInputCircuit(BlockPos pos) {
-        return inputCircuits.computeIfAbsent(pos.toImmutable(), this::findInputCircuit);
+        return inputCircuits.computeIfAbsent(pos.immutable(), this::findInputCircuit);
     }
 
     /**

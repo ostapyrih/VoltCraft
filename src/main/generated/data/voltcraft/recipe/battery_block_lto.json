@@ -2,12 +2,24 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "G": "voltcraft:cable_gold_bus",
-    "I": "minecraft:iron_ingot",
-    "L": "voltcraft:lithium_ingot",
-    "M": "voltcraft:bms_logic_board",
-    "Q": "minecraft:quartz",
-    "S": "voltcraft:pure_silica_dust"
+    "G": {
+      "item": "voltcraft:cable_gold_bus"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "voltcraft:lithium_ingot"
+    },
+    "M": {
+      "item": "voltcraft:bms_logic_board"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "S": {
+      "item": "voltcraft:pure_silica_dust"
+    }
   },
   "pattern": [
     "IGI",

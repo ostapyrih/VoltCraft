@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": "minecraft:iron_ingot",
-    "S": "voltcraft:pure_silica_dust"
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "voltcraft:pure_silica_dust"
+    }
   },
   "pattern": [
     "ISI",

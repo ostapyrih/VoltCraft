@@ -1,9 +1,9 @@
 package com.ostapyrih.voltcraft.simulation.generation;
 
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.Heightmap;
 import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * High-fidelity celestial irradiance model.
@@ -25,16 +25,16 @@ public class SolarIrradianceSimulation {
     /**
      * Calculates the solar irradiance incident on a horizontal surface at the given position and world state.
      */
-    public static double calculateIrradiance(ServerWorld world, BlockPos pos, SolarPanelType panelType) {
+    public static double calculateIrradiance(ServerLevel world, BlockPos pos, SolarPanelType panelType) {
         if (world == null) return 0.0;
 
         // Check vertical sky clearance
-        if (!world.isSkyVisible(pos.up()) || isShadedByPanel(world, pos)) {
+        if (!world.canSeeSky(pos.above()) || isShadedByPanel(world, pos)) {
             return 0.0;
         }
 
         // Celestial time: 0 = sunrise, 6000 = solar noon, 12000 = sunset, 18000 = midnight
-        long timeOfDay = (world.getTimeOfDay() % 24000L + 24000L) % 24000L;
+        long timeOfDay = (world.getDayTime() % 24000L + 24000L) % 24000L;
         double angleRad = ((timeOfDay - 6000.0) / 24000.0) * 2.0 * Math.PI;
         double cosZenith = Math.cos(angleRad);
 
@@ -58,9 +58,9 @@ public class SolarIrradianceSimulation {
      * A panel absorbs the light it converts. Its slab shape still lets vanilla sky light
      * through, so without this check a whole tower of panels would run on one block of sun.
      */
-    private static boolean isShadedByPanel(ServerWorld world, BlockPos pos) {
-        int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING, pos.getX(), pos.getZ());
-        BlockPos.Mutable cursor = pos.mutableCopy();
+    private static boolean isShadedByPanel(ServerLevel world, BlockPos pos) {
+        int top = world.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
+        BlockPos.MutableBlockPos cursor = pos.mutable();
         for (int y = pos.getY() + 1; y < top; y++) {
             if (world.getBlockState(cursor.setY(y)).getBlock() instanceof SolarPanelBlock) {
                 return true;

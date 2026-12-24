@@ -3,11 +3,11 @@
 > [!WARNING]
 > **Early development (v0.1).** APIs, block IDs, recipes, and simulation constants will change without backward compatibility. Expect bugs and incomplete content. Feedback and suggestions are very welcome — see [Contributing](#contributing).
 
-A physically grounded electrical power simulation mod for modern Minecraft (Fabric).
+A physically grounded electrical power simulation mod for modern Minecraft (NeoForge).
 
 No magic FE/RF buffers. VoltCraft simulates real Voltage (V), Current (I), Resistance (R), Impedance (Z), Power (W), Joule heating (`P = I²·R`), and electrochemistry.
 
-- **Platform:** Fabric Loader + Fabric API, Minecraft `1.21.11`
+- **Platform:** NeoForge, Minecraft `1.21.1`
 - **Language:** Java 21 (records, sealed interfaces, pattern matching)
 - **License:** MIT — see `LICENSE.txt`
 - **Package:** `com.ostapyrih.voltcraft`, public API in `com.ostapyrih.voltcraft.api.*`
@@ -43,7 +43,7 @@ No magic FE/RF buffers. VoltCraft simulates real Voltage (V), Current (I), Resis
 - Islands, not one grid: `simulation/grid/GridManager.java` builds deterministic electrical islands (union-find over cable adjacency + same-block terminal ownership, `POS_ORDER` node/element ordering, islands ordered by minimum node). DC-only stamps (`constantPower`, `constantCurrent`, `oneWayThevenin` in `api/electrical/Stamps.java`) throw on AC islands, so converter inputs / creative loads stamp a resistive approximation (`R = Vnom²/P`) there
 - Elements are stateless descriptors; the kernel owns all `double[]` state. `BatteryElement` is a Thevenin equivalent (`V_term = V_emf(SoC) − I·R_pack`, `[SoC, T, health]` state, open-BMS `1 MΩ`, trip `60 °C` / reclose `55 °C`). `ConverterElement` is 4-terminal (staged demand on the input pair, staged EMF on the output pair, `0.05 Ω` source R, UVLO/thermal/overvoltage trip latches)
 - MPPT is a real P&O tracker (`simulation/generation/MPPTLogic.java`) with Bulk/Absorption/Float and output-current foldback (`P_out,max = P_solar·η`, `I_max = min(60 A, P_out,max/V_bus)`), so overloaded chargers sag honestly instead of diverging the solver
-- Energy Bridge `converter_eu`: 230 V AC (`207–253 V`, `f ≥ 40 Hz`) ↔ E (`25 W → 1 E/t`, `10 000 E` buffer, `512 E/t` max push) via `simulation/conversion/EuConverterLogic.java`
+- Energy Bridge `converter_eu`: 230 V AC (`207–253 V`, `f ≥ 40 Hz`) → FE (`25 W → 1 FE/t`, `10 000 FE` buffer, `512 FE/t` max push) via `simulation/conversion/EuConverterLogic.java`
 - Wires never tick; melts (`T > melt`, strict) only queue cable breaks applied at the next rebuild boundary. Exactly-once discrete phase per tick via `ElectricalTickDedupe.java`. See Architecture below and `docs/kernel.md`
 - Brownout / Surge / Overcurrent failure modes with fire, arcs, fuse pops (unchanged)
 
@@ -60,27 +60,24 @@ Source terminal:  V_term = V_emf - I·R_int
 |---|---|---|
 | Brownout | `V < V_min` | Machine stalls / flickers, controllers reset |
 | Nominal | `V_min ≤ V ≤ V_max` | Full efficiency |
-| Surge | `V > 1.3×V_nominal` | Destroyed circuits, arcs, fire |
-| Overcurrent | `I > I_max` | Joule heating → insulation melt (>120 °C) → ignites neighbors |
+| Surge | `V > 1.3×V_nominal` | Device shuts off or trips |
+| Overcurrent | `I > I_max` | Joule heating → cable melts and breaks |
 
 ## Requirements
 
 | Dependency | Version |
 |---|---|
-| Minecraft | `1.21.11` |
-| Yarn mappings | `1.21.11+build.6` |
-| Fabric Loader | `0.19.5+` |
-| Fabric API | `0.141.6+1.21.11` |
+| Minecraft | `1.21.1` |
+| NeoForge | `21.1.268+` |
 | Java | 21+ |
-| Gradle / Loom | 9.6.1 / 1.17.21 |
+| Gradle / ModDevGradle | 9.7.1 / 2.0.151 |
 
 Defined in `gradle.properties`.
 
 ## Install (players)
 
-1. Install Fabric Loader `0.19.5+` for Minecraft `1.21.11` + Fabric API `0.141.6+1.21.11`.
+1. Install NeoForge `21.1.268` or newer for Minecraft `1.21.1`.
 2. Download a VoltCraft release jar and drop it in `mods/`.
-3. Requires TechReborn Energy `4.1.0` (bundled via `include` in `build.gradle` — no separate install needed for standard builds).
 
 ## Build from source
 
@@ -88,25 +85,27 @@ Defined in `gradle.properties`.
 ./gradlew build        # output in build/libs/
 ./gradlew runClient    # test client
 ./gradlew runServer    # test server
+./gradlew runGameTestServer  # in-engine circuit tests
+./gradlew runData      # regenerate src/main/generated
 ./gradlew test         # JUnit 5 physics tests (kernel Newton, complex nodal, thermal, converters, islands)
 ```
 
-Resources use `fabric.mod.json` expansion (`src/main/resources/fabric.mod.json`). Client datagen entrypoint: `com.ostapyrih.voltcraft.client.VoltcraftDataGenerator`.
+Mod metadata: `src/main/resources/META-INF/neoforge.mods.toml`. Data generators: `com.ostapyrih.voltcraft.datagen`.
 
 ## Quick start
 
 1. Mine Bauxite / Galena / Quartz → smelt → craft magnet wire, wafers, PV cells.
 2. Place Solar Panel → MPPT Charge Controller → LiFePO₄ battery block → DC Buck converter → load, wired with insulated copper.
-3. Undersize the cable or overvolt the rail to see brownout heating, melted insulation, and fire — then add fuse boxes / breakers.
+3. Undersize the cable or overvolt the rail to see brownouts and melted cables — then add fuse boxes / breakers.
 4. Use Creative Generator / Load (`/voltcraft` commands in `VoltcraftCreativeCommands`) to characterize a network.
 
 Recipes and constants: `wiki/` catalog, start at `wiki/index.md`.
 
 ## Architecture
 
-1. **No wire ticking:** `CableBlock` / wire BlockEntities never tick. All nodal/thermal math runs centrally in `simulation/grid/ElectricalKernel.java` (one Newton solve per island per tick) under `simulation/grid/GridManager.java` — islands discovered by union-find over 6-neighbor cable adjacency plus same-block terminal ownership, rebuilt only when dirty (place/break hooks, chunk load/unload scans; no per-tick full scan). Conductors are mechanical `CableConductorAdapter` branches (cable R per `ConductorType`, averaged for mixed gauges, `0.001 Ω` default; terminal links `0.0001 Ω`, never melt).
+1. **No wire ticking:** `CableBlock` / wire BlockEntities never tick. All nodal/thermal math runs centrally in `simulation/grid/ElectricalKernel.java` (one Newton solve per island per tick) under `simulation/grid/GridManager.java` — islands discovered by union-find over 6-neighbor cable adjacency plus same-block terminal ownership, rebuilt only when dirty (place/break hooks, chunk load/unload scans; no per-tick full scan). Conductors are mechanical `CableConductorAdapter` branches (cable R per `ConductorType`, averaged for mixed gauges, `0.001 Ω` default).
 2. **Server-authoritative:** physics, grid management, fire/destruction run on the logical server only. Client gets sync packets (active state, smoke, glow/spark).
-3. **Persistence:** cables-only `PersistentState` (`GridManager`: `PERSISTENCE_KEY = "voltcraft_power_grids"`); kernel voltages and element states are transient (re-seeded from BlockEntities after each rebuild, with a position-matched warm-start carryover for islands that retain an active source). Nodes in unloaded chunks are excluded from the rebuild without tearing down the persisted cable index (`GridManager.java`).
+3. **Persistence:** cables-only `SavedData` (`GridManager`: `PERSISTENCE_KEY = "voltcraft_power_grids"`); kernel voltages and element states are transient (re-seeded from BlockEntities after each rebuild, with a position-matched warm-start carryover for islands that retain an active source). Nodes in unloaded chunks are excluded from the rebuild without tearing down the persisted cable index (`GridManager.java`).
 4. **Item vs Block storage:** portable cells (`item/battery/BatteryCellItem.java` + `VoltcraftDataComponents.java`) vs stationary BESS (`block/entity/storage/`). Racks/benches bridge the two.
 5. **Tools:** powered tools are unpowered chassis + swappable bays (1×18650 / 2×Alkaline / 3×NiMH, 3.0–4.2 V rail).
 

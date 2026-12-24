@@ -14,11 +14,13 @@ import com.ostapyrih.voltcraft.block.switchgear.FuseBoxBlock;
 import com.ostapyrih.voltcraft.gametest.framework.GameTestGenCircuitBuilder;
 import com.ostapyrih.voltcraft.simulation.creative.CreativeLoadLogic;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.block.Blocks;
-import net.minecraft.test.TestContext;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * In-engine overcurrent protection: a breaker or fuse in series with a creative
@@ -33,6 +35,8 @@ import net.minecraft.util.math.Direction;
  * The protective device has no node of its own, so its element is the only path
  * between the two (+) cables.
  */
+@GameTestHolder("voltcrafttest")
+@PrefixGameTestTemplate(false)
 public class SwitchgearProtectionGameTests {
 
     private static final BlockPos GEN_POS = new BlockPos(1, 1, 1);
@@ -42,25 +46,25 @@ public class SwitchgearProtectionGameTests {
 
     private enum Device { BREAKER, FUSE }
 
-    private static void build(TestContext context, Device device, double loadOhms) {
+    private static void build(GameTestHelper context, Device device, double loadOhms) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
-                context.setBlockState(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
+                context.setBlock(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
                 for (int y = 1; y < 8; y++) {
-                    context.setBlockState(new BlockPos(x, y, z), Blocks.AIR);
+                    context.setBlock(new BlockPos(x, y, z), Blocks.AIR);
                 }
             }
         }
-        context.setBlockState(GEN_POS, VoltcraftBlocks.CREATIVE_GENERATOR.getDefaultState()
-            .with(CreativeGeneratorBlock.FACING, Direction.NORTH));
-        context.setBlockState(LOAD_POS, VoltcraftBlocks.CREATIVE_LOAD.getDefaultState()
-            .with(CreativeLoadBlock.FACING, Direction.NORTH));
+        context.setBlock(GEN_POS, VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState()
+            .setValue(CreativeGeneratorBlock.FACING, Direction.NORTH));
+        context.setBlock(LOAD_POS, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState()
+            .setValue(CreativeLoadBlock.FACING, Direction.NORTH));
         if (device == Device.BREAKER) {
-            context.setBlockState(PROTECTION_POS, VoltcraftBlocks.CIRCUIT_BREAKER.getDefaultState()
-                .with(CircuitBreakerBlock.FACING, Direction.EAST));
+            context.setBlock(PROTECTION_POS, VoltcraftBlocks.CIRCUIT_BREAKER.defaultBlockState()
+                .setValue(CircuitBreakerBlock.FACING, Direction.EAST));
         } else {
-            context.setBlockState(PROTECTION_POS, VoltcraftBlocks.FUSE_BOX.getDefaultState()
-                .with(FuseBoxBlock.FACING, Direction.EAST));
+            context.setBlock(PROTECTION_POS, VoltcraftBlocks.FUSE_BOX.defaultBlockState()
+                .setValue(FuseBoxBlock.FACING, Direction.EAST));
         }
 
         for (int x = 1; x <= 3; x++) {
@@ -81,95 +85,95 @@ public class SwitchgearProtectionGameTests {
         load.setTargetValue(loadOhms);
         load.setEnabled(true);
 
-        GridManager grids = GridManager.get(context.getWorld());
+        GridManager grids = GridManager.get(context.getLevel());
         for (BlockPos pos : new BlockPos[]{GEN_POS, LOAD_POS, PROTECTION_POS}) {
-            if (context.getWorld().getBlockEntity(context.getAbsolutePos(pos)) instanceof KernelAttachedBlock kab) {
+            if (context.getLevel().getBlockEntity(context.absolutePos(pos)) instanceof KernelAttachedBlock kab) {
                 grids.putAttachedBlock(kab);
             }
         }
         grids.rebuildIslands();
     }
 
-    private static CreativeGeneratorBlockEntity generator(TestContext context) {
-        return (CreativeGeneratorBlockEntity) context.getWorld().getBlockEntity(context.getAbsolutePos(GEN_POS));
+    private static CreativeGeneratorBlockEntity generator(GameTestHelper context) {
+        return (CreativeGeneratorBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(GEN_POS));
     }
 
-    private static CreativeLoadBlockEntity load(TestContext context) {
-        return (CreativeLoadBlockEntity) context.getWorld().getBlockEntity(context.getAbsolutePos(LOAD_POS));
+    private static CreativeLoadBlockEntity load(GameTestHelper context) {
+        return (CreativeLoadBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(LOAD_POS));
     }
 
-    private static CircuitBreakerBlockEntity breaker(TestContext context) {
-        return context.getWorld().getBlockEntity(context.getAbsolutePos(PROTECTION_POS))
+    private static CircuitBreakerBlockEntity breaker(GameTestHelper context) {
+        return context.getLevel().getBlockEntity(context.absolutePos(PROTECTION_POS))
             instanceof CircuitBreakerBlockEntity be ? be : null;
     }
 
-    private static FuseBoxBlockEntity fuse(TestContext context) {
-        return context.getWorld().getBlockEntity(context.getAbsolutePos(PROTECTION_POS))
+    private static FuseBoxBlockEntity fuse(GameTestHelper context) {
+        return context.getLevel().getBlockEntity(context.absolutePos(PROTECTION_POS))
             instanceof FuseBoxBlockEntity be ? be : null;
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", maxTicks = 120)
-    public void testBreakerCarriesNominalCurrent(TestContext context) {
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public void testBreakerCarriesNominalCurrent(GameTestHelper context) {
         build(context, Device.BREAKER, 4.8); // ~10 A, well under 32 A
-        context.runAtTick(100, () -> {
+        context.runAtTickTime(100, () -> {
             CircuitBreakerBlockEntity cb = breaker(context);
             context.assertTrue(cb != null, "Breaker must have a block entity");
             context.assertFalse(cb.isTripped(), "Breaker must not trip at nominal current");
             double i = load(context).getLastDeliveredCurrent();
             context.assertTrue(i > 8.0 && i < 12.0, "Load must draw ~10 A through the breaker, got: " + i);
-            context.complete();
+            context.succeed();
         });
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", maxTicks = 60)
-    public void testBreakerTripsOnShortCircuit(TestContext context) {
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public void testBreakerTripsOnShortCircuit(GameTestHelper context) {
         build(context, Device.BREAKER, 0.05); // ~800 A, above the 320 A magnetic threshold
-        context.runAtTick(20, () -> {
+        context.runAtTickTime(20, () -> {
             CircuitBreakerBlockEntity cb = breaker(context);
             context.assertTrue(cb != null && cb.isTripped(), "Breaker must trip magnetically on a short circuit");
-            context.assertTrue(context.getBlockState(PROTECTION_POS).get(CircuitBreakerBlock.TRIPPED),
+            context.assertTrue(context.getBlockState(PROTECTION_POS).getValue(CircuitBreakerBlock.TRIPPED),
                 "Blockstate must show the trip");
             double i = load(context).getLastDeliveredCurrent();
             context.assertTrue(Math.abs(i) < 0.5, "No current may flow after the trip, got: " + i);
-            context.complete();
+            context.succeed();
         });
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", maxTicks = 200)
-    public void testBreakerTripsThermallyOnOverload(TestContext context) {
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public void testBreakerTripsThermallyOnOverload(GameTestHelper context) {
         build(context, Device.BREAKER, 0.75); // ~64 A = 2x rated: trips after ~3.3 s
-        context.runAtTick(20, () -> context.assertFalse(breaker(context).isTripped(),
+        context.runAtTickTime(20, () -> context.assertFalse(breaker(context).isTripped(),
             "Thermal trip must be delayed at 2x rated current"));
-        context.runAtTick(160, () -> {
+        context.runAtTickTime(160, () -> {
             context.assertTrue(breaker(context).isTripped(), "Breaker must trip thermally at 2x rated current");
-            context.complete();
+            context.succeed();
         });
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", maxTicks = 120)
-    public void testFuseCarriesNominalCurrent(TestContext context) {
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public void testFuseCarriesNominalCurrent(GameTestHelper context) {
         build(context, Device.FUSE, 4.8); // ~10 A, under 30 A
-        context.runAtTick(100, () -> {
+        context.runAtTickTime(100, () -> {
             FuseBoxBlockEntity fb = fuse(context);
             context.assertTrue(fb != null, "Fuse box must have a block entity");
             context.assertFalse(fb.isBlown(), "Fuse must not blow at nominal current");
             double i = load(context).getLastDeliveredCurrent();
             context.assertTrue(i > 8.0 && i < 12.0, "Load must draw ~10 A through the fuse, got: " + i);
-            context.complete();
+            context.succeed();
         });
     }
 
-    @GameTest(structure = "fabric-gametest-api-v1:empty", maxTicks = 60)
-    public void testFuseBlowsOnShortCircuit(TestContext context) {
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public void testFuseBlowsOnShortCircuit(GameTestHelper context) {
         build(context, Device.FUSE, 0.05);
-        context.runAtTick(20, () -> {
+        context.runAtTickTime(20, () -> {
             FuseBoxBlockEntity fb = fuse(context);
             context.assertTrue(fb != null && fb.isBlown(), "Fuse must blow on a short circuit");
-            context.assertTrue(context.getBlockState(PROTECTION_POS).get(FuseBoxBlock.BLOWN),
+            context.assertTrue(context.getBlockState(PROTECTION_POS).getValue(FuseBoxBlock.BLOWN),
                 "Blockstate must show the blown fuse");
             double i = load(context).getLastDeliveredCurrent();
             context.assertTrue(Math.abs(i) < 0.5, "No current may flow after the fuse blew, got: " + i);
-            context.complete();
+            context.succeed();
         });
     }
 }

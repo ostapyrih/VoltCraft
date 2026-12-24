@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "voltcraft:cable_copper_bare",
-    "I": "minecraft:iron_ingot",
-    "T": "minecraft:terracotta"
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "minecraft:terracotta"
+    }
   },
   "pattern": [
     "ICI",

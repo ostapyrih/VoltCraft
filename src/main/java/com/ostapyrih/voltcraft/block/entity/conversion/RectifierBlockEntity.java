@@ -3,9 +3,9 @@ package com.ostapyrih.voltcraft.block.entity.conversion;
 import com.ostapyrih.voltcraft.block.conversion.RectifierBlock;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.simulation.conversion.RectifierType;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
 import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Block entity for AC-DC rectifiers (Bridge Rectifier, Active Synchronous Rectifier).

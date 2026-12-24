@@ -1,22 +1,21 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
-import net.minecraft.item.ItemPlacementContext;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-import net.minecraft.world.block.WireOrientation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 100A redstone-driven electromagnetic power contactor relay.
@@ -24,38 +23,38 @@ import net.minecraft.world.block.WireOrientation;
  */
 public class ContactorRelayBlock extends AbstractGridBlock {
 
-    public static final BooleanProperty POWERED = Properties.POWERED;
-    public static final BooleanProperty CLOSED = BooleanProperty.of("closed");
+    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    public static final BooleanProperty CLOSED = BooleanProperty.create("closed");
 
-    private static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
+    private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
 
-    public ContactorRelayBlock(Settings settings) {
+    public ContactorRelayBlock(Properties settings) {
         super(settings);
-        this.setDefaultState(this.stateManager.getDefaultState()
-            .with(POWERED, false)
-            .with(CLOSED, false));
+        this.registerDefaultState(this.stateDefinition.any()
+            .setValue(POWERED, false)
+            .setValue(CLOSED, false));
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(POWERED, CLOSED);
     }
 
     /** Placed next to live redstone the coil pulls in at once, without waiting for an update. */
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        boolean powered = ctx.getWorld().isReceivingRedstonePower(ctx.getBlockPos());
-        return this.getDefaultState().with(POWERED, powered).with(CLOSED, powered);
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        boolean powered = ctx.getLevel().hasNeighborSignal(ctx.getClickedPos());
+        return this.defaultBlockState().setValue(POWERED, powered).setValue(CLOSED, powered);
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    public boolean canConnect(BlockView world, BlockPos pos, Direction side, BlockState state) {
-        return state.get(CLOSED);
+    public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
+        return state.getValue(CLOSED);
     }
 
     /**
@@ -74,27 +73,27 @@ public class ContactorRelayBlock extends AbstractGridBlock {
 
     @Override
     protected boolean shouldSeedNode(BlockState state) {
-        return state.get(CLOSED);
+        return state.getValue(CLOSED);
     }
 
     @Override
-    protected void neighborUpdate(
+    protected void neighborChanged(
         BlockState state,
-        World world,
+        Level world,
         BlockPos pos,
         Block sourceBlock,
-        WireOrientation wireOrientation,
+        BlockPos sourcePos,
         boolean notify
     ) {
-        super.neighborUpdate(state, world, pos, sourceBlock, wireOrientation, notify);
-        boolean hasPower = world.isReceivingRedstonePower(pos);
-        if (state.get(POWERED) != hasPower) {
-            world.setBlockState(pos, state.with(POWERED, hasPower).with(CLOSED, hasPower), Block.NOTIFY_ALL);
+        super.neighborChanged(state, world, pos, sourceBlock, sourcePos, notify);
+        boolean hasPower = world.hasNeighborSignal(pos);
+        if (state.getValue(POWERED) != hasPower) {
+            world.setBlock(pos, state.setValue(POWERED, hasPower).setValue(CLOSED, hasPower), Block.UPDATE_ALL);
             world.playSound(
                 null,
                 pos,
-                hasPower ? SoundEvents.BLOCK_PISTON_EXTEND : SoundEvents.BLOCK_PISTON_CONTRACT,
-                SoundCategory.BLOCKS,
+                hasPower ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT,
+                SoundSource.BLOCKS,
                 0.8f,
                 1.4f
             );

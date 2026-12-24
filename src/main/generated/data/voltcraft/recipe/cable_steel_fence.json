@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "I": "minecraft:iron_ingot",
-    "N": "minecraft:iron_nugget",
-    "Z": "voltcraft:zinc_ingot"
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "Z": {
+      "item": "voltcraft:zinc_ingot"
+    }
   },
   "pattern": [
     "NIN",

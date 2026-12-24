@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "voltcraft:silver_ingot"
+    {
+      "item": "voltcraft:silver_ingot"
+    }
   ],
   "result": {
     "count": 9,

@@ -1,7 +1,7 @@
 package com.ostapyrih.voltcraft.simulation.conversion;
 
 import com.ostapyrih.voltcraft.api.data.ElectricalState;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 
 /**
  * Pure simulation logic for the 230V AC to E Rotary Energy Bridge.
@@ -45,7 +45,7 @@ public class EuConverterLogic {
     }
 
     public EuConverterLogic() {
-        this(BlockPos.ORIGIN);
+        this(BlockPos.ZERO);
     }
 
     public BlockPos getPos() {
@@ -124,7 +124,7 @@ public class EuConverterLogic {
             inputPowerWatts = 0.0;
         } else {
             reportedState = ElectricalState.NOMINAL;
-            // Physical Conversion: 25W continuous -> 1 E/t
+            // Physical Conversion: 25W continuous -> 1 FE/t
             double netWatts = Math.max(0.0, inputPowerWatts);
             euAccumulator += (netWatts / WATTS_PER_EU_TICK);
             long wholeEu = (long) euAccumulator;

@@ -2,12 +2,24 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "B": "voltcraft:copper_busbar",
-    "I": "minecraft:iron_ingot",
-    "L": "voltcraft:lithium_ingot",
-    "M": "voltcraft:bms_logic_board",
-    "R": "voltcraft:rubber_sheet",
-    "S": "minecraft:iron_block"
+    "B": {
+      "item": "voltcraft:copper_busbar"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "voltcraft:lithium_ingot"
+    },
+    "M": {
+      "item": "voltcraft:bms_logic_board"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    },
+    "S": {
+      "item": "minecraft:iron_block"
+    }
   },
   "pattern": [
     "IBI",

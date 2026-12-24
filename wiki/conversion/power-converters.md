@@ -78,14 +78,14 @@ $$\frac{V_s}{V_p} = \frac{N_s}{N_p} = a \qquad \frac{I_s}{I_p} = \frac{1}{a}$$
 
 ### 4.3 Rotary Energy Bridge — 230 V AC to E (`voltcraft:converter_eu`)
 > Code: `simulation/conversion/EuConverterLogic.java`, `block/conversion/EuConverterBlock.java`,
-> TeamReborn Energy API (`EnergyStorage.SIDED`). Display name: **Rotary Energy Bridge (230V AC to E)**;
+> NeoForge energy capability (`Capabilities.EnergyStorage.BLOCK`, FE). Display name: **Rotary Energy Bridge (230V AC to FE)**;
 > registry/class IDs stay `converter_eu` / `EuConverter*` for save compat.
 * **Strict AC gate (rear face only):** $207\text{--}253\text{ V}$ ($230\text{ V} \pm 10\%$), $f \ge 40.0\text{ Hz}$.
   DC ($f < 40\text{ Hz}$) → `DC REJECT`, $0\text{ E}$; $V < 207\text{ V}$ → brownout, $0\text{ E}$;
   $V > 253\text{ V}$ → surge trip latch until reset; thermal trip at $125^\circ\text{C}$.
-* **Conversion:** $25\text{ W} \to 1\text{ E/tick}$ ($P/25.0$ E/t, fractional accumulator),
-  buffer $10{,}000\text{ E}$, extraction $\le 512\text{ E/t}$ on non-input faces.
-  Idle demand $= (\text{needed E} \times 25.0) + 5.0\text{ W}$ (needed capped at $128\text{ E/t}$).
+* **Conversion:** $25\text{ W} \to 1\text{ FE/tick}$ ($P/25.0$ FE/t, fractional accumulator),
+  buffer $10{,}000\text{ FE}$, extraction $\le 512\text{ FE/t}$ on non-input faces.
+  Idle demand $= (\text{needed FE} \times 25.0) + 5.0\text{ W}$ (needed capped at $128\text{ FE/t}$).
 * **Single source of truth (fixed 2026-10):** converted energy lands in the TR storage buffer
   (capacity-clamped; overgeneration past full is lost as heat), and the logic counter mirrors it.
   Previously conversion accumulated in a logic-side counter that the vanilla tick clobbered back

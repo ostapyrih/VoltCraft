@@ -1,16 +1,15 @@
 package com.ostapyrih.voltcraft.simulation.electrical;
 
+import com.ostapyrih.voltcraft.util.NbtAccess;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.Stamps;
-import com.mojang.serialization.Codec;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 /**
  * Thermal-magnetic circuit breaker. Untripped stamps a series admittance, tripped stamps
@@ -35,7 +34,7 @@ public final class BreakerElement implements ElectricalElement {
     /** FACING-relative: {@code [FRONT, BACK]}; null facing degrades to NORTH. */
     public static BlockPos[] resolveTerminals(BlockPos pos, Direction facing) {
         Direction f = facing != null ? facing : Direction.NORTH;
-        return new BlockPos[]{pos.offset(f), pos.offset(f.getOpposite())};
+        return new BlockPos[]{pos.relative(f), pos.relative(f.getOpposite())};
     }
     /** BE default: untripped (conducting). */
     public static final boolean DEFAULT_TRIPPED = false;
@@ -107,13 +106,12 @@ public final class BreakerElement implements ElectricalElement {
         return new double[0];
     }
 
-    public static void writeNbt(WriteView view, boolean tripped) {
-        view.put(KEY_STATE_ARRAY, Codec.DOUBLE.listOf(), List.of());
+    public static void writeNbt(CompoundTag view, boolean tripped) {
+        NbtAccess.putDoubles(view, KEY_STATE_ARRAY, List.of());
         view.putBoolean(KEY_TRIPPED, tripped);
     }
 
-    public static boolean readNbtTripped(ReadView view) {
-        view.read(KEY_STATE_ARRAY, Codec.DOUBLE.listOf()).orElse(List.of());
-        return view.getBoolean(KEY_TRIPPED, DEFAULT_TRIPPED);
+    public static boolean readNbtTripped(CompoundTag view) {
+        return NbtAccess.getBoolean(view, KEY_TRIPPED, DEFAULT_TRIPPED);
     }
 }

@@ -5,8 +5,8 @@ import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.Stamps;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -129,13 +129,13 @@ class AdapterCleanupTest {
 
         AdapterBlock(BlockPos pos, ElectricalElement element, boolean active, boolean ac,
                      BlockPos... terminals) {
-            this.pos = pos.toImmutable();
+            this.pos = pos.immutable();
             this.element = element;
             this.active = active;
             this.ac = ac;
             this.terminals = new BlockPos[terminals.length];
             for (int i = 0; i < terminals.length; i++) {
-                this.terminals[i] = terminals[i].toImmutable();
+                this.terminals[i] = terminals[i].immutable();
             }
             this.state = new double[element.stateCount()];
         }
@@ -161,12 +161,12 @@ class AdapterCleanupTest {
         }
 
         @Override
-        public BlockPos getPos() {
+        public BlockPos getBlockPos() {
             return pos;
         }
 
         @Override
-        public void tickElectrical(ServerWorld world) {
+        public void tickElectrical(ServerLevel world) {
             // No-op double: null-safe by construction.
         }
 
@@ -187,7 +187,7 @@ class AdapterCleanupTest {
 
     /** Current entering terminal 0 of a block after a fresh observation solve. */
     private static double terminalZeroCurrent(IslandContext island, BlockPos bePos) {
-        Integer idx = island.elementIndex().get(bePos.toImmutable());
+        Integer idx = island.elementIndex().get(bePos.immutable());
         assertNotNull(idx, "block must be indexed in its island: " + bePos);
         assertTrue(island.kernel().solve().converged(), "island must solve");
         return island.kernel().terminalCurrents(idx)[0].re;
@@ -211,7 +211,7 @@ class AdapterCleanupTest {
         assertEquals(2, island.nodeCount());
         assertTrue(island.nodeIndex().containsKey(t0));
         assertTrue(island.nodeIndex().containsKey(t1));
-        assertTrue(island.elementIndex().containsKey(bePos.toImmutable()));
+        assertTrue(island.elementIndex().containsKey(bePos.immutable()));
         assertTrue(island.kernel().solve().converged());
 
         manager.removeAttachedBlock(bePos);
@@ -242,7 +242,7 @@ class AdapterCleanupTest {
         IslandContext island = manager.getIslandAt(pos(13, 64, 0));
         assertNotNull(island, "loaded cable net must survive without the BE");
         assertEquals(2, island.nodeCount());
-        assertFalse(island.elementIndex().containsKey(bePos.toImmutable()),
+        assertFalse(island.elementIndex().containsKey(bePos.immutable()),
             "partial-terminal BE must be excluded from every island");
         assertNull(manager.getIslandAt(t1), "unloaded terminal belongs to no island");
     }
@@ -264,7 +264,7 @@ class AdapterCleanupTest {
         manager.onChunkUnload(1, 0);
         manager.rebuildIslands();
         assertFalse(manager.getIslandAt(pos(13, 64, 0)).elementIndex()
-            .containsKey(bePos.toImmutable()));
+            .containsKey(bePos.immutable()));
 
         manager.onChunkLoad(1, 0);
         manager.rebuildIslands();
@@ -272,7 +272,7 @@ class AdapterCleanupTest {
         assertEquals(1, manager.getIslands().size(), "ownership unions both terminals");
         IslandContext island = manager.getIslands().get(0);
         assertEquals(3, island.nodeCount());
-        Integer idx = island.elementIndex().get(bePos.toImmutable());
+        Integer idx = island.elementIndex().get(bePos.immutable());
         assertNotNull(idx, "BE must be indexed after reload");
         // Sorted node order is 13 < 14 < 16, so T0 -> 1 and T1 -> 2.
         int[] mapped = island.terminalIndices().get(idx);

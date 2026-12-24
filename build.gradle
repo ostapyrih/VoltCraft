@@ -1,108 +1,109 @@
 plugins {
-    id 'fabric-loom' version '1.17.21'
+    id 'java-library'
     id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.151'
 }
 
 version = project.mod_version
 group = project.maven_group
 
 base {
-    archivesName = project.archives_base_name
+    archivesName = "${project.archives_base_name}-neoforge-${project.minecraft_version}"
 }
 
-loom {
-    splitEnvironmentSourceSets()
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
 
-    mods {
-        "voltcraft" {
-            sourceSet sourceSets.main
-            sourceSet sourceSets.client
+sourceSets {
+    main {
+        resources {
+            srcDir 'src/main/generated'
+            exclude '.cache'
         }
     }
-}
-
-fabricApi {
-    configureDataGeneration {
-        client = true
-    }
-    configureTests {
-        createSourceSet = true
-        modId = "voltcraft-test"
-        enableGameTests = true
-        enableClientGameTests = false
-        eula = true
+    gametest {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
     }
 }
 
-repositories {
-    mavenCentral()
-    maven {
-        name = "Fabric"
-        url = "https://maven.fabricmc.net/"
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo(sourceSets.gametest)
+
+    mods {
+        voltcraft {
+            sourceSet sourceSets.main
+        }
+        voltcrafttest {
+            sourceSet sourceSets.gametest
+        }
+    }
+
+    runs {
+        client {
+            client()
+            loadedMods = [mods.voltcraft]
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            loadedMods = [mods.voltcraft]
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'voltcrafttest'
+            gameDirectory = file('build/run/gameTest')
+        }
+        data {
+            data()
+            loadedMods = [mods.voltcraft]
+            programArguments.addAll '--mod', 'voltcraft', '--all',
+                '--output', file('src/main/generated').absolutePath,
+                '--existing', file('src/main/resources').absolutePath
+        }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods.voltcraft
     }
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-
-    modApi("teamreborn:energy:4.1.0")
-    include("teamreborn:energy:4.1.0")
-
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
+    // NeoForge starts tests in build/, so tests that read project files need the root.
+    systemProperty "voltcraft.projectDir", projectDir.absolutePath
     testLogging {
         events "passed", "skipped", "failed"
         showStandardStreams = true
     }
 }
 
-tasks.register("gameTest") {
-    group = "verification"
-    description = "Runs in-engine headless Minecraft GameTest server for VoltCraft."
-    dependsOn "runGameTest"
-}
-
 processResources {
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
-    inputs.property "version", project.version
-    inputs.property "minecraft_version", project.minecraft_version
-    inputs.property "loader_version", project.loader_version
-    filteringCharset "UTF-8"
-
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version,
-                "minecraft_version": project.minecraft_version,
-                "loader_version": project.loader_version
+    def props = [version: project.version, minecraft_version: project.minecraft_version, neo_version: project.neo_version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand props
     }
 }
 
-def targetJavaVersion = 21
 tasks.withType(JavaCompile).configureEach {
-    it.options.encoding = "UTF-8"
-    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
-        it.options.release.set(targetJavaVersion)
-    }
-}
-
-java {
-    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
-    if (JavaVersion.current() < javaVersion) {
-        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
-    }
-    withSourcesJar()
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '2000']
 }
 
 jar {
-    from("LICENSE") {
-        rename { "${it}_${project.archives_base_name}" }
+    from("LICENSE.txt") {
+        rename { "LICENSE_${project.archives_base_name}.txt" }
     }
 }
 
@@ -112,7 +113,5 @@ publishing {
             artifactId = project.archives_base_name
             from components.java
         }
-    }
-    repositories {
     }
 }

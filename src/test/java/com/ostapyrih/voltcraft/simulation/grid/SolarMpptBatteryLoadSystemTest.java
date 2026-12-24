@@ -11,17 +11,18 @@ import com.ostapyrih.voltcraft.simulation.electrical.SolarElement;
 import com.ostapyrih.voltcraft.simulation.generation.MPPTLogic;
 import com.ostapyrih.voltcraft.simulation.generation.SolarIrradianceSimulation;
 import com.ostapyrih.voltcraft.simulation.generation.SolarPanelType;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 
 /**
  * End-to-end integration test reproducing the exact player circuit:
@@ -73,7 +74,7 @@ public class SolarMpptBatteryLoadSystemTest {
         }
 
         @Override
-        public BlockPos getPos() { return pos; }
+        public BlockPos getBlockPos() { return pos; }
 
         @Override
         public BlockPos[] getTerminalPositions() {
@@ -91,7 +92,7 @@ public class SolarMpptBatteryLoadSystemTest {
         public void setStateArray(double[] s) { System.arraycopy(s, 0, stateArray, 0, s.length); }
 
         @Override
-        public void tickElectrical(ServerWorld world) {
+        public void tickElectrical(ServerLevel world) {
             // Nothing extra needed
         }
 
@@ -160,7 +161,7 @@ public class SolarMpptBatteryLoadSystemTest {
         }
 
         @Override
-        public BlockPos getPos() { return pos; }
+        public BlockPos getBlockPos() { return pos; }
 
         @Override
         public BlockPos[] getTerminalPositions() {
@@ -178,7 +179,7 @@ public class SolarMpptBatteryLoadSystemTest {
         public void setStateArray(double[] s) { System.arraycopy(s, 0, stateArray, 0, s.length); }
 
         @Override
-        public void tickElectrical(ServerWorld world) {
+        public void tickElectrical(ServerLevel world) {
             double telePOut = telemetry[ConverterElement.TELE_P_OUT];
             double teleVIn = telemetry[ConverterElement.TELE_V_IN];
             double teleVOut = telemetry[ConverterElement.TELE_V_OUT];
@@ -317,7 +318,7 @@ public class SolarMpptBatteryLoadSystemTest {
         }
 
         @Override
-        public BlockPos getPos() { return pos; }
+        public BlockPos getBlockPos() { return pos; }
 
         @Override
         public BlockPos[] getTerminalPositions() {
@@ -334,7 +335,7 @@ public class SolarMpptBatteryLoadSystemTest {
         public void setStateArray(double[] s) { System.arraycopy(s, 0, stateArray, 0, s.length); }
 
         @Override
-        public void tickElectrical(ServerWorld world) {
+        public void tickElectrical(ServerLevel world) {
             if (!Double.isFinite(telemetry[BatteryElement.TELE_V])) {
                 return;
             }
@@ -393,7 +394,7 @@ public class SolarMpptBatteryLoadSystemTest {
         }
 
         @Override
-        public BlockPos getPos() { return pos; }
+        public BlockPos getBlockPos() { return pos; }
 
         @Override
         public BlockPos[] getTerminalPositions() {
@@ -410,7 +411,7 @@ public class SolarMpptBatteryLoadSystemTest {
         public void setStateArray(double[] s) {}
 
         @Override
-        public void tickElectrical(ServerWorld world) {
+        public void tickElectrical(ServerLevel world) {
             // Mirrors CreativeLoadBlockEntity brownout dropout (6 V / 10 V).
             double teleV = telemetry[CreativeLoadElement.TELE_V];
             if (!droppedOut && teleV < 6.0) {

@@ -2,10 +2,10 @@ package com.ostapyrih.voltcraft.block.generation;
 
 import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
 import com.ostapyrih.voltcraft.block.entity.generation.ChargeControllerBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.util.math.BlockPos;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -15,14 +15,14 @@ import org.jetbrains.annotations.Nullable;
  */
 public class ChargeControllerBlock extends AbstractPowerConverterBlock {
 
-    public static final MapCodec<ChargeControllerBlock> CODEC = createCodec(ChargeControllerBlock::new);
+    public static final MapCodec<ChargeControllerBlock> CODEC = simpleCodec(ChargeControllerBlock::new);
 
-    public ChargeControllerBlock(Settings settings) {
+    public ChargeControllerBlock(Properties settings) {
         super(settings);
     }
 
     @Override
-    protected MapCodec<? extends AbstractPowerConverterBlock> getCodec() {
+    protected MapCodec<? extends AbstractPowerConverterBlock> codec() {
         return CODEC;
     }
 
@@ -33,7 +33,7 @@ public class ChargeControllerBlock extends AbstractPowerConverterBlock {
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new ChargeControllerBlockEntity(pos, state);
     }
 }

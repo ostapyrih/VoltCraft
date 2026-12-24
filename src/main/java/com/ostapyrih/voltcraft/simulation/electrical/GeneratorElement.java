@@ -1,20 +1,19 @@
 package com.ostapyrih.voltcraft.simulation.electrical;
 
+import com.ostapyrih.voltcraft.util.NbtAccess;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.electrical.Stamps;
 import com.ostapyrih.voltcraft.block.entity.generation.PortableGeneratorBlockEntity;
-import com.mojang.serialization.Codec;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 public final class GeneratorElement implements ElectricalElement {
         public static final int STATE_TEMP = 0;
@@ -27,7 +26,7 @@ public final class GeneratorElement implements ElectricalElement {
     /** FACING-relative: {@code [FRONT (-), BACK (+)]}; null facing degrades to NORTH. */
     public static BlockPos[] resolveTerminals(BlockPos pos, Direction facing) {
         Direction f = facing != null ? facing : Direction.NORTH;
-        return new BlockPos[]{pos.offset(f), pos.offset(f.getOpposite())};
+        return new BlockPos[]{pos.relative(f), pos.relative(f.getOpposite())};
     }
     public static final double INTERNAL_RESISTANCE_OHM = 0.15;
     public static final double OUTPUT_FREQUENCY_HZ = 50.0;
@@ -202,24 +201,24 @@ public final class GeneratorElement implements ElectricalElement {
         dst[STATE_FUEL] = Math.max(0.0, src[STATE_FUEL]);
     }
 
-    public static void writeNbt(WriteView view, double tempC, double fuelTicks,
+    public static void writeNbt(CompoundTag view, double tempC, double fuelTicks,
                                 double totalEnergyJoules) {
         List<Double> boxed = new ArrayList<>(2);
         boxed.add(tempC);
         boxed.add(fuelTicks);
-        view.put(KEY_STATE_ARRAY, Codec.DOUBLE.listOf(), boxed);
+        NbtAccess.putDoubles(view, KEY_STATE_ARRAY, boxed);
         view.putDouble(KEY_TOTAL_ENERGY, totalEnergyJoules);
     }
 
-    public static double[] readNbtState(ReadView view) {
-        List<Double> list = view.read(KEY_STATE_ARRAY, Codec.DOUBLE.listOf()).orElse(List.of());
+    public static double[] readNbtState(CompoundTag view) {
+        List<Double> list = NbtAccess.getDoubles(view, KEY_STATE_ARRAY);
         if (list.size() != 2) {
             return newStateArray();
         }
         return new double[]{list.get(0), list.get(1)};
     }
 
-    public static double readNbtTotalEnergy(ReadView view) {
-        return view.getDouble(KEY_TOTAL_ENERGY, 0.0);
+    public static double readNbtTotalEnergy(CompoundTag view) {
+        return NbtAccess.getDouble(view, KEY_TOTAL_ENERGY, 0.0);
     }
 }

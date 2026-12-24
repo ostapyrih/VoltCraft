@@ -1,15 +1,16 @@
 package com.ostapyrih.voltcraft.block.creative;
 
+import net.minecraft.world.ItemInteractionResult;
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeGeneratorBlockEntity;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -19,33 +20,33 @@ import org.jetbrains.annotations.Nullable;
  */
 public class CreativeGeneratorBlock extends AbstractCreativeBlock {
 
-    public CreativeGeneratorBlock(Settings settings) {
+    public CreativeGeneratorBlock(Properties settings) {
         super(settings);
     }
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new CreativeGeneratorBlockEntity(pos, state);
     }
 
     @Override
-    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!world.isClient() && isToggleItem(stack)
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!world.isClientSide() && isToggleItem(stack)
             && world.getBlockEntity(pos) instanceof CreativeGeneratorBlockEntity gen) {
             // Redstone items toggle output ON/OFF
             gen.toggleEnabled();
             sendToggleMessage(player, "[Creative Generator] Power Output", gen.isEnabled());
-            return ActionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
-        return super.onUseWithItem(stack, state, world, pos, player, hand, hit);
+        return super.useItemOn(stack, state, world, pos, player, hand, hit);
     }
 
     @Override
-    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient() && world.getBlockEntity(pos) instanceof CreativeGeneratorBlockEntity gen) {
-            player.openHandledScreen(gen);
+    protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!world.isClientSide() && world.getBlockEntity(pos) instanceof CreativeGeneratorBlockEntity gen) {
+            player.openMenu(gen, pos);
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 }

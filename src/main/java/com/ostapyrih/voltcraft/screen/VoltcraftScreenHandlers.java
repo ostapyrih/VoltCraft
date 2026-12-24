@@ -5,44 +5,43 @@ import com.ostapyrih.voltcraft.screen.handler.ConverterScreenHandler;
 import com.ostapyrih.voltcraft.screen.handler.CreativeGeneratorScreenHandler;
 import com.ostapyrih.voltcraft.screen.handler.CreativeLoadScreenHandler;
 import com.ostapyrih.voltcraft.screen.handler.EuConverterScreenHandler;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.screen.ScreenHandlerType;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.MenuType;
 
 /**
  * ScreenHandlerType registry for VoltCraft graphical interfaces.
  */
 public class VoltcraftScreenHandlers {
 
-    public static final ScreenHandlerType<ConverterScreenHandler> CONVERTER_SCREEN_HANDLER =
+    public static final MenuType<ConverterScreenHandler> CONVERTER_SCREEN_HANDLER =
         Registry.register(
-            Registries.SCREEN_HANDLER,
-            Identifier.of(Voltcraft.MOD_ID, "converter"),
-            new ExtendedScreenHandlerType<>(ConverterScreenHandler::new, BlockPos.PACKET_CODEC)
+            BuiltInRegistries.MENU,
+            ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "converter"),
+            IMenuTypeExtension.create((id, inventory, buf) -> new ConverterScreenHandler(id, inventory, buf.readBlockPos()))
         );
 
-    public static final ScreenHandlerType<EuConverterScreenHandler> EU_CONVERTER_SCREEN_HANDLER =
+    public static final MenuType<EuConverterScreenHandler> EU_CONVERTER_SCREEN_HANDLER =
         Registry.register(
-            Registries.SCREEN_HANDLER,
-            Identifier.of(Voltcraft.MOD_ID, "converter_eu"),
-            new ExtendedScreenHandlerType<>(EuConverterScreenHandler::new, BlockPos.PACKET_CODEC)
+            BuiltInRegistries.MENU,
+            ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "converter_eu"),
+            IMenuTypeExtension.create((id, inventory, buf) -> new EuConverterScreenHandler(id, inventory, buf.readBlockPos()))
         );
 
-    public static final ScreenHandlerType<CreativeGeneratorScreenHandler> CREATIVE_GENERATOR_SCREEN_HANDLER =
+    public static final MenuType<CreativeGeneratorScreenHandler> CREATIVE_GENERATOR_SCREEN_HANDLER =
         Registry.register(
-            Registries.SCREEN_HANDLER,
-            Identifier.of(Voltcraft.MOD_ID, "creative_generator"),
-            new ExtendedScreenHandlerType<>(CreativeGeneratorScreenHandler::new, BlockPos.PACKET_CODEC)
+            BuiltInRegistries.MENU,
+            ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "creative_generator"),
+            IMenuTypeExtension.create((id, inventory, buf) -> new CreativeGeneratorScreenHandler(id, inventory, buf.readBlockPos()))
         );
 
-    public static final ScreenHandlerType<CreativeLoadScreenHandler> CREATIVE_LOAD_SCREEN_HANDLER =
+    public static final MenuType<CreativeLoadScreenHandler> CREATIVE_LOAD_SCREEN_HANDLER =
         Registry.register(
-            Registries.SCREEN_HANDLER,
-            Identifier.of(Voltcraft.MOD_ID, "creative_load"),
-            new ExtendedScreenHandlerType<>(CreativeLoadScreenHandler::new, BlockPos.PACKET_CODEC)
+            BuiltInRegistries.MENU,
+            ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "creative_load"),
+            IMenuTypeExtension.create((id, inventory, buf) -> new CreativeLoadScreenHandler(id, inventory, buf.readBlockPos()))
         );
 
     public static void initialize() {

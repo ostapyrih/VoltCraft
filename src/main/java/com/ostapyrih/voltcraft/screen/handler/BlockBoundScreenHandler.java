@@ -1,6 +1,6 @@
 package com.ostapyrih.voltcraft.screen.handler;
 
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 
 /**
  * A screen handler opened for one block. Server-side packet handlers use the position to

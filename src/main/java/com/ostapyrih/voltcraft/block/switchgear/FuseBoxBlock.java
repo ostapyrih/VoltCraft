@@ -1,31 +1,32 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
+import net.minecraft.world.ItemInteractionResult;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.entity.switchgear.FuseBoxBlockEntity;
 import com.ostapyrih.voltcraft.item.VoltcraftItems;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.EnumProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -37,54 +38,54 @@ import org.jetbrains.annotations.Nullable;
  */
 public class FuseBoxBlock extends AbstractGridBlock {
 
-    public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
-    public static final BooleanProperty HAS_FUSE = BooleanProperty.of("has_fuse");
-    public static final BooleanProperty BLOWN = BooleanProperty.of("blown");
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final BooleanProperty HAS_FUSE = BooleanProperty.create("has_fuse");
+    public static final BooleanProperty BLOWN = BooleanProperty.create("blown");
 
-    private static final VoxelShape SHAPE = Block.createCuboidShape(3.0, 0.0, 3.0, 13.0, 8.0, 13.0);
+    private static final VoxelShape SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 8.0, 13.0);
 
-    public FuseBoxBlock(Settings settings) {
+    public FuseBoxBlock(Properties settings) {
         super(settings);
-        this.setDefaultState(this.stateManager.getDefaultState()
-            .with(FACING, Direction.NORTH)
-            .with(HAS_FUSE, true)
-            .with(BLOWN, false));
+        this.registerDefaultState(this.stateDefinition.any()
+            .setValue(FACING, Direction.NORTH)
+            .setValue(HAS_FUSE, true)
+            .setValue(BLOWN, false));
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, HAS_FUSE, BLOWN);
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing());
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection());
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
     /** Series device: cables attach only at its two terminals (front and back). */
     @Override
-    public boolean canConnect(BlockView world, BlockPos pos, Direction side, BlockState state) {
-        return side.getAxis() == state.get(FACING).getAxis();
+    public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
+        return side.getAxis() == state.getValue(FACING).getAxis();
     }
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new FuseBoxBlockEntity(pos, state);
     }
 
     /** Called by the block entity after the element burnt through: blockstate, sound, smoke. */
-    public void showBlow(World world, BlockPos pos, BlockState state) {
-        if (state.get(HAS_FUSE) && !state.get(BLOWN)) {
-            world.setBlockState(pos, state.with(BLOWN, true), Block.NOTIFY_ALL);
-            world.playSound(null, pos, SoundEvents.ENTITY_FIREWORK_ROCKET_BLAST, SoundCategory.BLOCKS, 0.8f, 1.6f);
-            if (world instanceof ServerWorld serverWorld) {
-                serverWorld.spawnParticles(
+    public void showBlow(Level world, BlockPos pos, BlockState state) {
+        if (state.getValue(HAS_FUSE) && !state.getValue(BLOWN)) {
+            world.setBlock(pos, state.setValue(BLOWN, true), Block.UPDATE_ALL);
+            world.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.BLOCKS, 0.8f, 1.6f);
+            if (world instanceof ServerLevel serverWorld) {
+                serverWorld.sendParticles(
                     ParticleTypes.CAMPFIRE_COSY_SMOKE,
                     pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                     5, 0.1, 0.1, 0.1, 0.02
@@ -94,30 +95,30 @@ public class FuseBoxBlock extends AbstractGridBlock {
     }
 
     @Override
-    protected ActionResult onUseWithItem(
+    protected ItemInteractionResult useItemOn(
         ItemStack stack,
         BlockState state,
-        World world,
+        Level world,
         BlockPos pos,
-        PlayerEntity player,
-        Hand hand,
+        Player player,
+        InteractionHand hand,
         BlockHitResult hit
     ) {
-        if (stack.isOf(VoltcraftItems.FUSE_ALLOY_INGOT) && (!state.get(HAS_FUSE) || state.get(BLOWN))) {
-            if (world.isClient()) {
-                return ActionResult.SUCCESS;
+        if (stack.is(VoltcraftItems.FUSE_ALLOY_INGOT) && (!state.getValue(HAS_FUSE) || state.getValue(BLOWN))) {
+            if (world.isClientSide()) {
+                return ItemInteractionResult.SUCCESS;
             }
             if (!(world.getBlockEntity(pos) instanceof FuseBoxBlockEntity fuse)) {
-                return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
-            if (!player.getAbilities().creativeMode) {
-                stack.decrement(1);
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(1);
             }
             fuse.replaceFuse();
-            world.setBlockState(pos, state.with(HAS_FUSE, true).with(BLOWN, false), Block.NOTIFY_ALL);
-            world.playSound(null, pos, SoundEvents.BLOCK_DISPENSER_DISPENSE, SoundCategory.BLOCKS, 1.0f, 1.5f);
-            return ActionResult.SUCCESS;
+            world.setBlock(pos, state.setValue(HAS_FUSE, true).setValue(BLOWN, false), Block.UPDATE_ALL);
+            world.playSound(null, pos, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 1.0f, 1.5f);
+            return ItemInteractionResult.SUCCESS;
         }
-        return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 }

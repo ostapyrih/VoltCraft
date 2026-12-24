@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "voltcraft:cable_copper_insulated",
-    "I": "minecraft:iron_ingot",
-    "R": "voltcraft:rubber_sheet"
+    "C": {
+      "item": "voltcraft:cable_copper_insulated"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    }
   },
   "pattern": [
     "IRI",

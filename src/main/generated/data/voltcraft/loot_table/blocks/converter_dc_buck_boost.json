@@ -16,5 +16,6 @@
       ],
       "rolls": 1.0
     }
-  ]
+  ],
+  "random_sequence": "voltcraft:blocks/converter_dc_buck_boost"
 }

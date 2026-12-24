@@ -14,11 +14,11 @@ import com.ostapyrih.voltcraft.simulation.electrical.BatteryElement;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalKernel.KernelSolveResult;
 import com.ostapyrih.voltcraft.simulation.solver.ComplexNodalSolver;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -153,13 +153,13 @@ class AdapterIntegrationTest {
 
         AdapterBlock(BlockPos pos, ElectricalElement element, boolean active, boolean ac,
                      BlockPos... terminals) {
-            this.pos = pos.toImmutable();
+            this.pos = pos.immutable();
             this.element = element;
             this.active = active;
             this.ac = ac;
             this.terminals = new BlockPos[terminals.length];
             for (int i = 0; i < terminals.length; i++) {
-                this.terminals[i] = terminals[i].toImmutable();
+                this.terminals[i] = terminals[i].immutable();
             }
             this.beState = new double[element.stateCount()];
         }
@@ -199,12 +199,12 @@ class AdapterIntegrationTest {
         }
 
         @Override
-        public BlockPos getPos() {
+        public BlockPos getBlockPos() {
             return pos;
         }
 
         @Override
-        public void tickElectrical(ServerWorld world) {
+        public void tickElectrical(ServerLevel world) {
             // No-op double: null-safe by construction (never dereferences the world).
         }
 

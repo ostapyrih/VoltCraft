@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "voltcraft:cable_copper_bare",
-    "F": "voltcraft:fuse_alloy_ingot",
-    "G": "minecraft:glass_pane",
-    "R": "minecraft:redstone",
-    "T": "minecraft:terracotta"
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "F": {
+      "item": "voltcraft:fuse_alloy_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "T": {
+      "item": "minecraft:terracotta"
+    }
   },
   "pattern": [
     "TGT",

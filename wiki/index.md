@@ -3,13 +3,13 @@
 Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architectural specifications, physical simulation models, electrical component definitions, crafting recipes, and gameplay mechanics across modular category folders.
 
 > **Code audit 2026-10-03 (implemented vs spec, grid-rehaul):** 56 blocks (`VoltcraftBlocks.ALL_BLOCKS`),
-> 91 items (56 block-items + 35 standalone in `VoltcraftItems`), 19 `BlockEntityType`s
+> 91 items (56 block-items + 35 standalone in `VoltcraftItems`), 15 `BlockEntityType`s
 > (`VoltcraftBlockEntityTypes`: battery, rack, converter, transformer, rectifier, inverter,
 > EU converter, solar, charge controller, hand crank, portable generator, creative
-> generator/load, knife switch, contactor, busbar, junction, breaker, fuse box),
+> generator/load, breaker, fuse box),
 > 103 generated recipes (`src/main/generated/data/voltcraft/recipe/*.json`: 57 shaped, 10 shapeless,
 > 18 smelting + 18 blasting), 3 creative tabs, 5 `DataComponentTypes`.
-> All recipes are **generated** by `src/client/java/com/ostapyrih/voltcraft/client/VoltcraftRecipeGenerator.java` — no hand-written JSON.
+> All recipes are **generated** by `src/main/java/com/ostapyrih/voltcraft/datagen/VoltcraftRecipeGenerator.java` — no hand-written JSON.
 > Simulation core is the kernel-island subsystem (`simulation/grid/ElectricalKernel.java`,
 > `GridManager.java`, `IslandContext.java`, `CableConductorAdapter.java`,
 > `ElectricalTickDedupe.java`; `api/electrical/*` + `api/data/Phasor.java`): legacy
@@ -21,7 +21,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 
 ## 🏛️ Core Idea & System Design
 * [[core-idea|VoltCraft Core Idea & Architecture]] — Master foundational vision, core simulation philosophy, mathematical foundations, graph-based grid network architecture, and API package isolation.
-* [[implementation-plan|Code Architecture & Implementation Plan]] — Complete Java 21 / Fabric package structure, API contracts, centralized simulation engine design, roadmap (single source of project status: done, now, next).
+* [[implementation-plan|Code Architecture & Implementation Plan]] — Complete Java 21 / NeoForge package structure, API contracts, centralized simulation engine design, roadmap (single source of project status: done, now, next).
 
 ---
 
@@ -33,7 +33,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 
 ## ⚡ Conductors & Distribution (`wiki/conductors/`) ✅
 * [[conductors/cables|Cables & Conductor Metallurgy]] ✅ — Exact `ConductorType` constants ($R_0$/block, $\alpha$, $I_{\text{max}}$, insulation/melt temps, shock flags, thermal mass/cooling) and generated recipe yields (bare Cu 6x single-row). Superconductor = $100\text{ kA}$ / Nether Star recipe; fuse cartridges & graphite blocks are design-only.
-* [[conductors/switchgear|Switchgear & Protection Hardware]] ✅ — All 6 blocks implemented (no BlockEntity by design); fuse box consumes `fuse_alloy_ingot` (no `fuse_cartridge_*` items exist); amp ratings are spec text.
+* [[conductors/switchgear|Switchgear & Protection Hardware]] ✅ — All 6 blocks implemented (breaker and fuse box measure current in a BlockEntity, the rest are passive nodes); fuse box consumes `fuse_alloy_ingot` (no `fuse_cartridge_*` items exist); breaker 32 A, fuse 30 A.
 
 ---
 

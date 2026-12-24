@@ -2,13 +2,27 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "A": "voltcraft:aluminum_ingot",
-    "B": "voltcraft:bms_logic_board",
-    "C": "voltcraft:cable_copper_bare",
-    "D": "voltcraft:schottky_diode",
-    "I": "minecraft:iron_ingot",
-    "M": "voltcraft:mosfet_power_transistor",
-    "W": "voltcraft:copper_magnet_wire"
+    "A": {
+      "item": "voltcraft:aluminum_ingot"
+    },
+    "B": {
+      "item": "voltcraft:bms_logic_board"
+    },
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "D": {
+      "item": "voltcraft:schottky_diode"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "M": {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    "W": {
+      "item": "voltcraft:copper_magnet_wire"
+    }
   },
   "pattern": [
     "AMA",

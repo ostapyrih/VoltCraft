@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "voltcrafttest"
+version = "1.0.0"
+displayName = "VoltCraft Integration Tests"
+
+[[dependencies.voltcrafttest]]
+modId = "voltcraft"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

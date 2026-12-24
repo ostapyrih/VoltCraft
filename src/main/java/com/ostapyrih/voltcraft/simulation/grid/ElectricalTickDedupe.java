@@ -1,18 +1,17 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
-import net.minecraft.server.world.ServerWorld;
-
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.server.level.ServerLevel;
 
 /**
  * Exactly-once discrete phase per game tick.
  *
  * <p>Every grid block entity is ticked twice per server tick by construction:
  * once by its vanilla block-entity ticker during the world tick and once by
- * the kernel pre-tick at {@code END_WORLD_TICK}. Both entries call
+ * the kernel pre-tick at {@code LevelTickEvent.Post}. Both entries call
  * {@code tickElectrical}, which advances counters (MPPT absorption timeouts
  * and debounce windows, mismatch-trip delays, thermal models, EU conversion
  * bookkeeping, energy meters). Without dedupe every discrete rate runs at
@@ -39,14 +38,14 @@ public final class ElectricalTickDedupe {
      * @param world server world (null in world-free tests: always granted)
      * @return true if this is the block's first discrete update this tick
      */
-    public static boolean claim(KernelAttachedBlock block, ServerWorld world) {
+    public static boolean claim(KernelAttachedBlock block, ServerLevel world) {
         if (block == null) {
             return false;
         }
         if (world == null) {
             return true;
         }
-        long time = world.getTime();
+        long time = world.getGameTime();
         synchronized (LAST_TICK) {
             Long last = LAST_TICK.get(block);
             if (last != null && last.longValue() == time) {

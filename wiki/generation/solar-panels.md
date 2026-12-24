@@ -64,7 +64,7 @@ anywhere above in the same column (a panel shades the ones below it):
 * **3-Stage Battery Charging State Machine (exact thresholds):**
   1. **Bulk:** Constant current injection at maximum available solar power until absorption voltage threshold is reached.
   2. **Absorption:** $14.4\text{ V}$ per 12 V bank ($28.8\text{ V}$ @ 24 V, $57.6\text{ V}$ @ 48 V) until current tapers $< 0.2\text{ A}$ sustained 40 consecutive ticks (debounced: single-tick dips from cable churn/reconnect restrikes ride through) or $1200$-tick timeout.
-  3. **Float:** $13.6\text{ V}$ per 12 V bank ($27.2\text{ V}$ @ 24 V, $54.4\text{ V}$ @ 48 V); returns to Bulk if rail sags $> 1.0\text{ V}$ below float.
+  3. **Float:** $13.6\text{ V}$ per 12 V bank ($27.2\text{ V}$ @ 24 V, $54.4\text{ V}$ @ 48 V); returns to Bulk when the rail is more than $0.1\text{ V}$ per 12 V below absorption. Float is itself $0.8\text{ V}$ below absorption, so in practice the stage is left almost at once.
 * **Charge-voltage compensation (terminal side):** the staged target is the stage voltage plus
   wiring headroom $0.3\text{ V} \times \min(1, I_{\text{out}} / 5\text{ A})$ plus lagged cable
   compensation $\min(I_{\text{out}} \times 0.03\,\Omega, 0.8\text{ V})$, so the *battery* sees

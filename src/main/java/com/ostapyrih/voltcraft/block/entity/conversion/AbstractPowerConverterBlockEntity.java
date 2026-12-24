@@ -1,27 +1,28 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.simulation.grid.IslandContext;
+import com.ostapyrih.voltcraft.simulation.grid.GridManager;
+import net.minecraft.world.MenuProvider;
+import com.ostapyrih.voltcraft.util.NbtAccess;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.api.data.ElectricalState;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
 import com.ostapyrih.voltcraft.screen.handler.ConverterScreenHandler;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.screen.PropertyDelegate;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
 
@@ -31,7 +32,7 @@ import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
  * with no galvanic coupling between the pairs. Converters hold no kernel state;
  * trips and demand/EMF staging run in the discrete phase.
  */
-public abstract class AbstractPowerConverterBlockEntity extends BlockEntity implements KernelAttachedBlock, ExtendedScreenHandlerFactory<BlockPos> {
+public abstract class AbstractPowerConverterBlockEntity extends BlockEntity implements KernelAttachedBlock, MenuProvider {
 
     // --- Simulation timestep / shared thresholds ---
     private static final double TICK_DELTA_SECONDS = 0.05;
@@ -95,7 +96,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     protected double stagedOutputEmf = 0.0;
 
 
-    protected final PropertyDelegate propertyDelegate = new PropertyDelegate() {
+    protected final ContainerData propertyDelegate = new ContainerData() {
         @Override
         public int get(int index) {
             int inCurr = (int) Math.round(inputCurrentAmps * 100.0);
@@ -141,10 +142,10 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         public void set(int index, int value) {
             if (index == ConverterScreenHandler.PROP_TARGET_VOLTAGE_X10) {
                 setTargetOutputVoltage(value / 10.0);
-                markDirty();
+                setChanged();
             } else if (index == ConverterScreenHandler.PROP_NOMINAL_INPUT_VOLTAGE_X10) {
                 setNominalInputVoltage(value / 10.0);
-                markDirty();
+                setChanged();
             } else if (index == ConverterScreenHandler.PROP_FLAGS) {
                 if ((value & 1) == 0 && tripped) {
                     resetTrip();
@@ -153,7 +154,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         }
 
         @Override
-        public int size() {
+        public int getCount() {
             return ConverterScreenHandler.PROPERTY_COUNT;
         }
     };
@@ -162,7 +163,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         super(type, pos, state);
     }
 
-    public PropertyDelegate getPropertyDelegate() {
+    public ContainerData getPropertyDelegate() {
         return propertyDelegate;
     }
 
@@ -225,30 +226,25 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     }
 
     @Override
-    public Text getDisplayName() {
-        return Text.translatable(getCachedState().getBlock().getTranslationKey());
+    public Component getDisplayName() {
+        return Component.translatable(getBlockState().getBlock().getDescriptionId());
     }
 
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
-        return new ConverterScreenHandler(syncId, playerInventory, this.pos, this.propertyDelegate);
-    }
-
-    @Override
-    public BlockPos getScreenOpeningData(ServerPlayerEntity player) {
-        return this.pos;
+    public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
+        return new ConverterScreenHandler(syncId, playerInventory, this.worldPosition, this.propertyDelegate);
     }
 
     public Direction getInputPortDirection() {
-        if (getCachedState().contains(AbstractPowerConverterBlock.FACING)) {
-            return getCachedState().get(AbstractPowerConverterBlock.FACING).getOpposite();
+        if (getBlockState().hasProperty(AbstractPowerConverterBlock.FACING)) {
+            return getBlockState().getValue(AbstractPowerConverterBlock.FACING).getOpposite();
         }
         return Direction.NORTH;
     }
 
     public Direction getOutputPortDirection() {
-        if (getCachedState().contains(AbstractPowerConverterBlock.FACING)) {
-            return getCachedState().get(AbstractPowerConverterBlock.FACING);
+        if (getBlockState().hasProperty(AbstractPowerConverterBlock.FACING)) {
+            return getBlockState().getValue(AbstractPowerConverterBlock.FACING);
         }
         return Direction.SOUTH;
     }
@@ -262,8 +258,8 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     }
 
     @Override
-    public BlockPos getPos() {
-        return this.pos;
+    public BlockPos getBlockPos() {
+        return this.worldPosition;
     }
 
     /**
@@ -304,7 +300,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return ConverterElement.resolveConverterTerminals(pos, readFacing());
+        return ConverterElement.resolveConverterTerminals(worldPosition, readFacing());
     }
 
     private Direction readFacing() {
@@ -327,7 +323,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     }
 
     @Override
-    public void tickElectrical(ServerWorld world) {
+    public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
@@ -340,7 +336,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
      * (never {@code super.tickElectrical}, whose claim would already be spent
      * and skip staging entirely).
      */
-    protected void doTickElectrical(ServerWorld world) {
+    protected void doTickElectrical(ServerLevel world) {
         double telePOut = telemetryCell[ConverterElement.TELE_P_OUT];
         double teleVIn = telemetryCell[ConverterElement.TELE_V_IN];
         double teleVOut = telemetryCell[ConverterElement.TELE_V_OUT];
@@ -360,12 +356,14 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
 
         double minVin = getMinInputVoltage();
         double maxVin = getMaxInputVoltage();
-        double rawTarget = computeOutputVoltage(teleVIn);
-        this.stagedOutputEmf = ConverterElement.stageEmf(rawTarget, tripped, teleVIn, maxVin);
+        // A transformer needs alternating flux, a chopper needs DC: the wrong waveform powers nothing.
+        double usableVIn = acceptsInputFrequency(inputFrequencyHz(world)) ? teleVIn : 0.0;
+        double rawTarget = computeOutputVoltage(usableVIn);
+        this.stagedOutputEmf = ConverterElement.stageEmf(rawTarget, tripped, usableVIn, maxVin);
         this.outputVoltageEmf = stagedOutputEmf;
         double eff = getEfficiency();
         this.stagedInputDemandWatts = ConverterElement.stageDemandWatts(
-            telePOut, eff, tripped, teleVIn);
+            telePOut, eff, tripped, usableVIn);
 
         updateKernelThermal(prevDemandWatts, telePOut, eff);
 
@@ -400,9 +398,15 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
             false, islandNow, false);
         if (next != tripped) {
             tripped = next;
-            markDirty();
+            setChanged();
         }
-        updateKernelReportedState(teleVIn, minVin, maxVin);
+        updateKernelReportedState(usableVIn, minVin, maxVin);
+    }
+
+    /** Frequency of the feed on the input pair; an unknown island reads as DC. */
+    private double inputFrequencyHz(ServerLevel world) {
+        IslandContext island = world != null ? GridManager.get(world).getIslandOf(this) : null;
+        return island != null ? island.inputFrequencyHz(worldPosition) : 0.0;
     }
 
     private void updateKernelThermal(double prevDemandWatts, double telePOutWatts, double efficiency) {
@@ -439,11 +443,11 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         }
     }
 
-    public void writeStateData(WriteView view) {
+    public void writeStateData(CompoundTag view) {
         ConverterElement.writeNbt(view, tripped);
     }
 
-    public void readStateData(ReadView view) {
+    public void readStateData(CompoundTag view) {
         ConverterElement.assignState(stateArray, ConverterElement.readNbtState(view));
         this.tripped = ConverterElement.readNbtBlown(view);
     }
@@ -471,7 +475,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
 
     public void setTargetOutputVoltage(double target) {
         this.targetOutputVoltage = target;
-        markDirty();
+        setChanged();
     }
 
     public double getInputVoltage() {
@@ -507,7 +511,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         this.antiIslandingTicks = 0;
         this.tripGraceTicks = DEFAULT_TRIP_GRACE_TICKS;
         this.lastDemandWatts = UNINITIALIZED_DEMAND_WATTS;
-        markDirty();
+        setChanged();
     }
 
 
@@ -559,11 +563,11 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     // ==================== Serialization ====================
 
     @Override
-    protected void readData(ReadView view) {
-        super.readData(view);
-        this.targetOutputVoltage = view.getDouble("target_voltage", DEFAULT_TARGET_OUTPUT_VOLTAGE);
-        this.temperatureCelsius = view.getDouble("temperature", DEFAULT_TEMPERATURE_C);
-        this.tripped = view.getBoolean("tripped", false);
+    protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.loadAdditional(view, registries);
+        this.targetOutputVoltage = NbtAccess.getDouble(view, "target_voltage", DEFAULT_TARGET_OUTPUT_VOLTAGE);
+        this.temperatureCelsius = NbtAccess.getDouble(view, "temperature", DEFAULT_TEMPERATURE_C);
+        this.tripped = NbtAccess.getBoolean(view, "tripped", false);
         this.tripGraceTicks = DEFAULT_TRIP_GRACE_TICKS;
         this.lastDemandWatts = UNINITIALIZED_DEMAND_WATTS;
         this.reportedState = ElectricalState.OFF;
@@ -571,8 +575,8 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        super.writeData(view);
+    protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
+        super.saveAdditional(view, registries);
         view.putDouble("target_voltage", this.targetOutputVoltage);
         view.putDouble("temperature", this.temperatureCelsius);
         view.putBoolean("tripped", this.tripped);

@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "voltcraft:ore_bauxite_placed",
+    "voltcraft:ore_galena_placed",
+    "voltcraft:ore_sphalerite_placed",
+    "voltcraft:ore_spodumene_placed",
+    "voltcraft:ore_pentlandite_placed",
+    "voltcraft:ore_high_purity_quartz_placed"
+  ],
+  "step": "underground_ores"
+}

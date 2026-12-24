@@ -4,8 +4,11 @@
   "cookingtime": 200,
   "experience": 0.7,
   "group": "nickel_ingot",
-  "ingredient": "voltcraft:ore_pentlandite",
+  "ingredient": {
+    "item": "voltcraft:ore_pentlandite"
+  },
   "result": {
+    "count": 1,
     "id": "voltcraft:nickel_ingot"
   }
 }
