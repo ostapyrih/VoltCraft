@@ -43,6 +43,8 @@
 
 **Не чіпати**: файли `.json`, код Java і теку `src/main/generated`.
 
+**✅** — текстуру оновлено, перевірено у форматі 16×16 RGBA та закомічено. Перевірка в грі окремо.
+
 ## 2. Перегенерувати
 
 ### Ізольовані кабелі
@@ -51,16 +53,16 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `block/cable_copper_insulated.png` | червона гумова ізоляція |
-| `block/cable_copper_insulated_end.png` | тонка мідна жила в товстій червоній ізоляції |
-| `block/cable_copper_heavy.png` | чорна промислова ізоляція з мідною смужкою |
-| `block/cable_copper_heavy_end.png` | товста багатожильна мідь, майже на всю грань |
-| `block/cable_silver_precision.png` | біла гладка ізоляція |
-| `block/cable_silver_precision_end.png` | срібна жила в білій ізоляції |
-| `block/cable_gold_bus.png` | жовта ізоляція |
-| `block/cable_gold_bus_end.png` | золота жила в жовтій ізоляції |
-| `block/conduit_superconductor.png` | холодна блакитна труба з інеєм |
-| `block/conduit_superconductor_end.png` | блакитне сяйво надпровідника всередині труби |
+| ✅ `block/cable_copper_insulated.png` | червона гумова ізоляція |
+| ✅ `block/cable_copper_insulated_end.png` | тонка мідна жила в товстій червоній ізоляції |
+| ✅ `block/cable_copper_heavy.png` | чорна промислова ізоляція з мідною смужкою |
+| ✅ `block/cable_copper_heavy_end.png` | товста багатожильна мідь, майже на всю грань |
+| ✅ `block/cable_silver_precision.png` | біла гладка ізоляція |
+| ✅ `block/cable_silver_precision_end.png` | срібна жила в білій ізоляції |
+| ✅ `block/cable_gold_bus.png` | жовта ізоляція |
+| ✅ `block/cable_gold_bus_end.png` | золота жила в жовтій ізоляції |
+| ✅ `block/conduit_superconductor.png` | холодна блакитна труба з інеєм |
+| ✅ `block/conduit_superconductor_end.png` | блакитне сяйво надпровідника всередині труби |
 
 ### Голі кабелі
 
@@ -68,10 +70,10 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `block/cable_copper_bare.png` | скручена гола мідь |
-| `block/cable_aluminum_transmission.png` | світлий скручений алюміній |
-| `block/cable_steel_fence.png` | оцинкована сталь, сірий метал |
-| `block/cable_nichrome_heating.png` | ніхромова спіраль, темний метал із ледь помітним червоним жаром |
+| ✅ `block/cable_copper_bare.png` | скручена гола мідь |
+| ✅ `block/cable_aluminum_transmission.png` | світлий скручений алюміній |
+| ✅ `block/cable_steel_fence.png` | оцинкована сталь, сірий метал |
+| ✅ `block/cable_nichrome_heating.png` | ніхромова спіраль, темний метал із ледь помітним червоним жаром |
 
 ### Перетворювачі
 
