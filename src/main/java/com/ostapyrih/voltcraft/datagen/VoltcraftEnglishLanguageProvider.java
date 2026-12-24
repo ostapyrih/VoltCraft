@@ -58,6 +58,13 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("battery_block_lead_acid", "Heavy Lead-Acid Battery Bank (12V 120Ah)");
         registerBlock("battery_block_lto", "Lithium-Titanate (LTO) Block (24V 60Ah)");
         registerBlock("battery_rack_modular", "Modular 18650 Battery Rack");
+        registerBlock("battery_charger", "Cell Charger (5-12V DC, 4 bays)");
+        add("block.voltcraft.battery_charger.full", "Full");
+        add("block.voltcraft.battery_charger.no_supply", "No supply: needs 5-12 V DC");
+        add("block.voltcraft.battery_charger.undervoltage", "Voltage too low: needs 5 V");
+        add("block.voltcraft.battery_charger.overvoltage", "Voltage too high: 16 V at most");
+        add("block.voltcraft.battery_charger.reversed", "Plus and minus are swapped");
+        add("block.voltcraft.battery_charger.wrong_current", "Needs DC, not AC");
         registerBlock("battery_block_nimh", "NiMH Battery Pack Block (24V 50Ah)");
         registerBlock("battery_block_nicd", "NiCd Battery Pack Block (24V 30Ah)");
 
@@ -101,9 +108,9 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         // Instruments
         add(VoltcraftItems.MULTIMETER, "Digital Multimeter");
         add("item.voltcraft.multimeter.bay.no_cells", "No batteries: sneak + right-click to insert");
-        add("item.voltcraft.multimeter.bay.incomplete", "Not enough cells of this kind");
+        add("item.voltcraft.multimeter.bay.incomplete", "Needs two cells");
         add("item.voltcraft.multimeter.bay.flat", "Batteries are flat");
-        add("item.voltcraft.multimeter.bay.sizes", "1x 18650, 2x 1.5 V or 3x 1.2 V");
+        add("item.voltcraft.multimeter.bay.sizes", "2x AA: alkaline, Zn-C, NiMH, NiCd");
         add("item.voltcraft.multimeter.supply", "Supply: %s");
         add("item.voltcraft.multimeter.hint.measure", "Right-click a cable or a device to measure");
         add("item.voltcraft.multimeter.hint.bay", "Sneak + right-click: batteries");
@@ -127,6 +134,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.multimeter.fault.protection_open", "A breaker, fuse or tripped device interrupts this circuit");
         add("item.voltcraft.multimeter.fault.no_voltage", "No voltage: no source in this circuit is working");
         add("item.voltcraft.multimeter.fault.wrong_current", "Wrong kind of current: this input does not take it (AC or DC)");
+        add("item.voltcraft.multimeter.fault.reversed", "Plus and minus are swapped");
         add("item.voltcraft.multimeter.fault.undervoltage", "Voltage is too low for this device");
         add("item.voltcraft.multimeter.fault.overvoltage", "Voltage is too high for this device");
 
@@ -170,12 +178,14 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         // Portable Battery Cells (Item Form)
         add(VoltcraftItems.BATTERY_18650_LI_ION, "18650 Li-Ion Cell (3.7V 3000mAh)");
         add(VoltcraftItems.BATTERY_21700_HIGH_DRAIN, "21700 High-Drain Li-Ion Cell (3.7V 5000mAh)");
-        add(VoltcraftItems.BATTERY_CELL_ALKALINE, "Alkaline Cell (1.5V 2000mAh)");
-        add(VoltcraftItems.BATTERY_CELL_ZINC_CARBON, "Zinc-Carbon Cell (1.5V 800mAh)");
+        add(VoltcraftItems.BATTERY_CELL_ALKALINE, "AA Alkaline Battery (1.5V 2000mAh)");
+        add(VoltcraftItems.BATTERY_CELL_ALKALINE_AAA, "AAA Alkaline Battery (1.5V 1100mAh)");
+        add(VoltcraftItems.BATTERY_CELL_ZINC_CARBON, "AA Zinc-Carbon Battery (1.5V 800mAh)");
         add(VoltcraftItems.BATTERY_COIN_CR2032, "CR2032 Lithium Coin Cell (3.0V 220mAh)");
         add(VoltcraftItems.BATTERY_CELL_LISOCL2, "Industrial Li-SOCl2 Backup Cell (3.6V 1500mAh)");
-        add(VoltcraftItems.BATTERY_CELL_NICD, "NiCd Rechargeable Cell (1.2V 1200mAh)");
-        add(VoltcraftItems.BATTERY_CELL_NIMH, "NiMH Rechargeable Cell (1.2V 2500mAh)");
+        add(VoltcraftItems.BATTERY_CELL_NICD, "AA NiCd Rechargeable Battery (1.2V 1200mAh)");
+        add(VoltcraftItems.BATTERY_CELL_NIMH, "AA NiMH Rechargeable Battery (1.2V 2500mAh)");
+        add(VoltcraftItems.BATTERY_CELL_NIMH_AAA, "AAA NiMH Rechargeable Battery (1.2V 900mAh)");
     }
 
     private void registerBlock(String name, String translation) {

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block;
 
+import com.ostapyrih.voltcraft.block.storage.BatteryChargerBlock;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.cable.CableBlock;
 import com.ostapyrih.voltcraft.block.cable.InsulatedCableBlock;
@@ -204,6 +205,10 @@ public class VoltcraftBlocks {
     );
     public static final Block BATTERY_RACK_MODULAR = register(
         "battery_rack_modular", BatteryRackBlock::new, batterySettings()
+    );
+
+    public static final Block BATTERY_CHARGER = register(
+        "battery_charger", BatteryChargerBlock::new, batterySettings()
     );
     public static final Block BATTERY_BLOCK_NIMH = register(
         "battery_block_nimh", s -> new BatteryBlock(s, BatteryChemistry.NIMH, 20, 20), batterySettings()

@@ -476,6 +476,26 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.ZINC_INGOT), has(VoltcraftItems.ZINC_INGOT))
             .save(output);
 
+        // AAA cells: the same chemistry with less of everything
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, VoltcraftItems.BATTERY_CELL_ALKALINE_AAA, 6)
+            .pattern("NZN")
+            .pattern("CRC")
+            .define('N', Items.IRON_NUGGET)
+            .define('Z', VoltcraftItems.ZINC_INGOT)
+            .define('C', Items.CHARCOAL)
+            .define('R', Items.REDSTONE)
+            .unlockedBy(getHasName(VoltcraftItems.ZINC_INGOT), has(VoltcraftItems.ZINC_INGOT))
+            .save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, VoltcraftItems.BATTERY_CELL_NIMH_AAA, 4)
+            .pattern("NKN")
+            .pattern("SZS")
+            .define('N', Items.IRON_NUGGET)
+            .define('K', VoltcraftItems.NICKEL_INGOT)
+            .define('S', VoltcraftItems.PURE_SILICA_DUST)
+            .define('Z', VoltcraftItems.ZINC_INGOT)
+            .unlockedBy(getHasName(VoltcraftItems.NICKEL_INGOT), has(VoltcraftItems.NICKEL_INGOT))
+            .save(output);
+
         // Zinc-Carbon Cell (4x)
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, VoltcraftItems.BATTERY_CELL_ZINC_CARBON, 4)
             .pattern("PZP")
@@ -590,6 +610,20 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('C', VoltcraftBlocks.CABLE_COPPER_INSULATED)
             .define('T', Items.CHEST)
             .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
+            .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
+            .save(output);
+
+        // Charger for loose cells: a switching converter behind four spring-loaded bays
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.BATTERY_CHARGER, 1)
+            .pattern("NNN")
+            .pattern("MBW")
+            .pattern("RIR")
+            .define('N', Items.IRON_NUGGET)
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('B', VoltcraftItems.BMS_LOGIC_BOARD)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('I', Items.IRON_INGOT)
             .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
             .save(output);
 

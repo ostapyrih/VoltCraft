@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "voltcraft:block/battery_charger_bottom",
+    "east": "voltcraft:block/battery_charger_minus",
+    "north": "voltcraft:block/battery_charger_front",
+    "particle": "voltcraft:block/battery_charger_front",
+    "south": "voltcraft:block/battery_charger_back",
+    "up": "voltcraft:block/battery_charger_top",
+    "west": "voltcraft:block/battery_charger_plus"
+  }
+}

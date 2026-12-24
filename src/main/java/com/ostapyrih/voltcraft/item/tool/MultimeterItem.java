@@ -32,10 +32,10 @@ import java.util.Locale;
 
 /** Right-click measures a wire or a device, sneak + right-click opens the battery compartment. */
 public class MultimeterItem extends Item {
-    /** Processor, display and backlight of a pocket meter. */
-    public static final double SUPPLY_AMPS = 0.03;
-    /** The meter stays on this long after a measurement: 12 minutes of game time. */
-    public static final double ON_SECONDS = 10.0 * GridConstants.STORAGE_TIME_SCALE;
+    /** A handheld meter measured at 3.5 mA from 2.6 V; it draws more current as the cells run down. */
+    public static final double SUPPLY_WATTS = 0.0091;
+    /** The meter switches itself off 15 minutes of game time after the last measurement. */
+    public static final double ON_SECONDS = 900.0;
     /** Input rating of a CAT III meter; above it the display shows OL. */
     private static final double MAX_VOLTS = 1000.0;
     private static final String KEY = "item.voltcraft.multimeter.";
@@ -85,15 +85,34 @@ public class MultimeterItem extends Item {
         }
     }
 
+    /** Current the meter takes from these cells. */
+    public static double supplyAmps(List<ItemStack> cells) {
+        return SUPPLY_WATTS / Math.max(1.0, BatteryBay.volts(cells, 0.0));
+    }
+
+    public static BatteryBay.Status supplyStatus(List<ItemStack> cells) {
+        return BatteryBay.status(cells, supplyAmps(cells), ON_SECONDS);
+    }
+
+    public static double supplyVolts(List<ItemStack> cells) {
+        return BatteryBay.volts(cells, supplyAmps(cells));
+    }
+
     /** First line for the display of the meter, the others explain what is wrong. Drains the cells. */
     public static List<Component> measure(ServerLevel world, Player player, ItemStack meter, BlockPos pos) {
         if (!player.getAbilities().instabuild) {
-            BatteryBay.Status status = BatteryBay.status(BatteryBay.cells(meter), SUPPLY_AMPS, ON_SECONDS);
+            List<ItemStack> cells = BatteryBay.cells(meter);
+            BatteryBay.Status status = supplyStatus(cells);
             if (status != BatteryBay.Status.READY) {
                 return List.of(Component.translatable(KEY + "bay." + status.name().toLowerCase(Locale.ROOT))
                     .withStyle(ChatFormatting.RED));
             }
-            BatteryBay.drain(meter, SUPPLY_AMPS, ON_SECONDS);
+            Long last = meter.get(VoltcraftDataComponents.TOOL_USED_AT);
+            double idle = last == null ? ON_SECONDS
+                : Math.max(0.0, (world.getGameTime() - last) * GridConstants.DT * GridConstants.STORAGE_TIME_SCALE);
+            // A measurement keeps the meter on for longer; a meter still on is not switched on again.
+            BatteryBay.drain(meter, supplyAmps(cells), Math.min(ON_SECONDS, idle));
+            meter.set(VoltcraftDataComponents.TOOL_USED_AT, world.getGameTime());
         }
         GridManager grid = GridManager.get(world);
         return world.getBlockEntity(pos) instanceof KernelAttachedBlock block
@@ -180,10 +199,10 @@ public class MultimeterItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         List<ItemStack> cells = BatteryBay.cells(stack);
-        BatteryBay.Status status = BatteryBay.status(cells, SUPPLY_AMPS, ON_SECONDS);
+        BatteryBay.Status status = supplyStatus(cells);
         if (status == BatteryBay.Status.READY) {
             tooltip.add(Component.translatable(KEY + "supply", String.format(Locale.ROOT, "%.2f V",
-                BatteryBay.volts(cells, SUPPLY_AMPS))).withStyle(ChatFormatting.GREEN));
+                supplyVolts(cells))).withStyle(ChatFormatting.GREEN));
         } else {
             tooltip.add(Component.translatable(KEY + "bay." + status.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.RED));
         }

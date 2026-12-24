@@ -190,15 +190,13 @@ public class MultimeterGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 80)
-    public void testMeterRunsOnFiveKindsOfCells(GameTestHelper context) {
+    public void testMeterRunsOnTwoAaCells(GameTestHelper context) {
         circuit(context, 48.0, 0.0, 10.0);
         Player player = context.makeMockPlayer(GameType.SURVIVAL);
         context.runAfterDelay(10, () -> {
-            Object[][] kinds = {{VoltcraftItems.BATTERY_18650_LI_ION, 1}, {VoltcraftItems.BATTERY_CELL_ALKALINE, 2},
-                {VoltcraftItems.BATTERY_CELL_ZINC_CARBON, 2}, {VoltcraftItems.BATTERY_CELL_NIMH, 3}, {VoltcraftItems.BATTERY_CELL_NICD, 3}};
-            for (Object[] kind : kinds) {
-                Item cell = (Item) kind[0];
-                int count = (Integer) kind[1];
+            for (Item cell : List.of(VoltcraftItems.BATTERY_CELL_ALKALINE, VoltcraftItems.BATTERY_CELL_ZINC_CARBON,
+                VoltcraftItems.BATTERY_CELL_NIMH, VoltcraftItems.BATTERY_CELL_NICD)) {
+                int count = 2;
                 ItemStack meter = meter(cell, count, 1.0);
                 String amps = String.format(java.util.Locale.ROOT, "%.3f A", wire(context, PLUS_WIRE).point().currentAmps());
                 String display = measure(context, player, meter, PLUS_WIRE).getFirst().getString();
@@ -208,11 +206,18 @@ public class MultimeterGameTests {
                     context.assertTrue(charge < 1.0 && charge > 0.97, "every cell gives a little, got " + charge);
                 }
                 context.assertTrue(says(measure(context, player, meter(cell, count, 0.0), PLUS_WIRE), "bay.flat"), cell + " is flat");
-                if (count > 1) {
-                    context.assertTrue(says(measure(context, player, meter(cell, count - 1, 1.0), PLUS_WIRE), "bay.incomplete"),
-                        cell + " needs " + count);
-                }
+                context.assertTrue(says(measure(context, player, meter(cell, 1, 1.0), PLUS_WIRE), "bay.incomplete"),
+                    cell + " needs two");
             }
+            // 3.5 mA from two 2 Ah cells: a pair lasts about 500 hours, as a real pocket meter promises.
+            ItemStack alkaline = meter(VoltcraftItems.BATTERY_CELL_ALKALINE, 2, 0.5);
+            measure(context, player, alkaline, PLUS_WIRE);
+            double left = BatteryCellItem.getCharge(BatteryBay.cells(alkaline).getFirst());
+            double hours = MultimeterItem.ON_SECONDS / 3600.0 / (0.5 - left);
+            context.assertTrue(hours > 450.0 && hours < 650.0, "hours on one pair: " + hours);
+            measure(context, player, alkaline, PLUS_WIRE);
+            context.assertTrue(BatteryCellItem.getCharge(BatteryBay.cells(alkaline).getFirst()) == left,
+                "a meter that is on already is not switched on again");
             context.assertTrue(says(measure(context, player, new ItemStack(VoltcraftItems.MULTIMETER), PLUS_WIRE), "bay.no_cells"),
                 "an empty meter reads nothing");
             context.succeed();
@@ -223,7 +228,7 @@ public class MultimeterGameTests {
     public void testMeterReadsInsteadOfOpeningTheDevice(GameTestHelper context) {
         circuit(context, 48.0, 0.0, 10.0);
         Player player = context.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack meter = meter(VoltcraftItems.BATTERY_18650_LI_ION, 1, 1.0);
+        ItemStack meter = meter(VoltcraftItems.BATTERY_CELL_NIMH, 2, 1.0);
         player.setItemInHand(InteractionHand.MAIN_HAND, meter);
         context.runAfterDelay(10, () -> {
             BlockPos abs = context.absolutePos(LOAD);
@@ -250,18 +255,18 @@ public class MultimeterGameTests {
         BatteryCellItem.setCharge(stock, 0.8);
         player.getInventory().setItem(9, stock);
         player.getInventory().setItem(10, new ItemStack(VoltcraftItems.BATTERY_CELL_ALKALINE, 2));
-        player.getInventory().setItem(11, new ItemStack(VoltcraftItems.BATTERY_COIN_CR2032));
+        player.getInventory().setItem(11, new ItemStack(VoltcraftItems.BATTERY_18650_LI_ION));
         BatteryBayScreenHandler menu = new BatteryBayScreenHandler(1, player.getInventory(), InteractionHand.MAIN_HAND);
-        menu.clicked(3, 0, ClickType.QUICK_MOVE, player);
+        menu.clicked(2, 0, ClickType.QUICK_MOVE, player);
         ItemStack meter = player.getMainHandItem();
         int inBay = BatteryBay.cells(meter).stream().mapToInt(ItemStack::getCount).sum();
-        context.assertTrue(inBay == 3 && player.getInventory().getItem(9).getCount() == 2, "three cells in, two left, got " + inBay);
+        context.assertTrue(inBay == 2 && player.getInventory().getItem(9).getCount() == 3, "two cells in, three left, got " + inBay);
+        menu.clicked(3, 0, ClickType.QUICK_MOVE, player);
         menu.clicked(4, 0, ClickType.QUICK_MOVE, player);
-        menu.clicked(5, 0, ClickType.QUICK_MOVE, player);
         context.assertTrue(player.getInventory().getItem(10).getCount() == 2 && player.getInventory().getItem(11).getCount() == 1,
             "other kinds stay out");
-        menu.clicked(3 + 27, 0, ClickType.PICKUP, player);
-        menu.clicked(4, 0, ClickType.SWAP, player);
+        menu.clicked(2 + 27, 0, ClickType.PICKUP, player);
+        menu.clicked(3, 0, ClickType.SWAP, player);
         context.assertTrue(player.getMainHandItem() == meter && menu.getCarried().isEmpty(), "the open meter stays in the hand");
 
         ItemStack saved = ItemStack.parseOptional(context.getLevel().registryAccess(),
@@ -270,7 +275,7 @@ public class MultimeterGameTests {
 
         menu.clicked(0, 0, ClickType.PICKUP, player);
         context.assertTrue(menu.getCarried().getCount() == 1, "one cell taken out");
-        context.assertTrue(BatteryBay.cells(meter).stream().filter(c -> !c.isEmpty()).count() == 2, "and gone from the meter");
+        context.assertTrue(BatteryBay.cells(meter).stream().filter(c -> !c.isEmpty()).count() == 1, "and gone from the meter");
         context.succeed();
     }
 }

@@ -86,14 +86,16 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftItems.MULTIMETER);
 
                 // Portable Battery Cells (Item Form)
+                entries.accept(VoltcraftItems.BATTERY_CELL_ALKALINE);
+                entries.accept(VoltcraftItems.BATTERY_CELL_ALKALINE_AAA);
+                entries.accept(VoltcraftItems.BATTERY_CELL_ZINC_CARBON);
+                entries.accept(VoltcraftItems.BATTERY_CELL_NIMH);
+                entries.accept(VoltcraftItems.BATTERY_CELL_NIMH_AAA);
+                entries.accept(VoltcraftItems.BATTERY_CELL_NICD);
                 entries.accept(VoltcraftItems.BATTERY_18650_LI_ION);
                 entries.accept(VoltcraftItems.BATTERY_21700_HIGH_DRAIN);
-                entries.accept(VoltcraftItems.BATTERY_CELL_ALKALINE);
-                entries.accept(VoltcraftItems.BATTERY_CELL_ZINC_CARBON);
                 entries.accept(VoltcraftItems.BATTERY_COIN_CR2032);
                 entries.accept(VoltcraftItems.BATTERY_CELL_LISOCL2);
-                entries.accept(VoltcraftItems.BATTERY_CELL_NICD);
-                entries.accept(VoltcraftItems.BATTERY_CELL_NIMH);
             })
             .build()
     );
@@ -129,6 +131,7 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID);
                 entries.accept(VoltcraftBlocks.BATTERY_BLOCK_LTO);
                 entries.accept(VoltcraftBlocks.BATTERY_RACK_MODULAR);
+                entries.accept(VoltcraftBlocks.BATTERY_CHARGER);
                 entries.accept(VoltcraftBlocks.BATTERY_BLOCK_NIMH);
                 entries.accept(VoltcraftBlocks.BATTERY_BLOCK_NICD);
 

@@ -76,10 +76,7 @@ The project maintains an active, persistent LLM Wiki in `wiki/` following the pr
 
 ### ⚠️ Tool Design Law #5: Modular, Replaceable Battery Bays
 * **No Batteries in Crafting Recipes:** Powered tools (multimeter, clamp meter, oscilloscope tablet, thermal camera) are crafted as **unpowered empty chassis**.
-* **Versatile Voltage Compatibility:** Tools specify a target rail voltage ($3.0\text{--}4.2\text{ V}$) and accept interchangeable cell configurations:
-  * $1\times$ 18650 Li-Ion ($3.7\text{ V}$, rechargeable)
-  * OR $2\times$ Alkaline / Zinc-Carbon in series ($2 \times 1.5\text{--}1.8\text{ V} = 3.0\text{--}3.6\text{ V}$, disposable)
-  * OR $3\times$ NiMH / NiCd in series ($3 \times 1.2\text{ V} = 3.6\text{ V}$, rechargeable)
+* **Real Battery Sizes:** A tool takes the cells its real counterpart takes, all of one kind. The multimeter runs on 2 x AA: alkaline, zinc-carbon, NiMH or NiCd (decided 2026-12-24). It draws what a real one draws.
 * **Degradation & Hot-Swapping:** Cells degrade in State of Health (`voltcraft:battery_health`) over cycles. Players swap cells via Shift + Right-Click GUI.
 
 ### ⚠️ Anomaly & Protection Law #6: Strict Failure Modes
@@ -95,7 +92,7 @@ The project maintains an active, persistent LLM Wiki in `wiki/` following the pr
 1. **API Isolation:** Keep contracts in `com.ostapyrih.voltcraft.api.*`. Never leak internal implementation details or heavy Minecraft dependencies into basic interfaces where possible.
 2. **Modern Minecraft 1.21 APIs:**
    * Avoid deprecated NBT read/write methods.
-   * Use modern `DataComponentTypes` for items instead of raw compound tags (`voltcraft:battery_charge`, `voltcraft:battery_health`, `voltcraft:battery_temperature`, `voltcraft:battery_checked_at`, `voltcraft:battery_slots`).
+   * Use modern `DataComponentTypes` for items instead of raw compound tags (`voltcraft:battery_charge`, `voltcraft:battery_health`, `voltcraft:battery_temperature`, `voltcraft:battery_checked_at`, `voltcraft:battery_bay`).
    * Prefer immutable data structures (`Record`) for transient calculation results and state packets.
 3. **Fail Safely:**
    * Handle divide-by-zero scenarios gracefully (e.g., $I = P / V$ when $V = 0$).

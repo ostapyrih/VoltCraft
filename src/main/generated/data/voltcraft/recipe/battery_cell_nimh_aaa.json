@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": {
+      "item": "voltcraft:nickel_ingot"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "S": {
+      "item": "voltcraft:pure_silica_dust"
+    },
+    "Z": {
+      "item": "voltcraft:zinc_ingot"
+    }
+  },
+  "pattern": [
+    "NKN",
+    "SZS"
+  ],
+  "result": {
+    "count": 4,
+    "id": "voltcraft:battery_cell_nimh_aaa"
+  }
+}

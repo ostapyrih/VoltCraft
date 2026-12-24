@@ -370,3 +370,10 @@
 ## [2026-12-24] update | Consumers move to separate mods
 * The user decided that VoltCraft is the electricity mod and consumers are separate mods on its API. Phase 9 is now that API.
 * Lamps, furnace, motor, clock, sensor and controller moved with their figures, recipes and textures to [[ideas/consumer-mod|the idea page]].
+
+## [2026-12-24] update | Cell charger, AAA cells, multimeter on two AA
+* Added `voltcraft:battery_charger` (5–12 V DC, 4 bays) and AAA alkaline and NiMH cells; AA is now part of the names.
+* The multimeter runs on two AA cells and draws 9.1 mW, a figure measured on a real meter.
+* Fixed the battery rack: its average cell temperature was always 20 °C.
+* Updated [[storage/battery-items|Battery items]], [[tools/instruments-and-safety|Tools and safety]], [[implementation-plan|the plan]], `AGENTS.md` and `docs/assets.md`.
+* Fixed the frequency relay: any block placed or broken in the world restarted its countdown, so it could never trip while someone was building.

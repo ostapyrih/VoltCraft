@@ -17,6 +17,8 @@ public enum DeviceFault {
     NO_VOLTAGE,
     /** AC where DC is needed, or the other way round. */
     WRONG_CURRENT,
+    /** Plus and minus are swapped. */
+    REVERSED,
     UNDERVOLTAGE,
     OVERVOLTAGE
 }

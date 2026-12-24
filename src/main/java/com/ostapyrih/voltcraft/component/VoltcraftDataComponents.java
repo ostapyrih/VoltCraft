@@ -42,6 +42,11 @@ public class VoltcraftDataComponents {
         builder -> builder.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC)
     );
 
+    /** Game time at which a powered tool was last used; it stays on for a while after that. */
+    public static final DataComponentType<Long> TOOL_USED_AT = register("tool_used_at",
+        builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG.cast())
+    );
+
     /** Where a multimeter was last put to a wire. */
     public static final DataComponentType<BlockPos> PROBE_POINT = register("probe_point",
         builder -> builder.persistent(BlockPos.CODEC).networkSynchronized(BlockPos.STREAM_CODEC.cast())

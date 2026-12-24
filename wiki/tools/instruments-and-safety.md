@@ -19,19 +19,13 @@ All powered electronic instruments, diagnostic meters, and portable tools in Vol
   * **Shift + Right-Click** in the air with the tool in hand opens the **Battery Compartment GUI**.
   * Alternatively, combine the tool with compatible battery cells in a 2x2 or 3x3 crafting grid to insert/swap cells.
 
-### 1.2 Versatile Voltage & Form-Factor Compatibility
-Electronic tools operate under an internal target voltage range. The standard handheld tool compartment ($3.0\text{--}4.2\text{ V}$ rail) supports interchangeable combinations:
-
-```
-  [ Option A: 1x 18650 Li-Ion ] ───► 1 x 3.7V (Rechargeable, 3000 mAh) ───► Total: 3.7V  [NOMINAL]
-  [ Option B: 2x 1.5V Alkaline ] ──► 2 x 1.5V in series (Disposable)    ───► Total: 3.0V  [NOMINAL]
-  [ Option C: 3x 1.2V NiMH ]    ───► 3 x 1.2V in series (Rechargeable)  ───► Total: 3.6V  [NOMINAL]
-```
+### 1.2 Battery sizes
+A tool takes the cells its real counterpart takes. The multimeter takes two AA cells in series: 3.0 V alkaline or zinc-carbon, 2.4 V NiMH or NiCd. Planned: two AAA for the clamp meter, one 18650 for the oscilloscope and the thermal camera.
 
 * **Series Sum Calculation:**
   $$V_{\text{bay}} = \sum_{i=1}^{N} V_{\text{cell}, i}$$
 * **Brownout Protection:** If $V_{\text{bay}} < V_{\text{min}}$ ($< 2.0\text{ V}$), the device refuses to take readings.
-* **Over-Voltage Hazard:** If $V_{\text{bay}} > V_{\text{max}}$ (e.g. attempting to force multiple 3.7V Li-Ion cells into a 3.7V bay without proper regulation), the tool's internal input protection fuse pops or the logic board is destroyed.
+* **Wrong cells do not fit:** the bay takes only its own size, so no tool can get too much voltage.
 * **Individual Cell Health Tracking:** Each slotted cell maintains its own Minecraft 1.21 `DataComponentTypes` (`voltcraft:battery_charge`, `voltcraft:battery_health`, `voltcraft:battery_temperature`).
 
 ---
@@ -41,8 +35,8 @@ Electronic tools operate under an internal target voltage range. The standard ha
 All powered tools produce **Empty Chassis** with spring-loaded battery contacts.
 
 ### 2.1 Digital Multimeter (`voltcraft:multimeter`) — implemented
-* **Battery bay:** 1 × 18650, or 2 × alkaline or zinc-carbon, or 3 × NiMH or NiCd. Sneak + right-click opens it. The cells must be of one kind.
-* **Supply:** 30 mA for 12 minutes of game time per measurement. Refuses below 2.0 V, about 1 V per spent 1.5 V cell.
+* **Battery bay:** 2 × AA of one kind: alkaline, zinc-carbon, NiMH or NiCd. Sneak + right-click opens it.
+* **Supply:** 9.1 mW: 3.5 mA at 2.6 V, [measured by Keysight](https://powersupply.blogs.keysight.com/2012/06/battery-drain-analysis-of-handheld-hp.html). Off 15 minutes of game time after the last measurement. Two alkaline cells last about 500 hours, the figure [Fluke gives for the 17B+](https://www.fluke.com/en-us/product/electrical-testing/digital-multimeters/fluke-17b-plus). Refuses below 2.0 V.
 * **Right-click a cable:** volts to the farthest rail of the circuit, AC or DC and frequency, amps, temperature, and volts to the point measured before (two probes).
 * **Right-click a device:** volts, amps and watts, for a converter on both sides. It reads the device instead of opening its window.
 * **Reasons it can name:** protection tripped, not running, battery empty, no return path (with the side of a bare terminal), interrupted by a tripped breaker or fuse, no working source, AC instead of DC or the reverse, voltage too low or too high.

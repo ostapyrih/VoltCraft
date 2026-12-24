@@ -771,6 +771,8 @@ public class GridManager extends SavedData {
     public void rebuildIslands() {
         Map<BlockPos, com.ostapyrih.voltcraft.api.electrical.Complex> warmSnapshot = snapshotVoltages();
         Map<Link, Double> temperatures = snapshotConductorTemperatures();
+        Map<BlockPos, Integer> clashTicks = new HashMap<>();
+        islands.forEach(island -> island.saveClashTicks(clashTicks));
         Map<BlockPos, ConductorType> cables = activeCables();
         Map<BlockPos, KernelAttachedBlock> blocks = activeBlocks();
         Map<KernelAttachedBlock, BlockPos[]> terminalNodes = resolveTerminals(blocks, cables);
@@ -856,6 +858,7 @@ public class GridManager extends SavedData {
         }
         for (IslandContext island : rebuilt) {
             stageWarmStart(island, warmSnapshot);
+            island.restoreClashTicks(clashTicks);
         }
         islands.clear();
         islands.addAll(rebuilt);

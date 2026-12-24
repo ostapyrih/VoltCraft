@@ -63,6 +63,12 @@ public class FrequencyAndAirGameTests {
     @GameTest(template = "empty", timeoutTicks = 80)
     public void testDifferentFrequenciesTripBothSources(GameTestHelper context) {
         parallel(context, 60.0);
+        // Building elsewhere rebuilds every circuit; the relay must keep counting through that.
+        for (int t = 1; t < 20; t++) {
+            boolean place = t % 2 == 1;
+            context.runAfterDelay(t, () -> context.setBlock(new BlockPos(0, 5, 0),
+                place ? VoltcraftBlocks.CABLE_COPPER_BARE : net.minecraft.world.level.block.Blocks.AIR));
+        }
         context.runAfterDelay(20, () -> {
             context.assertTrue(fuel(context).isBreakerOpen() && !creative(context).isEnabled(),
                 "50 and 60 Hz on one line must disconnect both sources");

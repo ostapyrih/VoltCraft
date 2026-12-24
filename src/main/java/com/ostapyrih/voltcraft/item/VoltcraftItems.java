@@ -63,6 +63,7 @@ public class VoltcraftItems {
     public static final Item BATTERY_BLOCK_LEAD_ACID = registerBlockItem("battery_block_lead_acid", VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID);
     public static final Item BATTERY_BLOCK_LTO = registerBlockItem("battery_block_lto", VoltcraftBlocks.BATTERY_BLOCK_LTO);
     public static final Item BATTERY_RACK_MODULAR = registerBlockItem("battery_rack_modular", VoltcraftBlocks.BATTERY_RACK_MODULAR);
+    public static final Item BATTERY_CHARGER = registerBlockItem("battery_charger", VoltcraftBlocks.BATTERY_CHARGER);
     public static final Item BATTERY_BLOCK_NIMH = registerBlockItem("battery_block_nimh", VoltcraftBlocks.BATTERY_BLOCK_NIMH);
     public static final Item BATTERY_BLOCK_NICD = registerBlockItem("battery_block_nicd", VoltcraftBlocks.BATTERY_BLOCK_NICD);
 
@@ -140,6 +141,8 @@ public class VoltcraftItems {
     public static final Item BATTERY_18650_LI_ION = registerItem("battery_18650_li_ion", s -> new BatteryCellItem(s, BatteryChemistry.LI_ION_18650));
     public static final Item BATTERY_21700_HIGH_DRAIN = registerItem("battery_21700_high_drain", s -> new BatteryCellItem(s, BatteryChemistry.LI_ION_21700));
     public static final Item BATTERY_CELL_ALKALINE = registerItem("battery_cell_alkaline", s -> new BatteryCellItem(s, BatteryChemistry.ALKALINE));
+    public static final Item BATTERY_CELL_ALKALINE_AAA = registerItem("battery_cell_alkaline_aaa", s -> new BatteryCellItem(s, BatteryChemistry.ALKALINE_AAA));
+    public static final Item BATTERY_CELL_NIMH_AAA = registerItem("battery_cell_nimh_aaa", s -> new BatteryCellItem(s, BatteryChemistry.NIMH_AAA));
     public static final Item BATTERY_CELL_ZINC_CARBON = registerItem("battery_cell_zinc_carbon", s -> new BatteryCellItem(s, BatteryChemistry.ZINC_CARBON));
     public static final Item BATTERY_COIN_CR2032 = registerItem("battery_coin_cr2032", s -> new BatteryCellItem(s, BatteryChemistry.COIN_CR2032));
     public static final Item BATTERY_CELL_LISOCL2 = registerItem("battery_cell_lisocl2", s -> new BatteryCellItem(s, BatteryChemistry.LITHIUM_THIONYL));

@@ -78,15 +78,17 @@ is not simulated yet.
 | `battery_block_lto` | Fast charging, cold, extreme life | Works: 10C, 15000 cycles; cold in Phase 10 |
 | `battery_block_nicd`, `battery_block_nimh` | Cold and abuse; more capacity but faster self-discharge | Phase 10 |
 | `battery_rack_modular` | Bank built from loose cells | Works |
+| `battery_charger` | Charges loose cells from USB or a car socket | Works: 4 bays, 5 V or 12 V DC |
 | `creative_generator`, `creative_load` | Test bench | Works |
 
 ### Loose cells
 
 | Component | Job in real life | In the game |
 | --- | --- | --- |
-| `battery_18650_li_ion`, `battery_21700_high_drain` | Rechargeable tools; high current | Rack works; 18650 runs the multimeter |
-| `battery_cell_nimh`, `battery_cell_nicd` | Rechargeable replacement for AA; NiCd for cold | Runs the multimeter; differences in Phase 10 |
-| `battery_cell_alkaline` | Ready at once, keeps for years | Runs the multimeter; shelf life in Phase 10 |
+| `battery_18650_li_ion`, `battery_21700_high_drain` | Rechargeable tools; high current | Works in the rack and the charger |
+| `battery_cell_nimh`, `battery_cell_nimh_aaa` | Rechargeable replacement for alkaline AA and AAA | AA runs the multimeter, both charge in the charger; self-discharge in Phase 10 |
+| `battery_cell_nicd` | The same for frost | AA runs the multimeter; frost in Phase 10 |
+| `battery_cell_alkaline`, `battery_cell_alkaline_aaa` | Ready at once, keeps for years; AAA for small meters and remotes | AA runs the multimeter; AAA for the clamp meter (Phase 14) and tools of other mods; shelf life in Phase 10 |
 | `battery_cell_zinc_carbon` | Cheapest cell for small loads | Runs the multimeter; short shelf life in Phase 10 |
 | `battery_coin_cr2032` | Years in a clock or sensor, microamps | Phase 10; used by devices of consumer mods |
 | `battery_cell_lisocl2` | Ten years and hard frost in a remote sensor | Phase 10; used by devices of consumer mods |
@@ -204,7 +206,7 @@ Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9
 ## Phase 14: Remaining instruments, tools, bench and PPE
 
 * Clamp meter, oscilloscope (shows the waveform and ripple of Phases 11 and 12), thermal camera.
-* Insulated gloves, wire strippers (turn the ends of an insulated cable already laid), battery charging bench, spare fuses.
+* Insulated gloves, wire strippers (turn the ends of an insulated cable already laid), battery test bench (health, resistance, charging cells inside a tool), spare fuses. Loose cells already charge in `battery_charger`.
 * Details: [[tools/instruments-and-safety|Tools and safety]].
 
 ---
@@ -244,10 +246,14 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * **Save format**: wear per cable, last check time per cell, factory charge of new cells and blocks. A mined battery block keeps its charge and wear.
 
 ### Phase 7: Multimeter
-* `voltcraft:multimeter`, crafted empty. Sneak + right-click opens the bay: 1 × 18650, 2 × alkaline or zinc-carbon, 3 × NiMH or NiCd. The cells are stored as whole items and keep charge, health and temperature.
+* `voltcraft:multimeter`, crafted empty. Sneak + right-click opens the bay: 2 × AA of one kind, alkaline, zinc-carbon, NiMH or NiCd. The cells are stored as whole items and keep charge, health and temperature.
 * A cable shows voltage to the farthest rail of its circuit, AC or DC with frequency, amps, temperature, and the voltage to the point measured before. A device shows volts, amps and watts per terminal pair.
 * When nothing works it names the reason (`DeviceFault`), and the side of a bare terminal. `CircuitProbe` does the reading, only when someone asks.
-* One measurement costs 30 mA for 12 minutes of game time; creative players need no cells. Tests: `MultimeterGameTests`.
+* It draws 9.1 mW, 3.5 mA from two fresh NiMH cells, as measured on a real handheld meter, and switches off 15 minutes of game time after the last measurement. A pair of alkaline cells lasts about 500 hours of use. Creative players need no cells. Tests: `MultimeterGameTests`.
+
+### Cell charger
+* `voltcraft:battery_charger`: four independent bays for any rechargeable loose cell. 4.5–16 V DC, at most 3 A from the supply (15 W from 5 V), 90% efficient. Get 5 V from the buck converter or the linear regulator.
+* Constant current (0.5 C, 2 A at most), then a falling one, then off. Draws less when the supply sags. Window, multimeter and hoppers know when a cell is done. Tests: `BatteryChargerGameTests`.
 
 ## Known gaps outside the phases
 * The meter's reasons know breakers, fuses and tripped devices, but an open knife switch or contactor only shows as "no return path".

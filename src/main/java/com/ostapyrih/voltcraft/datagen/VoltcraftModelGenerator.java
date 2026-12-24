@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.datagen;
 
+import com.ostapyrih.voltcraft.block.storage.BatteryChargerBlock;
 import com.ostapyrih.voltcraft.block.switchgear.CircuitBreakerBlock;
 import com.ostapyrih.voltcraft.block.switchgear.ContactorRelayBlock;
 import com.ostapyrih.voltcraft.block.switchgear.FuseBoxBlock;
@@ -53,6 +54,8 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         if (block instanceof AbstractPowerConverterBlock || block instanceof EuConverterBlock) {
             // North = output (+ / L), east = output (- / N), south = input (+ / L), west = input (- / N).
             horizontal(block, directional(name, "_right", "_left"));
+        } else if (block instanceof BatteryChargerBlock) {
+            horizontal(block, directional(name, "_minus", "_plus"));
         } else if (block instanceof PortableGeneratorBlock) {
             ModelFile stopped = directional(name, "_side", "_side");
             ModelFile running = models().withExistingParent(name + "_running", modLoc("block/" + name))

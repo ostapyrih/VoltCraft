@@ -22,6 +22,7 @@
     "voltcraft:battery_block_lead_acid",
     "voltcraft:battery_block_lto",
     "voltcraft:battery_rack_modular",
+    "voltcraft:battery_charger",
     "voltcraft:battery_block_nimh",
     "voltcraft:battery_block_nicd",
     "voltcraft:converter_dc_buck",

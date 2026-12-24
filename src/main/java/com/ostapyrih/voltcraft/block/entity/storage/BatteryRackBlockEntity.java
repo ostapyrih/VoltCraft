@@ -172,6 +172,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         for (ItemStack stack : inventory) {
             if (!stack.isEmpty() && stack.getItem() instanceof BatteryCellItem) {
                 totalTemp += BatteryCellItem.getTemperature(stack);
+                count++;
             }
         }
         return count > 0 ? (totalTemp / count) : 20.0;

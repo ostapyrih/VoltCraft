@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Battery compartment of the tool in the player's hand. Every change goes into the tool at once. */
 public class BatteryBayScreenHandler extends AbstractContainerMenu {
-    public static final int BAY_X = 62;
+    public static final int BAY_X = 71;
     public static final int BAY_Y = 24;
     public static final int INVENTORY_Y = 84;
 

@@ -100,6 +100,20 @@ public final class IslandContext {
         this.fallbackActive = fallbackActive;
     }
 
+    /** Adds this island's running frequency-relay count to {@code byBlock}, so a rebuild can hand it on. */
+    void saveClashTicks(Map<BlockPos, Integer> byBlock) {
+        if (clashTicks > 0) {
+            elementIndex.keySet().forEach(pos -> byBlock.put(pos, clashTicks));
+        }
+    }
+
+    /** Takes the count over from before a rebuild; the next tick clears it if the clash is gone. */
+    void restoreClashTicks(Map<BlockPos, Integer> byBlock) {
+        for (BlockPos pos : elementIndex.keySet()) {
+            clashTicks = Math.max(clashTicks, byBlock.getOrDefault(pos, 0));
+        }
+    }
+
     public ElectricalKernel kernel() {
         return kernel;
     }

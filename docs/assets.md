@@ -277,10 +277,10 @@
 |---|---|
 | `item/battery_18650_li_ion.png` | бірюзова обгортка |
 | `item/battery_21700_high_drain.png` | фіолетова, помітно більша за 18650 |
-| `item/battery_cell_alkaline.png` | чорна з мідним верхом |
-| `item/battery_cell_zinc_carbon.png` | синя з червоним верхом |
-| `item/battery_cell_nimh.png` | зелена |
-| `item/battery_cell_nicd.png` | жовта |
+| `item/battery_cell_alkaline.png` | AA: чорна з мідним верхом |
+| `item/battery_cell_zinc_carbon.png` | AA: синя з червоним верхом |
+| `item/battery_cell_nimh.png` | AA: зелена |
+| `item/battery_cell_nicd.png` | AA: жовта |
 | `item/battery_cell_lisocl2.png` | оливкова, промислова |
 | `item/battery_coin_cr2032.png` | плоска срібна таблетка зі знаком `+` |
 
@@ -327,7 +327,7 @@
 
 ## 3. Додати нові
 
-### 3.1. Потрібні зараз: стани блоків і мультиметр
+### 3.1. Потрібні зараз: стани блоків, мультиметр, AAA й зарядка
 
 Модель уже підключена. На цих місцях лежать тимчасові копії базової текстури, їх треба замінити. Картинка має відрізнятися від базової **лише станом**: той самий корпус, ті самі кольори.
 
@@ -339,6 +339,14 @@
 | `block/fuse_box_blown.png` | запобіжник **згорілий**: дротинка розірвана, скло закопчене |
 | `block/generator_portable_inverter_front_running.png` | той самий перед, що й `generator_portable_inverter_front`, але **працює**: екран світиться, лампочки зелені, клема `N` на тому самому місці |
 | `item/multimeter.png` | жовтий мультиметр з екраном і двома щупами; зараз там тимчасова картинка |
+| `item/battery_cell_alkaline_aaa.png` | та сама лужна, що й AA, але тонша й коротша |
+| `item/battery_cell_nimh_aaa.png` | та сама зелена NiMH, що й AA, але тонша й коротша |
+| `block/battery_charger_top.png` | зарядка: чотири гнізда з пальчиковими батарейками, видно згори |
+| `block/battery_charger_front.png` | темний корпус, маленький екран із чотирма індикаторами, гніздо USB |
+| `block/battery_charger_back.png` | задня стінка з решіткою |
+| `block/battery_charger_minus.png` | бік із мідною клемою `−` |
+| `block/battery_charger_plus.png` | бік із мідною клемою `+` |
+| `block/battery_charger_bottom.png` | основа |
 
 Логотип мода лежить окремо: `src/main/resources/assets/voltcraft/icon.png`, 128×128. Блискавка й мідний кабель, видно й у малому розмірі.
 

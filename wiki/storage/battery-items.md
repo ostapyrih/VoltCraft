@@ -14,15 +14,15 @@ Battery items are individual chemical cells carried in inventories or inserted i
 * `voltcraft:battery_cell_chemistry`: Chemistry key string.
 * `voltcraft:battery_bay`: the cells inside a tool, kept as whole items (`BatteryBay`).
 
-> Implemented cells: 8 (`item/battery/BatteryCellItem.java`, `maxCount = 16`).
+> Implemented cells: 10 (`item/battery/BatteryCellItem.java`, `maxCount = 16`).
 > Specs below ($R_{\text{int}}$, C-rate, cycles) are the exact `BatteryChemistry` enum values.
 > All recipes below are the exact shaped patterns from `VoltcraftRecipeGenerator`.
 
-### 1.1 Tool Bay Interoperability & Voltage Compatibility
-Tools and portable devices require target operating voltages (typically a $3.0\text{--}4.2\text{ V}$ DC rail). Battery bays feature physical spring contacts that accommodate versatile cell combinations:
-* **Option A (High Capacity / Rechargeable):** $1\times$ 18650 Li-Ion Cell ($3.7\text{ V}$ nominal, $3000\text{ mAh}$).
-* **Option B (Disposable / Early Game):** $2\times$ Alkaline / Zinc-Carbon Cells in series ($2 \times 1.5\text{--}1.8\text{ V} = 3.0\text{--}3.6\text{ V}$).
-* **Option C (Freeze-Proof / Cold Biomes):** $3\times$ NiCd / NiMH Cells in series ($3 \times 1.2\text{ V} = 3.6\text{ V}$).
+### 1.1 Sizes and charging
+* **AA:** alkaline 2000 mAh, zinc-carbon 800 mAh, NiMH 2500 mAh, NiCd 1200 mAh. **AAA:** alkaline 1100 mAh ($0.25\,\Omega$, `NZN/CRC`, 6 cells), NiMH 900 mAh ($0.06\,\Omega$, `NKN/SZS`, 4 cells).
+* **18650 and 21700:** lithium-ion. **CR2032:** coin. **Li-SOCl₂:** industrial.
+* NiMH, NiCd and lithium-ion cells charge in `voltcraft:battery_charger` from 5–12 V DC, or in the rack. Primary cells are refused.
+* Which cells a tool takes: [[../tools/instruments-and-safety|Tools and safety]].
 
 ### 1.2 Degradation & Replacement Lifecycle
 * **No Batteries in Crafting:** Powered tools are crafted as empty chassis.

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.client.screen;
 
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -31,6 +32,22 @@ public abstract class VoltcraftHandledScreen<T extends AbstractContainerMenu> ex
         context.renderOutline(x, y, width, height, PANEL_BORDER_COLOR);
         context.drawString(this.font, header, x + 6, y + 4, headerColor, false);
         context.fill(x + 4, y + 14, x + width - 4, y + 15, PANEL_BORDER_COLOR);
+    }
+
+    /** Dark window background with a frame around every slot. */
+    protected void renderSlotWindow(GuiGraphics context) {
+        context.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF14171A);
+        context.renderOutline(leftPos, topPos, imageWidth, imageHeight, 0xFF38404A);
+        for (Slot slot : menu.slots) {
+            int x = leftPos + slot.x - 1;
+            int y = topPos + slot.y - 1;
+            context.fill(x, y, x + 18, y + 18, 0xFF22272E);
+            context.renderOutline(x, y, 18, 18, 0xFF38404A);
+        }
+    }
+
+    protected void drawCentered(GuiGraphics context, Component text, int centerX, int y, int color) {
+        context.drawString(font, text, centerX - font.width(text) / 2, y, color, false);
     }
 
     /** Sends a button press to the server-side screen handler's {@code onButtonClick}. */

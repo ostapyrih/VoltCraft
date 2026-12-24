@@ -11,12 +11,12 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import java.util.List;
 
 /**
- * Battery compartment of a powered hand tool: one 18650, two alkaline or zinc-carbon cells,
- * or three NiMH or NiCd cells in series. The cells are kept as whole items.
+ * Battery compartment of a powered hand tool: two AA cells in series, alkaline, zinc-carbon,
+ * NiMH or NiCd, but both of one kind. The cells are kept as whole items.
  */
 public final class BatteryBay {
-    public static final int SLOTS = 3;
-    /** Meters run on from two nearly spent 1.5 V cells, about 1 V each. */
+    public static final int SLOTS = 2;
+    /** The tool runs on until the pair is nearly spent, about 1 V per cell. */
     public static final double MIN_VOLTS = 2.0;
 
     public enum Status { READY, NO_CELLS, INCOMPLETE, FLAT }
@@ -24,19 +24,17 @@ public final class BatteryBay {
     private BatteryBay() {
     }
 
-    /** Cells of this chemistry the bay takes in series; 0 if they do not fit. */
-    public static int cellsNeeded(BatteryChemistry chemistry) {
+    /** Whether cells of this chemistry are made in AA size. */
+    private static boolean isAa(BatteryChemistry chemistry) {
         return switch (chemistry) {
-            case LI_ION_18650 -> 1;
-            case ALKALINE, ZINC_CARBON -> 2;
-            case NIMH, NICD -> 3;
-            default -> 0;
+            case ALKALINE, ZINC_CARBON, NIMH, NICD -> true;
+            default -> false;
         };
     }
 
     /** Whether {@code cell} may join {@code others}: same chemistry and still room for it. */
     public static boolean accepts(ItemStack cell, List<ItemStack> others) {
-        if (!(cell.getItem() instanceof BatteryCellItem item)) {
+        if (!(cell.getItem() instanceof BatteryCellItem item) || !isAa(item.getChemistry())) {
             return false;
         }
         int present = 0;
@@ -48,7 +46,7 @@ public final class BatteryBay {
                 present++;
             }
         }
-        return present < cellsNeeded(item.getChemistry());
+        return present < SLOTS;
     }
 
     public static NonNullList<ItemStack> cells(ItemStack tool) {
@@ -78,19 +76,17 @@ public final class BatteryBay {
     /** Whether the bay can feed {@code amps} for {@code seconds} of cell time. */
     public static Status status(List<ItemStack> cells, double amps, double seconds) {
         int present = 0;
-        int needed = 0;
         boolean flat = false;
         for (ItemStack cell : cells) {
             if (cell.getItem() instanceof BatteryCellItem item) {
                 present++;
-                needed = cellsNeeded(item.getChemistry());
                 flat |= BatteryCellItem.getCharge(cell) < chargeUsed(cell, item, amps, seconds);
             }
         }
         if (present == 0) {
             return Status.NO_CELLS;
         }
-        if (present < needed) {
+        if (present < SLOTS) {
             return Status.INCOMPLETE;
         }
         return flat || volts(cells, amps) < MIN_VOLTS ? Status.FLAT : Status.READY;
