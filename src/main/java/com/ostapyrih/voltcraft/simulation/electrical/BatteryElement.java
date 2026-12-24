@@ -44,6 +44,7 @@ public final class BatteryElement implements ElectricalElement {
     private final int parallelCount;
     private final BooleanSupplier bmsOpen;
     private final double[] telemetryCell;
+    private double ambientC = GridConstants.AMBIENT_C;
     /** Waveform of the last stamp; the kernel always stamps before it integrates. */
     private boolean alternating;
 
@@ -57,6 +58,11 @@ public final class BatteryElement implements ElectricalElement {
             throw new IllegalArgumentException("telemetryCell needs length >= 2");
         }
         this.telemetryCell = telemetryCell;
+    }
+
+    @Override
+    public void setAmbientC(double celsius) {
+        this.ambientC = celsius;
     }
 
     @Override
@@ -113,12 +119,13 @@ public final class BatteryElement implements ElectricalElement {
 
     @Override
     public void derivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it) {
-        packDerivatives(dxdt, state, vt, it, telemetryCell, chemistry, seriesCount, parallelCount, alternating);
+        packDerivatives(dxdt, state, vt, it, telemetryCell, chemistry, seriesCount, parallelCount, alternating, ambientC);
     }
 
     /** Charge, heat and wear rates of a pack; also caches its terminal voltage and current. */
     static void packDerivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it, double[] telemetryCell,
-                                BatteryChemistry chemistry, int series, int parallel, boolean alternating) {
+                                BatteryChemistry chemistry, int series, int parallel, boolean alternating,
+                                double ambientC) {
         double intoNeg = 0.0;
         double imag = 0.0;
         if (it.length > 0 && it[0] != null) {
@@ -152,7 +159,7 @@ public final class BatteryElement implements ElectricalElement {
         }
         int cells = Math.max(1, series) * Math.max(1, parallel);
         double hCell = Math.max(0.05, chemistry.getCapacityAmpHours() * 0.02);
-        double coolingW = hCell * cells * (state[STATE_TEMP] - GridConstants.AMBIENT_C);
+        double coolingW = hCell * cells * (state[STATE_TEMP] - ambientC);
         double cellMass = chemistry.getCapacityAmpHours() <= 5.0 ? 40.0
             : chemistry.getCapacityAmpHours() * 20.0;
         dxdt[STATE_TEMP] = (heatingW - coolingW) / Math.max(10.0, cellMass * cells);

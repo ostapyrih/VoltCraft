@@ -351,3 +351,9 @@
 ## [2026-12-24] feature | Insulated cables with two bare ends; three-phase planned
 * Insulated cables conduct through two ends only and bend round corners when laid; plus and minus can lie side by side.
 * Plan gains Phase 11b, three-phase supply. A test shows the kernel already solves three phases with a shared neutral.
+
+## [2026-12-24] update | Foundations before the multimeter (Phases 6.8 and 8)
+* Merged straight cable runs in the solver: 400 cables with 10 devices went from about 13 ms to 0.15 ms per tick.
+* Added `GridManager.readingAt`, per-source frequency and phase, biome air temperature, cable wear and cell check time in saves, factory charge of new batteries.
+* A mined battery block now keeps its charge; before, mining and placing it refilled it.
+* Updated [[implementation-plan|the plan]] and `docs/kernel.md`.

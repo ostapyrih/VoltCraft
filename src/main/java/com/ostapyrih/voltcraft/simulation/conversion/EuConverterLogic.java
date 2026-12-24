@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.conversion;
 
+import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.data.ElectricalState;
 import net.minecraft.core.BlockPos;
 
@@ -152,15 +153,18 @@ public class EuConverterLogic {
     }
 
     public void updateThermal(double dt) {
-        double ambient = 20.0;
+        updateThermal(dt, GridConstants.AMBIENT_C);
+    }
+
+    public void updateThermal(double dt, double ambient) {
         // Browned-out (or otherwise non-operational) bridge converts nothing:
         // only quiescent heat, never the full unconverted draw as heat.
         double effectiveInputWatts = isAcOperatingValid() ? inputPowerWatts : 0.0;
         double lossWatts = Math.max(0.0, effectiveInputWatts - (currentEuOutputRate * WATTS_PER_EU_TICK * 0.95));
-        double deltaT = Math.max(0.0, temperatureCelsius - ambient);
+        double deltaT = temperatureCelsius - ambient;
         double coolingWatts = 2.5 * deltaT;
         double deltaTemp = ((lossWatts - coolingWatts) / 200.0) * dt;
-        this.temperatureCelsius = Math.max(ambient, this.temperatureCelsius + deltaTemp);
+        this.temperatureCelsius += deltaTemp;
 
         // Thermal trip protection at 125°C
         if (this.temperatureCelsius >= 125.0 && !tripped) {

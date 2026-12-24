@@ -59,4 +59,12 @@ public interface ElectricalElement {
     default boolean requiresReturnPath() {
         return false;
     }
+
+    /** Temperature of the surroundings in Celsius; told once per topology build. */
+    default void setAmbientC(double celsius) {
+    }
+
+    /** Phase angle of an AC source in radians; told before every solve. */
+    default void setOutputPhase(double radians) {
+    }
 }

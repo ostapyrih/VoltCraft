@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import java.util.function.ToDoubleFunction;
+import com.ostapyrih.voltcraft.api.electrical.PointReading;
+import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.Conductor;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
@@ -35,11 +38,21 @@ public final class IslandContext {
     private final int[] galvanicComponents;
     private final double[] elementOmega;
     private final Waveform[] elementWaveform;
+    private final double[] elementAmbient;
+    private final BlockPos[] nodePositions;
+    /** AC networks by galvanic component; a component that is absent is DC. */
+    private final Map<Integer, AcFeed> acFeeds = new java.util.HashMap<>();
     private final Map<BlockPos, List<KernelAttachedBlock>> inputCircuits = new java.util.HashMap<>();
     private final Map<BlockPos, List<KernelAttachedBlock>> outputCircuits = new java.util.HashMap<>();
     private final int nodeCount;
     private boolean fallbackActive;
     private ElectricalKernel.KernelSolveResult lastSolveResult;
+
+    private record AcFeed(double frequencyHz, Waveform waveform) {
+        AcFeed joinedBy(AcFeed other) {
+            return other.waveform.distortion() > waveform.distortion() ? new AcFeed(frequencyHz, other.waveform) : this;
+        }
+    }
 
     public IslandContext(
         ElectricalKernel kernel,
@@ -70,6 +83,10 @@ public final class IslandContext {
         this.elementOmega = new double[elements.size()];
         this.elementWaveform = new Waveform[elements.size()];
         java.util.Arrays.fill(elementWaveform, Waveform.DC);
+        this.nodePositions = new BlockPos[nodeCount];
+        nodeIndex.forEach((pos, index) -> nodePositions[index] = pos);
+        this.elementAmbient = new double[elements.size()];
+        java.util.Arrays.fill(elementAmbient, GridConstants.AMBIENT_C);
         this.fallbackActive = fallbackActive;
     }
 
@@ -109,25 +126,28 @@ public final class IslandContext {
      * Re-derives AC/DC from the sources active right now. An element sees the waveform of
      * the galvanic network it draws from, so a battery feeding an inverter stays DC even
      * though the inverter's output, in the same island, is AC. Where several AC sources
-     * share a network, the most distorted one sets its shape.
+     * share a network, the first by position sets its frequency and the most distorted one
+     * its shape.
      */
     void refreshOmega() {
         this.omega = GridManager.resolveOmega(blocks);
         this.kernel.setOmega(omega);
-        Map<Integer, Waveform> acComponents = new java.util.HashMap<>();
+        acFeeds.clear();
         for (int i = 0; i < blocks.size(); i++) {
+            KernelAttachedBlock block = blocks.get(i);
             int[] terminals = terminalIndices.get(i);
-            if (terminals.length > 0 && blocks.get(i).isActiveSource() && blocks.get(i).isACSource()) {
+            if (terminals.length > 0 && block.isActiveSource() && block.isACSource()) {
+                elements.get(i).setOutputPhase(block.outputPhaseRadians());
                 // Four-terminal converters source on their output pair [2..3].
-                acComponents.merge(galvanicComponents[terminals[terminals.length >= 4 ? 2 : 0]],
-                    blocks.get(i).outputWaveform(), (a, b) -> a.distortion() >= b.distortion() ? a : b);
+                acFeeds.merge(galvanicComponents[terminals[terminals.length >= 4 ? 2 : 0]],
+                    new AcFeed(block.outputFrequencyHz(), block.outputWaveform()), AcFeed::joinedBy);
             }
         }
         for (int i = 0; i < elementOmega.length; i++) {
             int[] terminals = terminalIndices.get(i);
-            Waveform ac = terminals.length > 0 ? acComponents.get(galvanicComponents[terminals[0]]) : null;
-            elementOmega[i] = ac != null ? GridConstants.AC_OMEGA_RAD_PER_S : 0.0;
-            elementWaveform[i] = ac != null ? ac : Waveform.DC;
+            AcFeed ac = terminals.length > 0 ? acFeeds.get(galvanicComponents[terminals[0]]) : null;
+            elementOmega[i] = ac != null ? 2.0 * Math.PI * ac.frequencyHz() : 0.0;
+            elementWaveform[i] = ac != null ? ac.waveform() : Waveform.DC;
         }
         this.kernel.setElementOmega(elementOmega);
     }
@@ -229,16 +249,38 @@ public final class IslandContext {
         return parent;
     }
 
-    /** Temperature of the hottest cable link touching {@code pos}; ambient where there is none. */
-    public double cableTemperature(BlockPos pos) {
-        double hottest = GridConstants.AMBIENT_C;
+    void setAmbient(ToDoubleFunction<BlockPos> ambient) {
+        for (int i = 0; i < elementAmbient.length; i++) {
+            elementAmbient[i] = ambient.applyAsDouble(blocks.get(i).getBlockPos());
+            elements.get(i).setAmbientC(elementAmbient[i]);
+        }
+    }
+
+    /** Air temperature around the block at {@code pos}. */
+    public double ambientC(BlockPos pos) {
+        Integer index = elementIndex.get(pos);
+        return index == null ? GridConstants.AMBIENT_C : elementAmbient[index];
+    }
+
+    /** Reading at the cable or bare terminal at {@code pos}; null where there is none, or before the first solve. */
+    public PointReading reading(BlockPos pos) {
+        Integer node = nodeIndex.get(pos);
+        Complex[] solution = kernel.getLastSolution();
+        if (node == null || solution == null) {
+            return null;
+        }
+        double amps = 0.0;
+        double hottest = Double.NEGATIVE_INFINITY;
         for (Conductor conductor : conductors) {
-            if (conductor instanceof CableConductorAdapter cable && cable.temperature() > hottest
-                && (pos.equals(cable.posA()) || pos.equals(cable.posB()))) {
-                hottest = cable.temperature();
+            if (conductor.nodeA() == node || conductor.nodeB() == node) {
+                amps = Math.max(amps, kernel.conductorCurrent(conductor).magnitude());
+                hottest = Math.max(hottest, conductor.temperature());
             }
         }
-        return hottest;
+        int circuit = galvanicComponents[node];
+        AcFeed ac = acFeeds.get(circuit);
+        return new PointReading(solution[node], amps, hottest > Double.NEGATIVE_INFINITY ? hottest : GridConstants.AMBIENT_C,
+            ac != null ? ac.frequencyHz() : 0.0, ac != null ? ac.waveform() : Waveform.DC, nodePositions[circuit]);
     }
 
     public int nodeCount() {

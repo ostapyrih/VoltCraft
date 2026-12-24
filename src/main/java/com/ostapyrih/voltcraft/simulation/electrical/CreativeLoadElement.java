@@ -32,6 +32,8 @@ public final class CreativeLoadElement implements ElectricalElement {
     private final BooleanSupplier enabled;
     private final DoubleSupplier nominalVoltage;
     private final double[] telemetryCell;
+    /** Waveform of the last stamp; the kernel always stamps before it integrates. */
+    private boolean alternating;
 
     public CreativeLoadElement(IntSupplier modeOrdinal, DoubleSupplier targetValue,
                                BooleanSupplier enabled, DoubleSupplier nominalVoltage,
@@ -64,6 +66,7 @@ public final class CreativeLoadElement implements ElectricalElement {
     @Override
     public void stamp(Complex[][] y, Complex[] in, int[] terminals, Complex[] v,
                       double[] state, double omega) {
+        alternating = omega != 0.0;
         if (!enabled.getAsBoolean()) {
             return;
         }
@@ -111,13 +114,14 @@ public final class CreativeLoadElement implements ElectricalElement {
     public void derivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it) {
         double intoPos = 0.0;
         if (it.length > 1 && it[1] != null) {
-            intoPos = it[1].re;
+            intoPos = alternating ? it[1].magnitude() : it[1].re;
         } else if (it.length > 0 && it[0] != null) {
             intoPos = -it[0].re;
         }
         double terminalV = 0.0;
         if (vt.length > 1 && vt[0] != null && vt[1] != null) {
-            terminalV = vt[1].re - vt[0].re;
+            Complex across = vt[1].sub(vt[0]);
+            terminalV = alternating ? across.magnitude() : across.re;
         }
         telemetryCell[TELE_V] = terminalV;
         telemetryCell[TELE_I] = intoPos;

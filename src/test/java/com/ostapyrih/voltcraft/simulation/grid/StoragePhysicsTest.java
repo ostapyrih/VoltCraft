@@ -161,7 +161,7 @@ class StoragePhysicsTest {
     void hotCableResistsMoreAndLosesItsInsulation() {
         ConductorType copper = ConductorType.INSULATED_COPPER;
         CableConductorAdapter cable = CableConductorAdapter.cableLink(0, 1, copper.getBaseResistance(), copper,
-            BlockPos.ZERO, BlockPos.ZERO.east(), BlockPos.ZERO, 1.0);
+            BlockPos.ZERO, BlockPos.ZERO.east(), BlockPos.ZERO, 1.0, GridConstants.AMBIENT_C);
         assertEquals(0.0068, cable.resistance(), 1e-12);
         cable.setTemperature(120.0);
         assertEquals(0.0068 * 1.393, cable.resistance(), 1e-9);
@@ -177,7 +177,7 @@ class StoragePhysicsTest {
 
     private static boolean meltsAt(ConductorType type, double amps) {
         CableConductorAdapter cable = CableConductorAdapter.cableLink(0, 1, type.getBaseResistance(), type,
-            BlockPos.ZERO, BlockPos.ZERO.east(), BlockPos.ZERO, 1.0);
+            BlockPos.ZERO, BlockPos.ZERO.east(), BlockPos.ZERO, 1.0, GridConstants.AMBIENT_C);
         ElectricalKernel k = new ElectricalKernel();
         k.setNodeCount(2);
         k.setOmega(0.0);

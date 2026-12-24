@@ -1,10 +1,9 @@
 package com.ostapyrih.voltcraft.block.cable;
 
-import com.ostapyrih.voltcraft.api.electrical.Complex;
+import com.ostapyrih.voltcraft.api.electrical.PointReading;
 import com.ostapyrih.voltcraft.api.grid.IElectricalConnectable;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
-import com.ostapyrih.voltcraft.simulation.grid.IslandContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -198,25 +197,17 @@ public class CableBlock extends AbstractGridBlock implements SimpleWaterloggedBl
         }
 
         ServerLevel serverWorld = (ServerLevel) world;
-        // Node voltage comes from the kernel-owned island (last solved operating
-        // point, magnitude form) instead of the deleted legacy grid.
-        double voltage = 0.0;
-        IslandContext island = GridManager.get(serverWorld).getIslandAt(pos);
-        if (island != null) {
-            double temperature = island.cableTemperature(pos);
-            if (temperature >= BURN_TEMP_C) {
-                living.hurt(serverWorld.damageSources().hotFloor(), (float) Math.min(6.0, temperature / BURN_TEMP_C));
-            }
-            if (conductorType.isInsulated()) {
-                return;
-            }
-            Integer nodeIndex = island.nodeIndex().get(pos);
-            Complex[] solved = island.kernel().getLastSolution();
-            if (nodeIndex != null && solved != null
-                && nodeIndex >= 0 && nodeIndex < solved.length && solved[nodeIndex] != null) {
-                voltage = solved[nodeIndex].magnitude();
-            }
+        PointReading reading = GridManager.get(serverWorld).readingAt(pos);
+        if (reading == null) {
+            return;
         }
+        if (reading.temperatureC() >= BURN_TEMP_C) {
+            living.hurt(serverWorld.damageSources().hotFloor(), (float) Math.min(6.0, reading.temperatureC() / BURN_TEMP_C));
+        }
+        if (conductorType.isInsulated()) {
+            return;
+        }
+        double voltage = reading.voltage().magnitude();
         if (voltage >= 50.0) {
             float damage = (float) Math.max(1.0, voltage / 25.0);
             living.hurt(serverWorld.damageSources().lightningBolt(), damage);

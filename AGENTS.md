@@ -57,6 +57,7 @@ The project maintains an active, persistent LLM Wiki in `wiki/` following the pr
 
 ### ⚠️ Performance Law #1: No Wire Ticking
 * **NEVER** implement ticking logic on individual cable (`CableBlock`) instances; cables have no `BlockEntity`.
+* Read live values only through `GridManager.readingAt(pos)`, never from solver nodes.
 * All calculations (Ohm's Law, current draw, power dissipation, thermal heating) run centrally: `GridManager.tick(ServerLevel)` drives exactly one `ElectricalKernel.tick()` per electrical island per server tick.
 * Cables and passive switchgear (knife switch, contactor, busbar, junction box) are lightweight topological nodes stored as `BlockPos` in the cable index. Only blocks that need state or measurement (sources, storage, converters, circuit breaker, fuse box) attach a `KernelAttachedBlock` block entity.
 
@@ -65,7 +66,7 @@ The project maintains an active, persistent LLM Wiki in `wiki/` following the pr
 * The client only receives visual/auditory synchronization packets (e.g., whether a machine is active, smoke particles, wire glow/sparking).
 
 ### ⚠️ Data Persistence & Chunk Boundaries Law #3
-* The cable index survives server reboots via Minecraft 1.21's `SavedData` (`voltcraft_power_grids`). Voltages and kernel states are transient; device state lives in each block entity's NBT.
+* The cable index (position, conductor type, wear) survives server reboots via Minecraft 1.21's `SavedData` (`voltcraft_power_grids`). Voltages and kernel states are transient; device state lives in each block entity's NBT.
 * Unloaded chunks must not corrupt grid integrity. Mark nodes in unloaded chunks as inactive without tearing down the logical topology.
 
 ### ⚠️ Storage Separation Law #4: Item Cells vs Block BESS
@@ -94,7 +95,7 @@ The project maintains an active, persistent LLM Wiki in `wiki/` following the pr
 1. **API Isolation:** Keep contracts in `com.ostapyrih.voltcraft.api.*`. Never leak internal implementation details or heavy Minecraft dependencies into basic interfaces where possible.
 2. **Modern Minecraft 1.21 APIs:**
    * Avoid deprecated NBT read/write methods.
-   * Use modern `DataComponentTypes` for items instead of raw compound tags (`voltcraft:battery_charge`, `voltcraft:battery_health`, `voltcraft:battery_temperature`, `voltcraft:battery_slots`).
+   * Use modern `DataComponentTypes` for items instead of raw compound tags (`voltcraft:battery_charge`, `voltcraft:battery_health`, `voltcraft:battery_temperature`, `voltcraft:battery_checked_at`, `voltcraft:battery_slots`).
    * Prefer immutable data structures (`Record`) for transient calculation results and state packets.
 3. **Fail Safely:**
    * Handle divide-by-zero scenarios gracefully (e.g., $I = P / V$ when $V = 0$).

@@ -31,4 +31,9 @@ public interface Conductor {
 
     /** Melting temperature in Celsius. Must be finite. */
     double meltingTemp();
+
+    /** Temperature of the surroundings in Celsius, towards which the conductor cools. */
+    default double ambient() {
+        return GridConstants.AMBIENT_C;
+    }
 }

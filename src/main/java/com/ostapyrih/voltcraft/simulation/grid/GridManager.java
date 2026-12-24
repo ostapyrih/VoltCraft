@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import java.util.function.ToDoubleFunction;
+import com.ostapyrih.voltcraft.api.electrical.PointReading;
 import com.ostapyrih.voltcraft.Voltcraft;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.NbtOps;
@@ -118,10 +120,12 @@ public class GridManager extends SavedData {
     // Persistence: cables only
     // ---------------------------------------------------------------------
 
-    public record CableSaveData(BlockPos pos, String type) {
+    /** @param wear 0 for a new cable, 1 for one worn through */
+    public record CableSaveData(BlockPos pos, String type, double wear) {
         public static final Codec<CableSaveData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BlockPos.CODEC.fieldOf("pos").forGetter(CableSaveData::pos),
-            Codec.STRING.optionalFieldOf("type", ConductorType.INSULATED_COPPER.name()).forGetter(CableSaveData::type)
+            Codec.STRING.optionalFieldOf("type", ConductorType.INSULATED_COPPER.name()).forGetter(CableSaveData::type),
+            Codec.DOUBLE.optionalFieldOf("wear", 0.0).forGetter(CableSaveData::wear)
         ).apply(instance, CableSaveData::new));
     }
 
@@ -142,11 +146,15 @@ public class GridManager extends SavedData {
      * only once its chunk is loaded, and loading reads the faces from the block states.
      */
     private final Map<BlockPos, Integer> cableFaces = new ConcurrentHashMap<>();
+    /** Wear of cables that have any; ages with the cable and goes with it. */
+    private final Map<BlockPos, Double> cableWear = new ConcurrentHashMap<>();
     private final Map<BlockPos, KernelAttachedBlock> attachedBlocks = new ConcurrentHashMap<>();
     private final List<IslandContext> islands = new ArrayList<>();
     private final Set<BlockPos> pendingBreaks = new LinkedHashSet<>();
     private volatile boolean topologyDirty = true;
     private boolean seeded = false;
+    /** Air temperature by position; 20 C everywhere until a world is known. */
+    private ToDoubleFunction<BlockPos> ambient = pos -> GridConstants.AMBIENT_C;
     private CableScanner cableScanner = GridManager::defaultScan;
 
     /** World-scan hook, replaceable in tests (mockable seed source). */
@@ -185,7 +193,8 @@ public class GridManager extends SavedData {
         List<Map.Entry<BlockPos, ConductorType>> entries = new ArrayList<>(knownCables.entrySet());
         entries.sort(Map.Entry.comparingByKey(POS_ORDER));
         for (Map.Entry<BlockPos, ConductorType> entry : entries) {
-            list.add(new CableSaveData(entry.getKey().immutable(), entry.getValue().name()));
+            list.add(new CableSaveData(entry.getKey().immutable(), entry.getValue().name(),
+                getCableWear(entry.getKey())));
         }
         return new GridManagerSaveData(list);
     }
@@ -200,6 +209,7 @@ public class GridManager extends SavedData {
                 continue;
             }
             manager.putCableRaw(cable.pos().immutable(), parseConductorType(cable.type()));
+            manager.setCableWear(cable.pos(), cable.wear());
         }
         manager.topologyDirty = true;
         return manager;
@@ -262,6 +272,9 @@ public class GridManager extends SavedData {
         }
         if (topologyDirty) {
             applyPendingBreaks(world);
+            if (world != null) {
+                ambient = pos -> AmbientTemperature.at(world, pos);
+            }
             rebuildIslands();
             topologyDirty = false;
         }
@@ -379,6 +392,24 @@ public class GridManager extends SavedData {
         }
     }
 
+    /** Wear of a cable, from 0 for a new one to 1 for one worn through. */
+    public double getCableWear(BlockPos pos) {
+        return cableWear.getOrDefault(pos, 0.0);
+    }
+
+    public void setCableWear(BlockPos pos, double wear) {
+        double clamped = Math.max(0.0, Math.min(1.0, wear));
+        if (clamped == getCableWear(pos)) {
+            return;
+        }
+        if (clamped == 0.0) {
+            cableWear.remove(pos);
+        } else {
+            cableWear.put(pos.immutable(), clamped);
+        }
+        setDirty();
+    }
+
     private int openFaces(BlockPos pos) {
         return cableFaces.getOrDefault(pos, AbstractGridBlock.ALL_FACES);
     }
@@ -401,6 +432,7 @@ public class GridManager extends SavedData {
     public void removeCable(BlockPos pos) {
         knownCables.remove(pos);
         cableFaces.remove(pos);
+        cableWear.remove(pos);
         markTopologyDirty();
         setDirty();
     }
@@ -446,6 +478,7 @@ public class GridManager extends SavedData {
             scanChunkInto(chunk, found);
             // The scan is authoritative: drop indexed nodes that are no longer there.
             if (knownCables.keySet().removeIf(pos -> ChunkKey.of(pos).equals(key) && !found.containsKey(pos))) {
+                cableWear.keySet().retainAll(knownCables.keySet());
                 markTopologyDirty();
                 setDirty();
             }
@@ -529,6 +562,12 @@ public class GridManager extends SavedData {
         ChunkKey key = new ChunkKey(chunkX, chunkZ);
         loadedChunks.remove(key);
         markDirtyIfChunkHasNodes(key);
+    }
+
+    /** Replaces the air temperature lookup, for tests without a world. */
+    void setAmbient(ToDoubleFunction<BlockPos> ambient) {
+        this.ambient = ambient;
+        markTopologyDirty();
     }
 
     public void setCableScanner(CableScanner scanner) {
@@ -652,6 +691,7 @@ public class GridManager extends SavedData {
     public void clearTopology() {
         knownCables.clear();
         cableFaces.clear();
+        cableWear.clear();
         attachedBlocks.clear();
         islands.clear();
         pendingBreaks.clear();
@@ -680,6 +720,12 @@ public class GridManager extends SavedData {
             }
         }
         return null;
+    }
+
+    /** What an instrument finds at {@code pos}; null where there is no cable or bare terminal. */
+    public PointReading readingAt(BlockPos pos) {
+        IslandContext island = getIslandAt(pos);
+        return island != null ? island.reading(pos) : null;
     }
 
     public IslandContext getIslandAt(BlockPos pos) {
@@ -1122,7 +1168,8 @@ public class GridManager extends SavedData {
             int nodeA = localNodeIndex.get(branch.a());
             int nodeB = localNodeIndex.get(branch.b());
             CableConductorAdapter cable = CableConductorAdapter.cableLink(nodeA, nodeB, branch.resistance(),
-                branch.hint(), branch.a(), branch.b(), branch.cableBreak(), branch.length());
+                branch.hint(), branch.a(), branch.b(), branch.cableBreak(), branch.length(),
+                ambient.applyAsDouble(branch.cableBreak()));
             Double temperature = temperatures.get(new Link(branch.a(), branch.b()));
             if (temperature != null) {
                 cable.setTemperature(temperature);
@@ -1145,19 +1192,20 @@ public class GridManager extends SavedData {
 
         IslandContext island = new IslandContext(kernel, elementIndex, localNodeIndex, islandBlocks,
             elements, terminalIndices, conductors, omega, groupNodes.size(), false);
+        island.setAmbient(ambient);
         island.refreshOmega();
         return island;
     }
 
     /**
      * Omega policy: no active source, or all-DC actives, gives {@code 0};
-     * at least one active AC source gives {@link GridConstants#AC_OMEGA_RAD_PER_S}.
+     * at least one active AC source gives its angular frequency.
      * Conductors and passives never determine omega.
      */
     static double resolveOmega(List<KernelAttachedBlock> islandBlocks) {
         for (KernelAttachedBlock block : islandBlocks) {
             if (block.isActiveSource() && block.isACSource()) {
-                return GridConstants.AC_OMEGA_RAD_PER_S;
+                return 2.0 * Math.PI * block.outputFrequencyHz();
             }
         }
         return 0.0;
@@ -1190,6 +1238,7 @@ public class GridManager extends SavedData {
         }
         for (BlockPos pos : new ArrayList<>(pendingBreaks)) {
             knownCables.remove(pos);
+            cableWear.remove(pos);
             // Never force-load a chunk just to break a block in it.
             if (world != null
                 && world.hasChunkAt(pos)

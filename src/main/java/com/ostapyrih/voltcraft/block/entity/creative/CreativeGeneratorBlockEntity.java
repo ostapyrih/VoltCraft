@@ -233,6 +233,11 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
     }
 
     @Override
+    public double outputFrequencyHz() {
+        return logic.getFrequency();
+    }
+
+    @Override
     public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;

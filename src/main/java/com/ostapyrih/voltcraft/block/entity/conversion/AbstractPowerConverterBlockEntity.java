@@ -65,6 +65,8 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     private static final double SERVO_TARGET_MULTIPLIER = 1.15;
     private static final double SERVO_TARGET_OFFSET_V = 0.5;
 
+    /** Frequency of the input network at the last tick; 0 for DC. */
+    protected double inputFrequencyHz = 0.0;
     protected double inputVoltage = 0.0;
     protected double inputCurrentAmps = 0.0;
     protected double inputPowerWatts = 0.0;
@@ -220,6 +222,11 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         return 0.0;
     }
 
+    @Override
+    public double outputFrequencyHz() {
+        return getOutputFrequency();
+    }
+
     public boolean acceptsInputFrequency(double frequencyHz) {
         return true;
     }
@@ -362,8 +369,8 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         // A transformer needs alternating flux, a chopper needs DC: the wrong waveform powers nothing.
         IslandContext island = world != null ? GridManager.get(world).getIslandOf(this) : null;
         this.inputWaveform = island != null ? island.inputWaveform(worldPosition) : Waveform.DC;
-        double inputHz = island != null ? island.inputFrequencyHz(worldPosition) : 0.0;
-        double usableVIn = acceptsInputFrequency(inputHz) ? teleVIn : 0.0;
+        this.inputFrequencyHz = island != null ? island.inputFrequencyHz(worldPosition) : 0.0;
+        double usableVIn = acceptsInputFrequency(inputFrequencyHz) ? teleVIn : 0.0;
         double rawTarget = computeOutputVoltage(usableVIn);
         this.stagedOutputEmf = ConverterElement.stageEmf(rawTarget, tripped, usableVIn, maxVin);
         this.outputVoltageEmf = stagedOutputEmf;
@@ -371,7 +378,8 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         this.stagedInputDemandWatts = ConverterElement.stageDemandWatts(
             telePOut, eff, tripped, usableVIn);
 
-        updateKernelThermal(prevDemandWatts, telePOut, getRatedEfficiency());
+        updateKernelThermal(prevDemandWatts, telePOut, getRatedEfficiency(),
+            island != null ? island.ambientC(worldPosition) : AMBIENT_TEMPERATURE_C);
 
         if (tripGraceTicks > 0) {
             tripGraceTicks--;
@@ -409,10 +417,11 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         updateKernelReportedState(usableVIn, minVin, maxVin);
     }
 
-    private void updateKernelThermal(double prevDemandWatts, double telePOutWatts, double efficiency) {
+    private void updateKernelThermal(double prevDemandWatts, double telePOutWatts, double efficiency,
+                                     double ambientC) {
         double delivered = Double.isFinite(telePOutWatts) ? Math.max(0.0, telePOutWatts) : 0.0;
         double lossWatts = Math.max(0.0, Math.max(0.0, prevDemandWatts) - delivered);
-        double deltaAboveAmbient = Math.max(0.0, temperatureCelsius - AMBIENT_TEMPERATURE_C);
+        double deltaAboveAmbient = temperatureCelsius - ambientC;
 
         double ratedPower = Math.max(MIN_RATED_POWER_W, getMaxOutputCurrent() * getNominalOutputVoltage());
         double eff = Double.isFinite(efficiency) ? efficiency : MIN_EFFICIENCY_FLOOR;
@@ -428,7 +437,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         double coolingWatts = baseCoolingCoeff * fanMultiplier * deltaAboveAmbient;
         double heatCapacity = Math.max(MIN_HEAT_CAPACITY, ratedPower * HEAT_CAPACITY_FACTOR);
         double deltaTemp = ((lossWatts - coolingWatts) / heatCapacity) * TICK_DELTA_SECONDS;
-        this.temperatureCelsius = Math.max(AMBIENT_TEMPERATURE_C, this.temperatureCelsius + deltaTemp);
+        this.temperatureCelsius += deltaTemp;
     }
 
     private void updateKernelReportedState(double teleVIn, double minVin, double maxVin) {

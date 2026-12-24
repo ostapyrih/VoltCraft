@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.datagen;
 
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.data.loot.BlockLootSubProvider;
@@ -34,6 +36,14 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
             .when(hasSilkTouch().invert())
             .when(LootItemRandomChanceCondition.randomChance(SILVER_CHANCE))
             .add(applyExplosionDecay(block, LootItem.lootTableItem(VoltcraftItems.SILVER_NUGGET))));
+    }
+
+    /** The pack in the player's hand is as full and as worn as it was on the ground. */
+    private void dropPack(Block block) {
+        add(block, b -> LootTable.lootTable().withPool(applyExplosionCondition(b, LootPool.lootPool()
+            .add(LootItem.lootTableItem(b).apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                .include(VoltcraftDataComponents.BATTERY_CHARGE)
+                .include(VoltcraftDataComponents.BATTERY_HEALTH))))));
     }
 
     @Override
@@ -72,12 +82,12 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         dropSelf(VoltcraftBlocks.CONTACTOR_RELAY);
 
         // Stationary BESS blocks drop themselves
-        dropSelf(VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4);
-        dropSelf(VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID);
-        dropSelf(VoltcraftBlocks.BATTERY_BLOCK_LTO);
+        dropPack(VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4);
+        dropPack(VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID);
+        dropPack(VoltcraftBlocks.BATTERY_BLOCK_LTO);
         dropSelf(VoltcraftBlocks.BATTERY_RACK_MODULAR);
-        dropSelf(VoltcraftBlocks.BATTERY_BLOCK_NIMH);
-        dropSelf(VoltcraftBlocks.BATTERY_BLOCK_NICD);
+        dropPack(VoltcraftBlocks.BATTERY_BLOCK_NIMH);
+        dropPack(VoltcraftBlocks.BATTERY_BLOCK_NICD);
 
         // Power Conversion blocks drop themselves
         dropSelf(VoltcraftBlocks.CONVERTER_DC_BUCK);

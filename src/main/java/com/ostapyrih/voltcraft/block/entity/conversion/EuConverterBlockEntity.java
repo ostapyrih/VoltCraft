@@ -206,7 +206,8 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
         double inCurrent = teleVIn > 1.0 ? inPower / teleVIn : 0.0;
         logic.onPowerReceived(teleVIn, inCurrent, GridConstants.DT, resolveInputFrequencyHz(world));
         logic.updatePowerDemand(lastMovedEu);
-        logic.updateThermal(GridConstants.DT);
+        IslandContext island = world != null ? GridManager.get(world).getIslandOf(this) : null;
+        logic.updateThermal(GridConstants.DT, island != null ? island.ambientC(worldPosition) : GridConstants.AMBIENT_C);
         // Single source of truth for stored energy is the energy buffer: move
         // what conversion produced this tick into the buffer (capacity
         // clamped; overgeneration past a full buffer is lost as heat, which

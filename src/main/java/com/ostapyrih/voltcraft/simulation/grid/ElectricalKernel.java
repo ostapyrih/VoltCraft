@@ -69,7 +69,6 @@ public final class ElectricalKernel {
     private final List<double[]> elementStates = new ArrayList<>();
     private List<Conductor> conductors = List.of();
     private int nodeCount;
-    private int referenceNode;
     private double omega = GridConstants.AC_OMEGA_RAD_PER_S;
     /** Optional per-element override of {@link #omega}; null means one omega for all. */
     private double[] elementOmega;
@@ -77,7 +76,14 @@ public final class ElectricalKernel {
     private Complex[] lastSolution;
     /** Whether {@link #lastSolution} is a valid operating point to warm-start from. */
     private boolean lastSolutionUsable;
+    /** Stamped component of every reduced node. */
     private int[] lastNodeComponents;
+    /** What the matrix is built from; null until the first solve after a topology change. */
+    private ReducedNetwork network;
+    private List<int[]> networkTerminals = List.of();
+    private double[] runResistances = {};
+    /** Cached {@link #findReturnPath} answers per element port; topology alone decides them. */
+    private Boolean[][] returnPaths;
 
     /**
      * Replaces the element topology.
@@ -120,6 +126,13 @@ public final class ElectricalKernel {
         }
         this.elementOmega = null;
         this.lastSolution = null;
+        topologyChanged();
+    }
+
+    private void topologyChanged() {
+        this.network = null;
+        this.lastNodeComponents = null;
+        this.returnPaths = new Boolean[elements.size()][2];
     }
 
     /** Replaces the conductor list (defensive copy). */
@@ -129,6 +142,7 @@ public final class ElectricalKernel {
             Objects.requireNonNull(newConductors.get(k), "newConductors[" + k + "]");
         }
         this.conductors = List.copyOf(newConductors);
+        topologyChanged();
     }
 
     /**
@@ -142,6 +156,7 @@ public final class ElectricalKernel {
             throw new IllegalArgumentException("nodeCount must be >= 0: " + n);
         }
         this.nodeCount = n;
+        topologyChanged();
     }
 
     /** Sets the angular frequency in rad/s used for all element stamps. */
@@ -228,6 +243,12 @@ public final class ElectricalKernel {
         }
         validateTerminals(n);
         validateConductors(n);
+        if (network == null) {
+            network = new ReducedNetwork(n, conductors, elementTerminals);
+            networkTerminals = elementTerminals.stream().map(network::map).toList();
+        }
+        // Temperatures, and with them resistances, hold still during a solve.
+        runResistances = network.runResistances();
         Complex[] start = warmStart(n);
         KernelSolveResult result = newtonSolve(start.clone());
         if (!result.converged() && !result.singular()) {
@@ -251,22 +272,24 @@ public final class ElectricalKernel {
             // Next from the open-circuit point, which lies above the stable operating point.
             // A load beyond what the source can give has no such point, only the collapsed
             // one, and that is reached from zero.
-            KernelSolveResult retry = newtonSolve(initialBiasPoint(n));
+            KernelSolveResult retry = newtonSolve(initialBiasPoint());
             if (!retry.converged()) {
-                retry = newtonSolve(ComplexNodalSolver.zeroVector(n));
+                retry = newtonSolve(ComplexNodalSolver.zeroVector(network.nodeCount()));
             }
             if (retry.converged()) {
                 result = retry;
             }
         }
-        lastSolution = result.voltage().clone();
+        Complex[] full = network.expand(result.voltage());
+        lastSolution = full.clone();
         lastSolutionUsable = result.converged() && !result.singular();
-        return result;
+        return new KernelSolveResult(full, result.converged(), result.singular(), result.residual(),
+            result.newtonIterations(), result.linearEliminationSteps(), result.fallbackActive());
     }
 
-    /** Damped Newton iteration from {@code start}; does not touch {@code lastSolution}. */
+    /** Damped Newton iteration on the reduced network from {@code start}; does not touch {@code lastSolution}. */
     private KernelSolveResult newtonSolve(Complex[] start) {
-        int n = nodeCount;
+        int n = network.nodeCount();
         int newtonIterations = 0;
         int totalLinearSteps = 0;
         boolean singular = false;
@@ -329,23 +352,27 @@ public final class ElectricalKernel {
                 fallbackActive);
     }
 
-    /** Builds the nodal system for voltage iterate {@code v}. */
-    void buildSystem(Complex[][] y, Complex[] inj, Complex[] v) {
-        for (Conductor c : conductors) {
-            double r = Math.max(c.resistance(), MIN_CONDUCTOR_R_OHM);
-            Stamps.admittance(y, c.nodeA(), c.nodeB(), new Complex(1.0 / r, 0.0));
+    private void stampRuns(Complex[][] y) {
+        for (int k = 0; k < runResistances.length; k++) {
+            Stamps.admittance(y, network.runStart(k), network.runEnd(k), new Complex(1.0 / runResistances[k], 0.0));
         }
+    }
+
+    /** Builds the nodal system of the reduced network for voltage iterate {@code v}. */
+    private void buildSystem(Complex[][] y, Complex[] inj, Complex[] v) {
+        int nodeCount = network.nodeCount();
+        stampRuns(y);
         for (int idx = 0; idx < elements.size(); idx++) {
-            int[] t = elementTerminals.get(idx);
+            int[] t = networkTerminals.get(idx);
             int[] active = t;
             if (t.length == 4) {
-                boolean port0Open = !hasReturnPath(t[0], t[1], idx, 0);
+                boolean port0Open = !hasReturnPath(idx, 0);
                 if (port0Open) {
                     active = t.clone();
                     active[0] = active[1] = t[0];
                 }
             } else if (t.length == 2 && elements.get(idx).requiresReturnPath()
-                && !hasReturnPath(t[0], t[1], idx, 0)) {
+                && !hasReturnPath(idx, 0)) {
                 // Open-ported load: shorting both terminals onto one node
                 // neutralizes any stamp (admittance and injection self-cancel),
                 // so the element draws nothing instead of stalling Newton on
@@ -358,10 +385,7 @@ public final class ElectricalKernel {
         if (nodeCount <= 0) {
             return;
         }
-        int ref = referenceNode;
-        if (ref < 0 || ref >= nodeCount) {
-            ref = 0;
-        }
+        int ref = 0;
         boolean[] visited = new boolean[nodeCount];
         int[] components = new int[nodeCount];
         int currentComp = 0;
@@ -507,8 +531,8 @@ public final class ElectricalKernel {
             if (t.length < 2) {
                 continue;
             }
-            double terminalV = v[t[1]].re - v[t[0]].re;
-            double deliveredAmps = terminalCurrents(idx, v)[0].re;
+            double terminalV = gen.inPhase(v[t[1]].sub(v[t[0]]));
+            double deliveredAmps = gen.inPhase(terminalCurrents(idx, v)[0]);
             double surgeI = GeneratorElement.surgeCurrentAmps();
             if (terminalV > 1.0 && deliveredAmps > surgeI) {
                 double eLim = surgeI * (terminalV / deliveredAmps);
@@ -591,11 +615,20 @@ public final class ElectricalKernel {
             double t = c.temperature();
             double cap = c.heatCapacity();
             double kc = c.coolingCoeff();
-            double d1 = (powerLossW - kc * (t - GridConstants.AMBIENT_C)) / cap;
+            double d1 = (powerLossW - kc * (t - c.ambient())) / cap;
             double tm = t + 0.5 * dt * d1;
-            double d2 = (powerLossW - kc * (tm - GridConstants.AMBIENT_C)) / cap;
+            double d2 = (powerLossW - kc * (tm - c.ambient())) / cap;
             c.setTemperature(t + dt * d2);
         }
+    }
+
+    /** Current through {@code conductor} from its node A to node B at the last solution; zero before the first. */
+    public Complex conductorCurrent(Conductor conductor) {
+        if (lastSolution == null) {
+            return Complex.ZERO;
+        }
+        double r = Math.max(conductor.resistance(), MIN_CONDUCTOR_R_OHM);
+        return lastSolution[conductor.nodeA()].sub(lastSolution[conductor.nodeB()]).mul(new Complex(1.0 / r, 0.0));
     }
 
     /**
@@ -667,10 +700,10 @@ public final class ElectricalKernel {
         element.stamp(yl, il, local, vt, elementStates.get(elementIndex), omegaOf(elementIndex));
         Stamps.clearFallbackFlag();
         Complex[] it = new Complex[k];
-        boolean port0Open = k >= 4 && !hasReturnPath(terms[0], terms[1], elementIndex, 0);
-        boolean port1Open = k >= 4 && !hasReturnPath(terms[2], terms[3], elementIndex, 1);
+        boolean port0Open = k >= 4 && !hasReturnPath(elementIndex, 0);
+        boolean port1Open = k >= 4 && !hasReturnPath(elementIndex, 1);
         boolean loadOpen = k == 2 && element.requiresReturnPath()
-            && !hasReturnPath(terms[0], terms[1], elementIndex, 0);
+            && !hasReturnPath(elementIndex, 0);
         for (int j = 0; j < k; j++) {
             if ((j < 2 && port0Open) || (j >= 2 && port1Open) || loadOpen) {
                 it[j] = Complex.ZERO;
@@ -685,7 +718,18 @@ public final class ElectricalKernel {
         return it;
     }
 
-    boolean hasReturnPath(int termA, int termB, int excludeElementIndex, int excludePort) {
+    /** Whether the two terminals of an element port are joined by anything but that port. */
+    private boolean hasReturnPath(int elementIndex, int port) {
+        Boolean known = returnPaths[elementIndex][port];
+        if (known == null) {
+            int[] t = elementTerminals.get(elementIndex);
+            known = findReturnPath(t[2 * port], t[2 * port + 1], elementIndex, port);
+            returnPaths[elementIndex][port] = known;
+        }
+        return known;
+    }
+
+    private boolean findReturnPath(int termA, int termB, int excludeElementIndex, int excludePort) {
         if (nodeCount <= 0 || termA < 0 || termA >= nodeCount || termB < 0 || termB >= nodeCount) {
             return false;
         }
@@ -736,15 +780,15 @@ public final class ElectricalKernel {
 
     private void sanitizeTerminalVoltages(int[] terms, Complex[] vt, int k, int elemIdx) {
         if (k >= 4 && terms.length >= 4) {
-            boolean ret = hasReturnPath(terms[0], terms[1], elemIdx, 0);
-            int c0 = lastNodeComponents != null ? lastNodeComponents[terms[0]] : -1;
-            int c1 = lastNodeComponents != null ? lastNodeComponents[terms[1]] : -1;
+            boolean ret = hasReturnPath(elemIdx, 0);
+            int c0 = lastNodeComponents != null ? lastNodeComponents[network.reducedIndex(terms[0])] : -1;
+            int c1 = lastNodeComponents != null ? lastNodeComponents[network.reducedIndex(terms[1])] : -1;
             if (!ret || (lastNodeComponents != null && c0 != c1)) {
                 vt[0] = Complex.ZERO;
                 vt[1] = Complex.ZERO;
             }
         } else if (k == 2 && terms.length >= 2 && elements.get(elemIdx).requiresReturnPath()
-            && !hasReturnPath(terms[0], terms[1], elemIdx, 0)) {
+            && !hasReturnPath(elemIdx, 0)) {
             // Open-ported load: report 0 V so telemetry settles at 0 W
             // instead of freezing at pre-fault values.
             vt[0] = Complex.ZERO;
@@ -777,21 +821,21 @@ public final class ElectricalKernel {
             Complex[] w = pendingInitialVoltage;
             pendingInitialVoltage = null;
             if (w.length == n) {
-                return w.clone();
+                return network.reduce(w);
             }
         }
         // A diverged iterate would trap the next tick as well: start over from the bias point.
         if (lastSolutionUsable && lastSolution != null && lastSolution.length == n) {
-            return lastSolution.clone();
+            return network.reduce(lastSolution);
         }
-        return initialBiasPoint(n);
+        return initialBiasPoint();
     }
 
     /** Open-circuit estimate: every source linearised at 0 V, constant-power loads left out. */
-    private Complex[] initialBiasPoint(int n) {
+    private Complex[] initialBiasPoint() {
         Stamps.setConstantPowerOmitted(true);
         try {
-            return solveBiasPoint(n);
+            return solveBiasPoint(network.nodeCount());
         } finally {
             Stamps.setConstantPowerOmitted(false);
         }
@@ -804,14 +848,11 @@ public final class ElectricalKernel {
         }
         Complex[][] y = ComplexNodalSolver.zeroMatrix(n);
         Complex[] inj = ComplexNodalSolver.zeroVector(n);
-        for (Conductor c : conductors) {
-            double r = Math.max(c.resistance(), MIN_CONDUCTOR_R_OHM);
-            Stamps.admittance(y, c.nodeA(), c.nodeB(), new Complex(1.0 / r, 0.0));
-        }
+        stampRuns(y);
         boolean hasSource = false;
         for (int idx = 0; idx < elements.size(); idx++) {
             ElectricalElement elem = elements.get(idx);
-            int[] t = elementTerminals.get(idx);
+            int[] t = networkTerminals.get(idx);
             int k = elem.terminalCount();
             Complex[][] yLocal = ComplexNodalSolver.zeroMatrix(k);
             Complex[] iLocal = ComplexNodalSolver.zeroVector(k);
@@ -839,8 +880,7 @@ public final class ElectricalKernel {
         if (!hasSource) {
             return zero;
         }
-        int ref = referenceNode;
-        if (ref < 0 || ref >= n) ref = 0;
+        int ref = 0;
         boolean[] visited = new boolean[n];
         Deque<Integer> stack = new ArrayDeque<>();
         visited[ref] = true;

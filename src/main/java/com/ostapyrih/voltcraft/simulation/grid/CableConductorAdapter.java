@@ -40,6 +40,7 @@ public final class CableConductorAdapter implements Conductor {
     private final BlockPos posA;
     private final BlockPos posB;
     private final BlockPos breakCandidate;
+    private final double ambient;
 
     private CableConductorAdapter(
         int nodeA,
@@ -51,13 +52,15 @@ public final class CableConductorAdapter implements Conductor {
         double meltingTemp,
         BlockPos posA,
         BlockPos posB,
-        BlockPos breakCandidate
+        BlockPos breakCandidate,
+        double ambient
     ) {
         this.nodeA = nodeA;
         this.nodeB = nodeB;
         this.resistance = resistance;
         this.tempCoefficient = tempCoefficient;
-        this.temperature = GridConstants.AMBIENT_C;
+        this.temperature = ambient;
+        this.ambient = ambient;
         this.heatCapacity = heatCapacity;
         this.coolingCoeff = coolingCoeff;
         this.meltingTemp = meltingTemp;
@@ -83,7 +86,8 @@ public final class CableConductorAdapter implements Conductor {
         BlockPos posA,
         BlockPos posB,
         BlockPos cablePosToBreak,
-        double length
+        double length,
+        double ambient
     ) {
         double heatCapacity = typeHint != null ? typeHint.getHeatCapacity() : DEFAULT_HEAT_CAPACITY_J_PER_K;
         double cooling = typeHint != null ? typeHint.getCoolingRate() : DEFAULT_COOLING_COEFF_W_PER_K;
@@ -91,7 +95,7 @@ public final class CableConductorAdapter implements Conductor {
         // Whichever gives in first: an insulated cable fails long before its metal melts.
         double melting = typeHint != null ? Math.min(typeHint.getMaxInsulationTemp(), typeHint.getMeltingTemp()) : DEFAULT_MELTING_TEMP_C;
         return new CableConductorAdapter(nodeA, nodeB, resistance, alpha, heatCapacity * length, cooling * length, melting,
-            posA, posB, cablePosToBreak != null ? cablePosToBreak.immutable() : posA.immutable());
+            posA, posB, cablePosToBreak != null ? cablePosToBreak.immutable() : posA.immutable(), ambient);
     }
 
     @Override
@@ -118,6 +122,11 @@ public final class CableConductorAdapter implements Conductor {
     @Override
     public void setTemperature(double celsius) {
         this.temperature = celsius;
+    }
+
+    @Override
+    public double ambient() {
+        return ambient;
     }
 
     @Override

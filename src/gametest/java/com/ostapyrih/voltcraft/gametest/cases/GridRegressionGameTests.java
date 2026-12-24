@@ -1,5 +1,12 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.entity.player.Player;
+import com.ostapyrih.voltcraft.block.entity.storage.BatteryBlockEntity;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
 import com.ostapyrih.voltcraft.block.conversion.EuConverterBlock;
@@ -224,7 +231,9 @@ public class GridRegressionGameTests {
         CreativeLoadBlockEntity load = placeLoad(context, LOAD, 5.0);
         rails(context, VoltcraftBlocks.COPPER_BUSBAR.defaultBlockState());
         for (int i = 0; i < 4; i++) {
-            rack.setItem(i, new ItemStack(VoltcraftItems.BATTERY_18650_LI_ION));
+            ItemStack cell = new ItemStack(VoltcraftItems.BATTERY_18650_LI_ION);
+            BatteryCellItem.setCharge(cell, 1.0);
+            rack.setItem(i, cell);
         }
         context.runAtTickTime(60, () -> {
             // About 3.2 A for 3 s, 72 times faster than the clock, out of 3 Ah.
@@ -424,8 +433,8 @@ public class GridRegressionGameTests {
             gen.setVoltage(230.0);
         });
         context.runAtTickTime(70, () -> {
-            // The load faces the other way round, so its reading is negative.
-            assertNear(context, -load.getLastMeasuredVoltage(), 24.0, 1.0, "Secondary voltage on AC");
+            // Alternating current has no polarity: the load reads the same either way round.
+            assertNear(context, load.getLastMeasuredVoltage(), 24.0, 1.0, "Secondary voltage on AC");
             context.succeed();
         });
     }
@@ -472,5 +481,27 @@ public class GridRegressionGameTests {
             context.assertItemEntityCountIs(VoltcraftItems.BATTERY_18650_LI_ION, LOAD, 3.0, 3);
             context.succeed();
         });
+    }
+
+    /** A new pack comes at its shipping charge, and mining a pack returns it as full as it was. */
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public void testMinedBatteryKeepsItsCharge(GameTestHelper context) {
+        clear(context);
+        context.setBlock(SOURCE, VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4);
+        BatteryBlockEntity pack = entity(context, SOURCE, BatteryBlockEntity.class);
+        assertNear(context, pack.getStateOfCharge(), 0.3, 1e-9, "Charge of a new LiFePO4 pack");
+        pack.setStateArray(new double[]{0.07, 20.0, 0.9});
+        ItemStack drop = Block.getDrops(context.getBlockState(SOURCE), context.getLevel(),
+            context.absolutePos(SOURCE), pack).get(0);
+        context.setBlock(SOURCE, Blocks.AIR);
+        Player player = context.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, drop);
+        BlockPos floor = context.absolutePos(SOURCE.below());
+        drop.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+            new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
+        BatteryBlockEntity placed = entity(context, SOURCE, BatteryBlockEntity.class);
+        assertNear(context, placed.getStateOfCharge(), 0.07, 1e-9, "Charge after mining and placing");
+        assertNear(context, placed.getStateOfHealth(), 90.0, 1e-6, "Health after mining and placing");
+        context.succeed();
     }
 }

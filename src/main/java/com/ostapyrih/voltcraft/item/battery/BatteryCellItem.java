@@ -33,7 +33,8 @@ public class BatteryCellItem extends Item {
 
     public static double getCharge(ItemStack stack) {
         Double val = stack.get(VoltcraftDataComponents.BATTERY_CHARGE);
-        return val != null ? Math.max(0.0, Math.min(1.0, val)) : 1.0;
+        return val != null ? Math.max(0.0, Math.min(1.0, val))
+            : stack.getItem() instanceof BatteryCellItem cell ? cell.chemistry.getFactoryCharge() : 1.0;
     }
 
     public static void setCharge(ItemStack stack, double charge) {

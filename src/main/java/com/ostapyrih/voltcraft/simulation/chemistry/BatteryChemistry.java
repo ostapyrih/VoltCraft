@@ -124,6 +124,14 @@ public enum BatteryChemistry {
         return chargeEfficiency;
     }
 
+    /**
+     * Charge a factory-new cell comes with: lithium and nickel cells are shipped and stored at
+     * about 30%, lead-acid must be kept full, and a primary cell is sold full.
+     */
+    public double getFactoryCharge() {
+        return rechargeable && this != LEAD_ACID ? 0.3 : 1.0;
+    }
+
     /** Resting voltage of a full cell; its charger has to go higher, see {@link #getFullChargeVoltage()}. */
     public double getFullRestVoltage() {
         return restVoltage[restVoltage.length - 1];

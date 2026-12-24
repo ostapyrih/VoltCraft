@@ -24,7 +24,7 @@ public final class GridConstants {
      * so one real second stands for 72. Currents, voltages and heat stay in real units.
      */
     public static final double STORAGE_TIME_SCALE = 72.0;
-    /** Ambient temperature in Celsius. */
+    /** Reference temperature in Celsius: resistances are quoted at it, and it is the air where no biome is known. */
     public static final double AMBIENT_C = 20.0;
     /** Grid AC frequency in Hz. */
     public static final double AC_FREQUENCY_HZ = 50.0;

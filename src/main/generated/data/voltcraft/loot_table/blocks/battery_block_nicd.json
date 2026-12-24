@@ -11,6 +11,16 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "voltcraft:battery_charge",
+                "voltcraft:battery_health"
+              ],
+              "source": "block_entity"
+            }
+          ],
           "name": "voltcraft:battery_block_nicd"
         }
       ],

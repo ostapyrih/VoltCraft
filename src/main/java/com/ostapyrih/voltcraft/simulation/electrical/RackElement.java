@@ -36,6 +36,7 @@ public final class RackElement implements ElectricalElement {
     private final BooleanSupplier bmsOpen;
     private final Supplier<BatteryChemistry> chemistry;
     private final double[] telemetryCell;
+    private double ambientC = GridConstants.AMBIENT_C;
     private boolean alternating;
 
     public RackElement(IntSupplier cellCount, BooleanSupplier seriesMode,
@@ -53,6 +54,11 @@ public final class RackElement implements ElectricalElement {
             throw new IllegalArgumentException("telemetryCell needs length >= 2");
         }
         this.telemetryCell = telemetryCell;
+    }
+
+    @Override
+    public void setAmbientC(double celsius) {
+        this.ambientC = celsius;
     }
 
     @Override
@@ -82,7 +88,7 @@ public final class RackElement implements ElectricalElement {
     @Override
     public void derivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it) {
         BatteryElement.packDerivatives(dxdt, state, vt, it, telemetryCell, chemistry.get(),
-            stagedSeries(), stagedParallel(), alternating);
+            stagedSeries(), stagedParallel(), alternating, ambientC);
     }
 
     public int stagedSeries() {

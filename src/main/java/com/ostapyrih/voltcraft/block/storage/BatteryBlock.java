@@ -1,5 +1,10 @@
 package com.ostapyrih.voltcraft.block.storage;
 
+import java.util.List;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryBlockEntity;
@@ -50,6 +55,13 @@ public class BatteryBlock extends AbstractGridBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        double charge = stack.getOrDefault(VoltcraftDataComponents.BATTERY_CHARGE, chemistry.getFactoryCharge());
+        tooltip.add(Component.literal(String.format("State of Charge: %.1f%%", charge * 100.0)).withStyle(ChatFormatting.GREEN));
     }
 
     public BatteryChemistry getChemistry() {

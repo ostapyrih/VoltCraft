@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import com.ostapyrih.voltcraft.util.NbtAccess;
 import net.minecraft.core.HolderLookup;
@@ -111,7 +112,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
 
     @Override
     public double getOutputFrequency() {
-        return 50.0;
+        return GridConstants.AC_FREQUENCY_HZ;
     }
 
     @Override

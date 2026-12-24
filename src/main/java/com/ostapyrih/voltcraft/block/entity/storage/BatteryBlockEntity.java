@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.entity.storage;
 
+import net.minecraft.core.component.DataComponentMap;
+import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
@@ -49,6 +51,7 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
         this.chemistry = chemistry;
         this.seriesCount = Math.max(1, seriesCount);
         this.parallelCount = Math.max(1, parallelCount);
+        this.stateArray[BatteryElement.STATE_SOC] = chemistry.getFactoryCharge();
         this.element = new BatteryElement(chemistry, this.seriesCount, this.parallelCount,
             this::isBmsOpen, telemetryCell);
     }
@@ -225,5 +228,21 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
     protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.loadAdditional(view, registries);
         readStateData(view);
+    }
+
+    /** A mined pack keeps its charge and wear, so taking it up and putting it down yields no energy. */
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(VoltcraftDataComponents.BATTERY_CHARGE, stateArray[BatteryElement.STATE_SOC]);
+        components.set(VoltcraftDataComponents.BATTERY_HEALTH, stateArray[BatteryElement.STATE_HEALTH]);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        stateArray[BatteryElement.STATE_SOC] = input.getOrDefault(
+            VoltcraftDataComponents.BATTERY_CHARGE, chemistry.getFactoryCharge());
+        stateArray[BatteryElement.STATE_HEALTH] = input.getOrDefault(VoltcraftDataComponents.BATTERY_HEALTH, 1.0);
     }
 }

@@ -130,6 +130,11 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     }
 
     @Override
+    public double outputFrequencyHz() {
+        return GeneratorElement.OUTPUT_FREQUENCY_HZ;
+    }
+
+    @Override
     public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;

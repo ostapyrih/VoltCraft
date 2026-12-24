@@ -40,7 +40,7 @@ public class TransformerBlockEntity extends AbstractPowerConverterBlockEntity {
 
     @Override
     public double getOutputFrequency() {
-        return 50.0; // Transformers output AC
+        return inputFrequencyHz;
     }
 
     @Override
@@ -61,6 +61,11 @@ public class TransformerBlockEntity extends AbstractPowerConverterBlockEntity {
     @Override
     protected double getRatedEfficiency() {
         return transformerType.getEfficiency();
+    }
+
+    @Override
+    public double outputPhaseRadians() {
+        return ((ConverterElement) getElement()).inputPhaseRadians();
     }
 
     /** A transformer passes the shape on: it cannot clean up a square wave. */

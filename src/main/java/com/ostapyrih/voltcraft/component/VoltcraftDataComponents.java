@@ -30,6 +30,11 @@ public class VoltcraftDataComponents {
         builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8.cast())
     );
 
+    /** Game time at which the charge was last brought up to date; absent on a cell that was never in use. */
+    public static final DataComponentType<Long> BATTERY_CHECKED_AT = register("battery_checked_at",
+        builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG.cast())
+    );
+
     public static final DataComponentType<BatteryBayData> BATTERY_BAY = register("battery_bay",
         builder -> builder.persistent(BatteryBayData.CODEC).networkSynchronized(BatteryBayData.PACKET_CODEC.cast())
     );

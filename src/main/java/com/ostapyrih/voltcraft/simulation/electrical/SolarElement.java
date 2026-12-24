@@ -39,6 +39,7 @@ public final class SolarElement implements ElectricalElement {
     private final DoubleSupplier irradiance;
     private final DoubleSupplier shortCircuitCurrent;
     private final double[] telemetryCell;
+    private double ambientC = GridConstants.AMBIENT_C;
 
     /** Panel without a short-circuit limit: a plain Thevenin source behind a blocking diode. */
     public SolarElement(DoubleSupplier electromotiveForce, DoubleSupplier internalResistance,
@@ -56,6 +57,11 @@ public final class SolarElement implements ElectricalElement {
             throw new IllegalArgumentException("telemetryCell needs length >= 2");
         }
         this.telemetryCell = telemetryCell;
+    }
+
+    @Override
+    public void setAmbientC(double celsius) {
+        this.ambientC = celsius;
     }
 
     @Override
@@ -109,7 +115,7 @@ public final class SolarElement implements ElectricalElement {
         // Full sun warms the cells about 30 K above the air.
         double heatingW = IRRAD_HEAT_W_PER_W_M2 * Math.max(0.0, irradiance.getAsDouble())
 ;
-        double coolingW = COOLING_COEFF_W_PER_K * (state[STATE_TEMP] - GridConstants.AMBIENT_C);
+        double coolingW = COOLING_COEFF_W_PER_K * (state[STATE_TEMP] - ambientC);
         dxdt[STATE_TEMP] = (heatingW - coolingW) / THERMAL_MASS_J_PER_K;
     }
 

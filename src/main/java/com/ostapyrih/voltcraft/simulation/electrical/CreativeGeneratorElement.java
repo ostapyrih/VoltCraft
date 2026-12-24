@@ -28,6 +28,8 @@ public final class CreativeGeneratorElement implements ElectricalElement {
     private final DoubleSupplier internalResistance;
     private final DoubleSupplier maxCurrent;
     private final double[] telemetryCell;
+    /** Angle of the output voltage; telemetry is measured along it. */
+    private double phase;
 
     /** Source without a current limit. */
     public CreativeGeneratorElement(BooleanSupplier enabled, DoubleSupplier electromotiveForce,
@@ -46,6 +48,11 @@ public final class CreativeGeneratorElement implements ElectricalElement {
             throw new IllegalArgumentException("telemetryCell needs length >= 2");
         }
         this.telemetryCell = telemetryCell;
+    }
+
+    @Override
+    public void setOutputPhase(double radians) {
+        this.phase = radians;
     }
 
     @Override
@@ -70,10 +77,10 @@ public final class CreativeGeneratorElement implements ElectricalElement {
         }
         double r = Math.max(MIN_RESISTANCE_OHM, internalResistance.getAsDouble());
         Complex across = v[terminals[1]].sub(v[terminals[0]]);
-        Complex drive = new Complex(emf, 0.0).sub(across);
+        Complex drive = Complex.polar(emf, phase).sub(across);
         double limit = maxCurrent.getAsDouble();
         // Exactly 0 V is the cold-start probe and takes the open-circuit line below.
-        if (across.magnitude() > 0.0 && drive.re > 0.0 && drive.magnitude() / r > limit) {
+        if (across.magnitude() > 0.0 && inPhase(drive) > 0.0 && drive.magnitude() / r > limit) {
             // At its limit the supply is a current source: the bus sags to limit * load.
             // The shunt keeps an unloaded bus solvable and carries nothing at the solution.
             Complex current = drive.mul(new Complex(limit / drive.magnitude(), 0.0));
@@ -83,21 +90,25 @@ public final class CreativeGeneratorElement implements ElectricalElement {
         }
         // South-positive source polarity: terminals[1] (south) is positive.
         Stamps.thevenin(y, in, terminals[1], terminals[0],
-            new Complex(1.0 / r, 0.0), new Complex(emf, 0.0));
+            new Complex(1.0 / r, 0.0), Complex.polar(emf, phase));
     }
 
     @Override
     public void derivatives(double[] dxdt, double[] state, Complex[] vt, Complex[] it) {
         double intoNeg = 0.0;
         if (it.length > 0 && it[0] != null) {
-            intoNeg = it[0].re;
+            intoNeg = inPhase(it[0]);
         }
         double terminalV = 0.0;
         if (vt.length > 1 && vt[0] != null && vt[1] != null) {
-            terminalV = vt[1].re - vt[0].re;
+            terminalV = inPhase(vt[1].sub(vt[0]));
         }
         telemetryCell[TELE_V] = terminalV;
         telemetryCell[TELE_I] = intoNeg;
+    }
+
+    private double inPhase(Complex value) {
+        return value.mul(Complex.polar(1.0, -phase)).re;
     }
 
     public static boolean isActiveSource(boolean enabled, double electromotiveForce) {

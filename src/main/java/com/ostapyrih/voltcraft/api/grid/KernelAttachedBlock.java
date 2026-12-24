@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.api.grid;
 
+import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import net.minecraft.core.BlockPos;
@@ -37,5 +38,15 @@ public interface KernelAttachedBlock {
     /** Shape of the voltage an AC source puts out; ignored for DC sources. */
     default Waveform outputWaveform() {
         return Waveform.SINE;
+    }
+
+    /** Frequency an AC source runs at; ignored for DC sources. */
+    default double outputFrequencyHz() {
+        return GridConstants.AC_FREQUENCY_HZ;
+    }
+
+    /** Phase angle of an AC source in radians, against the common zero of the grid. */
+    default double outputPhaseRadians() {
+        return 0.0;
     }
 }

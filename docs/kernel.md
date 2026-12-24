@@ -91,6 +91,17 @@ Mechanism notes:
   non-square `Y`, `Y/I` length mismatch, and null entries throw
   `IllegalArgumentException`.
 
+## Reduced network (`ReducedNetwork`)
+
+- The matrix holds only nodes with a device terminal, joints of three or more conductors
+  and the lowest node of every cable net. A node joining exactly two conductors is part of
+  a run, stamped as one resistor with the sum of its segments; dead ends carry nothing.
+- After the solve the voltages of all other nodes are filled in exactly, so
+  `getLastSolution()` and `KernelSolveResult.voltage` always cover every node, and heating
+  and melting work per conductor as before.
+- The shape is rebuilt with the topology only; run resistances are read before each solve.
+- Return-path answers (`hasReturnPath`) are cached per element port until the topology changes.
+
 ## Reference scheme (no GMIN shunt)
 
 - There is NO `GMIN` shunt in the shipped kernel: `GridConstants` defines no `GMIN`, and
@@ -229,7 +240,8 @@ Mechanism notes:
   the same tick voltage `V` — only the cooling term is re-evaluated at
   the midpoint temperature: `d1 = (P − kc·(T−AMB))/cap`,
   `Tm = T + dt/2·d1`, `d2 = (P − kc·(Tm−AMB))/cap`,
-  `T += dt·d2`, with `AMB = AMBIENT_C = 20.0 °C`.
+  `T += dt·d2`, with `AMB = Conductor.ambient()`: the air of the biome
+  (`AmbientTemperature`), 20 °C where no world is known. `R(T)` is always referred to 20 °C.
 - Exact checks (cable heating/cooling checks): with zero cooling the RK2 step is
   exact (`T = 20 + n·DT·P`); with cooling the trace follows
   `20 + P·(1−e^(−t))` while heating and Newton cooling
@@ -355,6 +367,20 @@ their tests): the kernel islands are now the single subsystem.
   empty block.
 - Devices touching with terminals pointing at each other share a private contact node;
   a terminal against a block that does not point back is an open stub.
+
+### Reading a point
+
+- `GridManager.readingAt(pos)` returns a `PointReading` (voltage phasor, current, temperature,
+  frequency, waveform, circuit). Instruments, shocks and burns use it; nothing outside the
+  adapter reads solver nodes.
+- `PointReading.voltsTo` gives the voltage between two points, and 0 between separate circuits.
+
+### Frequency and phase
+
+- Each source states `outputFrequencyHz()` and `outputPhaseRadians()`; `refreshOmega` passes them
+  on before every solve. The first source by position sets the frequency of its network.
+- Sources measure along their own phase, passive devices by magnitude, so telemetry does not
+  depend on the angle. A transformer takes frequency and phase from its input.
 
 ### Terminal position convention
 

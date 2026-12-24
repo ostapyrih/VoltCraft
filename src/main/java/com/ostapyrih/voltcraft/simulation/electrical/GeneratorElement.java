@@ -43,7 +43,10 @@ public final class GeneratorElement implements ElectricalElement {
     private final BooleanSupplier running;
     private final DoubleSupplier stagedEmf;
     private final double[] telemetryCell;
+    private double ambientC = GridConstants.AMBIENT_C;
     private double fastLimitEmf = Double.NaN;
+    /** Angle of the output voltage; telemetry is measured along it. */
+    private double phase;
 
     public GeneratorElement(BooleanSupplier running, double[] telemetryCell) {
         this(running, () -> PortableGeneratorBlockEntity.OUTPUT_VOLTAGE_RMS, telemetryCell);
@@ -56,6 +59,16 @@ public final class GeneratorElement implements ElectricalElement {
             throw new IllegalArgumentException("telemetryCell needs length >= 2");
         }
         this.telemetryCell = telemetryCell;
+    }
+
+    @Override
+    public void setAmbientC(double celsius) {
+        this.ambientC = celsius;
+    }
+
+    @Override
+    public void setOutputPhase(double radians) {
+        this.phase = radians;
     }
 
     @Override
@@ -81,7 +94,7 @@ public final class GeneratorElement implements ElectricalElement {
         // South-positive source polarity: terminals[1] (south) is positive.
         Stamps.thevenin(y, in, terminals[1], terminals[0],
             new Complex(1.0 / INTERNAL_RESISTANCE_OHM, 0.0),
-            new Complex(emf, 0.0));
+            Complex.polar(emf, phase));
     }
 
     @Override
@@ -89,12 +102,12 @@ public final class GeneratorElement implements ElectricalElement {
         double intoPos = 0.0;
         double imag = 0.0;
         if (it.length > 0 && it[0] != null) {
-            intoPos = it[0].re;
+            intoPos = inPhase(it[0]);
             imag = it[0].magnitude();
         }
         double terminalV = 0.0;
         if (vt.length > 1 && vt[0] != null && vt[1] != null) {
-            terminalV = vt[1].re - vt[0].re;
+            terminalV = inPhase(vt[1].sub(vt[0]));
         }
         double deliveredP = Math.max(0.0, terminalV) * Math.max(0.0, intoPos);
         telemetryCell[TELE_I] = intoPos;
@@ -103,9 +116,14 @@ public final class GeneratorElement implements ElectricalElement {
             deliveredP / PortableGeneratorBlockEntity.RATED_POWER_WATTS);
         double heatingW = ENGINE_IDLE_HEAT_W + ENGINE_LOAD_HEAT_W * loadFrac
             + imag * imag * INTERNAL_RESISTANCE_OHM;
-        double coolingW = COOLING_COEFF_W_PER_K * (state[STATE_TEMP] - GridConstants.AMBIENT_C);
+        double coolingW = COOLING_COEFF_W_PER_K * (state[STATE_TEMP] - ambientC);
         dxdt[STATE_TEMP] = (heatingW - coolingW) / THERMAL_MASS_J_PER_K;
         dxdt[STATE_FUEL] = -(IDLE_FUEL_BURN_RATIO + LOAD_FUEL_BURN_RATIO * loadFrac) * TICKS_PER_S;
+    }
+
+    /** Part of a voltage or current that is in step with the generator. */
+    public double inPhase(Complex value) {
+        return value.mul(Complex.polar(1.0, -phase)).re;
     }
 
     public static boolean isActiveSource(boolean running) {

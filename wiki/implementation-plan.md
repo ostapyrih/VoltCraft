@@ -14,9 +14,9 @@ This page is the single source of truth for project status. Other pages (`core-i
 | Phase | Scope | Missing effect it adds | Status |
 | --- | --- | --- | --- |
 | 1–6 | Materials, cables, storage, kernel, conversion, solar, Energy Bridge | — | ✅ Done |
-| 6.5–6.7 | Protection, NeoForge 1.21.1 port, physics correction | — | ✅ Done in code, client play-test open |
+| 6.5–6.8 | Protection, NeoForge 1.21.1 port, physics correction, foundations | — | ✅ Done in code, client play-test open |
 | 7 | Multimeter | Seeing volts and amps | ⏭ Next |
-| 8 | Performance of large grids | — | Queued |
+| 8 | Performance of large grids | — | ✅ Done with 6.8 |
 | 9 | First consumers and energy balance | A reason to generate power | Queued |
 | 10 | Cells in time and cold, small devices | Self-discharge, temperature | Queued |
 | 11 | A real AC grid and the motor | Synchronisation, inrush current | Queued |
@@ -26,8 +26,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 14 | Remaining instruments, tools, bench and PPE | — | Queued |
 | — | Ideas, not committed: insulation fire, flow batteries, graphite blocks | — | — |
 
-Order: the multimeter first, because no other phase can be debugged without it. Performance before consumers, because
-consumers make grids grow. Phases 10–13 are independent of each other and can be swapped.
+Order: the multimeter first, because no other phase can be debugged without it. Phases 10–13 are independent of each other and can be swapped.
 
 ## What each component is for
 
@@ -117,23 +116,13 @@ Materials (ingots, wafers, MOSFETs, cores, BMS board and so on) exist to craft t
 
 * Handheld tool with an empty battery bay (AGENTS.md law 5): 1 × 18650, or 2 × AA alkaline or zinc-carbon, or 3 × NiMH or NiCd.
 * Right-click a cable or a terminal: voltage to the other rail, AC or DC, frequency. Right-click a device: volts, amps, watts, and why it is off (no return path, undervoltage, trip).
-* Read-only: takes the values the kernel already has, on the server, and sends them to the client.
+* Read-only: takes `GridManager.readingAt(pos)` (`PointReading`: voltage, current, temperature, frequency, waveform) on the server and sends it to the client. No meter reads solver nodes directly.
 
 **Done when**
 * it shows a creative source's 48.0 V, 230 V AC and the current of a known load within 1%;
 * a circuit with one wire missing says "no return path";
 * it works on each of the five cell types, drains them, and refuses flat ones;
 * changing cells by Shift + right-click survives a reload.
-
-## Phase 8: Performance
-
-* Merge a straight run of cables into one branch: resistances add, each cable keeps its own temperature and can still melt.
-* Today: about 1 ms per tick for 100 cables, 3.5 ms for 200 and 13 ms for 400 with 10 devices, of the 50 ms a server tick has.
-
-**Done when**
-* 400 cables in straight runs with 10 devices tick in under 2 ms;
-* voltages and currents equal the unmerged solution within 0.01%;
-* the right cable melts on overload, and all existing GameTests pass unchanged.
 
 ## Phase 9: First consumers and energy balance
 
@@ -161,7 +150,7 @@ What these figures lead to (one night is 12 hours of game time):
 * About 28 panels keep one furnace running through a sunny day. Heat is expensive and light is cheap, as in life.
 * The generator gets 1 kg of coal: 27.9 MJ/kg at 18% efficiency (small generators reach 15–20%) is 1.4 kWh,
   or 39 s at full load instead of today's 80 s. Other fuels scale alike.
-* A new battery block has the charge it ships with in life: lithium and nickel 30%, lead-acid full. Today all are full.
+* A new battery block has the charge it ships with in life: lithium and nickel 30%, lead-acid full. Done in 6.8.
 * The portable generator (1800 W) cannot run the furnace alone; it charges a battery that does.
 * Every device uses `ElectricalState`: brownout slows, surge above 1.3 × maximum destroys.
 
@@ -174,9 +163,9 @@ What these figures lead to (one night is 12 hours of game time):
 ## Phase 10: Cells in time and cold, small devices
 
 * **Self-discharge** per Minecraft day, by chemistry. Orders of magnitude: NiMH about 30% a month, NiCd 15–20%, lead-acid 3–5%, Li-ion 1–4%, alkaline 2–3% a year, Li-SOCl₂ about 1% a year. Exact values to be set from datasheets.
-* **Biome temperature** replaces the fixed 20 °C for cells, cables and panels. In frost: resistance rises, lithium-ion and LiFePO₄ refuse to charge below 0 °C, LTO, NiCd and Li-SOCl₂ keep working.
+* **Frost.** Biome temperature already reaches battery blocks, cables, panels and converters (6.8), and resistance rises with cold. Missing: loose cells in a chest or pocket, and the refusal to charge: lithium-ion and LiFePO₄ refuse to charge below 0 °C, LTO, NiCd and Li-SOCl₂ keep working.
 * **Small devices**: a clock with a display on a CR2032 (15 µA, about 600 days); a remote sensor with redstone output on a Li-SOCl₂ cell.
-* Computed when a cell is looked at (time passed since the last look), not every tick.
+* Computed when a cell is looked at (time passed since `voltcraft:battery_checked_at`), not every tick.
 
 **Done when**
 * after 30 days in a chest a NiMH cell has lost about 30% and an alkaline cell under 1%;
@@ -186,7 +175,7 @@ What these figures lead to (one night is 12 hours of game time):
 
 ## Phase 11: A real AC grid and the motor
 
-* **Frequency and phase** belong to the running grid. Joining two unsynchronised AC sources trips their protection.
+* **Frequency and phase** belong to the running grid. Every source already has its own (6.8), but where two frequencies meet, the first source by position simply wins. Joining two unsynchronised AC sources trips their protection.
 * **Grid-tie inverter**: follows a running AC grid and feeds current into it; stops within 2 ticks when the grid is gone (law 6). Its real use here is beside the portable generator, which then burns less fuel. The generator keeps a minimum load of about 30%.
 * **Hybrid inverter**: carries its loads from the battery when the grid fails, returns when it is back.
 * **Motor**: 0.75 kW, 230 V, 4.3 A running and 26 A starting (6 times). What it drives (pump, grinder) is to be agreed. Heats up on square and modified sine.
@@ -224,7 +213,7 @@ What these figures lead to (one night is 12 hours of game time):
 
 * **Corrosion**: a cable under rain or water slowly gains resistance. Bare copper and steel fast, aluminium slowly, silver only while it carries little current, gold never. Insulation protects until it is damaged.
 * **Water** around a bare live conductor shocks swimmers and leaks current.
-* Computed from elapsed time when the grid is rebuilt or measured, not per cable per tick (law 1).
+* Computed from elapsed time when the grid is rebuilt or measured, not per cable per tick (law 1). The saved wear per cable exists (`GridManager.getCableWear`), nothing raises it yet.
 
 **Done when**
 * after 30 rainy days a bare copper line has measurably more resistance and a gold one has none;
@@ -264,11 +253,21 @@ What these figures lead to (one night is 12 hours of game time):
 * A line of N cables has the resistance of N blocks, ends included. One cable between two devices can burn, and at a joint of two gauges the weaker burns first (`WireAccuracyTest`).
 * Galena yields silver (one ore in four), without which panels, MPPT and lithium blocks could not be crafted. Dandelions yield rubber.
 
+### Phase 6.8: Foundations (with Phase 8)
+Laid before the multimeter and the consumers so that neither has to be rewritten.
+* **One way to read a point**: `GridManager.readingAt(pos)`. Shocks and burns use it.
+* **Merged cable runs** (`ReducedNetwork`): the solver sees device terminals and joints only. With 10 devices a tick takes about 0.15 ms for 400 cables (13 ms before) and 0.18 ms for 1000. Every cable keeps its own temperature and burns alone; voltages and currents match the full solution (`ReducedNetworkTest`).
+* **Frequency and phase per source**. A transformer passes both on; meters read the same at any phase angle.
+* **Air temperature of the biome**: plains 20 °C, snow line 0 °C, desert 40 °C, Nether 50 °C.
+* **Save format**: wear per cable, last check time per cell, factory charge of new cells and blocks. A mined battery block keeps its charge and wear.
+
 ## Known gaps outside the phases
 * The AC side of a converter draws power as a resistor; reactive power and phase angle are not simulated. Phase 11 decides how much of it is needed.
 * Battery blocks open their BMS at 60 °C and never explode; only loose cells do.
 * Overheated cables do not set fire to blocks (`Blocks.FIRE` deferred).
 * The superconductor needs no cooling.
 * Cables have resistance but no inductance. At 50 Hz that is negligible for thin wires and an error of a few percent for heavy copper.
-* All AC sources share one phase and frequency, so they never fight each other; Phases 11 and 11b change that.
+* All devices still start at phase 0, and different frequencies on one network do not trip anything; Phases 11 and 11b change that.
+* Air temperature depends on the biome only, not on height, season or time of day. Loose cells in an inventory stay at 20 °C.
+* A solid field of bare cables or busbars has a joint in every block and gains nothing from merging.
 * A free bare end of an insulated cable does not shock anyone yet.

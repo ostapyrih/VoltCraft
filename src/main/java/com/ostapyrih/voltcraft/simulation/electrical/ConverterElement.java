@@ -66,6 +66,11 @@ public final class ConverterElement implements ElectricalElement {
     private final double sourceROhm;
     private final boolean outputDiode;
     private final double[] telemetryCell;
+    /** Angle of the output voltage; telemetry is measured along it. */
+    private double phase;
+    /** Waveform of the input at the last stamp; the kernel always stamps before it integrates. */
+    private boolean alternatingInput;
+    private double inputPhase;
 
     public ConverterElement(BooleanSupplier tripped, DoubleSupplier inputDemandWatts,
                             DoubleSupplier outputEmf, DoubleSupplier nominalInputVoltage,
@@ -124,6 +129,11 @@ public final class ConverterElement implements ElectricalElement {
     }
 
     @Override
+    public void setOutputPhase(double radians) {
+        this.phase = radians;
+    }
+
+    @Override
     public int terminalCount() {
         return 4;
     }
@@ -136,6 +146,7 @@ public final class ConverterElement implements ElectricalElement {
     @Override
     public void stamp(Complex[][] y, Complex[] in, int[] terminals, Complex[] v,
                       double[] state, double omega) {
+        alternatingInput = omega != 0.0;
         if (tripped.getAsBoolean()) {
             return;
         }
@@ -163,7 +174,7 @@ public final class ConverterElement implements ElectricalElement {
         if (Double.isFinite(emf) && emf > 0.0) {
             boolean blocked = outputDiode && v[terminals[2]].re - v[terminals[3]].re > emf;
             Stamps.thevenin(y, in, terminals[2], terminals[3],
-                new Complex(1.0 / (blocked ? BLOCKED_R_OHM : sourceROhm), 0.0), new Complex(emf, 0.0));
+                new Complex(1.0 / (blocked ? BLOCKED_R_OHM : sourceROhm), 0.0), Complex.polar(emf, phase));
         }
     }
 
@@ -182,10 +193,13 @@ public final class ConverterElement implements ElectricalElement {
                 pOut = -consumed;
             }
             if (vt.length > 1 && vt[0] != null && vt[1] != null) {
-                vIn = vt[0].re - vt[1].re;
+                Complex across = vt[0].sub(vt[1]);
+                // Alternating current has no polarity: either way round the full voltage counts.
+                vIn = alternatingInput ? across.magnitude() : across.re;
+                inputPhase = across.magnitude() > 0.0 ? across.phase() : 0.0;
             }
             if (vt.length > 3 && vt[2] != null && vt[3] != null) {
-                vOut = vt[2].re - vt[3].re;
+                vOut = vt[2].sub(vt[3]).mul(Complex.polar(1.0, -phase)).re;
             }
             if (it.length > 2 && it[2] != null) {
                 iOut = it[2].magnitude();
@@ -195,6 +209,11 @@ public final class ConverterElement implements ElectricalElement {
         telemetryCell[TELE_V_IN] = vIn;
         telemetryCell[TELE_V_OUT] = vOut;
         telemetryCell[TELE_I_OUT] = iOut;
+    }
+
+    /** Phase angle of the input voltage at the last solve; a transformer passes it on. */
+    public double inputPhaseRadians() {
+        return inputPhase;
     }
 
     public static boolean isActiveSource(boolean tripped, double stagedEmf) {

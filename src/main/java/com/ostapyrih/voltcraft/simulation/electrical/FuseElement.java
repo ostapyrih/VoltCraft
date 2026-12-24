@@ -39,6 +39,7 @@ public final class FuseElement implements ElectricalElement {
 
     private final BooleanSupplier blown;
     private final double[] telemetryCell;
+    private double ambientC = GridConstants.AMBIENT_C;
 
     public FuseElement(BooleanSupplier blown, double[] telemetryCell) {
         this.blown = Objects.requireNonNull(blown, "blown");
@@ -46,6 +47,11 @@ public final class FuseElement implements ElectricalElement {
             throw new IllegalArgumentException("telemetryCell needs length >= 1");
         }
         this.telemetryCell = telemetryCell;
+    }
+
+    @Override
+    public void setAmbientC(double celsius) {
+        this.ambientC = celsius;
     }
 
     @Override
@@ -75,7 +81,7 @@ public final class FuseElement implements ElectricalElement {
         }
         telemetryCell[0] = current;
         double heatingW = current * current * R_FUSE_OHM;
-        double coolingW = COOLING_COEFF_W_PER_K * (state[STATE_TEMP] - GridConstants.AMBIENT_C);
+        double coolingW = COOLING_COEFF_W_PER_K * (state[STATE_TEMP] - ambientC);
         dxdt[STATE_TEMP] = (heatingW - coolingW) / THERMAL_CAPACITY_J_PER_K;
         double overload = Math.max(0.0, current - RATED_CURRENT_A);
         dxdt[STATE_INTEGRITY] = -overload * overload * INTEGRITY_DECAY_K;
