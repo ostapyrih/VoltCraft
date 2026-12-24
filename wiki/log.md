@@ -439,3 +439,6 @@
 ## [2026-12-24] feature | Engines started by hand, sounds
 - Fuel generators start with a random number of pulls and are stopped by hand; a still engine burns no fuel.
 - 27 sound events with vanilla stand-ins until own files exist; the list of files is in `docs/assets.md`, section 3.8.
+
+## [2026-12-24] feature | Plug types
+- `PlugType` in API 1.3.0: flat, common, red 16 A and red 32 A, each with its own cord and socket; two wall sockets for three phases.

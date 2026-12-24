@@ -96,6 +96,9 @@ public final class Plugs {
         if (device.equals(socket.getBlockPos())) {
             return "itself";
         }
+        if (!OutletBank.plugType(level, device).fits(socket.outletType(outlet))) {
+            return "wrong_socket";
+        }
         if (!socket.outletBank().isInReach(device)) {
             return "too_far";
         }

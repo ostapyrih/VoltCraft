@@ -67,7 +67,8 @@ record EarthFacts(Map<BlockPos, Double> rods, Map<BlockPos, Integer> leaks, Map<
                     }
                 }
             }
-            if (world.isLoaded(pos) && Earthing.touchesWater(world, pos)) {
+            boolean doubleInsulated = block.plugType() != null && !block.plugType().isEarthed();
+            if (!doubleInsulated && world.isLoaded(pos) && Earthing.touchesWater(world, pos)) {
                 int terminal = leakingTerminal(grid, block, roles, before.leaks.get(pos));
                 if (terminal >= 0) {
                     leaks.put(pos.immutable(), terminal);

@@ -82,11 +82,14 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("light_switch", "Wall Switch");
         registerBlock("socket_single", "Wall Socket");
         registerBlock("socket_double", "Double Wall Socket");
+        registerBlock("socket_cee_16", "Three-Phase Socket 16 A");
+        registerBlock("socket_cee_32", "Three-Phase Socket 32 A");
         registerBlock("extension_lead_5", "Extension Lead (5 m)");
         registerBlock("extension_lead_10", "Extension Lead (10 m)");
         registerBlock("distribution_panel", "Distribution Panel");
         add("block.voltcraft.socket.hint", "230 V, 16 A. Sneak + click a device with an empty hand to take its plug");
-        add("block.voltcraft.extension_lead.hint", "4 outlets on a cord of %s blocks. Burns above 16 A");
+        add("block.voltcraft.socket_three_phase.hint", "230/400 V, %s A. Wires: brown L1, black L2, grey L3, blue neutral, yellow-green earth");
+        add("block.voltcraft.extension_lead.hint", "4 outlets on a cord of %s blocks. 16 A; burns above 20 A");
         add("item.voltcraft.wire.colored", "%s (%s)");
         add("item.voltcraft.wire.hint.color", "Sneak + right-click in the air: another colour");
         add("item.voltcraft.wire.hint.lay", "Joins loose ends of its colour. Sneak to lay it unconnected");
@@ -113,6 +116,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("voltcraft.plug.in", "Plugged in");
         add("voltcraft.plug.none", "Sneak + click a device with an empty hand to take its plug");
         add("voltcraft.plug.itself", "It cannot power itself");
+        add("voltcraft.plug.wrong_socket", "This plug does not fit that socket");
         add("voltcraft.plug.too_far", "The cord is too short");
         add("voltcraft.panel.main", "Main breaker, 32 A: %s");
         add("voltcraft.panel.group", "Group %s, 16 A: %s");

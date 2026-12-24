@@ -52,7 +52,7 @@ public class VoltcraftBlockEntityTypes {
     public static final BlockEntityType<FixtureBlockEntity> FIXTURE = register("fixture", FixtureBlockEntity::new,
         VoltcraftBlocks.JUNCTION_BOX, VoltcraftBlocks.LIGHT_SWITCH);
     public static final BlockEntityType<OutletBlockEntity> OUTLET = register("outlet", OutletBlockEntity::new,
-        VoltcraftBlocks.SOCKET_SINGLE, VoltcraftBlocks.SOCKET_DOUBLE, VoltcraftBlocks.EXTENSION_LEAD_5, VoltcraftBlocks.EXTENSION_LEAD_10);
+        VoltcraftBlocks.SOCKET_SINGLE, VoltcraftBlocks.SOCKET_DOUBLE, VoltcraftBlocks.SOCKET_CEE_16, VoltcraftBlocks.SOCKET_CEE_32, VoltcraftBlocks.EXTENSION_LEAD_5, VoltcraftBlocks.EXTENSION_LEAD_10);
     public static final BlockEntityType<PanelBlockEntity> PANEL = register("panel", PanelBlockEntity::new, VoltcraftBlocks.DISTRIBUTION_PANEL);
 
     public static final BlockEntityType<BatteryRackBlockEntity> BATTERY_RACK_BLOCK_ENTITY = register(

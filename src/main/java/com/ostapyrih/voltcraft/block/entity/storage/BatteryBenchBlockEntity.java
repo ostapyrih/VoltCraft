@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.storage;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.api.device.ElectricalBlockEntity;
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
 import com.ostapyrih.voltcraft.api.device.InputSpec;
@@ -70,7 +71,7 @@ public class BatteryBenchBlockEntity extends ElectricalBlockEntity implements Co
 
     @Override
     protected void describe(ElectricalDevice.Builder device) {
-        device.input(InputSpec.constantPower(230.0, () -> IDLE_WATTS + wantedWatts / EFFICIENCY).ac().range(100.0, 250.0).plug());
+        device.input(InputSpec.constantPower(230.0, () -> IDLE_WATTS + wantedWatts / EFFICIENCY).ac().range(100.0, 250.0).plug(PlugType.EURO));
     }
 
     public boolean isPowered() {

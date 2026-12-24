@@ -4,7 +4,7 @@ For mods that use, make or measure VoltCraft's electricity. You describe a devic
 VoltCraft wires it, calculates the circuit and tells you every tick what arrived.
 
 * Everything is in `com.ostapyrih.voltcraft.api`. Classes outside it may change in any version.
-* API version 1.2.0. Within one major version, code compiled against it keeps working.
+* API version 1.3.0. Within one major version, code compiled against it keeps working.
 * A complete example mod is in [`src/example`](../src/example/java/com/example/appliances): lamp, heater, computer,
   phone with a dock, generators, a power supply and a flashlight. It is compiled against the API alone.
 
@@ -14,7 +14,7 @@ Take both jars from a release, or build them with `./gradlew assemble`, and put 
 
 ```groovy
 dependencies {
-    compileOnly files('libs/voltcraft-api-1.2.0.jar')                 // compile against the API only
+    compileOnly files('libs/voltcraft-api-1.3.0.jar')                 // compile against the API only
     runtimeOnly files('libs/voltcraft-neoforge-1.21.1-0.5.jar')       // the mod itself, for runClient and tests
 }
 ```
@@ -92,7 +92,24 @@ device.input(InputSpec.constantPower(230, () -> watts).plug());   // no terminal
 
 The device gets a cord with a plug. The player sneaks and clicks it with an empty hand to take the plug, then clicks a wall
 socket or an extension lead up to three blocks away. VoltCraft draws the cord and remembers the socket; you store nothing.
-Without a socket the port reads `NO_POWER`. Single-phase AC only, up to about 3500 W.
+Without a socket the port reads `NO_POWER`.
+
+`plug()` is the common earthed plug. `plug(PlugType)` picks another one (since 1.3.0); a plug goes only into a socket made for it:
+
+| Type | Rated | Cord burns above | For |
+|---|---|---|---|
+| `EURO` | 2.5 A, 230 V | 6.5 A | double-insulated devices: chargers, lamps, radios. No earth, and water never makes the case live |
+| `SCHUKO` | 16 A, 230 V | 20 A | computers, kettles, heaters |
+| `CEE_16` | 3 x 16 A, 400 V | 21 A | machines up to 11 kW |
+| `CEE_32` | 3 x 32 A, 400 V | 40 A | machines up to 22 kW |
+
+A flat plug also fits the common socket. With a red `CEE` plug the device takes three phases, with the demand and readings
+described above.
+
+```java
+device.input(InputSpec.constantPower(230, () -> 30).plug(PlugType.EURO));
+device.input(InputSpec.constantPower(230, () -> 4000).plug(PlugType.CEE_16));   // 4 kW from three lines
+```
 
 The cord enters the middle of the side nearest to the socket. To lead it to the power inlet of your model, give the point
 in pixels of the block model facing north, as Blockbench shows them (since 1.2.0):

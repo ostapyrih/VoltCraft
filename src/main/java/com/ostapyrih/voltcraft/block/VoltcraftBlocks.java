@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.block.storage.BatteryBenchBlock;
 import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
 import com.ostapyrih.voltcraft.block.storage.CapacitorBankBlock;
@@ -192,6 +193,8 @@ public class VoltcraftBlocks {
     public static final Block LIGHT_SWITCH = register("light_switch", LightSwitchBlock::new, fixtureSettings());
     public static final Block SOCKET_SINGLE = register("socket_single", s -> new OutletBlock(s, 1, 0), fixtureSettings());
     public static final Block SOCKET_DOUBLE = register("socket_double", s -> new OutletBlock(s, 2, 0), fixtureSettings());
+    public static final Block SOCKET_CEE_16 = register("socket_cee_16", s -> new OutletBlock(s, PlugType.CEE_16), fixtureSettings());
+    public static final Block SOCKET_CEE_32 = register("socket_cee_32", s -> new OutletBlock(s, PlugType.CEE_32), fixtureSettings());
     public static final Block EXTENSION_LEAD_5 = register("extension_lead_5", s -> new OutletBlock(s, 4, 5), fixtureSettings());
     public static final Block EXTENSION_LEAD_10 = register("extension_lead_10", s -> new OutletBlock(s, 4, 10), fixtureSettings());
     public static final Block DISTRIBUTION_PANEL = register("distribution_panel", PanelBlock::new, fixtureSettings());

@@ -133,6 +133,8 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.LIGHT_SWITCH);
                 entries.accept(VoltcraftBlocks.SOCKET_SINGLE);
                 entries.accept(VoltcraftBlocks.SOCKET_DOUBLE);
+                entries.accept(VoltcraftBlocks.SOCKET_CEE_16);
+                entries.accept(VoltcraftBlocks.SOCKET_CEE_32);
                 entries.accept(VoltcraftBlocks.EXTENSION_LEAD_5);
                 entries.accept(VoltcraftBlocks.EXTENSION_LEAD_10);
                 entries.accept(VoltcraftBlocks.DISTRIBUTION_PANEL);

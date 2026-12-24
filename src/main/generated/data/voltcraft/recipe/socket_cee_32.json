@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    },
+    "S": {
+      "item": "voltcraft:socket_cee_16"
+    }
+  },
+  "pattern": [
+    "CCC",
+    "CSC",
+    "RRR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:socket_cee_32"
+  }
+}

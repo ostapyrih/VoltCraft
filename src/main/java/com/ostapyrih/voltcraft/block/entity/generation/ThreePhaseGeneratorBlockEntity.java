@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import net.minecraft.server.level.ServerLevel;
 import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import net.minecraft.core.Direction;
@@ -32,6 +33,10 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implem
     public static final double MAX_AMPS = 1.2 * RATED_WATTS / (3.0 * LINE_VOLTS);
     /** A bigger engine wastes less than the 18% of the portable set. */
     private static final double EFFICIENCY = 0.25;
+    /** The red socket in the middle. */
+    private static final int CEE_OUTLET = 1;
+    /** Terminals of L1, neutral, L2 and L3. */
+    private static final int[] CEE_NODES = {0, 1, 2, 4};
     private static final double IDLE_SHARE = 0.25;
     /** One coal burns 1600 ticks in a furnace and holds 27.9 MJ. */
     private static final double JOULES_PER_BURN_TICK = 27.9e6 / 1600.0;
@@ -42,7 +47,7 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implem
     private final RecoilEngine engine = new RecoilEngine();
     private int loopLevel;
 
-    /** One socket to a line. */
+    /** L1, all three lines, L3. */
     private final OutletBank outlets = new OutletBank(this, 3);
 
     public ThreePhaseGeneratorBlockEntity(BlockPos pos, BlockState state) {
@@ -150,8 +155,13 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implem
     }
 
     @Override
+    public PlugType outletType(int outlet) {
+        return outlet == CEE_OUTLET ? PlugType.CEE_16 : PlugType.SCHUKO;
+    }
+
+    @Override
     public int outletNode(int outlet, int pin) {
-        return 2 * outlet + pin;
+        return outlet == CEE_OUTLET ? CEE_NODES[pin] : 2 * outlet + pin;
     }
 
     @Override

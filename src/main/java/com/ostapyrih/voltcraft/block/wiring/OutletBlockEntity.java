@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import net.minecraft.core.BlockPos;
@@ -38,13 +39,18 @@ public class OutletBlockEntity extends FixtureBlockEntity implements OutletHost 
     }
 
     @Override
+    public PlugType outletType(int outlet) {
+        return outletBlock().type();
+    }
+
+    @Override
     public Direction outletSide() {
         return getBlockState().getValue(FixtureBlock.FACING);
     }
 
     @Override
     public Vec3 outletPosition(int outlet) {
-        return new Vec3(0.5, 0.5, 0.5).add(Vec3.atLowerCornerOf(outletSide().getNormal()).scale(outletBlock().isLead() ? -0.31 : -0.375))
+        return new Vec3(0.5, 0.5, 0.5).add(Vec3.atLowerCornerOf(outletSide().getNormal()).scale(outletBlock().type().lines() == 3 ? -0.25 : outletBlock().isLead() ? -0.31 : -0.375))
             .add(Vec3.atLowerCornerOf(FixtureBlock.right(outletSide()).getNormal()).scale(outletBlock().offset(outlet)));
     }
 

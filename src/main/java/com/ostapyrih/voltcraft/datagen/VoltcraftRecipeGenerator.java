@@ -515,6 +515,27 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftBlocks.SOCKET_SINGLE), has(VoltcraftBlocks.SOCKET_SINGLE))
             .save(output);
 
+        // Five contacts in a red shell.
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOCKET_CEE_16, 1)
+            .pattern("CCC")
+            .pattern("CDC")
+            .pattern("RRR")
+            .define('C', Items.COPPER_INGOT)
+            .define('D', Items.RED_DYE)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftItems.RUBBER_SHEET), has(VoltcraftItems.RUBBER_SHEET))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOCKET_CEE_32, 1)
+            .pattern("CCC")
+            .pattern("CSC")
+            .pattern("RRR")
+            .define('C', Items.COPPER_INGOT)
+            .define('S', VoltcraftBlocks.SOCKET_CEE_16)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftBlocks.SOCKET_CEE_16), has(VoltcraftBlocks.SOCKET_CEE_16))
+            .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.EXTENSION_LEAD_5, 1)
             .pattern("WWW")
             .pattern("WRW")

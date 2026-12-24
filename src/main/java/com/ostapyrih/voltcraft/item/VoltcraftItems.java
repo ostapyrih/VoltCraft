@@ -65,6 +65,8 @@ public class VoltcraftItems {
     public static final Item LIGHT_SWITCH = registerBlockItem("light_switch", VoltcraftBlocks.LIGHT_SWITCH);
     public static final Item SOCKET_SINGLE = registerBlockItem("socket_single", VoltcraftBlocks.SOCKET_SINGLE);
     public static final Item SOCKET_DOUBLE = registerBlockItem("socket_double", VoltcraftBlocks.SOCKET_DOUBLE);
+    public static final Item SOCKET_CEE_16 = registerBlockItem("socket_cee_16", VoltcraftBlocks.SOCKET_CEE_16);
+    public static final Item SOCKET_CEE_32 = registerBlockItem("socket_cee_32", VoltcraftBlocks.SOCKET_CEE_32);
     public static final Item EXTENSION_LEAD_5 = registerBlockItem("extension_lead_5", VoltcraftBlocks.EXTENSION_LEAD_5);
     public static final Item EXTENSION_LEAD_10 = registerBlockItem("extension_lead_10", VoltcraftBlocks.EXTENSION_LEAD_10);
     public static final Item DISTRIBUTION_PANEL = registerBlockItem("distribution_panel", VoltcraftBlocks.DISTRIBUTION_PANEL);

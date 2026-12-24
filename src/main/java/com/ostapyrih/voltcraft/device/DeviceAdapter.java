@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.device;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import net.minecraft.world.phys.Vec3;
 import com.ostapyrih.voltcraft.simulation.electrical.ShortCircuit;
 import com.ostapyrih.voltcraft.block.ShortCircuitEffects;
@@ -40,6 +41,10 @@ import java.util.Objects;
 public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBlock {
     private static final String KEY = "voltcraft_device";
     private static final double[] NO_STATE = {};
+    private static final int[] NO_PINS = {};
+    private static final int[] PINS = {0, 1};
+    /** Pin of every terminal: each line in turn with the common neutral. */
+    private static final int[] THREE_PHASE_PINS = {0, 1, 2, 1, 3, 1};
     private static final List<TerminalRole> THREE_LINES = List.of(TerminalRole.LINE_1, TerminalRole.LINE_2, TerminalRole.LINE_3);
 
     private final BlockEntity owner;
@@ -185,10 +190,11 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
     @Override
     public BlockPos[] getTerminalPositions() {
         Direction facing = facing();
-        int pins = hasPlug() ? 2 : 0;
+        int[] pinNodes = !hasPlug() ? NO_PINS : plugType().lines() == 1 ? PINS : THREE_PHASE_PINS;
+        int pins = pinNodes.length;
         BlockPos[] out = new BlockPos[pins + sides.length];
         for (int i = 0; i < pins; i++) {
-            out[i] = WireNodes.host(owner.getBlockPos(), i);
+            out[i] = WireNodes.host(owner.getBlockPos(), pinNodes[i]);
         }
         for (int i = 0; i < sides.length; i++) {
             out[pins + i] = owner.getBlockPos().relative(sides[i].resolve(facing));
@@ -211,8 +217,8 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
     }
 
     @Override
-    public boolean hasPlug() {
-        return inputSpec != null && inputSpec.plugged();
+    public PlugType plugType() {
+        return inputSpec != null ? inputSpec.plugType() : null;
     }
 
     /** The power inlet in the world's directions, relative to the corner of the block. */

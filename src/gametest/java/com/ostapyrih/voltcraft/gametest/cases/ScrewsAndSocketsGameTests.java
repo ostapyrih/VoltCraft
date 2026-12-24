@@ -191,25 +191,24 @@ public class ScrewsAndSocketsGameTests {
         });
     }
 
-    /** Every socket of a three-phase generator is on a line of its own, so three equal loads leave the neutral idle. */
+    /** The two common sockets of a three-phase generator are on L1 and L3; the red one between them has all three. */
     @GameTest(template = "empty", timeoutTicks = 100)
-    public void testThreePhaseSocketsShareTheLoad(GameTestHelper context) {
+    public void testCommonSocketsOfTheThreePhaseGenerator(GameTestHelper context) {
         clear(context);
         place(context, DEVICE, VoltcraftBlocks.GENERATOR_THREE_PHASE, Direction.NORTH);
         ThreePhaseGeneratorBlockEntity generator = entity(context, DEVICE);
         generator.addFuel(100000);
         generator.engine().start();
-        BlockPos[] places = {new BlockPos(1, 1, 3), new BlockPos(3, 1, 1), new BlockPos(5, 1, 3)};
+        BlockPos[] places = {new BlockPos(1, 1, 3), new BlockPos(5, 1, 3)};
         for (int i = 0; i < places.length; i++) {
             appliance(context, places[i], Appliance.KETTLE);
-            plug(context, DEVICE, i, places[i]);
+            plug(context, DEVICE, 2 * i, places[i]);
         }
         context.runAfterDelay(40, () -> {
             var lines = generator.getElectricalDevice().output().lines();
-            for (int i = 0; i < 3; i++) {
-                near(context, 8.6, 0.4, lines.get(i).amps(), "amps of line " + (i + 1));
-                near(context, 2000.0, 120.0, watts(entity(context, places[i])), "kettle " + (i + 1));
-            }
+            near(context, 8.6, 0.4, lines.get(0).amps(), "amps of L1");
+            near(context, 0.0, 0.05, lines.get(1).amps(), "amps of L2");
+            near(context, 8.6, 0.4, lines.get(2).amps(), "amps of L3");
             context.succeed();
         });
     }

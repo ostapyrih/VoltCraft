@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
@@ -35,8 +36,9 @@ public final class OutletBank {
      * A cord from an outlet to a device with a plug.
      *
      * @param length in blocks
+     * @param type of its plug
      */
-    public record Cord(int outlet, BlockPos device, double length) {
+    public record Cord(int outlet, BlockPos device, double length, PlugType type) {
     }
 
     private final BlockEntity owner;
@@ -68,11 +70,16 @@ public final class OutletBank {
 
     /** Whether the block at {@code pos} has a plug. */
     public static boolean hasPlug(BlockGetter level, BlockPos pos) {
+        return plugType(level, pos) != null;
+    }
+
+    @Nullable
+    public static PlugType plugType(BlockGetter level, BlockPos pos) {
         if (level.getBlockState(pos).getBlock() instanceof OutletBlock outlet) {
-            return outlet.isLead();
+            return outlet.isLead() ? PlugType.SCHUKO : null;
         }
         KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(pos));
-        return device != null && device.hasPlug();
+        return device != null ? device.plugType() : null;
     }
 
     private static int cordLength(BlockGetter level, BlockPos device) {
@@ -89,7 +96,8 @@ public final class OutletBank {
         List<Cord> out = new ArrayList<>();
         for (int i = 0; i < plugs.length; i++) {
             if (plugs[i] != null && owner.getLevel() != null) {
-                out.add(new Cord(i, plugs[i], cordLength(owner.getLevel(), plugs[i])));
+                PlugType type = plugType(owner.getLevel(), plugs[i]);
+                out.add(new Cord(i, plugs[i], cordLength(owner.getLevel(), plugs[i]), type != null ? type : PlugType.SCHUKO));
             }
         }
         return out;

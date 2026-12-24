@@ -25,6 +25,7 @@ Thin blocks. Wires reach them on the same wall only.
 | `junction_box` | Joins all wires of one colour; a mains cable splits into brown and blue |
 | `light_switch` | Breaks every colour but blue. The supply is the first connected side in the order down, up, north, south, west, east; for one supply and one lamp it makes no difference |
 | `socket_single`, `socket_double` | 230 V outlets |
+| `socket_cee_16`, `socket_cee_32` | Red three-phase outlets, 16 and 32 A. Brown L1, black L2, grey L3, blue neutral, yellow-green earth |
 | `extension_lead_5`, `extension_lead_10` | Four outlets on a cord of 5 or 10 blocks |
 | `distribution_panel` | Supply on top, main breaker 32 A; group 1 left, group 2 below, group 3 right, 16 A each. Click a lever. Same trip curve as the circuit breaker |
 
@@ -32,7 +33,10 @@ Thin blocks. Wires reach them on the same wall only.
 * A device with `InputSpec.plug()` has a cord of 3 blocks instead of terminals. Sneak and click it with an empty hand to take the plug, click a free outlet to put it in, click an occupied one to pull it out.
 * Inverters and generators have one to three sockets of their own in the front: a house is not needed to run a kettle.
 * The socket stores what is plugged in. The plug falls out when the device is gone or out of reach.
-* A cord heats like any wire. Above roughly 16 A for long it burns: the plug comes out, an extension lead is destroyed.
+* Four plugs (`PlugType`): flat 2.5 A without earth (2 x 0.75 mm²), common 16 A (3 x 1.5 mm²), red three-phase 16 A (5 x 2.5 mm²) and 32 A (5 x 6 mm²). A plug only goes into its own kind of socket, except that the flat one also fits the common socket. Sockets do not limit the current; breakers and the cord do.
+* A device with a flat plug is double insulated: no earth, and water never makes its case live.
+* The three-phase generator has a common socket on L1, a red 16 A one and a common one on L3.
+* A cord heats like any wire. For long it holds about 6.5, 20, 21 and 40 A; above that it burns: the plug comes out, an extension lead is destroyed.
 
 ## 5. In the simulation
 Every wire, contact and cord is a branch of the same network as whole-block cables, with half a block of resistance from its middle to each end. Nodes of one block space differ by a Y offset (`WireNodes`). The block entity of `wiring` only stores its wires; it never ticks.

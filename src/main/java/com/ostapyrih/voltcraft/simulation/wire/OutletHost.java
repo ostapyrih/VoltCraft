@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.wire;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,7 +18,12 @@ public interface OutletHost {
     /** Where the outlets look. */
     Direction outletSide();
 
-    /** Index of the node that feeds the live (0) or neutral (1) pin: a terminal of a device, a node of a fixture. */
+    /** What the outlet is made for. */
+    default PlugType outletType(int outlet) {
+        return PlugType.SCHUKO;
+    }
+
+    /** Index of the node that feeds the live or L1 (0), neutral (1), L2 (2) or L3 (3) pin: a terminal of a device, a node of a fixture. */
     default int outletNode(int outlet, int pin) {
         return pin;
     }

@@ -106,16 +106,18 @@ final class WireGraph {
             if (!present || !supplied.add(cord.device())) {
                 continue;
             }
-            out.add(new Branch(WireNodes.enclosure(pos), WireNodes.enclosure(cord.device()),
-                ConductorType.CORD.getBaseResistance() * cord.length(), ConductorType.CORD,
-                WireNodes.cord(pos, cord.outlet()), cord.length(), Path.EARTH));
-            for (int pin = 0; pin < 2; pin++) {
+            ConductorType type = ConductorType.cordOf(cord.type());
+            double ohms = type.getBaseResistance() * cord.length();
+            if (cord.type().isEarthed()) {
+                out.add(new Branch(WireNodes.enclosure(pos), WireNodes.enclosure(cord.device()), ohms, type,
+                    WireNodes.cord(pos, cord.outlet()), cord.length(), Path.EARTH));
+            }
+            for (int pin = 0; pin <= cord.type().lines(); pin++) {
                 int node = outlets.outletNode(cord.outlet(), pin);
                 BlockPos from = terminals != null ? terminals[node] : WireNodes.host(pos, node);
                 if (from != null) {
                     out.add(new Branch(from, WireNodes.host(cord.device(), pin),
-                        ConductorType.CORD.getBaseResistance() * cord.length(), ConductorType.CORD,
-                        WireNodes.cord(pos, cord.outlet()), cord.length()));
+                        ohms, type, WireNodes.cord(pos, cord.outlet()), cord.length()));
                 }
             }
         }

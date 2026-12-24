@@ -88,6 +88,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         } else if (block instanceof FixtureBlock) {
             boolean lead = block instanceof OutletBlock outlet && outlet.isLead();
             ModelFile model = lead ? plate(name, "extension_lead", 14, 6, 3)
+                : block instanceof OutletBlock outlet && outlet.type().lines() == 3 ? plate(name, name, 12, 12, 4)
                 : block instanceof OutletBlock outlet ? plate(name, name, outlet.outlets() == 1 ? 10 : 14, 10, 2)
                 : plate(name, name, 10, 10, 4);
             getVariantBuilder(block).forAllStates(state -> onWall(model, state.getValue(FixtureBlock.FACING)));

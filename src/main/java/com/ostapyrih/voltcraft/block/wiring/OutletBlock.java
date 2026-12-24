@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import java.util.List;
 import java.util.Set;
@@ -27,12 +28,26 @@ import org.jetbrains.annotations.Nullable;
 public class OutletBlock extends FixtureBlock {
     private final int outlets;
     private final int leadLength;
+    private final PlugType type;
+
+    /** A wall socket for three phases. */
+    public OutletBlock(Properties settings, PlugType type) {
+        super(settings, 12.0, 12.0, 4.0);
+        this.outlets = 1;
+        this.leadLength = 0;
+        this.type = type;
+    }
 
     /** @param leadLength blocks of cord of an extension lead; 0 for a wall socket */
     public OutletBlock(Properties settings, int outlets, int leadLength) {
         super(settings, outlets == 1 ? 10.0 : 14.0, leadLength > 0 ? 6.0 : 10.0, leadLength > 0 ? 3.0 : 2.0);
         this.outlets = outlets;
         this.leadLength = leadLength;
+        this.type = PlugType.SCHUKO;
+    }
+
+    public PlugType type() {
+        return type;
     }
 
     public int outlets() {
@@ -49,7 +64,16 @@ public class OutletBlock extends FixtureBlock {
 
     @Override
     protected int contact(BlockState state, Direction side, Set<Direction> sides, WireColor core) {
-        return isLead() ? -1 : core == WireColor.BROWN ? 0 : core == WireColor.BLUE || core == WireColor.EARTH ? 1 : -1;
+        if (isLead()) {
+            return -1;
+        }
+        return switch (core) {
+            case BROWN -> 0;
+            case BLUE, EARTH -> 1;
+            case BLACK -> type.lines() == 3 ? 2 : -1;
+            case GREY -> type.lines() == 3 ? 3 : -1;
+            case RED -> -1;
+        };
     }
 
     /** Offset of an outlet from the middle of the fixture, in blocks to the viewer's right. */
@@ -93,7 +117,7 @@ public class OutletBlock extends FixtureBlock {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(Component.translatable(isLead() ? "block.voltcraft.extension_lead.hint" : "block.voltcraft.socket.hint",
-            leadLength).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(isLead() ? "block.voltcraft.extension_lead.hint"
+            : type.lines() == 3 ? "block.voltcraft.socket_three_phase.hint" : "block.voltcraft.socket.hint", isLead() ? leadLength : (int) type.maxAmps()).withStyle(ChatFormatting.GRAY));
     }
 }

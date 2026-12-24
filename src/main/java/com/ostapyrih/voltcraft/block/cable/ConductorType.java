@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.cable;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.simulation.solver.ThermalEquilibrium;
 
 /**
@@ -44,15 +45,40 @@ public enum ConductorType {
         "cable_mains",
         0.0068, 0.00393, 9.5, 0.125, 90.0, 1085.0, 25.0, true, false
     ),
-    /** Flexible cord of a device or an extension lead, 1.0 mm2; gives in above about 16 A. */
+    /** Flexible cord of a device or an extension lead, 3 x 1.5 mm2; gives in above about 20 A. */
     CORD(
         "cord",
-        0.0172, 0.00393, 3.5, 0.08, 90.0, 1085.0, 13.0, true, false
+        0.0115, 0.00393, 5.2, 0.084, 90.0, 1085.0, 16.0, true, false
+    ),
+    /** Thin cord of a flat plug, 2 x 0.75 mm2. The plug is rated for 2.5 A, the cord gives in above about 6.5 A. */
+    CORD_FLAT(
+        "cord_flat",
+        0.0230, 0.00393, 2.6, 0.0177, 90.0, 1085.0, 6.0, true, false
+    ),
+    /** Five cores of 2.5 mm2; gives in above about 21 A. */
+    CORD_CEE_16(
+        "cord_cee_16",
+        0.0069, 0.00393, 8.7, 0.0554, 90.0, 1085.0, 16.0, true, false
+    ),
+    /** Five cores of 6 mm2; gives in above about 40 A. */
+    CORD_CEE_32(
+        "cord_cee_32",
+        0.0029, 0.00393, 21.0, 0.0845, 90.0, 1085.0, 32.0, true, false
     ),
     SUPERCONDUCTOR_CONDUIT(
         "conduit_superconductor",
         1e-8, 0.0, 100.0, 1.0, 200.0, 1000.0, 100000.0, true, false
     );
+
+    /** The cord a plug comes with. */
+    public static ConductorType cordOf(PlugType plug) {
+        return switch (plug) {
+            case EURO -> CORD_FLAT;
+            case SCHUKO -> CORD;
+            case CEE_16 -> CORD_CEE_16;
+            case CEE_32 -> CORD_CEE_32;
+        };
+    }
 
     private final String id;
     private final double baseResistance;

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
@@ -82,9 +83,14 @@ public interface KernelAttachedBlock extends RippleFilter {
         return null;
     }
 
-    /** Whether its first two terminals are the pins of a plug instead of screws on its sides. */
+    /** The plug whose pins its first terminals are, instead of screws on its sides; null without one. */
+    @Nullable
+    default PlugType plugType() {
+        return null;
+    }
+
     default boolean hasPlug() {
-        return false;
+        return plugType() != null;
     }
 
     /** Whether the pair of terminals starting at {@code first} is a protection that is open. */

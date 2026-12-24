@@ -1,5 +1,6 @@
 package com.example.appliances;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
 import com.ostapyrih.voltcraft.api.device.InputSpec;
 import com.ostapyrih.voltcraft.api.device.OutputSpec;
@@ -13,6 +14,11 @@ public enum Appliance {
     HEATER((be, device) -> device.input(InputSpec.resistive(230.0, () -> 3000.0))),
     /** Has a cord with a mains plug instead of terminals. */
     KETTLE((be, device) -> device.input(InputSpec.resistive(230.0, () -> 2000.0).plug().cordAt(8, 2, 16))),
+    /** Double insulated, with a flat plug. */
+    RADIO((be, device) -> device.input(InputSpec.constantPower(230.0, () -> 30.0).plug(PlugType.EURO))),
+    /** Three-phase motors with red plugs. */
+    LATHE((be, device) -> device.input(InputSpec.constantPower(230.0, () -> 4000.0).plug(PlugType.CEE_16))),
+    PRESS((be, device) -> device.input(InputSpec.constantPower(230.0, () -> 5000.0).plug(PlugType.CEE_32))),
     /** Universal power supply, 100 to 240 V, AC or DC. */
     COMPUTER((be, device) -> device.input(InputSpec.constantPower(230.0, () -> 300.0).range(100.0, 250.0))),
     /** Runs on 5 V only. */

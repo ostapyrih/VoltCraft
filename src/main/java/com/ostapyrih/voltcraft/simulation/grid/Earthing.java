@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.simulation.core.PointReading;
 import net.minecraft.server.level.ServerLevel;
 import java.util.LinkedHashSet;
@@ -152,10 +153,13 @@ public final class Earthing {
         OutletHost outlets = grid.wireHost(pos) instanceof OutletHost own ? own : device != null ? device.outlets() : null;
         if (outlets != null) {
             for (OutletBank.Cord cord : outlets.outletBank().cords()) {
-                out.add(Node.of(cord.device()));
+                if (cord.type().isEarthed()) {
+                    out.add(Node.of(cord.device()));
+                }
             }
         }
-        if (OutletBank.hasPlug(level, pos)) {
+        PlugType plug = OutletBank.plugType(level, pos);
+        if (plug != null && plug.isEarthed()) {
             OutletHost socket = grid.outletOf(pos);
             if (socket != null) {
                 out.add(Node.of(socket.getBlockPos()));

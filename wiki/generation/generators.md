@@ -69,5 +69,5 @@ Dynamos and portable generators convert mechanical rotation into clean electrica
 * **Portable generator:** L and N on the back, two sockets in the front.
 * **Starting (`RecoilEngine`, both engine sets):** fuel alone does not start an engine. An empty hand pulls the cord: a cold engine catches on pull 2 to 5, one that ran within the last 500 ticks on pull 1 or 2, drawn anew every time. The cord needs 12 ticks to wind back. The output is dead for 30 ticks while the engine runs up. Sneak and click stops it; a still engine burns nothing. Clicking a running one shows its readings.
 * **Sound (`LoopingDevice`, `DeviceLoops`):** the server sends a level from 0 to 8, the client blends the idle loop with the loaded one.
-* **Three-phase generator:** L1, L2, L3 and N on the back, three sockets in the front, each on a line of its own.
+* **Three-phase generator:** L1, L2, L3 and N on the back, three sockets in the front: a common one on L1, a red three-phase one, a common one on L3.
 * A socket and the screws are the same output: together they share the rated power.

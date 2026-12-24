@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "voltcraft:block/socket_cee_32",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "voltcraft:block/socket_cee_32",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "voltcraft:block/socket_cee_32"
+    },
+    "facing=south": {
+      "model": "voltcraft:block/socket_cee_32",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "voltcraft:block/socket_cee_32",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "voltcraft:block/socket_cee_32",
+      "y": 270
+    }
+  }
+}
