@@ -5,6 +5,7 @@ import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
 import com.ostapyrih.voltcraft.block.wiring.WireLaying;
+import com.ostapyrih.voltcraft.block.wiring.WireLeading;
 import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
@@ -40,6 +41,10 @@ public class WireItem extends Item {
         super(type == ConductorType.MAINS_CABLE ? settings : settings.component(VoltcraftDataComponents.WIRE_COLOR, WireColor.RED));
         this.type = type;
         BY_TYPE.put(type, this);
+    }
+
+    public ConductorType type() {
+        return type;
     }
 
     public boolean isMains() {
@@ -100,11 +105,15 @@ public class WireItem extends Item {
             return InteractionResult.FAIL;
         }
         if (level instanceof ServerLevel world) {
-            if (!WireLaying.lay(world, pos, face, type, color(stack), player == null || !player.isShiftKeyDown())) {
+            if (player != null) {
+                return WireLeading.clickSurface(world, player, stack, pos, face, player.isShiftKeyDown())
+                    ? InteractionResult.CONSUME : InteractionResult.FAIL;
+            }
+            if (!WireLaying.lay(world, pos, face, type, color(stack), true)) {
                 return InteractionResult.FAIL;
             }
             VoltcraftSounds.play(level, pos, VoltcraftSounds.WIRE_LAY);
-            stack.consume(1, player);
+            stack.shrink(1);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -134,6 +143,7 @@ public class WireItem extends Item {
         } else {
             tooltip.add(Component.translatable("item.voltcraft.cable_mains.hint").withStyle(ChatFormatting.GRAY));
         }
+        tooltip.add(Component.translatable("item.voltcraft.wire.hint.lead").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("item.voltcraft.wire.hint.lay").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

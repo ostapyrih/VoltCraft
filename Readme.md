@@ -68,14 +68,15 @@ Every stage of the [plan](wiki/implementation-plan.md) is done. Not simulated ye
 
 1. Place a solar panel, an MPPT charge controller and a battery block.
 2. Set the controller to the voltage of the battery. It starts at 24 V; a LiFePO₄ block needs 48 V.
-3. Run two wires between each pair, plus to plus and minus to minus. Hold a cable or the multimeter and look at a block to see its terminals.
+3. Run two wires between each pair, plus to plus and minus to minus: click a terminal, lead the wire along the floor click by click, click the other terminal. Hold a cable or the multimeter and look at a block to see its terminals.
 4. For 230 V, drive a ground rod at least 3 blocks into soil and lead a yellow-green wire from it to the generator or inverter.
 5. Right-click a cable or a device with the multimeter to see what flows, or what is missing.
 
 | Action | How |
 |---|---|
 | Change the colour of a wire | Shift + right-click in the air |
-| Lay a wire without connecting it | Shift while placing |
+| Go on with a wire | right-click its loose end, then the floor or wall |
+| Begin a new wire next to another | Shift while placing |
 | Take the plug of a device, then plug it in | Shift + right-click it with an empty hand, then right-click a socket |
 | Start a fuel generator | add fuel, then right-click with an empty hand until it catches; it takes a few pulls |
 | Stop it | sneak and right-click with an empty hand |

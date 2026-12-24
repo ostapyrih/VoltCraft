@@ -45,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Thin wires, mains cable, fixtures on the wall, plugs and extension leads. Wires are laid with a player's clicks. */
+/** Thin wires, mains cable, fixtures on the wall, plugs and extension leads. What a player does with a wire in hand is in {@link WireLeadingGameTests}. */
 @GameTestHolder("voltcrafttest")
 @PrefixGameTestTemplate(false)
 public class WiringGameTests {
@@ -105,13 +105,16 @@ public class WiringGameTests {
             what + ": expected " + expected + ", got " + actual);
     }
 
-    /** Clicks the block behind {@code face} of the block space at {@code pos}. */
+    /** Lays a wire behind {@code face} of {@code pos}: without a player it joins what is around, a sneaking player begins a new one. */
     private static boolean lay(GameTestHelper context, ItemStack wire, BlockPos pos, Direction face, boolean sneak) {
-        Player player = context.makeMockPlayer(GameType.SURVIVAL);
-        player.setShiftKeyDown(sneak);
-        player.setItemInHand(InteractionHand.MAIN_HAND, wire);
+        Player player = null;
+        if (sneak) {
+            player = context.makeMockPlayer(GameType.SURVIVAL);
+            player.setShiftKeyDown(true);
+            player.setItemInHand(InteractionHand.MAIN_HAND, wire);
+        }
         BlockPos wall = context.absolutePos(pos.relative(face));
-        return wire.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(
+        return wire.useOn(new UseOnContext(context.getLevel(), player, InteractionHand.MAIN_HAND, wire, new BlockHitResult(
             Vec3.atCenterOf(wall).relative(face.getOpposite(), 0.5), face.getOpposite(), wall, false))).consumesAction();
     }
 

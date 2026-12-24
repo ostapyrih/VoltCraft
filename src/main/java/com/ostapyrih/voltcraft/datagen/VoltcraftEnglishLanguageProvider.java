@@ -92,7 +92,15 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("block.voltcraft.extension_lead.hint", "4 outlets on a cord of %s blocks. 16 A; burns above 20 A");
         add("item.voltcraft.wire.colored", "%s (%s)");
         add("item.voltcraft.wire.hint.color", "Sneak + right-click in the air: another colour");
-        add("item.voltcraft.wire.hint.lay", "Joins loose ends of its colour. Sneak to lay it unconnected");
+        add("item.voltcraft.wire.hint.lead", "Click a terminal, lead the wire click by click, click the other terminal");
+        add("item.voltcraft.wire.hint.lay", "Click its loose end to go on. Sneak to begin a new wire");
+        add("voltcraft.lead.start", "Wire fixed. Lead it on, then click the terminal it goes to");
+        add("voltcraft.lead.done", "Connected");
+        add("voltcraft.lead.no_terminal", "No screw here for this colour. Look for the screws; sneak and click the air to change colour");
+        add("voltcraft.lead.no_mains_terminal", "This cable goes onto the L and N screws, a wall socket, a switch, a box or a panel");
+        add("voltcraft.lead.no_room", "Something is in the way of the wire here");
+        add("voltcraft.lead.too_far", "Too far from the end of your wire. Click closer, or sneak to begin a new one");
+        add("voltcraft.lead.too_little", "Not enough wire");
         add("item.voltcraft.cable_mains.hint", "Live, neutral and earth in one cable");
         add("voltcraft.wire.red", "red");
         add("voltcraft.wire.black", "black");

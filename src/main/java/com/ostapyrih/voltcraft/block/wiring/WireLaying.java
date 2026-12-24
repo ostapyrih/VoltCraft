@@ -40,8 +40,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Laying and removing thin wires. A new wire joins loose ends of the same colour around it, then
- * terminals its colour belongs to. Nothing else ever joins, so wires may lie side by side.
+ * Laying and removing thin wires. Without a player a new wire joins loose ends of the same colour around it, then
+ * terminals its colour belongs to; a player leads it instead, see {@link WireLeading}.
  */
 public final class WireLaying {
     /** How well a block on one side of a wire takes it. */
@@ -187,6 +187,29 @@ public final class WireLaying {
             ? contact(level, pos, run, side) != Contact.MATCH || contact(level, pos, run, side.getOpposite()) != Contact.MATCH
             : side != ends.getFirst().side().getOpposite()));
         return out;
+    }
+
+    /** Whether a player can lead this wire onto the block over {@code side}. */
+    static boolean reaches(BlockGetter level, BlockPos pos, WireRun run, Direction side) {
+        return contact(level, pos, run, side) != Contact.NONE;
+    }
+
+    /** Blocks without a block entity that wires lead to. */
+    static boolean takesWires(BlockState state) {
+        return state.getBlock() instanceof KnifeSwitchBlock || state.getBlock() instanceof ContactorRelayBlock
+            || state.getBlock() instanceof CopperBusbarBlock || state.getBlock() instanceof GroundRodBlock
+            || state.getBlock() instanceof CableBlock;
+    }
+
+    /** Keeps the wire off the terminals around it that the player did not lead it to. */
+    static void leaveAlone(ServerLevel level, BlockPos pos, WireRun laid) {
+        WiringBlockEntity wiring = at(level, pos);
+        WireRun run = wiring != null ? wiring.run(laid.face(), laid.lane()) : null;
+        if (run != null) {
+            for (Direction side : Direction.values()) {
+                wiring.setCut(run, side, !run.goesTo(new WireEnd(side, Reach.BLOCK)) && reaches(level, pos, run, side));
+            }
+        }
     }
 
     private static Contact contact(BlockGetter level, BlockPos pos, WireRun run, Direction side) {

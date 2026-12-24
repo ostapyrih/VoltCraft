@@ -442,3 +442,5 @@
 
 ## [2026-12-24] feature | Plug types
 - `PlugType` in API 1.3.0: flat, common, red 16 A and red 32 A, each with its own cord and socket; two wall sockets for three phases.
+
+## [2026-12-24] update | Wires are led by hand: click a terminal, lead the wire, click the other terminal; no more joining by itself
