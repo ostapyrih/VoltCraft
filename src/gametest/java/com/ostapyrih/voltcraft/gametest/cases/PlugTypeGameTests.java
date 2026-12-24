@@ -148,6 +148,25 @@ public class PlugTypeGameTests {
         });
     }
 
+    /** A kettle in the place of a lathe does not inherit its place in the red socket, nor the other way round. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public void testAnotherDeviceDoesNotKeepAWrongPlug(GameTestHelper context) {
+        ThreePhaseGeneratorBlockEntity generator = generator(context);
+        BlockPos other = new BlockPos(5, 1, 1);
+        appliance(context, DEVICE, Appliance.LATHE);
+        appliance(context, other, Appliance.KETTLE);
+        plug(context, GENERATOR, 1, DEVICE, null);
+        plug(context, GENERATOR, 2, other, null);
+        context.runAfterDelay(20, () -> {
+            appliance(context, DEVICE, Appliance.KETTLE);
+            appliance(context, other, Appliance.LATHE);
+        });
+        context.runAfterDelay(50, () -> {
+            context.assertTrue(generator.outletBank().plug(1) == null && generator.outletBank().plug(2) == null, "both plugs must be out");
+            context.succeed();
+        });
+    }
+
     /** A flat plug has no earth and its device no metal case: water around it does no harm. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public void testFlatPlugDeviceIsDoubleInsulated(GameTestHelper context) {

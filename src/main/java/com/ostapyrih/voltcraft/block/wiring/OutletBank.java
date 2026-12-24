@@ -92,12 +92,19 @@ public final class OutletBank {
         return owner.getBlockPos().distSqr(device) <= reach * reach;
     }
 
+    private boolean holds(int outlet, @Nullable PlugType plug) {
+        return plug != null && (!(owner instanceof OutletHost host) || plug.fits(host.outletType(outlet)));
+    }
+
     public List<Cord> cords() {
         List<Cord> out = new ArrayList<>();
         for (int i = 0; i < plugs.length; i++) {
             if (plugs[i] != null && owner.getLevel() != null) {
                 PlugType type = plugType(owner.getLevel(), plugs[i]);
-                out.add(new Cord(i, plugs[i], cordLength(owner.getLevel(), plugs[i]), type != null ? type : PlugType.SCHUKO));
+                // Another device may have taken the place of the one that was plugged in.
+                if (type == null || holds(i, type)) {
+                    out.add(new Cord(i, plugs[i], cordLength(owner.getLevel(), plugs[i]), type != null ? type : PlugType.SCHUKO));
+                }
             }
         }
         return out;
@@ -106,7 +113,7 @@ public final class OutletBank {
     /** Pulls out plugs whose device is gone. */
     public void checkCords(ServerLevel world) {
         for (int i = 0; i < plugs.length; i++) {
-            if (plugs[i] != null && world.isLoaded(plugs[i]) && !hasPlug(world, plugs[i])) {
+            if (plugs[i] != null && world.isLoaded(plugs[i]) && !holds(i, plugType(world, plugs[i]))) {
                 setPlug(i, null);
             }
         }
