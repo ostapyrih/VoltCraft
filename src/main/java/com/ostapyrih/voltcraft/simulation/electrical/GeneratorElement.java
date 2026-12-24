@@ -12,8 +12,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 
 public final class GeneratorElement implements ElectricalElement {
         public static final int STATE_TEMP = 0;
@@ -21,13 +19,6 @@ public final class GeneratorElement implements ElectricalElement {
 
         public static final String KEY_STATE_ARRAY = "stateArray";
         public static final String KEY_TOTAL_ENERGY = "total_energy_joules";
-    public static final int[][] TERMINAL_OFFSETS = {{0, 0, -1}, {0, 0, 1}};
-
-    /** FACING-relative: {@code [FRONT (-), BACK (+)]}; null facing degrades to NORTH. */
-    public static BlockPos[] resolveTerminals(BlockPos pos, Direction facing) {
-        Direction f = facing != null ? facing : Direction.NORTH;
-        return new BlockPos[]{pos.relative(f), pos.relative(f.getOpposite())};
-    }
     public static final double INTERNAL_RESISTANCE_OHM = 0.15;
     public static final double OUTPUT_FREQUENCY_HZ = 50.0;
     public static final double IDLE_FUEL_BURN_RATIO = 0.25;

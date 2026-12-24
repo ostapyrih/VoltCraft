@@ -1,0 +1,165 @@
+package com.ostapyrih.voltcraft.block.wiring;
+
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
+import com.ostapyrih.voltcraft.simulation.grid.GridManager;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.grid.Terminals;
+import com.ostapyrih.voltcraft.simulation.grid.WireNodes;
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Knows which device is plugged into which outlet, so the devices of other mods need to store nothing. */
+public final class OutletBank {
+    /** Blocks between a socket and a device with a cord of its own. */
+    public static final int DEVICE_CORD = 3;
+    /** Height of the sockets in the front of a device, in blocks. */
+    private static final double FRONT_HEIGHT = 10.0 / 16.0;
+    private static final double CLICK_RADIUS = 2.6 / 16.0;
+
+    /**
+     * A cord from an outlet to a device with a plug.
+     *
+     * @param length in blocks
+     */
+    public record Cord(int outlet, BlockPos device, double length) {
+    }
+
+    private final BlockEntity owner;
+    private final BlockPos[] plugs;
+
+    public OutletBank(BlockEntity owner, int outlets) {
+        this.owner = owner;
+        this.plugs = new BlockPos[outlets];
+    }
+
+    public int size() {
+        return plugs.length;
+    }
+
+    /** Position of the device plugged in, or null. */
+    @Nullable
+    public BlockPos plug(int outlet) {
+        return plugs[outlet];
+    }
+
+    void setPlug(int outlet, @Nullable BlockPos device) {
+        plugs[outlet] = device == null ? null : device.immutable();
+        owner.setChanged();
+        if (owner.getLevel() instanceof ServerLevel world) {
+            GridManager.get(world).markTopologyDirty();
+            world.sendBlockUpdated(owner.getBlockPos(), owner.getBlockState(), owner.getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Whether the block at {@code pos} has a plug. */
+    public static boolean hasPlug(BlockGetter level, BlockPos pos) {
+        if (level.getBlockState(pos).getBlock() instanceof OutletBlock outlet) {
+            return outlet.isLead();
+        }
+        KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(pos));
+        return device != null && device.hasPlug();
+    }
+
+    private static int cordLength(BlockGetter level, BlockPos device) {
+        return level.getBlockState(device).getBlock() instanceof OutletBlock lead && lead.isLead() ? lead.leadLength() : DEVICE_CORD;
+    }
+
+    /** Whether the cord of the device at {@code device} is long enough. */
+    boolean isInReach(BlockPos device) {
+        double reach = cordLength(owner.getLevel(), device) + 0.5;
+        return owner.getBlockPos().distSqr(device) <= reach * reach;
+    }
+
+    public List<Cord> cords() {
+        List<Cord> out = new ArrayList<>();
+        for (int i = 0; i < plugs.length; i++) {
+            if (plugs[i] != null && owner.getLevel() != null) {
+                out.add(new Cord(i, plugs[i], cordLength(owner.getLevel(), plugs[i])));
+            }
+        }
+        return out;
+    }
+
+    /** Pulls out plugs whose device is gone. */
+    public void checkCords(ServerLevel world) {
+        for (int i = 0; i < plugs.length; i++) {
+            if (plugs[i] != null && world.isLoaded(plugs[i]) && !hasPlug(world, plugs[i])) {
+                setPlug(i, null);
+            }
+        }
+    }
+
+    /** An overloaded cord burns through and takes the extension lead with it. */
+    public void burn(ServerLevel world, int slot) {
+        int outlet = slot - WireNodes.CORD_SLOT;
+        if (outlet < 0 || outlet >= plugs.length || plugs[outlet] == null) {
+            return;
+        }
+        BlockPos device = plugs[outlet];
+        setPlug(outlet, null);
+        WireLaying.smoke(world, owner.getBlockPos());
+        if (world.isLoaded(device) && world.getBlockState(device).getBlock() instanceof OutletBlock) {
+            WireLaying.smoke(world, device);
+            world.destroyBlock(device, false);
+        }
+    }
+
+    public void save(CompoundTag tag) {
+        for (int i = 0; i < plugs.length; i++) {
+            if (plugs[i] != null) {
+                tag.put("plug" + i, NbtUtils.writeBlockPos(plugs[i]));
+            }
+        }
+    }
+
+    public void load(CompoundTag tag) {
+        for (int i = 0; i < plugs.length; i++) {
+            plugs[i] = NbtUtils.readBlockPos(tag, "plug" + i).orElse(null);
+        }
+    }
+
+    // ==================== Sockets in the front of a device ====================
+
+    /** Middle of socket {@code outlet} of {@code count} in a front that looks to {@code facing}. */
+    public static Vec3 frontPosition(Direction facing, int outlet, int count) {
+        return new Vec3(0.5, FRONT_HEIGHT, 0.5).add(Vec3.atLowerCornerOf(facing.getNormal()).scale(0.5))
+            .add(Vec3.atLowerCornerOf(Terminals.right(facing).getNormal()).scale((outlet - (count - 1) / 2.0) * (count == 2 ? 6.0 : 5.0) / 16.0));
+    }
+
+    /**
+     * A click on the front of a device: true when it was about a plug. An empty socket and empty hands leave the
+     * click to the device.
+     */
+    public static boolean use(BlockGetter level, BlockPos pos, Player player, BlockHitResult hit) {
+        KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(pos));
+        OutletHost host = device != null ? device.outlets() : null;
+        if (host == null || hit.getDirection() != host.outletSide() || !(player instanceof ServerPlayer serverPlayer)) {
+            return false;
+        }
+        Vec3 at = hit.getLocation().subtract(Vec3.atLowerCornerOf(pos));
+        for (int i = 0; i < host.outletBank().size(); i++) {
+            Vec3 away = at.subtract(host.outletPosition(i));
+            if (Math.max(Math.abs(away.y), Math.max(Math.abs(away.x), Math.abs(away.z))) <= CLICK_RADIUS
+                && (host.outletBank().plug(i) != null || Plugs.isHolding(player))) {
+                Plugs.useOutlet(serverPlayer, host, i);
+                return true;
+            }
+        }
+        return false;
+    }
+}

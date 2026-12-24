@@ -1,6 +1,19 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import java.util.Map;
+import java.util.EnumMap;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.core.BlockPos;
+import com.ostapyrih.voltcraft.simulation.wire.WireEnd.Reach;
+import com.ostapyrih.voltcraft.simulation.wire.WireHost;
+import com.ostapyrih.voltcraft.simulation.wire.WireColor;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
+import com.ostapyrih.voltcraft.simulation.grid.Terminals;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.simulation.wire.WireEnd;
 import com.ostapyrih.voltcraft.simulation.wire.WireRun;
@@ -15,6 +28,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class WireShapes {
     /** Fixtures are narrower than a block, so a wire goes on into their block space up to the plate. */
     private static final double INTO_FIXTURE = 3.5;
+    /** The sheath of a mains cable ends this far below the screws. */
+    private static final double STRIPPED = 2.2;
+    private static final double CORE = 0.6;
     private static final double LOOSE = 4.0;
 
     private WireShapes() {
@@ -28,8 +44,110 @@ public final class WireShapes {
         return run.isMains() ? 2.0 : 2.0 * halfWidth(run);
     }
 
-    /** A middle piece and one piece for each end. May reach beyond the block space. */
-    public static List<AABB> boxes(WireRun run) {
+    /** @param core null for the outside of the run itself, else the bare core of a mains cable */
+    public record Piece(AABB box, @Nullable WireColor core) {
+    }
+
+    /** A wire and the screws its ends are led to. */
+    public record Laid(WireRun run, Map<Direction, List<Terminals.Screw>> screws) {
+    }
+
+    public static Laid laid(BlockGetter level, BlockPos pos, WireRun run) {
+        Map<Direction, List<Terminals.Screw>> out = new EnumMap<>(Direction.class);
+        for (WireEnd end : run.ends()) {
+            BlockEntity entity = end.reach() == Reach.BLOCK ? level.getBlockEntity(pos.relative(end.side())) : null;
+            KernelAttachedBlock device = entity instanceof WireHost ? null : GridDevices.of(entity);
+            List<Terminals.Screw> screws = device != null ? Terminals.screwsFor(level, device, pos, end.side(), run) : List.of();
+            if (!screws.isEmpty()) {
+                out.put(end.side(), screws);
+            }
+        }
+        return new Laid(run, Map.copyOf(out));
+    }
+
+    /** May reach beyond the block space. */
+    public static List<Piece> pieces(Laid laid) {
+        List<Piece> out = new ArrayList<>();
+        boxes(laid).forEach(box -> out.add(new Piece(box, null)));
+        laid.screws().forEach((side, screws) -> lead(out, laid.run(), side, screws));
+        return out;
+    }
+
+    /** From the lane, along the face of the device to below the screw, and up to it. */
+    private static void lead(List<Piece> out, WireRun run, Direction side, List<Terminals.Screw> screws) {
+        Direction.Axis up = run.face().getAxis();
+        double w = halfWidth(run);
+        double lane = run.isMains() ? 8.0 : run.color().lane();
+        double[] start = {lane, lane, lane};
+        Direction.Axis first;
+        if (side == run.face()) {
+            first = side.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+        } else {
+            start[up.ordinal()] = run.face().getAxisDirection() == Direction.AxisDirection.POSITIVE ? 16.0 - w : w;
+            first = other(side.getAxis(), up);
+        }
+        if (!run.isMains()) {
+            // Slightly different thickness, so crossing wires do not flicker.
+            path(out, null, side, 2.0 * w + 0.04 * run.color().ordinal(), w, start, first, screws.getFirst().at());
+            return;
+        }
+        Vec3 middle = Vec3.ZERO;
+        for (Terminals.Screw screw : screws) {
+            middle = middle.add(screw.at().scale(1.0 / screws.size()));
+        }
+        Vec3 stripped = side.getAxis().isVertical() ? middle : new Vec3(middle.x, Math.max(w, middle.y - STRIPPED), middle.z);
+        double plane = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 16.0 : 0.0;
+        path(out, null, side, height(run), w, start, first, stripped.with(side.getAxis(), plane));
+        double[] from = {stripped.x, stripped.y, stripped.z};
+        Direction.Axis across = side.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+        for (Terminals.Screw screw : screws) {
+            path(out, screw.core(), side, 2.0 * CORE, CORE, from, across, screw.at());
+        }
+    }
+
+    private static Direction.Axis other(Direction.Axis a, Direction.Axis b) {
+        return Direction.Axis.values()[3 - a.ordinal() - b.ordinal()];
+    }
+
+    /** Along {@code first}, then along the other axis of the face, then onto the lid if the screw is there. */
+    private static void path(List<Piece> out, @Nullable WireColor core, Direction side, double thickness, double w,
+                             double[] start, Direction.Axis first, Vec3 screw) {
+        int s = side.getAxis().ordinal();
+        int a = first.ordinal();
+        int b = 3 - s - a;
+        double[] end = {screw.x, screw.y, screw.z};
+        boolean positive = side.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+        double plane = positive ? 16.0 : 0.0;
+        boolean onLid = Math.abs(end[s] - plane) > 0.01;
+        if (onLid) {
+            end[Direction.Axis.Y.ordinal()] += w;
+        }
+        double[] corner = start.clone();
+        corner[a] = end[a];
+        double[][] line = {start, corner, end};
+        for (int i = 0; i < 2; i++) {
+            double[] min = new double[3];
+            double[] max = new double[3];
+            for (int k = 0; k < 3; k++) {
+                min[k] = Math.min(line[i][k], line[i + 1][k]) - w;
+                max[k] = Math.max(line[i][k], line[i + 1][k]) + w;
+            }
+            min[s] = positive ? plane - thickness : plane;
+            max[s] = positive ? plane : plane + thickness;
+            out.add(new Piece(new AABB(min[0], min[1], min[2], max[0], max[1], max[2]), core));
+        }
+        if (onLid) {
+            double[] min = {screw.x - w, screw.y, screw.z - w};
+            double[] max = {screw.x + w, screw.y + 2.0 * w, screw.z + w};
+            min[s] = positive ? plane : end[s];
+            max[s] = positive ? end[s] : plane;
+            out.add(new Piece(new AABB(min[0], min[1], min[2], max[0], max[1], max[2]), core));
+        }
+    }
+
+    /** A middle piece and one piece for each end. */
+    private static List<AABB> boxes(Laid laid) {
+        WireRun run = laid.run();
         List<AABB> out = new ArrayList<>(3);
         double lane = run.isMains() ? 8.0 : run.color().lane();
         out.add(piece(run, null, lane, 0.0));
@@ -45,7 +163,7 @@ public final class WireShapes {
                 case INNER -> first ? 0.0 : -height(run);
                 case OUTER -> end.partner(net.minecraft.core.BlockPos.ZERO, run.face()).face().get3DDataValue()
                     > run.face().get3DDataValue() ? height(run) : 0.0;
-                case BLOCK -> INTO_FIXTURE;
+                case BLOCK -> laid.screws().containsKey(end.side()) ? 0.0 : INTO_FIXTURE;
             };
             out.add(piece(run, end.side(), lane, (end.side().getAxisDirection() == Direction.AxisDirection.POSITIVE
                 ? 16.0 - lane : lane) + beyond));
@@ -89,10 +207,14 @@ public final class WireShapes {
         return new AABB(min[0], min[1], min[2], max[0], max[1], max[2]);
     }
 
-    static VoxelShape shape(List<WireRun> runs) {
+    static VoxelShape shape(List<Laid> runs) {
         VoxelShape shape = Shapes.empty();
-        for (WireRun run : runs) {
-            for (AABB box : boxes(run)) {
+        for (Laid run : runs) {
+            for (Piece piece : pieces(run)) {
+                AABB box = piece.box();
+                if (box.minX >= 16.0 || box.minY >= 16.0 || box.minZ >= 16.0 || box.maxX <= 0.0 || box.maxY <= 0.0 || box.maxZ <= 0.0) {
+                    continue; // On the lid of the device.
+                }
                 AABB inside = box.intersect(new AABB(0.0, 0.0, 0.0, 16.0, 16.0, 16.0));
                 shape = Shapes.or(shape, Shapes.box(inside.minX / 16.0, inside.minY / 16.0, inside.minZ / 16.0,
                     inside.maxX / 16.0, inside.maxY / 16.0, inside.maxZ / 16.0));

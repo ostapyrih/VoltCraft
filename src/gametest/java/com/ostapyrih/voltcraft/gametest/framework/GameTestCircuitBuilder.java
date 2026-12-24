@@ -26,23 +26,18 @@ import net.minecraft.world.level.block.Blocks;
  */
 public class GameTestCircuitBuilder {
 
-    public static final BlockPos SOLAR_POS = new BlockPos(2, 1, 1);
+    public static final BlockPos SOLAR_POS = new BlockPos(1, 1, 1);
     public static final BlockPos MPPT_POS = new BlockPos(2, 1, 3);
     public static final BlockPos BATTERY_POS = new BlockPos(0, 1, 6);
     public static final BlockPos LOAD_POS = new BlockPos(5, 1, 6);
 
     // Key cable positions for fault injection:
-    // NOTE (2026-10 fix): the old layout routed both rails through the x=0
-    // column and neighboring rows, shorting plus to minus at several
-    // cable-cable adjacencies ((2,1,4)-(2,1,5), (0,1,5)-(1,1,5), x=0 column);
-    // the battery dumped ~940 A into 6.6 mOhm. The layout below keeps the two
-    // nets nowhere 6-adjacent (verified by exhaustive walk): plus runs south
-    // in column x=2 then west-east row z=7; minus runs west column x=0, hops
-    // the x=2 gap at y=2/y=3, and continues east at y=1.
-    public static final BlockPos SOLAR_PLUS_CABLE = new BlockPos(2, 1, 2);
+    // Plus runs south in column x=2, then along row z=7; minus runs down column x=0, hops the x=2 gap at
+    // y=2/y=3 and goes on east at y=1. The two nets are nowhere 6-adjacent.
+    public static final BlockPos SOLAR_PLUS_CABLE = new BlockPos(1, 1, 2);
     public static final BlockPos SOLAR_MINUS_CABLE = new BlockPos(4, 1, 2);
-    public static final BlockPos MPPT_OUT_PLUS = new BlockPos(2, 1, 4);
-    public static final BlockPos MPPT_OUT_MINUS = new BlockPos(1, 1, 3);
+    public static final BlockPos MPPT_OUT_PLUS = new BlockPos(2, 1, 5);
+    public static final BlockPos MPPT_OUT_MINUS = new BlockPos(0, 1, 4);
     public static final BlockPos BATTERY_PLUS_CABLE = new BlockPos(0, 1, 7);
     public static final BlockPos BATTERY_MINUS_CABLE = new BlockPos(0, 1, 4);
     public static final BlockPos LOAD_PLUS_CABLE = new BlockPos(5, 1, 7);
@@ -70,7 +65,7 @@ public class GameTestCircuitBuilder {
             }
         }
 
-        // 1. Solar Panel at (2, 1, 1) facing NORTH
+        // 1. Solar Panel at (1, 1, 1) facing NORTH
         context.setBlock(SOLAR_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.defaultBlockState()
             .setValue(SolarPanelBlock.FACING, Direction.NORTH));
 
@@ -96,25 +91,23 @@ public class GameTestCircuitBuilder {
         }
 
         // Cables:
-        // A. Solar(+) -> MPPT In(+) at (2, 1, 2)
+        // A. Solar(+) at (1, 1, 2), a thin wire from there to the MPPT
         setCable(context, SOLAR_PLUS_CABLE, ConductorType.HEAVY_COPPER);
 
-        // B. Solar(-) -> MPPT In(-) at (2, 1, 0) -> (3, 1, 0) -> (4, 1, 0) -> (4, 1, 1..3) -> (3, 1, 3)
+        // B. Solar(-) -> MPPT In(-) along z=0 to (4, 1, 2), a thin wire from there
+        setCable(context, new BlockPos(1, 1, 0), ConductorType.HEAVY_COPPER);
         setCable(context, new BlockPos(2, 1, 0), ConductorType.HEAVY_COPPER);
         setCable(context, new BlockPos(3, 1, 0), ConductorType.HEAVY_COPPER);
         setCable(context, new BlockPos(4, 1, 0), ConductorType.HEAVY_COPPER);
         setCable(context, new BlockPos(4, 1, 1), ConductorType.HEAVY_COPPER);
         setCable(context, SOLAR_MINUS_CABLE, ConductorType.HEAVY_COPPER);
-        setCable(context, new BlockPos(4, 1, 3), ConductorType.HEAVY_COPPER);
-        setCable(context, new BlockPos(3, 1, 3), ConductorType.HEAVY_COPPER);
+        leads(context);
 
         // C. MPPT Out(-) -> Bat(-) and Load(-), minus net (verified clean:
         // nowhere 6-adjacent to the plus net below).
-        // (1,1,3) -> (0,1,3) -> (0,1,4) -> (0,1,5)=Bat(-) -> hop the x=2 gap
+        // thin wire to (0,1,4) -> (0,1,5)=Bat(-) -> hop the x=2 gap
         // at y=2/y=3 -> (4,2,5) -> (4,1,5) -> (5,1,5)=Load(-).
         setCable(context, MPPT_OUT_MINUS, ConductorType.HEAVY_COPPER);
-        setCable(context, new BlockPos(0, 1, 3), ConductorType.HEAVY_COPPER);
-        setCable(context, new BlockPos(0, 1, 4), ConductorType.HEAVY_COPPER);
         setCable(context, new BlockPos(0, 1, 5), ConductorType.HEAVY_COPPER);
         setCable(context, new BlockPos(0, 2, 5), ConductorType.HEAVY_COPPER);
         setCable(context, new BlockPos(1, 2, 5), ConductorType.HEAVY_COPPER);
@@ -127,12 +120,11 @@ public class GameTestCircuitBuilder {
         setCable(context, new BlockPos(5, 1, 5), ConductorType.HEAVY_COPPER);
 
         // D. MPPT Out(+) -> Bat(+) and Load(+), plus net.
-        // (2,1,4) -> (2,1,5) -> (2,1,6) -> (2,1,7) -> row z=7 (0..5,1,7)
+        // thin wire to (2,1,5) -> (2,1,6) -> (2,1,7) -> row z=7 (0..5,1,7)
         // with Bat(+) at (0,1,7) and Load(+) at (5,1,7). (2,1,5) stays
         // cable-free of the minus net (gap): its only minus neighbor cells
         // are air, so no branch forms.
         setCable(context, MPPT_OUT_PLUS, ConductorType.HEAVY_COPPER);
-        setCable(context, new BlockPos(2, 1, 5), ConductorType.HEAVY_COPPER);
         setCable(context, new BlockPos(2, 1, 6), ConductorType.HEAVY_COPPER);
         setCable(context, new BlockPos(2, 1, 7), ConductorType.HEAVY_COPPER);
         for (int x = 0; x <= 5; x++) {
@@ -151,6 +143,15 @@ public class GameTestCircuitBuilder {
         grids.markTopologyDirty();
     }
 
+    /** The screws of the MPPT: input pair behind it at (2,1,2), output pair in front at (2,1,4). */
+    private static void leads(GameTestHelper context) {
+        ConductorType type = ConductorType.HEAVY_COPPER;
+        TestWires.lead(context, type, MPPT_POS, 0, new BlockPos(2, 1, 2), SOLAR_PLUS_CABLE);
+        TestWires.lead(context, type, MPPT_POS, 1, new BlockPos(2, 1, 2), new BlockPos(3, 1, 2), SOLAR_MINUS_CABLE);
+        TestWires.lead(context, type, MPPT_POS, 2, new BlockPos(2, 1, 4), MPPT_OUT_PLUS);
+        TestWires.lead(context, type, MPPT_POS, 3, new BlockPos(2, 1, 4), new BlockPos(1, 1, 4), MPPT_OUT_MINUS);
+    }
+
     public static void setCable(GameTestHelper context, BlockPos localPos, ConductorType type) {
         context.setBlock(localPos, VoltcraftBlocks.COPPER_BUSBAR);
         GridManager.get(context.getLevel()).onConductorPlaced(context.getLevel(), context.absolutePos(localPos), type);
@@ -163,6 +164,7 @@ public class GameTestCircuitBuilder {
 
     public static void restoreCable(GameTestHelper context, BlockPos localPos) {
         setCable(context, localPos, ConductorType.HEAVY_COPPER);
+        leads(context);
     }
 
     /** Idempotent attached-block registration (safe to retry until the BE materializes). */

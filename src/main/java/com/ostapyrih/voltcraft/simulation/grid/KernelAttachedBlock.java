@@ -4,8 +4,10 @@ import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.Waveform;
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Server-side contract for a block entity whose electrical behavior is simulated
@@ -62,6 +64,17 @@ public interface KernelAttachedBlock extends RippleFilter {
      */
     default DeviceFault fault(double volts, double frequencyHz) {
         return DeviceFault.NONE;
+    }
+
+    /** Whether its screws stand on the lid, above the sides the terminals are on. */
+    default boolean hasScrewsOnLid() {
+        return false;
+    }
+
+    /** Sockets in its front that plugs go into; null for most devices. */
+    @Nullable
+    default OutletHost outlets() {
+        return null;
     }
 
     /** Whether its first two terminals are the pins of a plug instead of screws on its sides. */

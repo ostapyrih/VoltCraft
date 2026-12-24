@@ -9,6 +9,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
+
 /** Finds electrical devices, VoltCraft's own and those other mods add through the API. */
 public final class GridDevices {
     private GridDevices() {
@@ -28,17 +30,14 @@ public final class GridDevices {
         return device instanceof KernelAttachedBlock foreign ? foreign : null;
     }
 
-    /** Whether the device at {@code pos} has a terminal on {@code side}. */
+    /** Whether a whole-block conductor on {@code side} of the device at {@code pos} meets one terminal, and one only. */
     public static boolean hasTerminal(BlockGetter world, BlockPos pos, Direction side) {
         KernelAttachedBlock device = of(world.getBlockEntity(pos));
-        if (device != null) {
-            BlockPos outside = pos.relative(side);
-            for (BlockPos terminal : device.getTerminalPositions()) {
-                if (outside.equals(terminal)) {
-                    return true;
-                }
-            }
+        if (device == null) {
+            return false;
         }
-        return false;
+        BlockPos[] terminals = device.getTerminalPositions();
+        int first = Arrays.asList(terminals).indexOf(pos.relative(side));
+        return first >= 0 && !Terminals.isShared(terminals, device.getTerminalRoles(), first);
     }
 }

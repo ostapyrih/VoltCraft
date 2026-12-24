@@ -209,6 +209,11 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
     }
 
     @Override
+    public boolean hasScrewsOnLid() {
+        return true;
+    }
+
+    @Override
     public BlockPos[] getTerminalPositions() {
         return CreativeLoadElement.resolveTerminals(worldPosition, readFacing());
     }

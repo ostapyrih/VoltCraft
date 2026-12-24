@@ -35,10 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * one-line delegates, vanilla NBT overrides, {@code tickElectrical} bodies mirroring
  * the covered statics 1:1) is the documented coverage boundary.</p>
  *
- * <p>Layout note: {@code terminals[0..1]} is the input pair (BACK in+, LEFT in−),
- * {@code terminals[2..3]} is the output pair (FRONT out+, RIGHT out−), FACING-relative
- * via {@code ConverterElement.resolveConverterTerminals} (canonical NORTH orientation
- * {@code [south, west, north, east]} in {@code TERMINAL_OFFSETS}). The two pairs
+ * <p>Layout note: {@code terminals[0..1]} is the input pair, {@code terminals[2..3]} the output pair. The two pairs
  * are galvanically isolated: the stamp never writes cross-pair admittance.</p>
  */
 class AdapterConvertersTest {
@@ -399,24 +396,6 @@ class AdapterConvertersTest {
         // Absent keys default to a fresh untripped converter.
         assertEquals(0, ConverterElement.readNbtState(new CompoundTag()).length);
         assertFalse(ConverterElement.readNbtBlown(new CompoundTag()));
-    }
-
-    @Test
-    void terminalOffsetsAreFourDistinctAdjacent() {
-        int[][] o = ConverterElement.TERMINAL_OFFSETS;
-        assertEquals(4, o.length);
-        assertArrayEquals(new int[]{0, 0, 1}, o[0]);
-        assertArrayEquals(new int[]{-1, 0, 0}, o[1]);
-        assertArrayEquals(new int[]{0, 0, -1}, o[2]);
-        assertArrayEquals(new int[]{1, 0, 0}, o[3]);
-        for (int[] t : o) {
-            assertEquals(1, Math.abs(t[0]) + Math.abs(t[1]) + Math.abs(t[2]));
-        }
-        for (int a = 0; a < o.length; a++) {
-            for (int b = a + 1; b < o.length; b++) {
-                assertFalse(o[a][0] == o[b][0] && o[a][1] == o[b][1] && o[a][2] == o[b][2]);
-            }
-        }
     }
 
     // ---- fallback rollback contract: per-island discard vs commit ----

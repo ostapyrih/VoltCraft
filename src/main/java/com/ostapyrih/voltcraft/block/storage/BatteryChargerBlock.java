@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.storage;
 
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryChargerBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -29,11 +30,6 @@ public class BatteryChargerBlock extends AbstractGridBlock {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    /** Side of the minus terminal: the left one for a player looking at the front. */
-    public static Direction minusSide(Direction facing) {
-        return facing.getClockWise();
-    }
-
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
@@ -46,7 +42,7 @@ public class BatteryChargerBlock extends AbstractGridBlock {
 
     @Override
     public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
-        return side.getAxis() == minusSide(state.getValue(FACING)).getAxis();
+        return GridDevices.hasTerminal(world, pos, side);
     }
 
     @Nullable

@@ -1,5 +1,13 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.simulation.grid.Terminals;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.Packet;
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
+import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import java.util.List;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
@@ -25,7 +33,7 @@ import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
  * Block entity for DC-AC inverters (square, modified-sine, pure-sine, grid-tie, hybrid).
  * Overload protection latches TRIPPED with a cooldown before auto-retry.
  */
-public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
+public class InverterBlockEntity extends AbstractPowerConverterBlockEntity implements OutletHost {
 
     private static final int OVERLOAD_GRACE_TICKS = 60;
     private static final int TRIP_COOLDOWN_TICKS = 200;
@@ -63,9 +71,12 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
     private int overloadTicks = 0;
     private int cooldownTicks = 0;
 
+    private final OutletBank outlets;
+
     public InverterBlockEntity(BlockPos pos, BlockState state, InverterType inverterType) {
         super(VoltcraftBlockEntityTypes.INVERTER_BLOCK_ENTITY, pos, state);
         this.inverterType = inverterType;
+        this.outlets = new OutletBank(this, inverterType.getOutlets());
         this.targetOutputVoltage = inverterType.getNominalOutputVoltage();
     }
 
@@ -355,6 +366,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
     @Override
     protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.loadAdditional(view, registries);
+        outlets.load(view);
         this.nominalInputVoltage = NbtAccess.getDouble(view, "nominal_input_voltage", 48.0);
         this.inverterTripped = NbtAccess.getBoolean(view, "inverter_tripped", false);
         this.cooldownTicks = NbtAccess.getInt(view, "cooldown_ticks", 0);
@@ -364,14 +376,56 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
     @Override
     protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.saveAdditional(view, registries);
+        outlets.save(view);
         view.putDouble("nominal_input_voltage", this.nominalInputVoltage);
         view.putBoolean("inverter_tripped", this.inverterTripped);
         view.putInt("cooldown_ticks", this.cooldownTicks);
         view.putInt("overload_ticks", this.overloadTicks);
     }
 
+    /** Battery cables at the back, the line to the house on the right, sockets in the front. */
+    @Override
+    public BlockPos[] getTerminalPositions() {
+        return Terminals.pairs(worldPosition, readFacing().getOpposite(), readFacing().getClockWise());
+    }
+
     @Override
     public TerminalRole[] getTerminalRoles() {
         return new TerminalRole[]{TerminalRole.POSITIVE, TerminalRole.NEGATIVE, TerminalRole.LIVE, TerminalRole.NEUTRAL};
+    }
+
+    @Override
+    public OutletBank outletBank() {
+        return outlets;
+    }
+
+    @Override
+    public Direction outletSide() {
+        return readFacing();
+    }
+
+    @Override
+    public Vec3 outletPosition(int outlet) {
+        return OutletBank.frontPosition(outletSide(), outlet, outlets.size());
+    }
+
+    @Override
+    public int outletNode(int outlet, int pin) {
+        return 2 + pin;
+    }
+
+    @Override
+    public OutletHost outlets() {
+        return this;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

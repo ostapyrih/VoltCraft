@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
@@ -35,7 +36,7 @@ public class BatteryChargerGameTests {
 
     /** Minus wire on z = 2, plus wire on z = 4. */
     private static BatteryChargerBlockEntity charger(GameTestHelper context, double volts, double hz, double sourceOhms,
-                                                      Direction facing) {
+                                                      boolean reversed) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 context.setBlock(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
@@ -55,9 +56,10 @@ public class BatteryChargerGameTests {
         source.setFrequency(hz);
         source.setInternalResistance(sourceOhms);
         source.setEnabled(true);
-        // Facing west puts the minus terminal north.
         context.setBlock(CHARGER, VoltcraftBlocks.BATTERY_CHARGER.defaultBlockState()
-            .setValue(BatteryChargerBlock.FACING, facing));
+            .setValue(BatteryChargerBlock.FACING, Direction.WEST));
+        TestWires.lead(context, CHARGER, reversed ? 0 : 1, TestWires.at(7, 1, 3), TestWires.at(7, 1, 4), TestWires.at(6, 1, 4));
+        TestWires.lead(context, CHARGER, reversed ? 1 : 0, TestWires.at(7, 1, 3), TestWires.at(7, 1, 2), TestWires.at(6, 1, 2));
         return (BatteryChargerBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(CHARGER));
     }
 
@@ -83,7 +85,7 @@ public class BatteryChargerGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 200)
     public void testChargerFillsCellsFromFiveVolts(GameTestHelper context) {
-        BatteryChargerBlockEntity charger = charger(context, 5.0, 0.0, 0.001, Direction.WEST);
+        BatteryChargerBlockEntity charger = charger(context, 5.0, 0.0, 0.001, false);
         fill(charger, VoltcraftItems.BATTERY_18650_LI_ION, 0.2);
         context.runAfterDelay(60, () -> {
             CircuitProbe.PortReading in = reading(context, charger);
@@ -103,7 +105,7 @@ public class BatteryChargerGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 200)
     public void testChargerIsFasterFromTwelveVolts(GameTestHelper context) {
-        BatteryChargerBlockEntity charger = charger(context, 12.0, 0.0, 0.001, Direction.WEST);
+        BatteryChargerBlockEntity charger = charger(context, 12.0, 0.0, 0.001, false);
         fill(charger, VoltcraftItems.BATTERY_18650_LI_ION, 0.5);
         context.runAfterDelay(80, () -> {
             for (int i = 0; i < 4; i++) {
@@ -116,7 +118,7 @@ public class BatteryChargerGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 200)
     public void testChargerStopsWhenCellsAreFull(GameTestHelper context) {
-        BatteryChargerBlockEntity charger = charger(context, 12.0, 0.0, 0.001, Direction.WEST);
+        BatteryChargerBlockEntity charger = charger(context, 12.0, 0.0, 0.001, false);
         charger.setItem(0, cell(VoltcraftItems.BATTERY_18650_LI_ION, 0.99));
         charger.setItem(1, cell(VoltcraftItems.BATTERY_CELL_NIMH, 0.99));
         charger.setItem(2, cell(VoltcraftItems.BATTERY_CELL_NIMH_AAA, 0.99));
@@ -133,11 +135,11 @@ public class BatteryChargerGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 200)
     public void testChargerRefusesWrongSupply(GameTestHelper context) {
-        BatteryChargerBlockEntity charger = charger(context, 5.0, 0.0, 0.001, Direction.EAST);
+        BatteryChargerBlockEntity charger = charger(context, 5.0, 0.0, 0.001, true);
         fill(charger, VoltcraftItems.BATTERY_CELL_NIMH, 0.5);
         context.runAfterDelay(40, () -> {
             refused(context, charger, DeviceFault.REVERSED);
-            charger(context, 24.0, 0.0, 0.001, Direction.WEST);
+            charger(context, 24.0, 0.0, 0.001, false);
             fill((BatteryChargerBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(CHARGER)),
                 VoltcraftItems.BATTERY_CELL_NIMH, 0.5);
         });
@@ -167,7 +169,7 @@ public class BatteryChargerGameTests {
     /** 5 V through 1 ohm can give 6 W at best; the charger settles there instead of dropping out. */
     @GameTest(template = "empty", timeoutTicks = 200)
     public void testChargerEasesOffOnWeakSupply(GameTestHelper context) {
-        BatteryChargerBlockEntity charger = charger(context, 5.0, 0.0, 1.0, Direction.WEST);
+        BatteryChargerBlockEntity charger = charger(context, 5.0, 0.0, 1.0, false);
         fill(charger, VoltcraftItems.BATTERY_18650_LI_ION, 0.2);
         double[] lowest = {99.0};
         for (int t = 60; t < 160; t += 5) {
@@ -182,7 +184,7 @@ public class BatteryChargerGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 100)
     public void testChargerStopsWithoutOneWire(GameTestHelper context) {
-        BatteryChargerBlockEntity charger = charger(context, 5.0, 0.0, 0.001, Direction.WEST);
+        BatteryChargerBlockEntity charger = charger(context, 5.0, 0.0, 0.001, false);
         fill(charger, VoltcraftItems.BATTERY_CELL_NIMH, 0.2);
         double[] charge = new double[1];
         context.runAfterDelay(40, () -> context.setBlock(PLUS_WIRE, Blocks.AIR));
@@ -197,7 +199,7 @@ public class BatteryChargerGameTests {
 
     @GameTest(template = "empty")
     public void testChargerWindowTakesOnlyRechargeableCells(GameTestHelper context) {
-        BatteryChargerBlockEntity charger = charger(context, 5.0, 0.0, 0.001, Direction.WEST);
+        BatteryChargerBlockEntity charger = charger(context, 5.0, 0.0, 0.001, false);
         Player player = context.makeMockPlayer(GameType.SURVIVAL);
         player.getInventory().setItem(9, new ItemStack(VoltcraftItems.BATTERY_CELL_NIMH, 6));
         player.getInventory().setItem(10, new ItemStack(VoltcraftItems.BATTERY_CELL_ALKALINE, 2));

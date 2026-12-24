@@ -265,7 +265,7 @@ public class GeneratorLoadEuGameTests {
         context.runAtTickTime(70, () -> {
             context.setBlock(GameTestGenCircuitBuilder.GEN_POS,
                 VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER.defaultBlockState()
-                    .setValue(PortableGeneratorBlock.FACING, Direction.NORTH));
+                    .setValue(PortableGeneratorBlock.FACING, Direction.SOUTH));
             GameTestGenCircuitBuilder.addFuel(context, 1_000_000);
         });
 

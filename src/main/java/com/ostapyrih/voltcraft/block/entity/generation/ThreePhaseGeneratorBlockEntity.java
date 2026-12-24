@@ -1,5 +1,12 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.Packet;
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
+import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.api.VoltcraftApi;
 import com.ostapyrih.voltcraft.api.device.ElectricalBlockEntity;
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
@@ -16,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 import java.util.Locale;
 
-public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity {
+public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implements OutletHost {
     public static final double LINE_VOLTS = 230.0;
     public static final double RATED_WATTS = 6000.0;
     /** Per line, 20% above rating. */
@@ -30,6 +37,9 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity {
     /** Seconds of game time left at full load. */
     private double fuelSeconds;
 
+    /** One socket to a line. */
+    private final OutletBank outlets = new OutletBank(this, 3);
+
     public ThreePhaseGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.THREE_PHASE_GENERATOR_BLOCK_ENTITY, pos, state);
     }
@@ -37,7 +47,7 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity {
     @Override
     protected void describe(ElectricalDevice.Builder device) {
         device.output(OutputSpec.ac(() -> isRunning() ? LINE_VOLTS : 0.0, () -> MAX_AMPS).internalResistance(0.15)
-            .threePhase(RelativeSide.BACK, RelativeSide.LEFT, RelativeSide.RIGHT, RelativeSide.FRONT));
+            .threePhase(RelativeSide.BACK, RelativeSide.BACK, RelativeSide.BACK, RelativeSide.BACK));
     }
 
     @Override
@@ -79,12 +89,44 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        outlets.save(tag);
         tag.putDouble("fuel_seconds", fuelSeconds);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        outlets.load(tag);
         fuelSeconds = tag.getDouble("fuel_seconds");
+    }
+
+    @Override
+    public OutletBank outletBank() {
+        return outlets;
+    }
+
+    @Override
+    public Direction outletSide() {
+        return getBlockState().getValue(ThreePhaseGeneratorBlock.FACING);
+    }
+
+    @Override
+    public Vec3 outletPosition(int outlet) {
+        return OutletBank.frontPosition(outletSide(), outlet, outlets.size());
+    }
+
+    @Override
+    public int outletNode(int outlet, int pin) {
+        return 2 * outlet + pin;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

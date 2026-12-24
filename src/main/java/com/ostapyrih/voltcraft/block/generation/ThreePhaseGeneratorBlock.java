@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.generation;
 
+import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.block.DeviceBlock;
 import com.ostapyrih.voltcraft.block.entity.generation.ThreePhaseGeneratorBlockEntity;
 import net.minecraft.ChatFormatting;
@@ -69,6 +70,9 @@ public class ThreePhaseGeneratorBlock extends DeviceBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+        if (OutletBank.use(world, pos, player, hit)) {
+            return InteractionResult.SUCCESS;
+        }
         if (world.getBlockEntity(pos) instanceof ThreePhaseGeneratorBlockEntity generator && !world.isClientSide()) {
             if (generator.getElectricalDevice().output().isLatched()) {
                 generator.getElectricalDevice().output().reset();

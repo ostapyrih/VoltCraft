@@ -22,23 +22,17 @@ import net.minecraft.world.level.block.Blocks;
  *
  * <p>Layout inside the 8x8x8 boundary (y=1 plane):
  * <pre>
- *   GEN (2,1,1) NORTH terminals: (-) (2,1,0), (+) (2,1,2)
- *   EU  (2,1,3) SOUTH: In+ (2,1,2, shared node with GEN+), In- (3,1,3),
- *                       Out+ (2,1,4), Out- (1,1,3)
+ *   GEN (2,1,1) SOUTH: both screws at (2,1,0)
+ *   EU  (2,1,3) SOUTH: input screws at (2,1,2), output (2,1,4) and (1,1,3)
  *   LOAD  (5,1,6) NORTH behind the EU output bus (dark by design: the EU
  *         output pair is reserved open, energy leaves via the TR API)
- *   LOAD2 (0,1,1) NORTH, direct across the west rails: (-) (0,1,0), (+) (0,1,2)
- *   LOAD3 (1,2,1) NORTH, second direct branch one level above the rails:
- *         (-) (1,2,0) and (+) (1,2,2): riser cables on top of rail cables (1,1,0)
- *         and (1,1,2)
+ *   LOAD2 (0,1,1) NORTH, direct: (-) (0,1,0), (+) (0,1,2)
+ *   LOAD3 (1,2,1) NORTH, second direct branch one level up:
+ *         (-) (1,2,0) and (+) (1,2,2)
  * </pre>
  *
- * <p>West rails carry the direct branches: (+) row z=2 from the GEN+ tap (2,1,2)
- * through (1,1,2) to (0,1,2); (-) row z=0 from the GEN- tap (2,1,0) through
- * (1,1,0) to (0,1,0). Both loads sit between their terminal cables, so no block
- * ever shares a position with a cable. The direct branches stay west of x=2:
- * the EU input-minus route runs at x=3, so an east-side direct rail would join
- * it into a near-short loop across the generator.
+ * <p>Neutral runs along z=0. Live starts at the joint (3,1,2), feeds the EU converter from there and climbs to y=2
+ * for the direct loads.
  */
 public class GameTestGenCircuitBuilder {
 
@@ -52,10 +46,12 @@ public class GameTestGenCircuitBuilder {
     public static final BlockPos LOAD3_POS = new BlockPos(1, 2, 1);
 
     // Key cable positions for fault injection:
-    public static final BlockPos EU_IN_MINUS_TAP = new BlockPos(3, 1, 3);
+    public static final BlockPos EU_IN_MINUS_TAP = new BlockPos(1, 1, 1);
     public static final BlockPos EU_OUT_PLUS = new BlockPos(2, 1, 4);
     public static final BlockPos LOAD2_PLUS_CABLE = new BlockPos(0, 1, 2);
-    public static final BlockPos DIRECT_PLUS_MID = new BlockPos(1, 1, 2);
+    /** Feeds both direct loads, but not the EU converter. */
+    public static final BlockPos DIRECT_PLUS_MID = new BlockPos(2, 2, 2);
+    private static final BlockPos LIVE_JOINT = new BlockPos(3, 1, 2);
 
     public static void buildPlant(GameTestHelper context) {
         ServerLevel world = context.getLevel();
@@ -69,9 +65,9 @@ public class GameTestGenCircuitBuilder {
             }
         }
 
-        // 1. Portable generator at (2,1,1) facing NORTH (fuel added by each test).
+        // 1. Portable generator at (2,1,1) facing SOUTH, its screws at (2,1,0) (fuel added by each test).
         context.setBlock(GEN_POS, VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER.defaultBlockState()
-            .setValue(PortableGeneratorBlock.FACING, Direction.NORTH));
+            .setValue(PortableGeneratorBlock.FACING, Direction.SOUTH));
 
         // 2. EU converter at (2,1,3) facing SOUTH (input from the north side).
         context.setBlock(EU_POS, VoltcraftBlocks.CONVERTER_EU.defaultBlockState()
@@ -92,30 +88,20 @@ public class GameTestGenCircuitBuilder {
         context.setBlock(LOAD3_POS, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState()
             .setValue(CreativeLoadBlock.FACING, Direction.NORTH));
 
-        // Generator (-) -> EU In(-): (2,1,0) -> (3,1,0) -> (4,1,0) -> (4,1,1)
-        // -> (4,1,2) -> (4,1,3) -> (3,1,3). (Generator (+) meets EU In(+) at the
-        // shared terminal node (2,1,2): no cable needed there.)
-        setCable(context, new BlockPos(2, 1, 0), ConductorType.INSULATED_COPPER);
-        setCable(context, new BlockPos(3, 1, 0), ConductorType.INSULATED_COPPER);
-        setCable(context, new BlockPos(4, 1, 0), ConductorType.INSULATED_COPPER);
-        setCable(context, new BlockPos(4, 1, 1), ConductorType.INSULATED_COPPER);
-        setCable(context, new BlockPos(4, 1, 2), ConductorType.INSULATED_COPPER);
-        setCable(context, new BlockPos(4, 1, 3), ConductorType.INSULATED_COPPER);
-        setCable(context, EU_IN_MINUS_TAP, ConductorType.INSULATED_COPPER);
-
-        // West rails for the direct branches. (+) row z=2 leaves the GEN+ tap
-        // (2,1,2) westward; (-) row z=0 leaves the GEN- tap (2,1,0) westward.
-        // Both rails stay west of x=2 so they can never join the EU
-        // input-minus route at x=3 into a loop across the generator.
-        setCable(context, new BlockPos(2, 1, 2), ConductorType.INSULATED_COPPER);
-        setCable(context, new BlockPos(1, 1, 2), ConductorType.INSULATED_COPPER);
-        setCable(context, new BlockPos(0, 1, 2), ConductorType.INSULATED_COPPER);
-        setCable(context, new BlockPos(1, 1, 0), ConductorType.INSULATED_COPPER);
-        setCable(context, new BlockPos(0, 1, 0), ConductorType.INSULATED_COPPER);
-        // LOAD3 risers: its terminals sit on cables one level up, joined to the
-        // rail cables below them (cable-to-cable links are 6-adjacent in y too).
-        setCable(context, new BlockPos(1, 2, 0), ConductorType.INSULATED_COPPER);
-        setCable(context, new BlockPos(1, 2, 2), ConductorType.INSULATED_COPPER);
+        ConductorType thin = ConductorType.INSULATED_COPPER;
+        // Neutral: row z=0 under the direct loads, and (1,1,1) for the EU converter.
+        setCable(context, new BlockPos(0, 1, 0), thin);
+        setCable(context, new BlockPos(1, 1, 0), thin);
+        setCable(context, new BlockPos(1, 2, 0), thin);
+        setCable(context, EU_IN_MINUS_TAP, thin);
+        // Live: a joint at (3,1,2), from there one level up to the direct loads.
+        setCable(context, LIVE_JOINT, thin);
+        setCable(context, new BlockPos(3, 2, 2), thin);
+        setCable(context, DIRECT_PLUS_MID, thin);
+        setCable(context, new BlockPos(1, 2, 2), thin);
+        setCable(context, new BlockPos(0, 2, 2), thin);
+        setCable(context, LOAD2_PLUS_CABLE, thin);
+        leads(context);
 
         // EU Out(-) -> load row (-): (1,1,3) -> (1,1,4) -> (1,1,5) -> (2..5,1,5).
         setCable(context, new BlockPos(1, 1, 3), ConductorType.HEAVY_COPPER);
@@ -160,6 +146,15 @@ public class GameTestGenCircuitBuilder {
         }
     }
 
+    private static void leads(GameTestHelper context) {
+        BlockPos back = new BlockPos(2, 1, 0);
+        TestWires.lead(context, GEN_POS, 0, back, new BlockPos(1, 1, 0));
+        TestWires.lead(context, GEN_POS, 1, back, new BlockPos(3, 1, 0), new BlockPos(3, 1, 1), LIVE_JOINT);
+        BlockPos input = new BlockPos(2, 1, 2);
+        TestWires.lead(context, EU_POS, 0, input, LIVE_JOINT);
+        TestWires.lead(context, EU_POS, 1, input, new BlockPos(1, 1, 2), EU_IN_MINUS_TAP);
+    }
+
     public static void setCable(GameTestHelper context, BlockPos localPos, ConductorType type) {
         Block visual = type == ConductorType.INSULATED_COPPER
             ? VoltcraftBlocks.CABLE_COPPER_BARE
@@ -175,6 +170,7 @@ public class GameTestGenCircuitBuilder {
 
     public static void restoreCable(GameTestHelper context, BlockPos localPos, ConductorType type) {
         setCable(context, localPos, type);
+        leads(context);
     }
 
     public static void setLoadWatts(GameTestHelper context, BlockPos localPos, double watts) {

@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.block.conversion.InverterBlock;
+import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.context.UseOnContext;
@@ -189,6 +191,9 @@ public class GridRegressionGameTests {
             .setValue(HandCrankGeneratorBlock.FACING, Direction.NORTH));
         CreativeLoadBlockEntity load = placeLoad(context, LOAD, 10.0);
         rails(context, VoltcraftBlocks.COPPER_BUSBAR.defaultBlockState());
+        cable(context, 0, 0);
+        TestWires.lead(context, SOURCE, 0, TestWires.at(1, 1, 2), TestWires.at(0, 1, 2), TestWires.at(0, 1, 1), TestWires.at(0, 1, 0));
+        TestWires.lead(context, SOURCE, 1, TestWires.at(1, 1, 2), TestWires.at(2, 1, 2));
         context.runAtTickTime(15, () -> {
             HandCrankGeneratorBlockEntity crank = entity(context, SOURCE, HandCrankGeneratorBlockEntity.class);
             crank.crank();
@@ -246,34 +251,10 @@ public class GridRegressionGameTests {
         clear(context);
         CreativeGeneratorBlockEntity gen = placeSource(context, SOURCE, 48.0);
         gen.setEnabled(false);
-        // Inverter (2,1,4) SOUTH: in+ (2,1,3), in- (3,1,4), out+ (2,1,5), out- (1,1,4).
-        context.setBlock(new BlockPos(2, 1, 4), VoltcraftBlocks.INVERTER_PURE_SINE.defaultBlockState()
-            .setValue(AbstractPowerConverterBlock.FACING, Direction.SOUTH));
-        // Source (+) to in+.
-        cable(context, 1, 2);
-        cable(context, 2, 2);
-        cable(context, 2, 3);
-        // Source (-) to in-.
-        for (int x = 1; x <= 4; x++) {
-            cable(context, x, 0);
-        }
-        for (int z = 1; z <= 4; z++) {
-            cable(context, 4, z);
-        }
-        cable(context, 3, 4);
-        // Bridge (2,1,6) SOUTH: in+ (2,1,5), in- (3,1,6) needs out- from (1,1,4), looped over z=7.
+        supplyRails(context);
+        placeInverter(context, VoltcraftBlocks.INVERTER_PURE_SINE);
         context.setBlock(new BlockPos(2, 1, 6), VoltcraftBlocks.CONVERTER_EU.defaultBlockState()
             .setValue(EuConverterBlock.FACING, Direction.SOUTH));
-        cable(context, 2, 5);
-        cable(context, 1, 4);
-        cable(context, 0, 4);
-        for (int z = 5; z <= 7; z++) {
-            cable(context, 0, z);
-        }
-        cable(context, 1, 7);
-        cable(context, 2, 7);
-        cable(context, 3, 7);
-        cable(context, 3, 6);
 
         context.runAtTickTime(20, () -> gen.setEnabled(true));
         context.runAtTickTime(60, () -> {
@@ -289,18 +270,33 @@ public class GridRegressionGameTests {
     private static void inverterFeeds(GameTestHelper context, Block inverter, Block device) {
         clear(context);
         placeSource(context, SOURCE, 48.0);
+        supplyRails(context);
         placeInverter(context, inverter);
-        for (int[] c : new int[][]{{1, 2}, {2, 2}, {2, 3}, {1, 0}, {2, 0}, {3, 0}, {4, 0}, {4, 1}, {4, 2}, {4, 3},
-            {4, 4}, {3, 4}, {2, 5}, {1, 4}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {1, 7}, {2, 7}, {3, 7}, {3, 6}}) {
-            cable(context, c[0], c[1]);
+        if (device != Blocks.AIR) {
+            context.setBlock(new BlockPos(2, 1, 6), device.defaultBlockState()
+                .setValue(AbstractPowerConverterBlock.FACING, Direction.SOUTH));
         }
-        context.setBlock(new BlockPos(2, 1, 6), device.defaultBlockState()
-            .setValue(AbstractPowerConverterBlock.FACING, Direction.SOUTH));
     }
 
+    /** (+) to (2,1,2) and (-) to (4,1,3), both beside the way to the DC screws of the inverter. */
+    private static void supplyRails(GameTestHelper context) {
+        for (int[] c : new int[][]{{1, 2}, {2, 2}, {1, 0}, {2, 0}, {3, 0}, {4, 0}, {4, 1}, {4, 2}, {4, 3}}) {
+            cable(context, c[0], c[1]);
+        }
+    }
+
+    /** DC screws at the back; the AC pair on the right leads round the corner to the device at (2,1,6). */
     private static void placeInverter(GameTestHelper context, Block inverter) {
-        context.setBlock(new BlockPos(2, 1, 4), inverter.defaultBlockState()
+        BlockPos pos = new BlockPos(2, 1, 4);
+        context.setBlock(pos, inverter.defaultBlockState()
             .setValue(AbstractPowerConverterBlock.FACING, Direction.SOUTH));
+        TestWires.lead(context, pos, 0, TestWires.at(2, 1, 3), TestWires.at(2, 1, 2));
+        TestWires.lead(context, pos, 1, TestWires.at(2, 1, 3), TestWires.at(3, 1, 3), TestWires.at(4, 1, 3));
+        if (inverter instanceof InverterBlock) {
+            for (int line = 2; line < 4; line++) {
+                TestWires.lead(context, pos, line, TestWires.at(1, 1, 4), TestWires.at(1, 1, 5), TestWires.at(2, 1, 5), TestWires.at(2, 1, 6));
+            }
+        }
     }
 
     private static AbstractPowerConverterBlockEntity device(GameTestHelper context) {
@@ -342,7 +338,7 @@ public class GridRegressionGameTests {
     /** Diodes cannot raise direct current: 48 V in, 48 V less the drop out. */
     @GameTest(template = "empty", timeoutTicks = 60)
     public void testRectifierDoesNotBoostDirectCurrent(GameTestHelper context) {
-        inverterFeeds(context, VoltcraftBlocks.RECTIFIER_BRIDGE, VoltcraftBlocks.RECTIFIER_BRIDGE);
+        inverterFeeds(context, VoltcraftBlocks.RECTIFIER_BRIDGE, Blocks.AIR);
         context.runAtTickTime(40, () -> {
             var rectifier = entity(context, new BlockPos(2, 1, 4), AbstractPowerConverterBlockEntity.class);
             assertNear(context, rectifier.getOutputVoltage(), 46.6, 0.3, "Rectified 48 V DC");
@@ -398,7 +394,7 @@ public class GridRegressionGameTests {
     }
 
     /**
-     * Transformer at (3,1,3) NORTH: input south (3,1,4) / west (2,1,3), output north (3,1,2) / east (4,1,3).
+     * Transformer at (3,1,3) NORTH: input screws south (3,1,4), output screws north (3,1,2).
      * Direct current induces nothing in the secondary; switching the source to 50 Hz does.
      */
     @GameTest(template = "empty", timeoutTicks = 100)
@@ -408,20 +404,21 @@ public class GridRegressionGameTests {
         context.setBlock(new BlockPos(3, 1, 3), VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN.defaultBlockState()
             .setValue(AbstractPowerConverterBlock.FACING, Direction.NORTH));
         cable(context, 1, 4);
-        cable(context, 1, 3);
-        cable(context, 2, 3);
-        cable(context, 1, 6);
-        cable(context, 2, 6);
-        cable(context, 3, 6);
+        for (int x = 1; x <= 3; x++) {
+            cable(context, x, 6);
+        }
         cable(context, 3, 5);
-        cable(context, 3, 4);
         CreativeLoadBlockEntity load = placeLoad(context, new BlockPos(5, 1, 2), 50.0);
-        cable(context, 3, 2);
         cable(context, 3, 1);
         cable(context, 4, 1);
         cable(context, 5, 1);
         cable(context, 4, 3);
         cable(context, 5, 3);
+        BlockPos transformer = new BlockPos(3, 1, 3);
+        TestWires.lead(context, transformer, 0, TestWires.at(3, 1, 4), TestWires.at(3, 1, 5));
+        TestWires.lead(context, transformer, 1, TestWires.at(3, 1, 4), TestWires.at(2, 1, 4), TestWires.at(1, 1, 4));
+        TestWires.lead(context, transformer, 2, TestWires.at(3, 1, 2), TestWires.at(3, 1, 1));
+        TestWires.lead(context, transformer, 3, TestWires.at(3, 1, 2), TestWires.at(4, 1, 2), TestWires.at(4, 1, 3));
         context.runAtTickTime(30, () -> {
             assertNear(context, load.getLastMeasuredVoltage(), 0.0, 0.5, "Secondary voltage on DC");
             gen.setFrequency(50.0);

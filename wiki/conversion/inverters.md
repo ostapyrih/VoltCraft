@@ -129,20 +129,8 @@ H = heavy Cu, L = core, N = insulated Cu):
 
 ---
 
-## 5. Visual Port Identification: DC Input vs AC Output
+## 5. Terminals and Sockets
 
-All inverters inherit from `AbstractPowerConverterBlock` and feature high-contrast directional visual indicators:
+* **Back:** battery + and −. **Side** (`facing.getClockWise()`): L and N for house wiring. See [[power-converters|Power Converters]], section 6.
+* **Front:** sockets for plugs, in parallel with the screws: square wave 1, modified sine 2, pure sine 2, hybrid 3. The grid-tie inverter has none, since it does not run without a grid.
 
-1. **AC Output Port (Front Face):**
-   * **Visual:** Bright **GREEN** border trim, active power LED, and bold silkscreen **`OUT`** indicator.
-   * **Terminals:** Screw-down terminal posts with red positive/live (`+`/`L`) and black neutral (`-`/`N`) terminals.
-   * **Connection:** Connects to the AC distribution subgrid.
-
-2. **DC Input Port (Back Face):**
-   * **Visual:** High-visibility **BLUE** border trim, input DC sensing LED, and bold silkscreen **`IN`** indicator.
-   * **Terminals:** Heavy industrial socket receptacle with brass inlet prongs.
-   * **Connection:** Connects to upstream DC battery storage banks or photovoltaic array feeders.
-
-3. **Sides & Top:**
-   * **Sides:** High-surface-area heatsink fins for power transistor thermal dissipation (non-connectable).
-   * **Top:** Ventilation mesh with sinusoidal waveform symbol `~` representing AC conversion tier.

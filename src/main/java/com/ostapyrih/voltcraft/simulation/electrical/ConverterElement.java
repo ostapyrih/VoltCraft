@@ -9,26 +9,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 
 /**
  * Four-terminal kernel element: input pair draws staged demand, output pair sources
  * staged EMF. Holds no kernel state; telemetry is a write-only cache.
  */
 public final class ConverterElement implements ElectricalElement {
-    public static final int[][] TERMINAL_OFFSETS = {{0, 0, 1}, {-1, 0, 0}, {0, 0, -1}, {1, 0, 0}};
-
-    /** FACING-relative resolution ({@code [BACK+, LEFT−, FRONT+, RIGHT−]}); null degrades to NORTH. */
-    public static BlockPos[] resolveConverterTerminals(BlockPos pos, Direction facing) {
-        Direction f = facing != null ? facing : Direction.NORTH;
-        return new BlockPos[]{
-            pos.relative(f.getOpposite()),
-            pos.relative(f.getCounterClockWise()),
-            pos.relative(f),
-            pos.relative(f.getClockWise())
-        };
-    }
     public static final double SOURCE_R_OHM = 0.05;
     public static final double BLOCKED_R_OHM = 1.0e6;
     public static final double IDLE_DRAW_WATTS = 2.0;

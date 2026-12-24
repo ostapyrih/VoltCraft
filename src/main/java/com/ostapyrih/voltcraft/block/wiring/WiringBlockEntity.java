@@ -23,7 +23,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -56,7 +55,7 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
     }
 
     /** Puts {@code run} in the place of the wire on the same face and lane, if any. */
-    void put(WireRun run) {
+    public void put(WireRun run) {
         List<WireRun> next = new ArrayList<>(runs);
         next.removeIf(old -> old.face() == run.face() && old.lane() == run.lane());
         next.add(run);
@@ -81,7 +80,7 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
 
     VoxelShape shape() {
         if (shape == null) {
-            shape = WireShapes.shape(runs);
+            shape = WireShapes.shape(runs.stream().map(run -> WireShapes.laid(level, worldPosition, run)).toList());
         }
         return shape;
     }
@@ -96,8 +95,8 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
         WireRun best = null;
         double nearest = Double.MAX_VALUE;
         for (WireRun run : runs) {
-            for (AABB box : WireShapes.boxes(run)) {
-                double distance = box.distanceToSqr(pixel);
+            for (WireShapes.Piece piece : WireShapes.pieces(WireShapes.laid(level, worldPosition, run))) {
+                double distance = piece.box().distanceToSqr(pixel);
                 if (distance < nearest) {
                     nearest = distance;
                     best = run;

@@ -14,6 +14,7 @@ import com.ostapyrih.voltcraft.item.WireItem;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
+import com.ostapyrih.voltcraft.simulation.grid.Terminals;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import com.ostapyrih.voltcraft.simulation.wire.WireEnd;
 import com.ostapyrih.voltcraft.simulation.wire.WireEnd.Reach;
@@ -150,7 +151,8 @@ public final class WireLaying {
         }
         KernelAttachedBlock device = GridDevices.of(entity);
         if (device != null) {
-            int terminal = Arrays.asList(device.getTerminalPositions()).indexOf(pos);
+            int terminal = run.isMains() ? Arrays.asList(device.getTerminalPositions()).indexOf(pos)
+                : Terminals.forWire(device, pos, run.color());
             TerminalRole role = terminal >= 0 ? device.getTerminalRoles()[terminal] : TerminalRole.ENERGY;
             if (role == TerminalRole.ENERGY || run.isMains() && !role.isAc()) {
                 return Contact.NONE;

@@ -106,6 +106,11 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
     }
 
     @Override
+    public boolean hasScrewsOnLid() {
+        return true;
+    }
+
+    @Override
     public BlockPos[] getTerminalPositions() {
         return SolarElement.resolveTerminals(worldPosition, readFacing());
     }

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.conversion;
 
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.entity.conversion.EuConverterBlockEntity;
 import net.minecraft.ChatFormatting;
@@ -52,9 +53,7 @@ public class EuConverterBlock extends AbstractGridBlock {
 
     @Override
     public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
-        Direction facing = state.getValue(FACING);
-        // The 230V AC input pair: rear (+) and left (-)
-        return side == facing.getOpposite() || side == facing.getCounterClockWise();
+        return GridDevices.hasTerminal(world, pos, side);
     }
 
     // Endpoint (not through): the base default isThroughConductor() == false is kept,

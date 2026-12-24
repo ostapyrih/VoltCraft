@@ -119,7 +119,7 @@
   "item.voltcraft.multimeter.hint.bay": "Sneak + right-click: batteries",
   "item.voltcraft.multimeter.hint.measure": "Right-click a cable or a device to measure",
   "item.voltcraft.multimeter.input": "Input: %s",
-  "item.voltcraft.multimeter.loose_end": "No return path: nothing is connected on the %s side",
+  "item.voltcraft.multimeter.loose_end": "No return path: nothing is connected to %s on the %s side",
   "item.voltcraft.multimeter.nothing": "Not part of a circuit",
   "item.voltcraft.multimeter.output": "Output: %s",
   "item.voltcraft.multimeter.ripple": "ripple %s%%",

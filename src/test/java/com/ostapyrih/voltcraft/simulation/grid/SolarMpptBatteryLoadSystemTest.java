@@ -166,7 +166,7 @@ public class SolarMpptBatteryLoadSystemTest {
         @Override
         public BlockPos[] getTerminalPositions() {
             // [BACK+, LEFT-, FRONT+, RIGHT-]
-            return ConverterElement.resolveConverterTerminals(pos, facing);
+            return SpreadTerminals.twoPairs(pos, facing);
         }
 
         @Override

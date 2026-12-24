@@ -84,9 +84,8 @@ public record OutputSpec(DoubleSupplier volts, DoubleSupplier maxAmps, double oh
     }
 
     static void checkSides(RelativeSide plus, RelativeSide minus, List<RelativeSide> moreLines) {
-        if (Objects.requireNonNull(plus, "plus") == Objects.requireNonNull(minus, "minus")) {
-            throw new IllegalArgumentException("Both terminals are on the " + plus + " side");
-        }
+        Objects.requireNonNull(plus, "plus");
+        Objects.requireNonNull(minus, "minus");
         if (moreLines.size() != 0 && moreLines.size() != 2) {
             throw new IllegalArgumentException("Need one line or three, got " + (1 + moreLines.size()));
         }

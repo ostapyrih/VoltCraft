@@ -23,10 +23,10 @@ public final class CircuitProbe {
      * One pair of terminals of a device.
      *
      * @param watts power taken from the circuit; negative when the device gives power
-     * @param looseEnd terminal position with nothing attached, or null
+     * @param looseEnd index of the terminal with nothing attached, or -1
      */
     public record PortReading(double volts, double amps, double watts, double frequencyHz, DeviceFault fault,
-                              @Nullable BlockPos looseEnd) {
+                              int looseEnd) {
     }
 
     /**
@@ -114,7 +114,7 @@ public final class CircuitProbe {
         }
         BlockPos[] terminals = block.getTerminalPositions();
         return List.of(new PortReading(0.0, 0.0, 0.0, 0.0, DeviceFault.NO_RETURN_PATH,
-            terminals.length > 0 ? terminals[0] : null));
+            terminals.length > 0 ? 0 : -1));
     }
 
     private static PortReading port(IslandContext island, int index, int first) {
@@ -137,11 +137,10 @@ public final class CircuitProbe {
         }
         return new PortReading(volts, current[first].magnitude(),
             across.re * current[first].re + across.im * current[first].im, hz, fault,
-            fault == DeviceFault.NO_RETURN_PATH ? looseEnd(island, index, first) : null);
+            fault == DeviceFault.NO_RETURN_PATH ? looseEnd(island, index, first) : -1);
     }
 
-    @Nullable
-    private static BlockPos looseEnd(IslandContext island, int index, int first) {
+    private static int looseEnd(IslandContext island, int index, int first) {
         int[] own = island.terminalIndices().get(index);
         for (int k = first; k < first + 2; k++) {
             int node = own[k];
@@ -152,10 +151,10 @@ public final class CircuitProbe {
                 }
             }
             if (!attached) {
-                return island.blocks().get(index).getTerminalPositions()[k];
+                return k;
             }
         }
-        return null;
+        return -1;
     }
 
     /** Best verdict of all device ports that touch the cable net of {@code node}. */

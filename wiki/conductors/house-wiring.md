@@ -7,7 +7,8 @@
 * One item, five insulation colours, chosen by sneaking and clicking into the air: red (plus), black (minus or L2), brown (live or L1), blue (neutral), grey (L3).
 * A wire lies on one face of a block space. Each colour has its own lane, so four wires share a block without touching.
 * A wire has two ends. When laid it joins loose ends of its colour (flat, round an inner corner, round an outer corner), then terminals its colour belongs to; among several terminals it goes straight through first. Sneaking lays it unconnected.
-* Laid right on the face of a device it takes that terminal whatever its colour.
+* On a face with several screws a wire takes the screw of its colour and is drawn right up to it. Laid on a face with a single screw it takes that one whatever its colour.
+* Whole-block cables do not join a face with several screws: they would short them.
 * A wire falls when the wall behind it goes; its neighbours keep a loose end.
 * Branches need a junction box, a busbar or a bare cable.
 
@@ -29,6 +30,7 @@ Thin blocks. Wires reach them on the same wall only.
 
 ## 4. Plugs
 * A device with `InputSpec.plug()` has a cord of 3 blocks instead of terminals. Sneak and click it with an empty hand to take the plug, click a free outlet to put it in, click an occupied one to pull it out.
+* Inverters and generators have one to three sockets of their own in the front: a house is not needed to run a kettle.
 * The socket stores what is plugged in. The plug falls out when the device is gone or out of reach.
 * A cord heats like any wire. Above roughly 16 A for long it burns: the plug comes out, an extension lead is destroyed.
 

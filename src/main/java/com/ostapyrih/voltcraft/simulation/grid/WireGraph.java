@@ -4,8 +4,12 @@ import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager.Branch;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import com.ostapyrih.voltcraft.simulation.wire.WireEnd;
+import com.ostapyrih.voltcraft.block.wiring.OutletBank;
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import com.ostapyrih.voltcraft.simulation.wire.WireHost;
 import com.ostapyrih.voltcraft.simulation.wire.WireRun;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -61,18 +65,15 @@ final class WireGraph {
                     }
                 }
             }
-            for (WireHost.Cord cord : entry.getValue().cords()) {
-                boolean present = hosts.containsKey(cord.device()) || blocks.containsKey(cord.device());
-                // A device has one plug, whatever two outlets may claim.
-                if (present && supplied.add(cord.device())) {
-                    for (int core = 0; core < 2; core++) {
-                        out.add(new Branch(WireNodes.host(pos, core), WireNodes.host(cord.device(), core),
-                            ConductorType.CORD.getBaseResistance() * cord.length(), ConductorType.CORD,
-                            WireNodes.cord(pos, cord.outlet()), cord.length()));
-                    }
-                }
+            if (entry.getValue() instanceof OutletHost outlets) {
+                addCords(out, outlets, blocks, null);
             }
         }
+        blocks.forEach((pos, block) -> {
+            if (block.outlets() != null && terminalNodes.get(block) != null) {
+                addCords(out, block.outlets(), blocks, terminalNodes.get(block));
+            }
+        });
         Set<BlockPos> wired = new HashSet<>();
         out.forEach(branch -> {
             wired.add(branch.a());
@@ -87,6 +88,27 @@ final class WireGraph {
                 }
             }
         });
+    }
+
+    /** @param terminals nodes of a device with sockets of its own; null for a fixture */
+    private void addCords(List<Branch> out, OutletHost outlets, Map<BlockPos, KernelAttachedBlock> blocks, @Nullable BlockPos[] terminals) {
+        BlockPos pos = outlets.getBlockPos();
+        for (OutletBank.Cord cord : outlets.outletBank().cords()) {
+            boolean present = hosts.containsKey(cord.device()) || blocks.containsKey(cord.device());
+            // A device has one plug, whatever two outlets may claim.
+            if (!present || !supplied.add(cord.device())) {
+                continue;
+            }
+            for (int pin = 0; pin < 2; pin++) {
+                int node = outlets.outletNode(cord.outlet(), pin);
+                BlockPos from = terminals != null ? terminals[node] : WireNodes.host(pos, node);
+                if (from != null) {
+                    out.add(new Branch(from, WireNodes.host(cord.device(), pin),
+                        ConductorType.CORD.getBaseResistance() * cord.length(), ConductorType.CORD,
+                        WireNodes.cord(pos, cord.outlet()), cord.length()));
+                }
+            }
+        }
     }
 
     private void joinWire(List<Branch> out, BlockPos pos, WireRun run, WireEnd end) {
@@ -138,10 +160,13 @@ final class WireGraph {
     private static final int THROUGH = -2;
 
     /** Terminal of the device for a core of the wire at {@code pos}: -1 for none, {@link #THROUGH} past a breaker. */
-    private static int terminalFor(KernelAttachedBlock device, BlockPos pos, WireRun run, WireColor core) {
+    static int terminalFor(KernelAttachedBlock device, BlockPos pos, WireRun run, WireColor core) {
+        if (!run.isMains()) {
+            return Terminals.forWire(device, pos, core);
+        }
         int touched = Arrays.asList(device.getTerminalPositions()).indexOf(pos);
-        if (touched < 0 || !run.isMains()) {
-            return touched;
+        if (touched < 0) {
+            return -1;
         }
         TerminalRole[] roles = device.getTerminalRoles();
         if (roles[touched] == TerminalRole.CONTACT) {

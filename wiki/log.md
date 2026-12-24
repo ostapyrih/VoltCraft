@@ -410,3 +410,7 @@
 ## [2026-12-24] update | Phase 12b: house wiring
 * Insulated cables became thin coloured wires on walls; mains cable, junction box, wall switch, sockets, distribution panel, plugs and extension leads. Page: conductors/house-wiring.
 * API: `InputSpec.plug()`.
+
+## [2026-12-24] update | Terminals and built-in sockets
+* Input pair at the back, output pair at the front, AC pair of an inverter at the side; wires are drawn to the screw of their colour.
+* Sockets in the front of inverters (1 to 3, none on grid-tie), the portable generator (2) and the three-phase generator (3, one per line).

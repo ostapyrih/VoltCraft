@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.generation;
 
+import com.ostapyrih.voltcraft.block.wiring.OutletBank;
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import net.minecraft.world.ItemInteractionResult;
 import com.ostapyrih.voltcraft.api.VoltcraftApi;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
@@ -84,9 +86,7 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
 
     @Override
     public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
-        Direction facing = state.getValue(FACING);
-        // Two terminals: front (-) and back (+)
-        return side.getAxis() == facing.getAxis();
+        return GridDevices.hasTerminal(world, pos, side);
     }
 
     @Override
@@ -135,6 +135,9 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+        if (OutletBank.use(world, pos, player, hit)) {
+            return InteractionResult.SUCCESS;
+        }
         if (!world.isClientSide()) {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof PortableGeneratorBlockEntity gen) {

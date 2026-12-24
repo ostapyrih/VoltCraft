@@ -1,5 +1,11 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.Packet;
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
+import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.util.NbtAccess;
@@ -25,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Kernel state is {@code [temperatureC, remainingFuelTicks]} with eco-throttle burn;
  * the discrete phase mirrors the RUNNING blockstate and books delivered energy.
  */
-public class PortableGeneratorBlockEntity extends BlockEntity implements KernelAttachedBlock {
+public class PortableGeneratorBlockEntity extends BlockEntity implements KernelAttachedBlock, OutletHost {
 
     public static final double RATED_POWER_WATTS = 1800.0;
     public static final double SURGE_POWER_WATTS = 2200.0;
@@ -46,6 +52,8 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     private boolean breakerOpen;
 
     private final ElectricalElement element;
+
+    private final OutletBank outlets = new OutletBank(this, 2);
 
     public PortableGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.PORTABLE_GENERATOR_BLOCK_ENTITY, pos, state);
@@ -109,7 +117,8 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return GeneratorElement.resolveTerminals(worldPosition, readFacing());
+        BlockPos back = worldPosition.relative(readFacing().getOpposite());
+        return new BlockPos[]{back, back};
     }
 
     private Direction readFacing() {
@@ -221,12 +230,49 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     @Override
     protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.saveAdditional(view, registries);
+        outlets.save(view);
         writeStateData(view);
     }
 
     @Override
     protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.loadAdditional(view, registries);
+        outlets.load(view);
         readStateData(view);
+    }
+
+    @Override
+    public OutletBank outletBank() {
+        return outlets;
+    }
+
+    @Override
+    public Direction outletSide() {
+        return readFacing();
+    }
+
+    @Override
+    public Vec3 outletPosition(int outlet) {
+        return OutletBank.frontPosition(outletSide(), outlet, outlets.size());
+    }
+
+    @Override
+    public int outletNode(int outlet, int pin) {
+        return 1 - pin;
+    }
+
+    @Override
+    public OutletHost outlets() {
+        return this;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

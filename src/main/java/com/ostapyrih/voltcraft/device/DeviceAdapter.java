@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.device;
 
+import java.util.Collections;
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import com.ostapyrih.voltcraft.simulation.grid.WireNodes;
 import com.ostapyrih.voltcraft.simulation.grid.RippleFilter;
 import com.ostapyrih.voltcraft.api.device.PhaseOrder;
@@ -28,10 +30,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 /** Lets a device described through the public API take part in the grid like VoltCraft's own blocks. */
 public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBlock {
@@ -194,6 +194,11 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
             }
         }
         return Direction.NORTH;
+    }
+
+    @Override
+    public OutletHost outlets() {
+        return owner instanceof OutletHost host ? host : null;
     }
 
     @Override
@@ -399,10 +404,10 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
             if (sides.isEmpty() && input == null) {
                 throw new IllegalStateException("An electrical device needs an input or an output");
             }
-            Set<RelativeSide> distinct = sides.isEmpty() ? Set.of() : EnumSet.copyOf(sides);
-            int shared = (input != null ? input.moreLines().size() : 0) + (output != null ? output.moreLines().size() : 0);
-            if (distinct.size() < sides.size() - shared) {
-                throw new IllegalStateException("Two terminals share a side: " + sides);
+            // The screws of one port may sit side by side; those of two ports would be mixed up.
+            int inputs = input == null || input.plugged() ? 0 : 2 + 2 * input.moreLines().size();
+            if (!Collections.disjoint(sides.subList(0, inputs), sides.subList(inputs, sides.size()))) {
+                throw new IllegalStateException("Input and output share a side: " + sides);
             }
             return new DeviceAdapter(this);
         }

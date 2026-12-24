@@ -71,7 +71,8 @@ public class HandCrankGeneratorBlockEntity extends BlockEntity implements Kernel
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return CrankElement.resolveTerminals(worldPosition, readFacing());
+        BlockPos back = worldPosition.relative(readFacing().getOpposite());
+        return new BlockPos[]{back, back};
     }
 
     private Direction readFacing() {

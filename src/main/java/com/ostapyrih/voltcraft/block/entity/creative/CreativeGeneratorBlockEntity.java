@@ -206,6 +206,11 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
     }
 
     @Override
+    public boolean hasScrewsOnLid() {
+        return true;
+    }
+
+    @Override
     public BlockPos[] getTerminalPositions() {
         return CreativeGeneratorElement.resolveTerminals(worldPosition, readFacing());
     }

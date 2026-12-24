@@ -134,7 +134,11 @@ device.output(OutputSpec.ac(() -> 230, () -> 10).wave(50, Waveform.SINE));
 
 The grid takes what the wiring asks for, up to the current limit. Your device pays for it: burn fuel by
 `output().reading().watts()`. A device may have both an input and an output, such as a power supply; then the input
-demand is what the output gave, divided by the efficiency. All four terminals must be on different sides.
+demand is what the output gave, divided by the efficiency. The input and the output must not share a side.
+
+Both screws of one port may sit on the same side, side by side: `.terminals(RelativeSide.BACK, RelativeSide.BACK)`.
+Plus or live is on the left of someone looking at it. Players join such a face with thin wires, which go to the screw
+of their colour, or with a mains cable; a whole-block cable does not connect there.
 
 ## Time
 

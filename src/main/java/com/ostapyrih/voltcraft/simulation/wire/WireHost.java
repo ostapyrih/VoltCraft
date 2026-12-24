@@ -18,14 +18,6 @@ public interface WireHost {
     record Joint(int a, int b, double ohms) {
     }
 
-    /**
-     * A cord from an outlet to a device with a plug.
-     *
-     * @param length in blocks
-     */
-    record Cord(int outlet, BlockPos device, double length) {
-    }
-
     BlockPos getBlockPos();
 
     default List<WireRun> runs() {
@@ -59,14 +51,6 @@ public interface WireHost {
 
     default List<Joint> joints() {
         return List.of();
-    }
-
-    default List<Cord> cords() {
-        return List.of();
-    }
-
-    /** Pulls out plugs whose device is gone. */
-    default void checkCords(ServerLevel world) {
     }
 
     /** Something here burned through; {@code slot} is the {@link WireNodes#slot} of its key. */

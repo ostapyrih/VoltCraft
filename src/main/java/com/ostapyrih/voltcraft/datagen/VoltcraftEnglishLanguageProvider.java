@@ -179,7 +179,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.multimeter.gives", "gives %s W");
         add("item.voltcraft.multimeter.input", "Input: %s");
         add("item.voltcraft.multimeter.output", "Output: %s");
-        add("item.voltcraft.multimeter.loose_end", "No return path: nothing is connected on the %s side");
+        add("item.voltcraft.multimeter.loose_end", "No return path: nothing is connected to %s on the %s side");
         add("item.voltcraft.multimeter.unplugged", "Its plug is not in a socket");
         add("item.voltcraft.multimeter.side.north", "north");
         add("item.voltcraft.multimeter.side.south", "south");

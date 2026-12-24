@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.simulation.grid.Terminals;
 import com.ostapyrih.voltcraft.simulation.grid.RippleFilter;
 import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
@@ -341,10 +342,10 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return ConverterElement.resolveConverterTerminals(worldPosition, readFacing());
+        return Terminals.pairs(worldPosition, readFacing().getOpposite(), readFacing());
     }
 
-    private Direction readFacing() {
+    protected final Direction readFacing() {
         return BlockEntityFacing.readOrNorth(this, AbstractPowerConverterBlock.FACING);
     }
 

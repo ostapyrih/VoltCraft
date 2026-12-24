@@ -164,8 +164,9 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
 
     @Override
     public BlockPos[] getTerminalPositions() {
-        return ConverterElement
-            .resolveConverterTerminals(worldPosition, readFacing());
+        Direction facing = readFacing();
+        return new BlockPos[]{worldPosition.relative(facing.getOpposite()), worldPosition.relative(facing.getOpposite()),
+            worldPosition.relative(facing), worldPosition.relative(facing.getClockWise())};
     }
 
     private Direction readFacing() {

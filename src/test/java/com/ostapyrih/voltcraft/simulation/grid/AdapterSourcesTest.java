@@ -691,8 +691,6 @@ class AdapterSourcesTest {
             BatteryElement.TERMINAL_OFFSETS,
             RackElement.TERMINAL_OFFSETS,
             SolarElement.TERMINAL_OFFSETS,
-            GeneratorElement.TERMINAL_OFFSETS,
-            CrankElement.TERMINAL_OFFSETS,
         };
         for (int[][] offsets : twoTerminal) {
             assertEquals(2, offsets.length);

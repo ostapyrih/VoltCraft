@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.gametest.command;
 
+import com.ostapyrih.voltcraft.gametest.framework.TestWires;
+import static com.ostapyrih.voltcraft.block.cable.ConductorType.HEAVY_COPPER;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
@@ -175,35 +177,43 @@ public class VoltcraftSimulationTestCommand {
         }
 
         // Cable routing:
-        // A. Solar(+) at (100, 64, 101) -> MPPT In(+) at (100, 64, 105)
-        for (int z = 101; z <= 105; z++) {
+        // A. Solar(+) at (100, 64, 101) towards the input screws of the MPPT at (100, 64, 105)
+        for (int z = 101; z <= 104; z++) {
             setCable(world, new BlockPos(100, 64, z));
         }
 
-        // B. Solar(-) at (100, 64, 99) -> MPPT In(-) at (101, 64, 106)
+        // B. Solar(-) at (100, 64, 99) round to (103, 64, 105)
         for (int x = 100; x <= 103; x++) setCable(world, new BlockPos(x, 64, 99));
-        for (int z = 99; z <= 106; z++) setCable(world, new BlockPos(103, 64, z));
-        for (int x = 101; x <= 103; x++) setCable(world, new BlockPos(x, 64, 106));
+        for (int z = 99; z <= 105; z++) setCable(world, new BlockPos(103, 64, z));
 
-        // C. MPPT Out(-) at (99, 64, 106) -> Bat(-) at (100, 64, 111) and Load(-) at (104, 64, 111)
-        setCable(world, new BlockPos(99, 64, 106));
-        for (int z = 106; z <= 111; z++) setCable(world, new BlockPos(98, 64, z));
+        // C. Minus from (98, 64, 107) -> Bat(-) at (100, 64, 111) and Load(-) at (104, 64, 111)
+        for (int z = 107; z <= 111; z++) setCable(world, new BlockPos(98, 64, z));
         for (int x = 98; x <= 104; x++) setCable(world, new BlockPos(x, 64, 111));
 
-        // D. MPPT Out(+) at (100, 64, 107) -> Bat(+) at (100, 64, 113) and Load(+) at (104, 64, 113)
-        setCable(world, new BlockPos(100, 64, 107));
+        // D. Plus from (100, 64, 108) -> Bat(+) at (100, 64, 113) and Load(+) at (104, 64, 113)
         for (int x = 100; x <= 106; x++) setCable(world, new BlockPos(x, 64, 108));
         for (int z = 108; z <= 113; z++) setCable(world, new BlockPos(106, 64, z));
         for (int x = 100; x <= 106; x++) setCable(world, new BlockPos(x, 64, 113));
+        wireMppt(world);
 
         // Rebuild islands
         GridManager.get(world).markTopologyDirty();
         log.accept("Built live test circuit at " + ORIGIN.toShortString());
     }
 
+    /** Input screws at (100, 64, 105), output screws at (100, 64, 107). */
+    private static void wireMppt(ServerLevel world) {
+        BlockPos in = MPPT_POS.north();
+        BlockPos out = MPPT_POS.south();
+        TestWires.lead(world, HEAVY_COPPER, MPPT_POS, 0, in, in.north());
+        TestWires.lead(world, HEAVY_COPPER, MPPT_POS, 1, in, in.east(), in.east(2), in.east(3));
+        TestWires.lead(world, HEAVY_COPPER, MPPT_POS, 2, out, out.south());
+        TestWires.lead(world, HEAVY_COPPER, MPPT_POS, 3, out, out.west(), out.west(2));
+    }
+
     private static void setCable(ServerLevel world, BlockPos pos) {
         world.setBlock(pos, VoltcraftBlocks.COPPER_BUSBAR.defaultBlockState(), 3);
-        GridManager.get(world).onConductorPlaced(world, pos, com.ostapyrih.voltcraft.block.cable.ConductorType.HEAVY_COPPER);
+        GridManager.get(world).onConductorPlaced(world, pos, HEAVY_COPPER);
     }
 
     public static void clearCircuit(ServerLevel world, Consumer<String> log) {
@@ -411,6 +421,7 @@ public class VoltcraftSimulationTestCommand {
         log.accept("Placing new MPPT block with setBlockState...");
         world.setBlock(MPPT_POS, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT.defaultBlockState()
             .setValue(AbstractPowerConverterBlock.FACING, Direction.SOUTH), 3);
+        wireMppt(world);
         if (world.getBlockEntity(MPPT_POS) instanceof ChargeControllerBlockEntity cc) {
             cc.setTargetOutputVoltage(12.0);
         }
@@ -468,7 +479,7 @@ public class VoltcraftSimulationTestCommand {
         printStatus(world, log);
 
         // A. MPPT Out(+) disconnect & reconnect
-        BlockPos mpptOutPlus = new BlockPos(100, 64, 107);
+        BlockPos mpptOutPlus = new BlockPos(100, 64, 108);
         log.accept("--- 2. Disconnecting MPPT Out(+) cable at " + mpptOutPlus.toShortString() + " (Battery should carry load alone) ---");
         world.destroyBlock(mpptOutPlus, false);
         stepTicks(world, 10);
@@ -480,7 +491,7 @@ public class VoltcraftSimulationTestCommand {
         printStatus(world, log);
 
         // B. MPPT Out(-) disconnect & reconnect
-        BlockPos mpptOutMinus = new BlockPos(99, 64, 106);
+        BlockPos mpptOutMinus = new BlockPos(98, 64, 107);
         log.accept("--- 4. Disconnecting MPPT Out(-) cable at " + mpptOutMinus.toShortString() + " ---");
         world.destroyBlock(mpptOutMinus, false);
         stepTicks(world, 10);

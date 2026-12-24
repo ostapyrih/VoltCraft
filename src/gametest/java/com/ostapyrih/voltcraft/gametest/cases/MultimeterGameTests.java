@@ -183,7 +183,7 @@ public class MultimeterGameTests {
         });
         context.runAfterDelay(50, () -> {
             CircuitProbe.PortReading load = device(context, LOAD);
-            context.assertTrue(context.absolutePos(new BlockPos(6, 1, 2)).equals(load.looseEnd()),
+            context.assertTrue(load.looseEnd() == 0,
                 "the bare terminal is named, got " + load);
             context.succeed();
         });

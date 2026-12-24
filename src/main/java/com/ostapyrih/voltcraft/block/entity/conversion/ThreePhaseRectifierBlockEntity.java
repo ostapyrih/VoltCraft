@@ -34,9 +34,9 @@ public class ThreePhaseRectifierBlockEntity extends ElectricalBlockEntity implem
     @Override
     protected void describe(ElectricalDevice.Builder device) {
         device.input(InputSpec.resistive(LINE_VOLTS, this::inputDemand).range(0.0, 1.15 * LINE_VOLTS)
-            .threePhase(RelativeSide.BACK, RelativeSide.LEFT, RelativeSide.RIGHT, RelativeSide.BOTTOM));
+            .threePhase(RelativeSide.BACK, RelativeSide.BACK, RelativeSide.BACK, RelativeSide.BACK));
         device.output(OutputSpec.dc(this::openVolts, () -> MAX_AMPS)
-            .terminals(RelativeSide.FRONT, RelativeSide.TOP));
+            .terminals(RelativeSide.FRONT, RelativeSide.FRONT));
     }
 
     private ElectricalPort input() {

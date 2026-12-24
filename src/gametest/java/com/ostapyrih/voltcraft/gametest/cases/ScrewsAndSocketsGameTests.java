@@ -1,0 +1,215 @@
+package com.ostapyrih.voltcraft.gametest.cases;
+
+import com.example.appliances.Appliance;
+import com.example.appliances.ApplianceBlock;
+import com.example.appliances.ApplianceBlockEntity;
+import com.example.appliances.ExampleMod;
+import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
+import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
+import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
+import com.ostapyrih.voltcraft.block.entity.conversion.AbstractPowerConverterBlockEntity;
+import com.ostapyrih.voltcraft.block.entity.creative.CreativeGeneratorBlockEntity;
+import com.ostapyrih.voltcraft.block.entity.generation.PortableGeneratorBlockEntity;
+import com.ostapyrih.voltcraft.block.entity.generation.ThreePhaseGeneratorBlockEntity;
+import com.ostapyrih.voltcraft.block.wiring.Plugs;
+import com.ostapyrih.voltcraft.gametest.framework.TestWires;
+import com.ostapyrih.voltcraft.simulation.grid.DeviceTerminal;
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
+import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Several screws on one face of a device, and the sockets in the front of inverters and generators. */
+@GameTestHolder("voltcrafttest")
+@PrefixGameTestTemplate(false)
+public class ScrewsAndSocketsGameTests {
+    private static final BlockPos DEVICE = new BlockPos(3, 1, 3);
+
+    private static void clear(GameTestHelper context) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 7, 4, 7)) {
+            context.setBlock(pos, pos.getY() == 0 ? Blocks.SMOOTH_STONE : Blocks.AIR);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T entity(GameTestHelper context, BlockPos pos) {
+        return (T) context.getLevel().getBlockEntity(context.absolutePos(pos));
+    }
+
+    private static void place(GameTestHelper context, BlockPos pos, Block block, Direction facing) {
+        context.setBlock(pos, block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
+    }
+
+    private static ApplianceBlockEntity appliance(GameTestHelper context, BlockPos pos, Appliance kind) {
+        context.setBlock(pos, ExampleMod.APPLIANCES.get(kind).get().defaultBlockState().setValue(ApplianceBlock.FACING, Direction.NORTH));
+        return entity(context, pos);
+    }
+
+    private static void plug(GameTestHelper context, BlockPos host, int outlet, BlockPos device) {
+        String problem = Plugs.plugIn(context.getLevel(), (OutletHost) entity(context, host), outlet, context.absolutePos(device));
+        context.assertTrue(problem == null, "plug goes in, got " + problem);
+    }
+
+    private static double watts(ApplianceBlockEntity device) {
+        return device.getElectricalDevice().input().reading().watts();
+    }
+
+    private static void near(GameTestHelper context, double expected, double tolerance, double actual, String what) {
+        context.assertTrue(Math.abs(actual - expected) <= tolerance, what + ": expected " + expected + ", got " + actual);
+    }
+
+    private static CreativeGeneratorBlockEntity source(GameTestHelper context, BlockPos pos, double volts) {
+        place(context, pos, VoltcraftBlocks.CREATIVE_GENERATOR, Direction.NORTH);
+        CreativeGeneratorBlockEntity source = entity(context, pos);
+        source.setVoltage(volts);
+        source.setFrequency(0.0);
+        source.setInternalResistance(0.001);
+        source.setMaxCurrent(500.0);
+        source.setEnabled(true);
+        return source;
+    }
+
+    /** Device at (3,1,3) looking south, its input screws at (3,1,2); 48 V supply at (1,1,3), minus at (2,1,2), plus led round to (4,1,2). */
+    private static void feed(GameTestHelper context) {
+        source(context, new BlockPos(1, 1, 3), 48.0);
+        for (int[] p : new int[][]{{1, 2}, {2, 2}, {1, 4}, {1, 5}, {2, 5}, {3, 5}, {4, 5}, {5, 5},
+            {5, 4}, {5, 3}, {5, 2}, {4, 2}}) {
+            context.setBlock(new BlockPos(p[0], 1, p[1]), VoltcraftBlocks.CABLE_COPPER_BARE);
+        }
+        TestWires.lead(context, DEVICE, 1, new BlockPos(3, 1, 2), new BlockPos(2, 1, 2));
+        TestWires.lead(context, DEVICE, 0, new BlockPos(3, 1, 2), new BlockPos(4, 1, 2));
+    }
+
+    /** A whole cable would touch both screws at once, so it takes neither; thin wires take one each. */
+    @GameTest(template = "empty", timeoutTicks = 80)
+    public void testWholeCableDoesNotBridgeTwoScrews(GameTestHelper context) {
+        clear(context);
+        place(context, DEVICE, VoltcraftBlocks.CONVERTER_DC_BUCK, Direction.SOUTH);
+        feed(context);
+        context.setBlock(new BlockPos(3, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
+        AbstractPowerConverterBlockEntity buck = entity(context, DEVICE);
+        context.setBlock(new BlockPos(2, 1, 2), Blocks.AIR);
+        context.runAfterDelay(15, () -> {
+            near(context, 0.0, 0.01, buck.getInputVoltage(), "volts through a whole cable");
+            context.setBlock(new BlockPos(2, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(new BlockPos(3, 1, 2), Blocks.AIR);
+            feed(context);
+        });
+        context.runAfterDelay(40, () -> {
+            near(context, 48.0, 0.5, buck.getInputVoltage(), "volts through thin wires");
+            context.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public void testLabelNamesTheScrewUnderTheCrosshair(GameTestHelper context) {
+        clear(context);
+        place(context, DEVICE, VoltcraftBlocks.INVERTER_PURE_SINE, Direction.NORTH);
+        // Seen from the south, the viewer's left is west; seen from the east, it is south.
+        label(context, Direction.SOUTH, -0.2, 0.0, TerminalRole.POSITIVE, DeviceTerminal.Port.INPUT);
+        label(context, Direction.SOUTH, 0.2, 0.0, TerminalRole.NEGATIVE, DeviceTerminal.Port.INPUT);
+        label(context, Direction.EAST, 0.0, 0.2, TerminalRole.LIVE, DeviceTerminal.Port.OUTPUT);
+        label(context, Direction.EAST, 0.0, -0.2, TerminalRole.NEUTRAL, DeviceTerminal.Port.OUTPUT);
+        context.succeed();
+    }
+
+    private static void label(GameTestHelper context, Direction side, double x, double z, TerminalRole role, DeviceTerminal.Port port) {
+        BlockPos pos = context.absolutePos(DEVICE);
+        Vec3 hit = Vec3.atCenterOf(pos).relative(side, 0.5).add(x, 0.0, z);
+        DeviceTerminal got = DeviceTerminal.at(GridDevices.of(context.getLevel().getBlockEntity(pos)), side, hit);
+        context.assertTrue(new DeviceTerminal(role, port).equals(got), side + ": expected " + role + ", got " + got);
+    }
+
+    /** No wire at all: a kettle in each socket of a petrol generator, and the plugs are still in after a reload. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public void testGeneratorSocketFeedsAKettle(GameTestHelper context) {
+        clear(context);
+        place(context, DEVICE, VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER, Direction.NORTH);
+        PortableGeneratorBlockEntity generator = entity(context, DEVICE);
+        generator.addFuel(100000);
+        BlockPos kettlePos = new BlockPos(5, 1, 3);
+        ApplianceBlockEntity kettle = appliance(context, kettlePos, Appliance.KETTLE);
+        plug(context, DEVICE, 1, kettlePos);
+        context.runAfterDelay(30, () -> {
+            context.assertTrue(watts(kettle) > 1500.0, "the kettle boils, got " + watts(kettle));
+            var registries = context.getLevel().registryAccess();
+            var saved = generator.saveWithoutMetadata(registries);
+            PortableGeneratorBlockEntity copy = new PortableGeneratorBlockEntity(generator.getBlockPos(), generator.getBlockState());
+            copy.loadWithComponents(saved, registries);
+            context.assertTrue(context.absolutePos(kettlePos).equals(copy.outletBank().plug(1)) && copy.outletBank().plug(0) == null,
+                "the plug survives a reload");
+            context.setBlock(kettlePos, Blocks.AIR);
+        });
+        context.runAfterDelay(45, () -> {
+            context.assertTrue(generator.outletBank().plug(1) == null, "no plug without its device");
+            near(context, 0.0, 1.0, generator.getLastDeliveredPowerWatts(), "generator idles");
+            context.succeed();
+        });
+    }
+
+    /** One socket on the cheap inverter, three on the hybrid, none on the grid-tie one; both the socket and the screws are live. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public void testInverterSockets(GameTestHelper context) {
+        clear(context);
+        Block[] kinds = {VoltcraftBlocks.INVERTER_SQUARE_WAVE, VoltcraftBlocks.INVERTER_MODIFIED_SINE, VoltcraftBlocks.INVERTER_PURE_SINE,
+            VoltcraftBlocks.INVERTER_HYBRID_ESS, VoltcraftBlocks.INVERTER_GRID_TIE};
+        int[] sockets = {1, 2, 2, 3, 0};
+        for (int i = 0; i < kinds.length; i++) {
+            place(context, DEVICE, kinds[i], Direction.SOUTH);
+            int got = ScrewsAndSocketsGameTests.<OutletHost>entity(context, DEVICE).outletBank().size();
+            context.assertTrue(got == sockets[i], kinds[i] + " has " + got + " sockets");
+        }
+        place(context, DEVICE, VoltcraftBlocks.INVERTER_PURE_SINE, Direction.SOUTH);
+        source(context, new BlockPos(3, 1, 1), 48.0);
+        // The supply stands behind the inverter: plus on its south side, minus round the block.
+        context.setBlock(new BlockPos(3, 1, 0), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(new BlockPos(4, 1, 0), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(new BlockPos(4, 1, 1), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(new BlockPos(4, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
+        TestWires.lead(context, DEVICE, 0, new BlockPos(3, 1, 2), new BlockPos(3, 1, 1));
+        TestWires.lead(context, DEVICE, 1, new BlockPos(3, 1, 2), new BlockPos(4, 1, 2));
+        BlockPos[] places = {new BlockPos(1, 1, 5), new BlockPos(5, 1, 5)};
+        ApplianceBlockEntity first = appliance(context, places[0], Appliance.KETTLE);
+        ApplianceBlockEntity second = appliance(context, places[1], Appliance.KETTLE);
+        plug(context, DEVICE, 0, places[0]);
+        plug(context, DEVICE, 1, places[1]);
+        AbstractPowerConverterBlockEntity inverter = entity(context, DEVICE);
+        context.runAfterDelay(50, () -> {
+            near(context, 2000.0, 80.0, watts(first), "first kettle");
+            near(context, 2000.0, 80.0, watts(second), "second kettle");
+            near(context, 4000.0, 160.0, inverter.getOutputPowerWatts(), "inverter");
+            context.succeed();
+        });
+    }
+
+    /** Every socket of a three-phase generator is on a line of its own, so three equal loads leave the neutral idle. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public void testThreePhaseSocketsShareTheLoad(GameTestHelper context) {
+        clear(context);
+        place(context, DEVICE, VoltcraftBlocks.GENERATOR_THREE_PHASE, Direction.NORTH);
+        ThreePhaseGeneratorBlockEntity generator = entity(context, DEVICE);
+        generator.addFuel(100000);
+        BlockPos[] places = {new BlockPos(1, 1, 3), new BlockPos(3, 1, 1), new BlockPos(5, 1, 3)};
+        for (int i = 0; i < places.length; i++) {
+            appliance(context, places[i], Appliance.KETTLE);
+            plug(context, DEVICE, i, places[i]);
+        }
+        context.runAfterDelay(40, () -> {
+            var lines = generator.getElectricalDevice().output().lines();
+            for (int i = 0; i < 3; i++) {
+                near(context, 8.6, 0.4, lines.get(i).amps(), "amps of line " + (i + 1));
+                near(context, 2000.0, 120.0, watts(entity(context, places[i])), "kettle " + (i + 1));
+            }
+            context.succeed();
+        });
+    }
+}

@@ -196,9 +196,8 @@ public class BatteryChargerBlockEntity extends BlockEntity implements KernelAtta
     /** Minus on the left side, plus on the right, seen from the front. */
     @Override
     public BlockPos[] getTerminalPositions() {
-        Direction facing = BlockEntityFacing.readOrNorth(this, BatteryChargerBlock.FACING);
-        return new BlockPos[]{worldPosition.relative(BatteryChargerBlock.minusSide(facing)),
-            worldPosition.relative(BatteryChargerBlock.minusSide(facing).getOpposite())};
+        BlockPos back = worldPosition.relative(BlockEntityFacing.readOrNorth(this, BatteryChargerBlock.FACING).getOpposite());
+        return new BlockPos[]{back, back};
     }
 
     @Override

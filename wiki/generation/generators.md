@@ -35,7 +35,7 @@ Dynamos and portable generators convert mechanical rotation into clean electrica
 ### 2.2 Portable Inverter Generator (`voltcraft:generator_portable_inverter`)
 * **Continuous Rated Output:** $1800\text{ W}$ ($1.8\text{ kW}$).
 * **Surge / Peak Output:** $2200\text{ W}$ ($2.2\text{ kW}$, $\approx 9.56\text{ A}$ current limit).
-* **Output Characteristics (Front socket only — `canConnect` = facing face):** Single-phase $230\text{V}$ AC at $50\text{Hz}$ pure sine, $R_{\text{int}} = 0.15\,\Omega$.
+* **Output Characteristics (L and N on the back, two sockets in the front):** Single-phase $230\text{V}$ AC at $50\text{Hz}$ pure sine, $R_{\text{int}} = 0.15\,\Omega$.
 * **Prime-mover limit (AVR droop, `GeneratorElement.stageEmf`):** the staged EMF holds $230\text{ V}$
   while delivered current stays within the surge rating and sags to
   $I_{\text{surge}} \times R_{\text{load}}$ under overload (keyed on load *resistance*, a load
@@ -63,8 +63,9 @@ Dynamos and portable generators convert mechanical rotation into clean electrica
 
 ---
 
-## 3. Port Orientation & Terminal Guide
+## 3. Terminals and Sockets
 
-All directional generation blocks strictly follow the VoltCraft standard port identification:
-* **Blue `[IN]` Port:** Upstream electrical intake (e.g. PV string into MPPT controller). Marked with bold Blue trim and recessed socket pins.
-* **Green `[OUT]` Port:** Regulated power delivery (e.g. MPPT charging batteries, Generator supplying AC loads). Marked with bold Green trim and terminal posts.
+* **Hand crank:** + and − on the back.
+* **Portable generator:** L and N on the back, two sockets in the front.
+* **Three-phase generator:** L1, L2, L3 and N on the back, three sockets in the front, each on a line of its own.
+* A socket and the screws are the same output: together they share the rated power.

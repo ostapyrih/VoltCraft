@@ -2,7 +2,7 @@ package com.ostapyrih.voltcraft.block.wiring;
 
 
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
-import com.ostapyrih.voltcraft.simulation.wire.WireHost;
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -33,7 +33,7 @@ public final class Plugs {
         bus.addListener(PlayerInteractEvent.RightClickBlock.class, event -> {
             Player player = event.getEntity();
             if (event.getHand() == InteractionHand.MAIN_HAND && player.isShiftKeyDown() && player.getMainHandItem().isEmpty()
-                && OutletBlockEntity.hasPlug(event.getLevel(), event.getPos())) {
+                && OutletBank.hasPlug(event.getLevel(), event.getPos())) {
                 if (player instanceof ServerPlayer serverPlayer) {
                     take(serverPlayer, event.getPos());
                 }
@@ -56,24 +56,29 @@ public final class Plugs {
     }
 
     private static void unplug(ServerLevel level, BlockPos device) {
-        WireHost host = GridManager.get(level).outletOf(device);
-        if (host instanceof OutletBlockEntity socket) {
-            for (int i = 0; i < socket.outletBlock().outlets(); i++) {
-                if (device.equals(socket.plug(i))) {
-                    socket.setPlug(i, null);
-                    click(level, socket.getBlockPos(), 0.8F);
+        OutletHost host = GridManager.get(level).outletOf(device);
+        if (host != null) {
+            OutletBank bank = host.outletBank();
+            for (int i = 0; i < bank.size(); i++) {
+                if (device.equals(bank.plug(i))) {
+                    bank.setPlug(i, null);
+                    click(level, host.getBlockPos(), 0.8F);
                 }
             }
         }
+    }
+
+    static boolean isHolding(Player player) {
+        return HELD.containsKey(player);
     }
 
     private static void click(ServerLevel level, BlockPos pos, float pitch) {
         level.playSound(null, pos, SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.5F, pitch);
     }
 
-    static void useOutlet(ServerPlayer player, OutletBlockEntity socket, int outlet) {
+    static void useOutlet(ServerPlayer player, OutletHost socket, int outlet) {
         ServerLevel level = player.serverLevel();
-        BlockPos plugged = socket.plug(outlet);
+        BlockPos plugged = socket.outletBank().plug(outlet);
         if (plugged != null) {
             take(player, plugged);
             return;
@@ -89,18 +94,18 @@ public final class Plugs {
 
     /** Returns what is in the way, or null when the plug is in. */
     @Nullable
-    public static String plugIn(ServerLevel level, OutletBlockEntity socket, int outlet, @Nullable BlockPos device) {
-        if (device == null || !level.isLoaded(device) || !OutletBlockEntity.hasPlug(level, device)) {
+    public static String plugIn(ServerLevel level, OutletHost socket, int outlet, @Nullable BlockPos device) {
+        if (device == null || !level.isLoaded(device) || !OutletBank.hasPlug(level, device)) {
             return "none";
         }
         if (device.equals(socket.getBlockPos())) {
             return "itself";
         }
-        if (!socket.isInReach(device)) {
+        if (!socket.outletBank().isInReach(device)) {
             return "too_far";
         }
         unplug(level, device);
-        socket.setPlug(outlet, device);
+        socket.outletBank().setPlug(outlet, device);
         click(level, socket.getBlockPos(), 1.2F);
         return null;
     }

@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import java.util.Locale;
+import net.minecraft.network.chat.Component;
 import com.ostapyrih.voltcraft.api.device.CurrentType;
 
 /** What a terminal of a device is for. */
@@ -39,5 +41,10 @@ public enum TerminalRole {
             case AC -> NEUTRAL;
             case ANY -> NEGATIVE_OR_NEUTRAL;
         };
+    }
+
+    /** Name for players. */
+    public Component text() {
+        return Component.translatable("voltcraft.terminal." + name().toLowerCase(Locale.ROOT));
     }
 }

@@ -153,6 +153,11 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
     }
 
     @Override
+    public boolean hasScrewsOnLid() {
+        return true;
+    }
+
+    @Override
     public BlockPos[] getTerminalPositions() {
         return BatteryElement.resolveTerminals(worldPosition, readFacing());
     }

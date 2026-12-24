@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import com.ostapyrih.voltcraft.simulation.wire.WireHost;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
@@ -285,7 +286,7 @@ public class GridManager extends SavedData {
         if (topologyDirty) {
             applyPendingBreaks(world);
             if (world != null) {
-                wireHosts.values().forEach(host -> host.checkCords(world));
+                outletHosts().forEach(host -> host.outletBank().checkCords(world));
                 air = pos -> AmbientTemperature.air(world, WireNodes.real(pos));
                 dayWave = AmbientTemperature.dayWave(world.getDayTime());
             }
@@ -493,13 +494,28 @@ public class GridManager extends SavedData {
 
     /** The socket or extension lead the device at {@code pos} is plugged into, or null. */
     @org.jetbrains.annotations.Nullable
-    public WireHost outletOf(BlockPos device) {
-        for (WireHost host : wireHosts.values()) {
-            if (host.cords().stream().anyMatch(cord -> cord.device().equals(device))) {
+    public OutletHost outletOf(BlockPos device) {
+        for (OutletHost host : outletHosts()) {
+            if (host.outletBank().cords().stream().anyMatch(cord -> cord.device().equals(device))) {
                 return host;
             }
         }
         return null;
+    }
+
+    private List<OutletHost> outletHosts() {
+        List<OutletHost> out = new ArrayList<>();
+        wireHosts.values().forEach(host -> {
+            if (host instanceof OutletHost outlet) {
+                out.add(outlet);
+            }
+        });
+        attachedBlocks.values().forEach(block -> {
+            if (block.outlets() != null) {
+                out.add(block.outlets());
+            }
+        });
+        return out;
     }
 
     private void putBlockEntity(BlockEntity entity) {
@@ -1080,13 +1096,14 @@ public class GridManager extends SavedData {
         for (Map.Entry<BlockPos, BlockPos[]> entry : declared.entrySet()) {
             BlockPos pos = entry.getKey();
             BlockPos[] terminals = entry.getValue();
+            TerminalRole[] roles = blocks.get(pos).getTerminalRoles();
             BlockPos[] nodes = new BlockPos[terminals.length];
             for (int i = 0; i < terminals.length; i++) {
                 BlockPos terminal = terminals[i];
                 if (terminal == null || !isChunkLoaded(terminal)) {
                     continue;
                 }
-                int same = Arrays.asList(terminals).indexOf(terminal);
+                int same = Terminals.sameScrew(terminals, roles, i);
                 if (same < i) {
                     nodes[i] = nodes[same]; // The neutral that three lines share is one screw.
                     continue;
@@ -1099,6 +1116,8 @@ public class GridManager extends SavedData {
                     Direction side = Direction.fromDelta(terminal.getX() - pos.getX(),
                         terminal.getY() - pos.getY(), terminal.getZ() - pos.getZ());
                     nodes[i] = side != null && wires.leadsTo(pos, side) ? leadNode(pos, i) : stubNode(pos, i);
+                } else if (Terminals.isShared(terminals, roles, i)) {
+                    nodes[i] = stubNode(pos, i); // A block here would touch both screws at once.
                 } else if (cables.containsKey(terminal)) {
                     // Insulation facing the device leaves the terminal open.
                     Direction toDevice = Direction.fromDelta(pos.getX() - terminal.getX(),
@@ -1334,8 +1353,13 @@ public class GridManager extends SavedData {
         }
         for (BlockPos pos : new ArrayList<>(pendingBreaks)) {
             if (isVirtualNode(pos)) {
-                WireHost host = wireHosts.get(WireNodes.real(pos));
-                if (host != null && world != null) {
+                BlockPos real = WireNodes.real(pos);
+                WireHost host = wireHosts.get(real);
+                KernelAttachedBlock device = attachedBlocks.get(real);
+                OutletHost outlets = host instanceof OutletHost outlet ? outlet : device != null ? device.outlets() : null;
+                if (world != null && outlets != null) {
+                    outlets.outletBank().burn(world, WireNodes.slot(pos));
+                } else if (world != null && host != null) {
                     host.burn(world, WireNodes.slot(pos));
                 }
                 continue;

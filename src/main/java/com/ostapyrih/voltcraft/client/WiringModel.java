@@ -1,5 +1,9 @@
 package com.ostapyrih.voltcraft.client;
 
+import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.core.BlockPos;
+import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.wiring.WireShapes;
 import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
@@ -31,16 +35,24 @@ import org.joml.Vector3f;
 /** Thin wires, baked into the chunk like any block, so they cost nothing per frame. */
 final class WiringModel extends BakedModelWrapper<BakedModel> {
     private static final FaceBakery BAKERY = new FaceBakery();
-    private final Map<WireRun, List<BakedQuad>> baked = new ConcurrentHashMap<>();
+    private static final ModelProperty<List<WireShapes.Laid>> LAID = new ModelProperty<>();
+    private final Map<WireShapes.Laid, List<BakedQuad>> baked = new ConcurrentHashMap<>();
 
     WiringModel(BakedModel original) {
         super(original);
     }
 
+    /** Asked while the chunk is built, when the devices the wires lead to can be looked up. */
+    @Override
+    public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
+        List<WireRun> runs = data.get(WiringBlockEntity.RUNS);
+        return runs == null ? data : ModelData.of(LAID, runs.stream().map(run -> WireShapes.laid(level, pos, run)).toList());
+    }
+
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data,
                                     @Nullable RenderType renderType) {
-        List<WireRun> runs = data.get(WiringBlockEntity.RUNS);
+        List<WireShapes.Laid> runs = data.get(LAID);
         if (side != null || runs == null) {
             return List.of();
         }
@@ -49,12 +61,15 @@ final class WiringModel extends BakedModelWrapper<BakedModel> {
         return quads;
     }
 
-    private static List<BakedQuad> bake(WireRun run) {
-        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-            .apply(ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, run.isMains() ? "block/cable_mains" : "block/wire"));
-        int tint = run.isMains() ? -1 : run.color().ordinal();
+    private static List<BakedQuad> bake(WireShapes.Laid laid) {
+        WireRun run = laid.run();
         List<BakedQuad> quads = new ArrayList<>();
-        for (AABB box : WireShapes.boxes(run)) {
+        for (WireShapes.Piece piece : WireShapes.pieces(laid)) {
+            AABB box = piece.box();
+            WireColor color = piece.core() != null ? piece.core() : run.color();
+            int tint = color == null ? -1 : color.ordinal();
+            TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                .apply(ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, color == null ? "block/cable_mains" : "block/wire"));
             double[] size = {box.getXsize(), box.getYsize(), box.getZsize()};
             for (Direction face : Direction.values()) {
                 // The texture runs along the wire: u is the longer edge of the face.

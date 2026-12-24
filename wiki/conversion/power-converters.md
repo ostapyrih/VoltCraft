@@ -185,44 +185,20 @@ Pattern AMA/MBM/CEC (A = aluminum, M = MOSFET, B = BMS, C = bare Cu, E = capacit
 
 ---
 
-## 6. Port Geometry & Visual Terminal Identification (Input vs Output)
+## 6. Terminals
 
-In real power engineering and in VoltCraft, power conversion units are strictly directional. To make system layout immediately intuitive without needing diagnostic tools:
+Both screws of a pair sit side by side on one face; plus or live is on the left of someone looking at it.
 
-```
-          [ TOP FACE: Schematic Symbol & Vent Grille ]
-                          ┌─────────────┐
-                          │   TOP VENTS │
-    BACK FACE             │   SCHEMATIC │             FRONT FACE
-   (INPUT / PRI)          │             │            (OUTPUT / SEC)
-  ┌─────────────┐   ┌─────┴─────────────┴─────┐   ┌─────────────┐
-  │ █ BLUE BAR█ │   │                         │   │█ GREEN BAR █│
-  │  [ IN ]     ├───┤   SIDE: HEATSINK FINS   ├───┤  [ OUT ]    │
-  │ (O) (O) PINS│   │   NON-CONNECTABLE       │   │ (+) (-) LUGS│
-  └─────────────┘   └─────┬─────────────┬─────┘   └─────────────┘
-                          │ BOTTOM BASE │
-                          └─────────────┘
-```
+| Device | Back | Front | Side |
+| --- | --- | --- | --- |
+| DC-DC converters, linear regulator, MPPT controller | input + and − | output + and − | — |
+| Transformers | input L and N | output L and N | — |
+| Rectifiers | input L and N | output + and − | — |
+| Three-phase rectifier | L1 L2 L3 N | output + and − | — |
+| Inverters | battery + and − | sockets | output L and N, on the viewer's left when looking at the front |
+| Energy bridge | input L and N | FE | FE |
 
-1. **OUTPUT PORT (Front Face - `FACING`):**
-   * **Color Code:** Bright **GREEN** border trim and active power LED indicator.
-   * **Markings:** Prominent bold **`OUT`** silkscreen label with forward directional arrows.
-   * **Terminals:** Red positive terminal lug (`+`) and black negative terminal lug (`-`) with hex screws.
-   * **Behavior:** Directly connects to the secondary downstream `ElectricalGrid`. Delivers regulated voltage/current.
-
-2. **INPUT PORT (Back Face - `FACING.getOpposite()`):**
-   * **Color Code:** Vivid **BLUE** border trim and input status LED indicator.
-   * **Markings:** Prominent bold **`IN`** silkscreen label.
-   * **Terminals:** Heavy industrial 3-pin appliance socket receptacle with brass contact pins.
-   * **Behavior:** Directly connects to the primary upstream `ElectricalGrid`. Sinks current to supply the conversion core.
-
-3. **HEATSINK SIDES (Left & Right Faces):**
-   * Heavy extruded aluminum cooling heatsink fins.
-   * **Connection Rule:** Intentionally **NON-CONNECTABLE** (`canConnect` returns `false`). Prevents accidental circuit cross-shorts and simplifies adjacent busbar placement.
-
-4. **TOP & BOTTOM FACES:**
-   * **Top:** Ventilation mesh with equipment-specific schematic symbol (e.g. buck step-down arrow, transformer induction coils). Non-connectable.
-   * **Bottom:** Vibration-damping base plate with rubber mounting feet. Non-connectable.
+Colours: red +, black −, brown L, blue N, grey L3. A blue stripe marks an input, a green one an output. A face with several screws takes thin wires or a mains cable; a whole-block cable would touch both screws, so it stays unconnected. Code: `simulation/grid/Terminals.java`.
 
 ---
 

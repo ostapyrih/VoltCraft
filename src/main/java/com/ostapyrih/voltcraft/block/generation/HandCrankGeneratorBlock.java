@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.generation;
 
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.entity.generation.HandCrankGeneratorBlockEntity;
 import com.mojang.serialization.MapCodec;
@@ -99,10 +100,9 @@ public class HandCrankGeneratorBlock extends AbstractGridBlock {
         };
     }
 
-    /** Two terminals: front (-) and back (+). */
     @Override
     public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
-        return side.getAxis() == state.getValue(FACING).getAxis();
+        return GridDevices.hasTerminal(world, pos, side);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
@@ -31,25 +32,24 @@ import java.util.List;
  * Blocks are only placed, as a player would.
  *
  * <pre>
- *   PANEL   (1,1,1) NORTH: (-) (1,1,0), (+) (1,1,2)
- *   MPPT    (1,1,3) SOUTH: in+ (1,1,2), in- (2,1,3), out+ (1,1,4), out- (0,1,3)
- *   BATTERY (1,1,5) SOUTH: (+) (1,1,4), (-) (1,1,6)
+ *   PANEL   (0,1,1) NORTH: (-) (0,1,0), (+) (0,1,2)
+ *   MPPT    (1,1,3) SOUTH: input screws at (1,1,2), output screws at (1,1,4)
+ *   BATTERY (1,1,6) SOUTH: (+) (1,1,5), (-) (1,1,7)
  * </pre>
  */
 @GameTestHolder("voltcrafttest")
 @PrefixGameTestTemplate(false)
 public class SolarChargingGameTests {
 
-    private static final BlockPos PANEL = new BlockPos(1, 1, 1);
+    private static final BlockPos PANEL = new BlockPos(0, 1, 1);
     private static final BlockPos MPPT = new BlockPos(1, 1, 3);
-    private static final BlockPos BATTERY = new BlockPos(1, 1, 5);
+    private static final BlockPos BATTERY = new BlockPos(1, 1, 6);
 
-    private static final int[][] WIRES = {
-        {1, 1, 2},
-        {1, 1, 0}, {2, 1, 0}, {3, 1, 0}, {3, 1, 1}, {3, 1, 2}, {3, 1, 3}, {2, 1, 3},
-        {1, 1, 4},
-        {0, 1, 3}, {0, 2, 3}, {0, 2, 4}, {0, 2, 5}, {0, 2, 6}, {0, 1, 6}, {1, 1, 6},
+    private static final int[][] CABLES = {
+        {0, 1, 2}, {0, 1, 0}, {1, 1, 0}, {2, 1, 0}, {3, 1, 0}, {3, 1, 1}, {3, 1, 2},
+        {1, 1, 5}, {0, 1, 6}, {0, 1, 7}, {1, 1, 7},
     };
+    private static final int[][] THIN_WIRES = {{1, 1, 2}, {2, 1, 2}, {1, 1, 4}, {0, 1, 4}, {0, 1, 5}};
 
     private static void clear(GameTestHelper context) {
         for (int x = 0; x < 8; x++) {
@@ -104,23 +104,32 @@ public class SolarChargingGameTests {
     }
 
     private static void wireCharger(GameTestHelper context) {
-        for (int[] wire : WIRES) {
+        for (int[] wire : CABLES) {
             cable(context, wire);
         }
+        TestWires.lead(context, MPPT, 0, TestWires.at(1, 1, 2), TestWires.at(0, 1, 2));
+        TestWires.lead(context, MPPT, 1, TestWires.at(1, 1, 2), TestWires.at(2, 1, 2), TestWires.at(3, 1, 2));
+        TestWires.lead(context, MPPT, 2, TestWires.at(1, 1, 4), TestWires.at(1, 1, 5));
+        TestWires.lead(context, MPPT, 3, TestWires.at(1, 1, 4), TestWires.at(0, 1, 4), TestWires.at(0, 1, 5), TestWires.at(0, 1, 6));
     }
 
     /** Takes out every single cable of the charging circuit in turn: each one must stop the charge. */
     @GameTest(template = "empty", skyAccess = true, timeoutTicks = 500)
     public void testEveryPanelSideCableIsNeeded(GameTestHelper context) {
-        assertEveryCableNeeded(context, 0, 8);
+        assertEveryWireNeeded(context, CABLES, 0, 7);
     }
 
     @GameTest(template = "empty", skyAccess = true, timeoutTicks = 500)
     public void testEveryBatterySideCableIsNeeded(GameTestHelper context) {
-        assertEveryCableNeeded(context, 8, WIRES.length);
+        assertEveryWireNeeded(context, CABLES, 7, CABLES.length);
     }
 
-    private static void assertEveryCableNeeded(GameTestHelper context, int from, int to) {
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 500)
+    public void testEveryThinWireIsNeeded(GameTestHelper context) {
+        assertEveryWireNeeded(context, THIN_WIRES, 0, THIN_WIRES.length);
+    }
+
+    private static void assertEveryWireNeeded(GameTestHelper context, int[][] wires, int from, int to) {
         clear(context);
         placePanel(context, PANEL);
         placeController(context, MPPT, 12.0);
@@ -129,7 +138,7 @@ public class SolarChargingGameTests {
         wireCharger(context);
         List<String> failures = new ArrayList<>();
         int t = 60;
-        for (int[] wire : List.of(WIRES).subList(from, to)) {
+        for (int[] wire : List.of(wires).subList(from, to)) {
             String name = "(" + wire[0] + "," + wire[1] + "," + wire[2] + ")";
             context.runAtTickTime(t, () -> {
                 if (chargeAmps(battery) < 5.0) {
@@ -141,7 +150,7 @@ public class SolarChargingGameTests {
                 if (Math.abs(chargeAmps(battery)) > 0.05) {
                     failures.add("without " + name + " still " + chargeAmps(battery) + " A");
                 }
-                cable(context, wire);
+                wireCharger(context);
             });
             t += 50;
         }
@@ -277,11 +286,11 @@ public class SolarChargingGameTests {
         BatteryBlockEntity battery = placeBattery(context, BATTERY, VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4,
             Direction.SOUTH, 1.0);
         wireCharger(context);
-        // Load across the battery rails: (+) taken from (1,1,4) east, (-) from (1,1,6) east.
-        for (int[] at : new int[][] {{2, 1, 4}, {3, 1, 4}, {2, 1, 6}, {3, 1, 6}}) {
+        // Load across the battery rails: (+) taken from (1,1,5) east, (-) from (1,1,7) east.
+        for (int[] at : new int[][] {{2, 1, 5}, {3, 1, 5}, {2, 1, 7}, {3, 1, 7}}) {
             cable(context, at);
         }
-        BlockPos loadPos = new BlockPos(3, 1, 5);
+        BlockPos loadPos = new BlockPos(3, 1, 6);
         context.setBlock(loadPos, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState()
             .setValue(CreativeLoadBlock.FACING, Direction.SOUTH));
         CreativeLoadBlockEntity load = entity(context, loadPos, CreativeLoadBlockEntity.class);
@@ -319,10 +328,10 @@ public class SolarChargingGameTests {
         });
     }
 
-    /** (1,1,2) to (5,1,2) at height 3, clear of the (-) column at x=3. */
+    /** (0,1,2) to (5,1,2) at height 3, clear of the (-) column at x=3. */
     private static void bridgePlus(GameTestHelper context) {
-        cable(context, 1, 2, 2);
-        for (int x = 1; x <= 5; x++) {
+        cable(context, 0, 2, 2);
+        for (int x = 0; x <= 5; x++) {
             cable(context, x, 3, 2);
         }
         cable(context, 5, 2, 2);
@@ -335,20 +344,22 @@ public class SolarChargingGameTests {
         clear(context);
         SolarPanelBlockEntity panel = placePanel(context, PANEL);
         placeController(context, MPPT, 12.0);
-        placeController(context, new BlockPos(5, 1, 3), 12.0);
+        BlockPos secondMppt = new BlockPos(6, 1, 3);
+        placeController(context, secondMppt, 12.0);
         BatteryBlockEntity first = placeBattery(context, BATTERY, VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID,
             Direction.SOUTH, 0.5);
-        BatteryBlockEntity second = placeBattery(context, new BlockPos(5, 1, 5),
+        BatteryBlockEntity second = placeBattery(context, new BlockPos(6, 1, 6),
             VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID, Direction.SOUTH, 0.5);
         wireCharger(context);
         bridgePlus(context);
-        int[][] more = {
-            {4, 1, 0}, {5, 1, 0}, {6, 1, 0}, {7, 1, 0}, {7, 1, 1}, {7, 1, 2}, {7, 1, 3}, {6, 1, 3},
-            {5, 1, 4}, {4, 1, 3}, {4, 2, 3}, {4, 2, 4}, {4, 2, 5}, {4, 2, 6}, {4, 1, 6}, {5, 1, 6},
-        };
-        for (int[] wire : more) {
+        for (int[] wire : new int[][]{{4, 1, 0}, {5, 1, 0}, {6, 1, 0}, {7, 1, 0}, {7, 1, 1}, {7, 1, 2},
+            {6, 1, 5}, {5, 1, 6}, {5, 1, 7}, {6, 1, 7}}) {
             cable(context, wire);
         }
+        TestWires.lead(context, secondMppt, 0, TestWires.at(6, 1, 2), TestWires.at(5, 1, 2));
+        TestWires.lead(context, secondMppt, 1, TestWires.at(6, 1, 2), TestWires.at(7, 1, 2));
+        TestWires.lead(context, secondMppt, 2, TestWires.at(6, 1, 4), TestWires.at(6, 1, 5));
+        TestWires.lead(context, secondMppt, 3, TestWires.at(6, 1, 4), TestWires.at(5, 1, 4), TestWires.at(5, 1, 5), TestWires.at(5, 1, 6));
         context.runAtTickTime(200, () -> {
             double sun = panel.getPeakPowerAvailable();
             double a = chargeAmps(first) * first.getLastTerminalVoltage();
@@ -361,7 +372,7 @@ public class SolarChargingGameTests {
     }
 
     private static void rails(GameTestHelper context) {
-        for (int x = 1; x <= 3; x++) {
+        for (int x = 0; x <= 3; x++) {
             cable(context, x, 1, 0);
             cable(context, x, 1, 2);
         }
@@ -417,9 +428,10 @@ public class SolarChargingGameTests {
     @GameTest(template = "empty", timeoutTicks = 120)
     public void testSideBySideDevicesNeedBothWires(GameTestHelper context) {
         clear(context);
-        context.setBlock(PANEL, VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState()
+        BlockPos source = new BlockPos(1, 1, 1);
+        context.setBlock(source, VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState()
             .setValue(CreativeGeneratorBlock.FACING, Direction.NORTH));
-        CreativeGeneratorBlockEntity gen = entity(context, PANEL, CreativeGeneratorBlockEntity.class);
+        CreativeGeneratorBlockEntity gen = entity(context, source, CreativeGeneratorBlockEntity.class);
         gen.setVoltage(48.0);
         gen.setFrequency(0.0);
         gen.setInternalResistance(0.01);

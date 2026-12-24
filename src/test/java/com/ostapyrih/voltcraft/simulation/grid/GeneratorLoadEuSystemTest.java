@@ -63,7 +63,7 @@ public class GeneratorLoadEuSystemTest {
         @Override
         public BlockPos[] getTerminalPositions() {
             // [FRONT (-), BACK (+)]
-            return GeneratorElement.resolveTerminals(pos, facing);
+            return SpreadTerminals.pair(pos, facing);
         }
 
         @Override
@@ -208,7 +208,7 @@ public class GeneratorLoadEuSystemTest {
         @Override
         public BlockPos[] getTerminalPositions() {
             // [BACK+, LEFT-, FRONT+, RIGHT-] — input pair first, like production.
-            return ConverterElement.resolveConverterTerminals(pos, facing);
+            return SpreadTerminals.twoPairs(pos, facing);
         }
 
         @Override

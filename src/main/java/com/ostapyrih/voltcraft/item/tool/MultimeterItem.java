@@ -158,12 +158,13 @@ public class MultimeterItem extends Item implements BatteryPowered {
                 continue;
             }
             Component reason = explain(port.fault());
-            if (port.looseEnd() != null && block.hasPlug()) {
+            if (port.looseEnd() >= 0 && block.hasPlug()) {
                 reason = Component.translatable(KEY + "unplugged").withStyle(ChatFormatting.GOLD);
-            } else if (port.looseEnd() != null) {
-                BlockPos d = port.looseEnd().subtract(block.getBlockPos());
+            } else if (port.looseEnd() >= 0) {
+                BlockPos d = block.getTerminalPositions()[port.looseEnd()].subtract(block.getBlockPos());
                 Direction side = Direction.getNearest(d.getX(), d.getY(), d.getZ());
-                reason = Component.translatable(KEY + "loose_end", Component.translatable(KEY + "side." + side.getName()))
+                reason = Component.translatable(KEY + "loose_end",
+                    block.getTerminalRoles()[port.looseEnd()].text(), Component.translatable(KEY + "side." + side.getName()))
                     .withStyle(ChatFormatting.GOLD);
             }
             boolean threePhase = ports.size() > 2;

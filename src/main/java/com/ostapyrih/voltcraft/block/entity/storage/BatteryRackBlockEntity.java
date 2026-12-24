@@ -262,6 +262,11 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     }
 
     @Override
+    public boolean hasScrewsOnLid() {
+        return true;
+    }
+
+    @Override
     public BlockPos[] getTerminalPositions() {
         return RackElement.resolveTerminals(worldPosition, readFacing());
     }

@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.conversion;
 
+import com.ostapyrih.voltcraft.block.wiring.OutletBank;
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.entity.conversion.AbstractPowerConverterBlockEntity;
 import net.minecraft.ChatFormatting;
@@ -49,8 +51,7 @@ public abstract class AbstractPowerConverterBlock extends AbstractGridBlock {
 
     @Override
     public boolean canConnect(BlockGetter world, BlockPos pos, Direction side, BlockState state) {
-        // Connects to all 4 horizontal ports (Input: Back+, Left-; Output: Front+, Right-)
-        return side.getAxis().isHorizontal();
+        return GridDevices.hasTerminal(world, pos, side);
     }
 
     @Override
@@ -72,6 +73,9 @@ public abstract class AbstractPowerConverterBlock extends AbstractGridBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+        if (OutletBank.use(world, pos, player, hit)) {
+            return InteractionResult.SUCCESS;
+        }
         if (!world.isClientSide()) {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof AbstractPowerConverterBlockEntity converter) {

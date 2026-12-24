@@ -86,6 +86,16 @@ public enum InverterType {
         this.hasAutomaticTransferSwitch = hasAutomaticTransferSwitch;
     }
 
+    /** Sockets in the front, as many as the power is worth; none where only a live line makes it work. */
+    public int getOutlets() {
+        return switch (this) {
+            case SQUARE_WAVE -> 1;
+            case MODIFIED_SINE, PURE_SINE -> 2;
+            case HYBRID_ESS -> 3;
+            case GRID_TIE -> 0;
+        };
+    }
+
     public String getDisplayName() {
         return displayName;
     }

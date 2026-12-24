@@ -233,6 +233,7 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * Thin coloured wires on walls, mains cable, junction box, wall switch, sockets, distribution panel, plugs and extension leads: [[conductors/house-wiring|House Wiring]].
 * `InputSpec.plug()` in the API.
 * Tested in the game: plus and minus in one block, corners and climbing over a block, a house with panel, socket and switch, selective tripping, an extension lead that burns under 26 A, plugs moved by clicks, saving (`WiringGameTests`).
+* Screws of a pair sit on one face and wires run right to them; inverters and generators have 0 to 3 sockets of their own (`ScrewsAndSocketsGameTests`).
 
 ## Known gaps outside the phases
 * The meter's reasons know breakers, fuses and tripped devices, but an open knife switch or contactor only shows as "no return path".

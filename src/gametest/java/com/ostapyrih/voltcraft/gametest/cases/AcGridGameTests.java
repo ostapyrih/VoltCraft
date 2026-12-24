@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
@@ -31,6 +32,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class AcGridGameTests {
     private static final BlockPos GENERATOR = new BlockPos(2, 1, 3);
     private static final BlockPos LOAD = new BlockPos(4, 1, 3);
+    private static final BlockPos[] NEUTRAL = {TestWires.at(2, 1, 1), TestWires.at(2, 1, 0)};
     private static final double LOAD_OHMS = 35.0; // 1511 W
     private static final int JOINED = 200;
 
@@ -64,11 +66,17 @@ public class AcGridGameTests {
         return (T) context.getLevel().getBlockEntity(context.absolutePos(pos));
     }
 
-    private static PortableGeneratorBlockEntity generator(GameTestHelper context, BlockPos pos, Direction facing) {
+    private static PortableGeneratorBlockEntity generator(GameTestHelper context, BlockPos pos, BlockPos... neutral) {
         context.setBlock(pos, VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER.defaultBlockState()
-            .setValue(PortableGeneratorBlock.FACING, facing));
+            .setValue(PortableGeneratorBlock.FACING, Direction.SOUTH));
         PortableGeneratorBlockEntity generator = entity(context, pos);
         generator.addFuel(100000);
+        BlockPos back = pos.north();
+        BlockPos[] path = new BlockPos[neutral.length + 1];
+        path[0] = back;
+        System.arraycopy(neutral, 0, path, 1, neutral.length);
+        TestWires.lead(context, pos, 0, path);
+        TestWires.lead(context, pos, 1, back, pos.equals(GENERATOR) ? back.east() : back.west());
         return generator;
     }
 
@@ -82,19 +90,23 @@ public class AcGridGameTests {
         }
         BlockPos pos = new BlockPos(5, y, 2);
         context.setBlock(pos, block.defaultBlockState().setValue(AbstractPowerConverterBlock.FACING, Direction.WEST));
-        cable(context, 5, y, 3);
-        cable(context, 6, y, 2);
-        cable(context, 7, y, 2);
-        cable(context, 7, y, 3);
+        cable(context, 7, y, 4);
+        cable(context, 6, y, 4);
         BlockPos supply = new BlockPos(6, y, 3);
         context.setBlock(supply, VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState()
-            .setValue(CreativeGeneratorBlock.FACING, Direction.WEST));
+            .setValue(CreativeGeneratorBlock.FACING, Direction.NORTH));
         CreativeGeneratorBlockEntity source = entity(context, supply);
         source.setVoltage(51.0);
         source.setFrequency(0.0);
         source.setInternalResistance(0.01);
         source.setMaxCurrent(300.0);
         source.setEnabled(true);
+        BlockPos dc = pos.east();
+        TestWires.lead(context, pos, 0, dc, dc.east(), dc.east().south(), dc.east().south(2));
+        TestWires.lead(context, pos, 1, dc, supply);
+        BlockPos ac = pos.north();
+        TestWires.lead(context, pos, 2, ac, ac.west(), ac.west().south());
+        TestWires.lead(context, pos, 3, ac, ac.north());
         return entity(context, pos);
     }
 
@@ -122,7 +134,7 @@ public class AcGridGameTests {
     @GameTest(template = "empty", timeoutTicks = 400)
     public void testGridTieSavesFuelOfTheGenerator(GameTestHelper context) {
         line(context);
-        PortableGeneratorBlockEntity generator = generator(context, GENERATOR, Direction.SOUTH);
+        PortableGeneratorBlockEntity generator = generator(context, GENERATOR, NEUTRAL);
         InverterBlockEntity inverter = inverter(context, VoltcraftBlocks.INVERTER_GRID_TIE, 1);
         double[] fuel = new double[2];
         context.runAfterDelay(40, () -> fuel[0] = generator.getRemainingFuelTicks());
@@ -150,7 +162,7 @@ public class AcGridGameTests {
     @GameTest(template = "empty", timeoutTicks = 400)
     public void testHybridCarriesTheLineWhenTheGeneratorIsGone(GameTestHelper context) {
         line(context);
-        generator(context, GENERATOR, Direction.SOUTH);
+        generator(context, GENERATOR, NEUTRAL);
         InverterBlockEntity gridTie = inverter(context, VoltcraftBlocks.INVERTER_GRID_TIE, 1);
         InverterBlockEntity hybrid = inverter(context, VoltcraftBlocks.INVERTER_HYBRID_ESS, 3);
         context.runAfterDelay(JOINED, () -> {
@@ -162,7 +174,7 @@ public class AcGridGameTests {
             between(context, 220.0, 240.0, loadVolts(context), "the hybrid took over");
             between(context, 1400.0, 1600.0, hybrid.getOutputPowerWatts(), "hybrid");
             between(context, 0.0, 1.0, gridTie.getOutputPowerWatts(), "grid-tie is off");
-            generator(context, GENERATOR, Direction.SOUTH);
+            generator(context, GENERATOR, NEUTRAL);
         });
         context.runAfterDelay(JOINED + 20, () -> {
             PortableGeneratorBlockEntity back = entity(context, GENERATOR);
@@ -181,10 +193,10 @@ public class AcGridGameTests {
             cable(context, x, 1, 2);
             cable(context, x, 1, 4);
         }
-        PortableGeneratorBlockEntity first = generator(context, GENERATOR, Direction.SOUTH);
+        PortableGeneratorBlockEntity first = generator(context, GENERATOR, TestWires.at(1, 1, 2), TestWires.at(1, 1, 3), TestWires.at(1, 1, 4));
         GridManager grid = GridManager.get(context.getLevel());
         // Started one after the other until they are out of step; the angle depends on the moment.
-        context.runAfterDelay(10, () -> generator(context, second, Direction.SOUTH));
+        context.runAfterDelay(10, () -> generator(context, second, TestWires.at(7, 1, 2), TestWires.at(7, 1, 3), TestWires.at(7, 1, 4), TestWires.at(6, 1, 4)));
         context.runAfterDelay(20, () -> {
             cable(context, 4, 1, 4);
             cable(context, 4, 1, 2);

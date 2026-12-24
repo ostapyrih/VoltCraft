@@ -17,7 +17,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 
-import java.util.Locale;
 
 /** Names the terminal under the crosshair while the player holds a cable, switchgear or a multimeter. */
 public final class TerminalLabel {
@@ -27,7 +26,7 @@ public final class TerminalLabel {
     }
 
     private static Component text(DeviceTerminal terminal) {
-        Component name = Component.translatable(KEY + terminal.role().name().toLowerCase(Locale.ROOT));
+        Component name = terminal.role().text();
         return switch (terminal.port()) {
             case ONLY -> name;
             case INPUT -> Component.translatable(KEY + "in", name);

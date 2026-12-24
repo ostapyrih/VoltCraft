@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.Blocks;
  *   FAR panel (6,1,1) NORTH: (-) (6,1,0), (+) (6,1,2)
  *   minus: (6,1,0) -> (5,1,0) -> existing (4,1,0) input-minus rail
  *   plus:  (6,1,2) -> (6,2,2) -> (6,3,2) -> (5,3,2) -> (4,3,2)
- *          -> (3,3,2) -> (2,3,2) -> (2,2,2) -> existing (2,1,2) input-plus node
+ *          -> (3,3,2) -> (2,3,2) -> (1,3,2) -> (1,2,2) -> existing (1,1,2) input-plus node
  *   The y=3 bridge crosses the x=4 minus column at height 3 (Manhattan distance
  *   2 from the y=1 minus rail, so no cable-cable branch forms).
  * </pre>
@@ -66,7 +66,8 @@ public class SolarMpptParallelGameTests {
         new BlockPos(4, 3, 2),
         new BlockPos(3, 3, 2),
         new BlockPos(2, 3, 2),
-        new BlockPos(2, 2, 2),
+        new BlockPos(1, 3, 2),
+        new BlockPos(1, 2, 2),
     };
 
     /** Places a second MONO panel in parallel, far from the MPPT input node. Call synchronously after buildCircuit. */

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Frozen terminal-layout convention tests.
@@ -21,14 +22,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * load/initialize an outer {@code BlockEntity} subclass. Only the static nested
  * element classes ({@code BatteryElement}, {@code ConverterElement}) plus the
  * registry-free {@code BlockPos}/{@code Direction} value types are touched here;
- * the outer glue ({@code getTerminalPositions} one-line delegates wiring the pure
- * {@code resolveConverterTerminals} helper to the cached {@code FACING}) is the
- * documented coverage boundary.</p>
+ * the outer glue is covered by the GameTests.</p>
  *
- * <p>Convention under test: 2-terminal blocks expose {@code [north, south]};
- * 4-terminal converters expose FACING-relative
- * {@code [BACK, LEFT, FRONT, RIGHT]} (input pair {@code [0..1]}, output pair
- * {@code [2..3]}, {@code +} before {@code −} within each pair).</p>
+ * <p>Convention under test: battery-like blocks expose {@code [front (-), back (+)]}; converters have both screws
+ * of a pair on one face, plus before minus.</p>
  */
 class TerminalLayoutTest {
 
@@ -81,62 +78,23 @@ class TerminalLayoutTest {
     }
 
     @Test
-    void converterTerminalPositionsAreTwoAdjacentPairs() {
+    void pairsSitSideBySideOnTheirFaces() {
         BlockPos p = pos(10, 64, -3);
-        BlockPos[] t = ConverterElement.resolveConverterTerminals(p, Direction.NORTH);
-        assertEquals(4, t.length);
-        // FACING NORTH: [BACK, LEFT, FRONT, RIGHT] = [south, west, north, east].
-        assertEquals(p.south(), t[0]);
-        assertEquals(p.west(), t[1]);
-        assertEquals(p.north(), t[2]);
-        assertEquals(p.east(), t[3]);
+        assertArrayEquals(new BlockPos[]{p.south(), p.south(), p.north(), p.north()}, Terminals.pairs(p, Direction.SOUTH, Direction.NORTH));
     }
 
+    /** Two different screws on one face are separate; the neutral of three lines is one screw. */
     @Test
-    void converterFacingSouthMirrorsLayout() {
-        BlockPos p = pos(10, 64, -3);
-        BlockPos[] t = ConverterElement.resolveConverterTerminals(p, Direction.SOUTH);
-        assertEquals(4, t.length);
-        // FACING SOUTH: [BACK, LEFT, FRONT, RIGHT] = [north, east, south, west].
-        assertEquals(p.north(), t[0]);
-        assertEquals(p.east(), t[1]);
-        assertEquals(p.south(), t[2]);
-        assertEquals(p.west(), t[3]);
-    }
-
-    @Test
-    void noSingleCableTouchesBothInputAndOutput() {
-        BlockPos p = pos(10, 64, -3);
-        BlockPos[] t = ConverterElement.resolveConverterTerminals(p, Direction.NORTH);
-        BlockPos[] in = {t[0], t[1]};
-        BlockPos[] out = {t[2], t[3]};
-        // Input set {S, W} vs output set {N, E}: disjoint by construction.
-        for (BlockPos a : in) {
-            for (BlockPos b : out) {
-                assertFalse(a.equals(b), "input and output terminals must not coincide: " + a);
-            }
-        }
-        // No face-adjacent cable cell is coincident-with/adjacent-to members of both sets.
-        for (BlockPos c : faceNeighbors(p)) {
-            assertFalse(touchesAny(c, in) && touchesAny(c, out),
-                "no single cable at " + c + " may bridge input and output");
-        }
-    }
-
-    @Test
-    void inputTerminalsAreAdjacent() {
-        BlockPos p = pos(10, 64, -3);
-        BlockPos[] t = ConverterElement.resolveConverterTerminals(p, Direction.NORTH);
-        BlockPos s = t[0];
-        BlockPos w = t[1];
-        // Geometric fact: S=(0,0,1) and W=(-1,0,0) relative are diagonal
-        // (|d| = 2, sharing only a vertical edge/corner), not face-adjacent.
-        assertEquals(2, manhattan(s, w));
-        // Hence no single face-adjacent cable cell touches both input terminals.
-        for (BlockPos c : faceNeighbors(p)) {
-            assertFalse(touches(c, s) && touches(c, w),
-                "no single cable at " + c + " may bridge both input terminals");
-        }
+    void screwsOnOneFaceStaySeparate() {
+        BlockPos back = pos(0, 0, 1);
+        BlockPos[] terminals = {back, back, back, back, back, back};
+        TerminalRole[] roles = {TerminalRole.LINE_1, TerminalRole.NEUTRAL, TerminalRole.LINE_2, TerminalRole.NEUTRAL,
+            TerminalRole.LINE_3, TerminalRole.NEUTRAL};
+        assertEquals(2, Terminals.sameScrew(terminals, roles, 2));
+        assertEquals(1, Terminals.sameScrew(terminals, roles, 5));
+        assertTrue(Terminals.isShared(terminals, roles, 1));
+        assertFalse(Terminals.isShared(new BlockPos[]{back, back.north(2)},
+            new TerminalRole[]{TerminalRole.POSITIVE, TerminalRole.NEGATIVE}, 0));
     }
 
     @Test

@@ -8,21 +8,12 @@ import com.ostapyrih.voltcraft.simulation.core.Stamps;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 
 public final class CrankElement implements ElectricalElement {
         public static final int STATE_SPEED = 0;
         public static final int STATE_ENERGY = 1;
 
         public static final String KEY_STATE_ARRAY = "stateArray";
-    public static final int[][] TERMINAL_OFFSETS = {{0, 0, -1}, {0, 0, 1}};
-
-    /** FACING-relative: {@code [FRONT (-), BACK (+)]}; null facing degrades to NORTH. */
-    public static BlockPos[] resolveTerminals(BlockPos pos, Direction facing) {
-        Direction f = facing != null ? facing : Direction.NORTH;
-        return new BlockPos[]{pos.relative(f), pos.relative(f.getOpposite())};
-    }
     public static final double EMF_AT_FULL_SPEED = 13.8;
     public static final double WINDING_RESISTANCE_OHM = 0.15;
     private static final double BLOCKED_OHM = 1.0e6;

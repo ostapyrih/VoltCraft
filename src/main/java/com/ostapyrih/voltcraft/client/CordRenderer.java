@@ -1,11 +1,12 @@
 package com.ostapyrih.voltcraft.client;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
 import com.ostapyrih.voltcraft.block.wiring.OutletBlock;
-import com.ostapyrih.voltcraft.block.wiring.OutletBlockEntity;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -21,7 +22,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Plugs in the outlets and the cords that hang from them. */
-final class CordRenderer implements BlockEntityRenderer<OutletBlockEntity> {
+final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEntityRenderer<T> {
     private static final RenderType TYPE = RenderType.entitySolid(
         ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "textures/block/wire.png"));
     private static final int SEGMENTS = 14;
@@ -33,37 +34,34 @@ final class CordRenderer implements BlockEntityRenderer<OutletBlockEntity> {
     }
 
     @Override
-    public void render(OutletBlockEntity socket, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        OutletBlock block = socket.outletBlock();
-        for (int i = 0; i < block.outlets(); i++) {
-            BlockPos device = socket.plug(i);
+    public void render(T socket, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        Vec3 out = Vec3.atLowerCornerOf(socket.outletSide().getNormal());
+        for (int i = 0; i < socket.outletBank().size(); i++) {
+            BlockPos device = socket.outletBank().plug(i);
             if (device == null || socket.getLevel() == null) {
                 continue;
             }
-            BlockState state = socket.getBlockState();
-            Direction facing = state.getValue(FixtureBlock.FACING);
-            Vec3 out = Vec3.atLowerCornerOf(facing.getNormal());
-            Vec3 outlet = new Vec3(0.5, 0.5, 0.5).add(out.scale(block.isLead() ? -0.31 : -0.375))
-                .add(Vec3.atLowerCornerOf(FixtureBlock.right(facing).getNormal()).scale(block.offset(i)));
+            Vec3 outlet = socket.outletPosition(i);
             Vec3 start = outlet.add(out.scale(0.12));
             Vec3 end = entry(socket, device);
+            int near = LevelRenderer.getLightColor(socket.getLevel(), ((BlockEntity) socket).getBlockPos().offset(BlockPos.containing(start)));
             VertexConsumer buffer = buffers.getBuffer(TYPE);
-            tube(pose.last(), buffer, outlet, start, PLUG, light, light);
-            int far = LevelRenderer.getLightColor(socket.getLevel(), socket.getBlockPos().offset(BlockPos.containing(end)));
+            tube(pose.last(), buffer, outlet, start, PLUG, near, near);
+            int far = LevelRenderer.getLightColor(socket.getLevel(), ((BlockEntity) socket).getBlockPos().offset(BlockPos.containing(end)));
             double span = start.distanceTo(end);
             double sag = Math.min(0.55, 0.12 + 0.12 * span);
             Vec3 from = start;
             for (int s = 1; s <= SEGMENTS; s++) {
                 double t = (double) s / SEGMENTS;
                 Vec3 to = start.lerp(end, t).subtract(0.0, 4.0 * sag * t * (1.0 - t), 0.0);
-                tube(pose.last(), buffer, from, to, CORD, mix(light, far, t), mix(light, far, t));
+                tube(pose.last(), buffer, from, to, CORD, mix(near, far, t), mix(near, far, t));
                 from = to;
             }
         }
     }
 
     /** Where the cord enters the device, relative to the socket's corner. */
-    private static Vec3 entry(OutletBlockEntity socket, BlockPos device) {
+    private static Vec3 entry(BlockEntity socket, BlockPos device) {
         Vec3 centre = Vec3.atLowerCornerOf(device.subtract(socket.getBlockPos())).add(0.5, 0.5, 0.5);
         BlockState state = socket.getLevel().getBlockState(device);
         if (state.getBlock() instanceof OutletBlock) {
@@ -113,7 +111,7 @@ final class CordRenderer implements BlockEntityRenderer<OutletBlockEntity> {
     }
 
     @Override
-    public AABB getRenderBoundingBox(OutletBlockEntity socket) {
-        return new AABB(socket.getBlockPos()).inflate(11.0);
+    public AABB getRenderBoundingBox(T socket) {
+        return new AABB(((BlockEntity) socket).getBlockPos()).inflate(11.0);
     }
 }

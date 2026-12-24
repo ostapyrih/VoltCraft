@@ -40,7 +40,12 @@ public class VoltcraftClient {
             VoltcraftItems.CABLE_COPPER_INSULATED, VoltcraftItems.CABLE_COPPER_HEAVY, VoltcraftItems.CABLE_SILVER_PRECISION,
             VoltcraftItems.CABLE_GOLD_BUS));
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
-            event -> event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.OUTLET, CordRenderer::new));
+            event -> {
+                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.OUTLET, CordRenderer::new);
+                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.INVERTER_BLOCK_ENTITY, CordRenderer::new);
+                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.PORTABLE_GENERATOR_BLOCK_ENTITY, CordRenderer::new);
+                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.THREE_PHASE_GENERATOR_BLOCK_ENTITY, CordRenderer::new);
+            });
         modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAbove(VanillaGuiLayers.CROSSHAIR,
             ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "terminal_label"), TerminalLabel::render));
         modBus.addListener(RegisterMenuScreensEvent.class, event -> {

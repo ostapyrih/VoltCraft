@@ -86,7 +86,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             getVariantBuilder(block).forAllStates(state -> onWall(model, state.getValue(FixtureBlock.FACING)));
             simpleBlockItem(block, model);
         } else if (block instanceof AbstractPowerConverterBlock || block instanceof EuConverterBlock) {
-            // North = output (+ / L), east = output (- / N), south = input (+ / L), west = input (- / N).
+            // North = output pair and sockets, south = input pair, east = AC pair of an inverter.
             horizontal(block, directional(name, "_right", "_left"));
         } else if (block instanceof BatteryChargerBlock) {
             horizontal(block, directional(name, "_minus", "_plus"));

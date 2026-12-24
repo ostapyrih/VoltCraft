@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.example.appliances.Appliance;
 import com.example.appliances.ApplianceBlock;
 import com.example.appliances.ApplianceBlockEntity;
@@ -27,13 +28,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The generator stands at the foot of four wires that run straight up: L1 south, L2 west, L3 east, neutral north. */
+/** Thin wires lead from the generator to four bare ones that run straight up around x = 3, z = 3: L1 south, L2 west, L3 east, neutral north. */
 @GameTestHolder("voltcrafttest")
 @PrefixGameTestTemplate(false)
 public class ThreePhaseGameTests {
-    private static final BlockPos GENERATOR = new BlockPos(3, 1, 3);
-    private static final BlockPos LAMP = GENERATOR.above(1);
-    private static final BlockPos TOP = GENERATOR.above(2);
+    private static final BlockPos CENTER = new BlockPos(3, 1, 3);
+    private static final BlockPos GENERATOR = new BlockPos(6, 1, 5);
+    private static final BlockPos BACK = GENERATOR.west();
+    private static final BlockPos LAMP = CENTER.above(1);
+    private static final BlockPos TOP = CENTER.above(2);
 
     private static void cable(GameTestHelper context, BlockPos pos) {
         context.setBlock(pos, VoltcraftBlocks.CABLE_COPPER_BARE);
@@ -45,12 +48,20 @@ public class ThreePhaseGameTests {
         }
         for (Direction wire : wires) {
             for (int y = 0; y < height; y++) {
-                cable(context, GENERATOR.relative(wire).above(y));
+                cable(context, CENTER.relative(wire).above(y));
             }
         }
         context.setBlock(GENERATOR, VoltcraftBlocks.GENERATOR_THREE_PHASE.defaultBlockState()
-            .setValue(DeviceBlock.FACING, Direction.NORTH));
+            .setValue(DeviceBlock.FACING, Direction.EAST));
         ThreePhaseGeneratorBlockEntity generator = entity(context, GENERATOR);
+        for (Direction wire : wires) {
+            switch (wire) {
+                case SOUTH -> TestWires.lead(context, GENERATOR, 0, BACK, TestWires.at(4, 1, 5), TestWires.at(3, 1, 5), TestWires.at(3, 1, 4));
+                case WEST -> TestWires.lead(context, GENERATOR, 2, BACK, TestWires.at(4, 1, 5), TestWires.at(3, 1, 5), TestWires.at(2, 1, 5), TestWires.at(2, 1, 4), TestWires.at(2, 1, 3));
+                case EAST -> TestWires.lead(context, GENERATOR, 4, BACK, TestWires.at(5, 1, 4), TestWires.at(5, 1, 3), TestWires.at(4, 1, 3));
+                default -> TestWires.lead(context, GENERATOR, 1, BACK, TestWires.at(5, 1, 4), TestWires.at(5, 1, 3), TestWires.at(5, 1, 2), TestWires.at(4, 1, 2), TestWires.at(3, 1, 2));
+            }
+        }
         generator.addFuel(100000);
         return generator;
     }
@@ -66,12 +77,12 @@ public class ThreePhaseGameTests {
     }
 
     private static double neutralAmps(GameTestHelper context) {
-        return ElectricalGrid.wire(context.getLevel(), context.absolutePos(GENERATOR.north())).orElseThrow().amps();
+        return ElectricalGrid.wire(context.getLevel(), context.absolutePos(CENTER.north())).orElseThrow().amps();
     }
 
     private static double volts(GameTestHelper context, Direction a, Direction b) {
-        return ElectricalGrid.voltsBetween(context.getLevel(), context.absolutePos(GENERATOR.relative(a)),
-            context.absolutePos(GENERATOR.relative(b))).orElseThrow();
+        return ElectricalGrid.voltsBetween(context.getLevel(), context.absolutePos(CENTER.relative(a)),
+            context.absolutePos(CENTER.relative(b))).orElseThrow();
     }
 
     private static void near(GameTestHelper context, double expected, double tolerance, double actual, String what) {
@@ -122,15 +133,23 @@ public class ThreePhaseGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 100)
     public void testThreePhaseRectifier(GameTestHelper context) {
-        supply(context, 3, Direction.SOUTH, Direction.WEST, Direction.EAST);
-        context.setBlock(TOP, VoltcraftBlocks.RECTIFIER_THREE_PHASE.defaultBlockState().setValue(DeviceBlock.FACING, Direction.NORTH));
-        ThreePhaseRectifierBlockEntity rectifier = entity(context, TOP);
-        cable(context, new BlockPos(3, 3, 2));
-        for (BlockPos pos : new BlockPos[]{new BlockPos(3, 3, 0), new BlockPos(3, 4, 0), new BlockPos(3, 5, 0),
-            new BlockPos(3, 5, 1), new BlockPos(3, 5, 2), new BlockPos(3, 5, 3), new BlockPos(3, 4, 3)}) {
-            cable(context, pos);
+        supply(context, 0);
+        BlockPos place = TestWires.at(1, 1, 5);
+        BlockPos joint = TestWires.at(4, 1, 4);
+        context.setBlock(place, VoltcraftBlocks.RECTIFIER_THREE_PHASE.defaultBlockState().setValue(DeviceBlock.FACING, Direction.WEST));
+        ThreePhaseRectifierBlockEntity rectifier = entity(context, place);
+        cable(context, joint);
+        cable(context, joint.west());
+        for (int line = 0; line < 2; line++) {
+            TestWires.lead(context, GENERATOR, 2 * line, BACK, TestWires.at(4, 1, 5), TestWires.at(3, 1, 5), TestWires.at(2, 1, 5), TestWires.at(1, 1, 5));
         }
-        BlockPos loadPos = new BlockPos(3, 3, 1);
+        TestWires.lead(context, GENERATOR, 4, BACK, TestWires.at(5, 1, 4), TestWires.at(4, 1, 4));
+        TestWires.lead(context, place, 4, TestWires.at(2, 1, 5), TestWires.at(2, 1, 4), TestWires.at(3, 1, 4));
+        cable(context, TestWires.at(0, 1, 3));
+        cable(context, TestWires.at(0, 1, 1));
+        TestWires.lead(context, place, 6, TestWires.at(0, 1, 5), TestWires.at(0, 1, 4), TestWires.at(0, 1, 3));
+        TestWires.lead(context, place, 7, TestWires.at(0, 1, 5), TestWires.at(0, 1, 4), TestWires.at(1, 1, 4), TestWires.at(1, 1, 3), TestWires.at(1, 1, 2), TestWires.at(1, 1, 1), TestWires.at(0, 1, 1));
+        BlockPos loadPos = TestWires.at(0, 1, 2);
         context.setBlock(loadPos, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState().setValue(CreativeLoadBlock.FACING, Direction.NORTH));
         CreativeLoadBlockEntity load = entity(context, loadPos);
         load.setMode(CreativeLoadLogic.LoadMode.CONSTANT_RESISTANCE);
@@ -142,7 +161,7 @@ public class ThreePhaseGameTests {
             near(context, 535.0, 8.0, out.volts(), "540 V bus under load");
             near(context, out.watts() * 1.013, 20.0, in.watts(), "input pays for the output");
             context.assertTrue(!rectifier.missesLine(), "all lines live");
-            context.setBlock(LAMP.east(), Blocks.AIR);
+            context.setBlock(joint, Blocks.AIR);
         });
         context.runAfterDelay(60, () -> {
             double volts = rectifier.getElectricalDevice().output().reading().volts();
@@ -181,13 +200,25 @@ public class ThreePhaseGameTests {
     /** Three single-phase transformers make a three-phase one, because each keeps the angle of its line. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public void testTransformerBankKeepsThePhases(GameTestHelper context) {
-        supply(context, 1, Direction.NORTH, Direction.WEST, Direction.EAST);
-        for (int[] p : new int[][]{{3, 1, 1}, {4, 1, 1}, {5, 1, 1}, {5, 1, 2}, {2, 1, 1}, {1, 1, 1}, {0, 1, 1}, {0, 2, 1},
-            {0, 2, 2}, {0, 2, 3}, {0, 2, 4}, {1, 2, 4}, {1, 1, 4}}) {
-            cable(context, new BlockPos(p[0], p[1], p[2]));
+        supply(context, 0);
+        for (int x = 3; x <= 7; x++) {
+            cable(context, TestWires.at(x, 1, 7));
         }
-        TransformerBlockEntity second = transformer(context, new BlockPos(1, 1, 3), Direction.WEST);
-        TransformerBlockEntity third = transformer(context, new BlockPos(5, 1, 3), Direction.EAST);
+        BlockPos l2 = TestWires.at(4, 1, 5);
+        BlockPos l3 = TestWires.at(5, 1, 4);
+        cable(context, l2);
+        cable(context, l3);
+        TestWires.lead(context, GENERATOR, 1, BACK, TestWires.at(5, 1, 6), TestWires.at(5, 1, 7));
+        TestWires.lead(context, GENERATOR, 2, BACK, l2);
+        TestWires.lead(context, GENERATOR, 4, BACK, l3);
+        BlockPos secondPos = TestWires.at(2, 1, 5);
+        BlockPos thirdPos = TestWires.at(5, 1, 2);
+        TransformerBlockEntity second = transformer(context, secondPos, Direction.WEST);
+        TransformerBlockEntity third = transformer(context, thirdPos, Direction.NORTH);
+        TestWires.lead(context, secondPos, 0, TestWires.at(3, 1, 5), TestWires.at(4, 1, 5));
+        TestWires.lead(context, secondPos, 1, TestWires.at(3, 1, 5), TestWires.at(3, 1, 6), TestWires.at(3, 1, 7));
+        TestWires.lead(context, thirdPos, 0, TestWires.at(5, 1, 3), TestWires.at(5, 1, 4));
+        TestWires.lead(context, thirdPos, 1, TestWires.at(5, 1, 3), TestWires.at(6, 1, 3), TestWires.at(7, 1, 3), TestWires.at(7, 1, 4), TestWires.at(7, 1, 5), TestWires.at(7, 1, 6), TestWires.at(7, 1, 7));
         context.runAfterDelay(40, () -> {
             context.assertTrue(second.isActiveSource() && third.isActiveSource(), "both transformers work");
             double degrees = Math.toDegrees(Math.IEEEremainder(second.outputPhaseRadians() - third.outputPhaseRadians(), 2.0 * Math.PI));

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.example.appliances.Appliance;
 import com.example.appliances.ApplianceBlock;
 import com.example.appliances.ApplianceBlockEntity;
@@ -28,6 +29,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("voltcrafttest")
 @PrefixGameTestTemplate(false)
 public class RippleGameTests {
+    private static final BlockPos FIRST = new BlockPos(2, 1, 3);
+
     private static void cables(GameTestHelper context, int[]... places) {
         for (int[] p : places) {
             context.setBlock(new BlockPos(p[0], p[1], p[2]), VoltcraftBlocks.CABLE_COPPER_BARE);
@@ -43,8 +46,8 @@ public class RippleGameTests {
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 7, 5, 7)) {
             context.setBlock(pos, Blocks.AIR);
         }
-        cables(context, new int[][]{{0, 1, 2}, {0, 1, 3}, {1, 1, 3}, {2, 1, 2}, {3, 1, 3}, {2, 1, 4}});
-        BlockPos pos = new BlockPos(1, 1, 2);
+        cables(context, new int[][]{{0, 1, 1}, {0, 1, 2}, {0, 1, 3}, {2, 1, 1}, {2, 1, 2}, {4, 1, 3}});
+        BlockPos pos = new BlockPos(1, 1, 1);
         context.setBlock(pos, VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState().setValue(CreativeGeneratorBlock.FACING, Direction.EAST));
         CreativeGeneratorBlockEntity source = entity(context, pos);
         source.setVoltage(volts);
@@ -52,7 +55,10 @@ public class RippleGameTests {
         source.setInternalResistance(0.01);
         source.setMaxCurrent(100.0);
         source.setEnabled(true);
-        converter(context, new BlockPos(2, 1, 3), converter);
+        converter(context, FIRST, converter);
+        TestWires.lead(context, FIRST, 0, TestWires.at(1, 1, 3), TestWires.at(0, 1, 3));
+        TestWires.lead(context, FIRST, 1, TestWires.at(1, 1, 3), TestWires.at(1, 1, 2), TestWires.at(2, 1, 2));
+        TestWires.lead(context, FIRST, 2, TestWires.at(3, 1, 3), TestWires.at(4, 1, 3));
     }
 
     private static void converter(GameTestHelper context, BlockPos pos, Block block) {
@@ -75,8 +81,9 @@ public class RippleGameTests {
     @GameTest(template = "empty", timeoutTicks = 120)
     public void testCapacitorsSmoothARectifier(GameTestHelper context) {
         supply(context, 18.2, 50.0, VoltcraftBlocks.RECTIFIER_BRIDGE);
-        cables(context, new int[][]{{4, 1, 4}, {4, 1, 3}});
-        ElectricalPort led = appliance(context, new BlockPos(3, 1, 4), Appliance.LED_PANEL);
+        cables(context, new int[][]{{4, 1, 4}, {4, 1, 5}, {2, 1, 4}, {2, 1, 5}});
+        TestWires.lead(context, FIRST, 3, TestWires.at(3, 1, 3), TestWires.at(3, 1, 4), TestWires.at(2, 1, 4));
+        ElectricalPort led = appliance(context, new BlockPos(3, 1, 5), Appliance.LED_PANEL);
         context.runAfterDelay(40, () -> {
             context.assertTrue(led.isPowered(), "panel runs, got " + led.reading());
             // 2 A from 10 mF for 10 ms: 2 V of 24 V.
@@ -94,19 +101,23 @@ public class RippleGameTests {
     public void testLinearRegulatorCleansUpAfterABuck(GameTestHelper context) {
         supply(context, 24.0, 0.0, VoltcraftBlocks.CONVERTER_DC_BUCK);
         RippleGameTests.<ConverterBlockEntity>entity(context, new BlockPos(2, 1, 3)).setTargetOutputVoltage(10.0);
-        converter(context, new BlockPos(4, 1, 3), VoltcraftBlocks.REGULATOR_LINEAR_LDO);
-        cables(context, new int[][]{{2, 2, 4}, {2, 3, 4}, {2, 3, 3}, {3, 3, 3}, {4, 3, 3}, {4, 3, 2}, {4, 2, 2}, {4, 1, 2},
-            {5, 1, 3}, {4, 1, 4}, {6, 1, 4}, {6, 1, 3}});
-        ElectricalPort computer = appliance(context, new BlockPos(5, 1, 4), Appliance.MINI_COMPUTER);
+        BlockPos second = new BlockPos(6, 1, 3);
+        converter(context, second, VoltcraftBlocks.REGULATOR_LINEAR_LDO);
+        cables(context, new int[][]{{5, 1, 5}, {7, 1, 5}});
+        TestWires.lead(context, FIRST, 3, TestWires.at(3, 1, 3), TestWires.at(3, 1, 2), TestWires.at(4, 1, 2), TestWires.at(5, 1, 2), TestWires.at(5, 1, 3), TestWires.at(6, 1, 3));
+        TestWires.lead(context, second, 0, TestWires.at(5, 1, 3), TestWires.at(4, 1, 3));
+        TestWires.lead(context, second, 2, TestWires.at(7, 1, 3), TestWires.at(7, 1, 4), TestWires.at(7, 1, 5));
+        TestWires.lead(context, second, 3, TestWires.at(7, 1, 3), TestWires.at(7, 1, 4), TestWires.at(6, 1, 4), TestWires.at(5, 1, 4), TestWires.at(5, 1, 5));
+        ElectricalPort computer = appliance(context, new BlockPos(6, 1, 5), Appliance.MINI_COMPUTER);
         double[] warmth = new double[1];
-        context.runAfterDelay(40, () -> warmth[0] = RippleGameTests.<ConverterBlockEntity>entity(context, new BlockPos(4, 1, 3))
+        context.runAfterDelay(40, () -> warmth[0] = RippleGameTests.<ConverterBlockEntity>entity(context, second)
             .getTemperatureCelsius());
         context.runAfterDelay(80, () -> {
             context.assertTrue(computer.isPowered(), "computer runs, got " + computer.reading());
-            between(context, 0.0, 0.0, ripple(context, new BlockPos(1, 1, 3)), "clean source");
-            between(context, 0.015, 0.03, ripple(context, new BlockPos(3, 1, 3)), "behind the buck");
+            between(context, 0.0, 0.0, ripple(context, new BlockPos(0, 1, 3)), "clean source");
+            between(context, 0.015, 0.03, ripple(context, new BlockPos(4, 1, 3)), "behind the buck");
             between(context, 1.0e-5, 0.001, computer.reading().waveform().ripple(), "behind the linear regulator");
-            ConverterBlockEntity regulator = entity(context, new BlockPos(4, 1, 3));
+            ConverterBlockEntity regulator = entity(context, second);
             var ports = CircuitProbe.device(GridManager.get(context.getLevel()), regulator);
             // 10 V down to 5 V: half of the power turns into heat.
             between(context, 1.8, 2.5, ports.getFirst().watts() / -ports.getLast().watts(), "power in against power out");

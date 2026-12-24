@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.ostapyrih.voltcraft.item.battery.CellCare;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
@@ -45,6 +46,9 @@ public class FrequencyAndAirGameTests {
         context.setBlock(FUEL, VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER.defaultBlockState()
             .setValue(PortableGeneratorBlock.FACING, Direction.NORTH));
         fuel(context).addFuel(2000);
+        context.setBlock(new BlockPos(0, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
+        TestWires.lead(context, FUEL, 0, TestWires.at(1, 1, 4), TestWires.at(0, 1, 4), TestWires.at(0, 1, 3), TestWires.at(0, 1, 2));
+        TestWires.lead(context, FUEL, 1, TestWires.at(1, 1, 4), TestWires.at(2, 1, 4));
         context.setBlock(CREATIVE, VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState()
             .setValue(CreativeGeneratorBlock.FACING, Direction.NORTH));
         creative(context).setVoltage(230.0);

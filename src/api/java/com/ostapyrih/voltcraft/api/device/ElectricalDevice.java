@@ -34,7 +34,7 @@ public interface ElectricalDevice {
         /** Runs once per server tick while the device is in the grid, with fresh readings. */
         Builder onTick(Runnable listener);
 
-        /** @throws IllegalStateException without any port, or when two terminals share a side */
+        /** @throws IllegalStateException without any port, or when the input and the output share a side */
         ElectricalDevice build();
     }
 }
