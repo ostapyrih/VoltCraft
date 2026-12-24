@@ -24,11 +24,10 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 11b | Three-phase supply | Three wires instead of six | ✅ Done |
 | 12 | Power quality | Ripple | ✅ Done |
 | 12b | House wiring: thin wires, mains cable, sockets, panel, plugs | — | ✅ Done |
-| 13 | Weather | Corrosion, water | Queued |
-| 14 | Remaining instruments, tools, bench and PPE | — | Queued |
+| 14 | Shock protection, water, remaining instruments, tools, bench | Earth, live wires in water | Queued |
 | — | Ideas, not committed: insulation fire, flow batteries, graphite blocks | — | — |
 
-Phases 10–13 are independent of each other and can be swapped.
+Phase 13 (corrosion) was dropped on 2026-12-24: slow upkeep without a decision for the player, and insulated wires would not corrode anyway. Its water moved to phase 14.
 
 ## What each component is for
 
@@ -46,8 +45,8 @@ is not simulated yet.
 | `cable_aluminum_transmission` | Long lines: light and cheap | Works: 64 A |
 | `cable_steel_fence` | Electric fence, not a power line | Works: shock and knockback |
 | `cable_nichrome_heating` | Heating element | Works: burns on touch, thaws snow and ice; heating element for consumer mods |
-| `cable_silver_precision` | Least resistance; power contacts, where current rubs off the tarnish | Phase 13 |
-| `cable_gold_bus` | Never corrodes; signals and connectors, where even a thin film matters | Phase 13 |
+| `cable_silver_precision` | Least resistance; power contacts | Works: 7% less resistance than copper |
+| `cable_gold_bus` | Contacts and connectors, not power lines | Works as a part: BMS board, LTO battery, energy bridge. As a wire it is worse than copper |
 | `conduit_superconductor` | No losses at all | Works: end-game, no cooling needed yet |
 | `copper_busbar`, `junction_box` | Joining many circuits | Works; the box joins thin wires by colour |
 | `light_switch`, `socket_single`, `socket_double`, `extension_lead_5`, `extension_lead_10` | Light and plugs in a house | Works: flat on the wall |
@@ -135,22 +134,18 @@ Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9
 | One full LiFePO₄ block | 4.8 kWh | 8 | 44 |
 | One coal in the generator | 1.4 kWh | 2.3 | 13 |
 
-## Phase 13: Weather
+## Phase 14: Shock protection, water, remaining instruments, tools and bench
 
-* **Corrosion**: a cable under rain or water slowly gains resistance. Bare copper and steel fast, aluminium slowly, silver only while it carries little current, gold never. Insulation protects until it is damaged.
-* **Water** around a bare live conductor shocks swimmers and leaks current.
-* Computed from elapsed time when the grid is rebuilt or measured, not per cable per tick (law 1). The saved wear per cable exists (`GridManager.getCableWear`), nothing raises it yet.
-
-**Done when**
-* after 30 rainy days a bare copper line has measurably more resistance and a gold one has none;
-* silver keeps its lead under heavy current and loses it on a signal line;
-* the multimeter shows which cable is bad.
-
-## Phase 14: Remaining instruments, tools, bench and PPE
-
+* **Water**: a bare live conductor in or next to water shocks whoever swims near it, weaker with distance. Insulated wires and plain rain do nothing. Checked when an entity is in the water, not per cable per tick (law 1).
+* **Earth** in the mains cable gets its function: a residual-current breaker opens on a shock.
 * Clamp meter, oscilloscope (shows the waveform and ripple of Phases 11 and 12), thermal camera.
 * Insulated gloves, wire strippers (turn the ends of an insulated cable already laid), battery test bench (health, resistance, charging cells inside a tool), spare fuses. Loose cells already charge in `battery_charger`.
 * Details: [[tools/instruments-and-safety|Tools and safety]].
+
+**Done when**
+* a swimmer next to a bare 230 V cable is hurt, next to an insulated wire or a dead cable not;
+* gloves stop the shock, a residual-current breaker cuts it off;
+* a bare line in the rain works as before.
 
 ---
 
@@ -237,6 +232,7 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * A bare cable across two screws is a short circuit with consequences per device (`ShortCircuitGameTests`).
 
 ## Known gaps outside the phases
+* The saved wear per cable (`GridManager.getCableWear`) was made for corrosion and has no use now.
 * The meter's reasons know breakers, fuses and tripped devices, but an open knife switch or contactor only shows as "no return path".
 * A multimeter never burns out, not even above its 1000 V rating: it shows OL.
 * The AC side of a converter draws power as a resistor; reactive power is not simulated.

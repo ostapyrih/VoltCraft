@@ -46,7 +46,6 @@ VoltCraft makes, stores, carries and measures electricity. Lamps, furnaces and c
 | 🔄 | A real AC grid: synchronisation, inrush current | done |
 | ⚡ | Three-phase supply | done |
 | 📈 | Ripple and power quality | done |
-| 🌧️ | Rain and corrosion | next |
 | 🧰 | Oscilloscope, thermal camera, gloves and other tools | planned |
 
 Details are in the [plan](wiki/implementation-plan.md).

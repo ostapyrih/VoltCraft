@@ -418,3 +418,6 @@
 ## [2026-12-24] update | Short circuits
 * A whole cable across two screws shorts them. Generators and lithium packs cut off, electronic converters retry, transformers and diode bridges burn out without a breaker.
 * Fixed: a source alone on a network with fewer nodes than terminals crashed the server.
+
+## [2026-12-24] decision | Corrosion dropped
+* Phase 13 is gone; bare live conductors in water moved to phase 14, next to gloves and shock protection.
