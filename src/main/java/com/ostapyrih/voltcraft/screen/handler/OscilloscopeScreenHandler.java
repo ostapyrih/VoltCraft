@@ -29,7 +29,8 @@ public class OscilloscopeScreenHandler extends AbstractContainerMenu {
     private static final int RIPPLE = 6;
     private static final int VOLTS = 7;
     private static final int ANGLES = 10;
-    private static final int VALUES = 13;
+    private static final int TEMPERATURE = 13;
+    private static final int VALUES = 14;
 
     /** A slot carries 16 bits, so every value takes two. */
     private final ContainerData data = new SimpleContainerData(2 * VALUES);
@@ -77,6 +78,7 @@ public class OscilloscopeScreenHandler extends AbstractContainerMenu {
         set(DISTORTION, reading.waveform().distortion());
         set(CREST, reading.waveform().crestFactor());
         set(RIPPLE, reading.waveform().ripple());
+        set(TEMPERATURE, reading.temperatureC());
         Complex first = reading.volts().getFirst();
         for (int i = 0; i < reading.volts().size(); i++) {
             Complex volts = reading.volts().get(i);
@@ -107,7 +109,8 @@ public class OscilloscopeScreenHandler extends AbstractContainerMenu {
         for (int i = 0; i < count; i++) {
             volts.add(get(HZ) > 0.0 ? Complex.polar(get(VOLTS + i), get(ANGLES + i)) : new Complex(get(VOLTS + i), 0.0));
         }
-        return new ScopeReading(volts, Complex.polar(get(AMPS), -get(LAG)), get(HZ), new Waveform(get(DISTORTION), get(CREST), get(RIPPLE)));
+        return new ScopeReading(volts, Complex.polar(get(AMPS), -get(LAG)), get(HZ), new Waveform(get(DISTORTION), get(CREST), get(RIPPLE)),
+            get(TEMPERATURE));
     }
 
     @Override

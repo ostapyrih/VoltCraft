@@ -455,3 +455,5 @@
 - A full LiFePO4 block feeds 170 W for about 67 minutes of play; one coal lasts 116 s at full load. Watts, currents and the ratio of panels to loads stay the same.
 
 ## [2026-12-24] update | Instruments need their cells in creative mode too; release 0.7
+
+## [2026-12-24] update | Devices of other mods report their temperature (API 1.4.0); oscilloscope and multimeter show it, the thermal camera also sees solar panels

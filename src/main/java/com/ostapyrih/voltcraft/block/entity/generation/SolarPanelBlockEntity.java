@@ -120,6 +120,11 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
     }
 
     @Override
+    public double getTemperatureCelsius() {
+        return stateArray[SolarElement.STATE_TEMP];
+    }
+
+    @Override
     public double[] getStateArray() {
         return SolarElement.snapshotState(stateArray);
     }

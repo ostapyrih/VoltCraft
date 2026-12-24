@@ -13,7 +13,7 @@ import java.util.ServiceLoader;
  * within one major {@link #VERSION}; nothing outside it does. See {@code docs/api.md}.
  */
 public final class VoltcraftApi {
-    public static final String VERSION = "1.3.1";
+    public static final String VERSION = "1.4.0";
     /** Length of one tick in seconds. */
     public static final double TICK_SECONDS = 0.05;
     /**

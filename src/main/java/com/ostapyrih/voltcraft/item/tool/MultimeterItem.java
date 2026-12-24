@@ -174,6 +174,10 @@ public class MultimeterItem extends InstrumentItem {
                 : threePhase ? Component.literal("L" + (i % 3 + 1) + ": ").append(reason).withStyle(ChatFormatting.GOLD)
                 : Component.translatable(KEY + (i == 0 ? "input" : "output"), reason).withStyle(ChatFormatting.GOLD));
         }
+        double celsius = block.getTemperatureCelsius();
+        if (!Double.isNaN(celsius)) {
+            line.append(String.format(Locale.ROOT, " | %.0f \u00b0C", celsius));
+        }
         List<Component> lines = new ArrayList<>();
         lines.add(line.withStyle(ChatFormatting.AQUA));
         lines.addAll(faults);

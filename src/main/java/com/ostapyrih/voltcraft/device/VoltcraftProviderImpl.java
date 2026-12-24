@@ -79,6 +79,14 @@ public final class VoltcraftProviderImpl implements VoltcraftProvider {
     }
 
     @Override
+    public OptionalDouble temperature(ServerLevel level, BlockPos pos) {
+        KernelAttachedBlock device = level.isLoaded(pos) ? GridDevices.of(level.getBlockEntity(pos)) : null;
+        PointReading point = device == null ? pointAt(GridManager.get(level), level, pos) : null;
+        double celsius = device != null ? device.getTemperatureCelsius() : point != null ? point.temperatureC() : Double.NaN;
+        return Double.isNaN(celsius) ? OptionalDouble.empty() : OptionalDouble.of(celsius);
+    }
+
+    @Override
     public BatteryBaySpec.Status bayStatus(ItemStack tool, BatteryBaySpec spec, double watts, double seconds) {
         return BatteryBay.status(BatteryBay.cells(tool), spec, watts, seconds);
     }

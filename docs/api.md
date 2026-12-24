@@ -135,6 +135,22 @@ A DC source of yours states its own with `OutputSpec.ripple(0.02)`.
 second, as a motor does. It starts again whenever its demand was 0 or the line was dead. A fuse rated for the running
 current blows; a breaker holds.
 
+### Temperature
+
+```java
+device.input(InputSpec.constantPower(230, () -> watts)).temperature(() -> celsius);   // since 1.4.0
+```
+
+The oscilloscope, the thermal camera and the multimeter then show how hot your device is, and `ElectricalGrid.temperature`
+gives it to other mods. VoltCraft only displays the number: how the device warms up, and what happens when it gets too
+hot, is up to you. A simple model for `electricalTick`, in watts, watts per kelvin and joules per kelvin:
+
+```java
+celsius += (watts - cooling * (celsius - airCelsius)) * VoltcraftApi.TICK_SECONDS / heatCapacity;
+```
+
+Return `Double.NaN` while the temperature is not known.
+
 ### Status
 
 `reading()` holds volts, amps, watts, frequency, waveform and a status. Most devices need only `isPowered()`.
@@ -179,7 +195,7 @@ Typical figures of real devices are in the [plan](../wiki/implementation-plan.md
 
 ## Measuring
 
-`ElectricalGrid` reads any circuit as the multimeter does: `wire`, `voltsBetween`, `device`, `stateOfCharge`. A reading
+`ElectricalGrid` reads any circuit as the multimeter does: `wire`, `voltsBetween`, `device`, `stateOfCharge`, `temperature`. A reading
 walks the whole circuit, so take it a few times a second at most. The multimeter, the terminal labels and the cables
 find your devices without any work on your side.
 

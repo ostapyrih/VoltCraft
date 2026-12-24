@@ -28,6 +28,8 @@ public interface VoltcraftProvider {
 
     OptionalDouble stateOfCharge(ServerLevel level, BlockPos pos);
 
+    OptionalDouble temperature(ServerLevel level, BlockPos pos);
+
     BatteryBaySpec.Status bayStatus(ItemStack tool, BatteryBaySpec spec, double watts, double seconds);
 
     double bayVolts(ItemStack tool, BatteryBaySpec spec, double watts);

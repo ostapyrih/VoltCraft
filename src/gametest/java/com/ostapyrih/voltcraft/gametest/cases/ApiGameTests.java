@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.item.tool.ThermalImage;
+import com.ostapyrih.voltcraft.simulation.grid.ScopeReading;
 import com.example.appliances.Appliance;
 import com.example.appliances.ApplianceBlock;
 import com.example.appliances.ApplianceBlockEntity;
@@ -399,6 +401,32 @@ public class ApiGameTests {
             context.assertTrue(phone.chargingWatts(dock.phone) == 0.0, "full");
         }).thenIdle(5).thenExecute(() -> context.assertTrue(input(dock).watts() == 0.0, "a full phone draws nothing"))
             .thenSucceed();
+    }
+
+    /** A device of another mod tells how hot it is, and every instrument shows it. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public void testInstrumentsShowTheTemperatureOfADevice(GameTestHelper context) {
+        rails(context);
+        source(context, 230.0, 50.0);
+        var heater = place(context, Appliance.HEATER);
+        context.startSequence().thenIdle(100).thenExecute(() -> {
+            var level = context.getLevel();
+            BlockPos pos = context.absolutePos(DEVICE);
+            double celsius = heater.celsius;
+            context.assertTrue(celsius > 40.0, "3000 W for 5 s warm it up, got " + celsius);
+            near(context, celsius, ElectricalGrid.temperature(level, pos).orElseThrow(), "API");
+            near(context, celsius, ScopeReading.at(GridManager.get(level), level, pos, null, Direction.UP).temperatureC(), "oscilloscope");
+            near(context, celsius, ThermalImage.take(level, pos).spots().stream().filter(spot -> spot.pos().equals(pos))
+                .findFirst().orElseThrow().celsius(), "thermal camera");
+            String meter = MultimeterItem.measure(level, context.makeMockPlayer(GameType.SURVIVAL),
+                MultimeterGameTests.meter(VoltcraftItems.BATTERY_CELL_NIMH, 2, 1.0), pos).getFirst().getString();
+            context.assertTrue(meter.contains(String.format(java.util.Locale.ROOT, "%.0f \u00b0C", celsius)), "multimeter shows " + meter);
+            BlockPos wire = context.absolutePos(PLUS_WIRE);
+            near(context, GridManager.get(level).readingAt(wire).temperatureC(), ElectricalGrid.temperature(level, wire).orElseThrow(), "cable");
+            context.assertTrue(ElectricalGrid.temperature(level, pos.above(3)).isEmpty(), "nothing in the air");
+            place(context, Appliance.LAMP);
+            context.assertTrue(ElectricalGrid.temperature(level, pos).isEmpty(), "a lamp does not say how hot it is");
+        }).thenSucceed();
     }
 
     @GameTest(template = "empty")

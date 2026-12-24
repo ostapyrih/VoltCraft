@@ -108,6 +108,9 @@ public class OscilloscopeScreen extends VoltcraftHandledScreen<OscilloscopeScree
             context.drawString(font, volts.size() > 1 ? "L" + (line + 1) + " " + value : value, 10 + line * 76, 126, VOLT_COLORS[line], false);
         }
         context.drawString(font, MultimeterItem.number(reading.amps().magnitude()) + " A", 10, 137, AMP_COLOR, false);
+        if (!Double.isNaN(reading.temperatureC())) {
+            text(context, 162, 148, Component.literal(String.format(Locale.ROOT, "%.1f \u00b0C", reading.temperatureC())));
+        }
         if (!ac) {
             text(context, 86, 137, Component.translatable(KEY + "ripple", percent(reading.waveform().ripple())));
             return;

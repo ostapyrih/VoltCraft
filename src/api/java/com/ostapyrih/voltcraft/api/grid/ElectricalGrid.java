@@ -35,4 +35,9 @@ public final class ElectricalGrid {
     public static OptionalDouble stateOfCharge(ServerLevel level, BlockPos pos) {
         return VoltcraftApi.provider().stateOfCharge(level, pos);
     }
+
+    /** Degrees Celsius of a device or cable; empty where there is none, or its temperature is not known. Since 1.4. */
+    public static OptionalDouble temperature(ServerLevel level, BlockPos pos) {
+        return VoltcraftApi.provider().temperature(level, pos);
+    }
 }

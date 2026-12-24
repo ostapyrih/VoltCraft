@@ -11,7 +11,8 @@ import java.util.function.BiConsumer;
 /** What each block of the example mod is, electrically. */
 public enum Appliance {
     LAMP((be, device) -> device.input(InputSpec.resistive(230.0, () -> 60.0))),
-    HEATER((be, device) -> device.input(InputSpec.resistive(230.0, () -> 3000.0))),
+    /** Tells the instruments how hot it is. */
+    HEATER((be, device) -> device.input(InputSpec.resistive(230.0, () -> 3000.0)).temperature(() -> be.celsius)),
     /** Has a cord with a mains plug instead of terminals. */
     KETTLE((be, device) -> device.input(InputSpec.resistive(230.0, () -> 2000.0).plug().cordAt(8, 2, 16))),
     /** Double insulated, with a flat plug. */

@@ -15,8 +15,9 @@ import org.jetbrains.annotations.Nullable;
  *
  * @param volts one entry, or three for a three-phase port
  * @param amps the current that belongs to the first voltage
+ * @param temperatureC of the wire or device; NaN when it is not known
  */
-public record ScopeReading(List<Complex> volts, Complex amps, double frequencyHz, Waveform waveform) {
+public record ScopeReading(List<Complex> volts, Complex amps, double frequencyHz, Waveform waveform, double temperatureC) {
     /** Angle by which the current lags the voltage, in radians, between -90 and 90 degrees. */
     public double lag() {
         if (frequencyHz <= 0.0 || amps.magnitude() < 1.0e-3 || volts.getFirst().magnitude() < 0.1) {
@@ -58,7 +59,8 @@ public record ScopeReading(List<Complex> volts, Complex amps, double frequencyHz
             }
             var point = island.reading(island.nodePosition(t[first]));
             return point == null || volts.isEmpty() ? null : new ScopeReading(volts,
-                island.kernel().terminalCurrents(index)[first], point.frequencyHz(), point.waveform());
+                island.kernel().terminalCurrents(index)[first], point.frequencyHz(), point.waveform(),
+                device.getTemperatureCelsius());
         }
         return null;
     }
@@ -81,6 +83,7 @@ public record ScopeReading(List<Complex> volts, Complex amps, double frequencyHz
                 best = here.voltage().sub(point.voltage());
             }
         }
-        return new ScopeReading(List.of(best), island.busiestCurrent(probe.node()), here.frequencyHz(), here.waveform());
+        return new ScopeReading(List.of(best), island.busiestCurrent(probe.node()), here.frequencyHz(), here.waveform(),
+            here.temperatureC());
     }
 }

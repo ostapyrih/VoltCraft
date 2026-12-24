@@ -59,7 +59,7 @@ All powered tools produce **Empty Chassis** with spring-loaded battery contacts.
 
 ### 2.3 Oscilloscope Tablet (`voltcraft:oscilloscope_tablet`)
 * **Battery bay:** 1 × 18650, 1.4 W: about 8 hours, as sellers state for [handheld scopes with 3000 mAh](https://www.diyfixtool.com/products/fnirsi-5012h-anti-burn-digital-oscilloscope-support-waveform-storage). It drains only while its window is open.
-* **Right-click a wire or a device** for two periods of voltage and current: RMS, peak, frequency, distortion, phase angle; ripple on DC; three curves on a three-phase port. On a converter the clicked input side shows the input, any other side the output.
+* **Right-click a wire or a device** for two periods of voltage and current: RMS, peak, frequency, distortion, phase angle; ripple on DC; three curves on a three-phase port; the temperature of the wire or device, where it is known. On a converter the clicked input side shows the input, any other side the output.
 * The curve is drawn from the figures the grid keeps (`WaveShape`): a sine, the steps of a cheap inverter, or a sawtooth ripple. The current is drawn with the shape of the voltage, moved by the phase angle.
 * **Recipe:**
   ```
@@ -71,7 +71,7 @@ All powered tools produce **Empty Chassis** with spring-loaded battery contacts.
 ### 2.4 Thermal Imaging Camera (`voltcraft:thermal_imaging_camera`)
 * **Battery bay:** 1 × 18650, 2.35 W: a [FLIR E4](https://www.meilhaus.de/cosmoshop/default/articleMedia/flir-ex/en/Datasheet_FLIR_E4_en.pdf) runs about 4 hours on [9.4 Wh](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6592/t199362accdatasheet.pdf).
 * **Hold right-click:** cables, wires and devices within 10 blocks take the colour of their temperature, twice a second. The scale goes from the air to the hottest one, at least 20 °C apart. Walls hide what is behind them.
-* Devices whose temperature is not simulated keep their own look.
+* Devices whose temperature is not simulated keep their own look. Those of other mods report it with `temperature(...)` (API 1.4).
 * **Recipe** (the spyglass gives the lens):
   ```
   [ Spyglass         ] [ Gold Nugget     ] [ Aluminum Ingot ]

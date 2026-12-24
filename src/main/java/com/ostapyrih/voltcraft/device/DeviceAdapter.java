@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.DoubleSupplier;
 
 /** Lets a device described through the public API take part in the grid like VoltCraft's own blocks. */
 public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBlock {
@@ -53,6 +54,7 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
     @Nullable
     private final OutputSpec outputSpec;
     private final Runnable listener;
+    private final DoubleSupplier temperature;
     private final RelativeSide[] sides;
     private final DeviceElement element;
     private final Port input = new Port();
@@ -71,6 +73,7 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
         this.inputSpec = builder.input;
         this.outputSpec = builder.output;
         this.listener = builder.listener;
+        this.temperature = builder.temperature;
         this.sides = builder.sides().toArray(RelativeSide[]::new);
         this.element = new DeviceElement(inputSpec, outputSpec);
     }
@@ -376,6 +379,11 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
     }
 
     @Override
+    public double getTemperatureCelsius() {
+        return temperature.getAsDouble();
+    }
+
+    @Override
     public double spareLoadWatts() {
         return element.out.watts();
     }
@@ -417,6 +425,7 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
         private InputSpec input;
         private OutputSpec output;
         private Runnable listener = () -> { };
+        private DoubleSupplier temperature = () -> Double.NaN;
 
         Builder(BlockEntity owner) {
             this.owner = Objects.requireNonNull(owner, "owner");
@@ -437,6 +446,12 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
         @Override
         public Builder onTick(Runnable newListener) {
             this.listener = Objects.requireNonNull(newListener, "listener");
+            return this;
+        }
+
+        @Override
+        public Builder temperature(DoubleSupplier celsius) {
+            this.temperature = Objects.requireNonNull(celsius, "celsius");
             return this;
         }
 
