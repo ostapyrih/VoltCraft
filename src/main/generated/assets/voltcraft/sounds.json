@@ -1,76 +1,49 @@
 {
   "breaker_switch": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "block.lever.click",
-        "pitch": 1.1,
-        "volume": 0.8
-      }
+      "voltcraft:breaker_switch_1",
+      "voltcraft:breaker_switch_2"
     ],
     "subtitle": "subtitles.voltcraft.breaker_switch"
   },
   "breaker_trip": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "block.iron_trapdoor.close",
-        "pitch": 1.8
-      }
+      "voltcraft:breaker_trip_1",
+      "voltcraft:breaker_trip_2"
     ],
     "subtitle": "subtitles.voltcraft.breaker_trip"
   },
   "contactor_close": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "block.piston.extend",
-        "pitch": 1.4,
-        "volume": 0.8
-      }
+      "voltcraft:contactor_close"
     ],
     "subtitle": "subtitles.voltcraft.contactor_close"
   },
   "contactor_open": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "block.piston.contract",
-        "pitch": 1.4,
-        "volume": 0.8
-      }
+      "voltcraft:contactor_open"
     ],
     "subtitle": "subtitles.voltcraft.contactor_open"
   },
   "electric_shock": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "entity.firework_rocket.twinkle",
-        "pitch": 1.6,
-        "volume": 0.5
-      }
+      "voltcraft:electric_shock_1",
+      "voltcraft:electric_shock_2"
     ],
     "subtitle": "subtitles.voltcraft.electric_shock"
   },
   "fuse_blow": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "entity.firework_rocket.blast",
-        "pitch": 1.6,
-        "volume": 0.8
-      }
+      "voltcraft:fuse_blow_1",
+      "voltcraft:fuse_blow_2"
     ],
     "subtitle": "subtitles.voltcraft.fuse_blow"
   },
   "fuse_insert": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 12,
-        "name": "block.dispenser.dispense",
-        "pitch": 1.5
+        "name": "voltcraft:fuse_insert"
       }
     ],
     "subtitle": "subtitles.voltcraft.fuse_insert"
@@ -78,11 +51,8 @@
   "generator_idle": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 24,
-        "name": "entity.minecart.riding",
-        "pitch": 0.8,
-        "volume": 0.5
+        "name": "voltcraft:generator_idle"
       }
     ],
     "subtitle": "subtitles.voltcraft.generator_idle"
@@ -90,44 +60,32 @@
   "generator_load": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 32,
-        "name": "entity.minecart.riding",
-        "pitch": 1.1,
-        "volume": 0.9
+        "name": "voltcraft:generator_load"
       }
     ],
     "subtitle": "subtitles.voltcraft.generator_load"
   },
   "generator_pull": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "entity.fishing_bobber.retrieve",
-        "pitch": 0.6
-      }
+      "voltcraft:generator_pull_1",
+      "voltcraft:generator_pull_2",
+      "voltcraft:generator_pull_3"
     ],
     "subtitle": "subtitles.voltcraft.generator_pull"
   },
   "generator_refuel": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "entity.item.pickup",
-        "pitch": 0.9,
-        "volume": 0.7
-      }
+      "voltcraft:generator_refuel_1",
+      "voltcraft:generator_refuel_2"
     ],
     "subtitle": "subtitles.voltcraft.generator_refuel"
   },
   "generator_stall": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 24,
-        "name": "block.fire.extinguish",
-        "pitch": 0.5,
-        "volume": 0.5
+        "name": "voltcraft:generator_stall"
       }
     ],
     "subtitle": "subtitles.voltcraft.generator_stall"
@@ -135,11 +93,12 @@
   "generator_start": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 24,
-        "name": "item.firecharge.use",
-        "pitch": 0.6,
-        "volume": 0.6
+        "name": "voltcraft:generator_start_1"
+      },
+      {
+        "attenuation_distance": 24,
+        "name": "voltcraft:generator_start_2"
       }
     ],
     "subtitle": "subtitles.voltcraft.generator_start"
@@ -147,11 +106,8 @@
   "generator_stop": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 24,
-        "name": "block.fire.extinguish",
-        "pitch": 0.6,
-        "volume": 0.4
+        "name": "voltcraft:generator_stop"
       }
     ],
     "subtitle": "subtitles.voltcraft.generator_stop"
@@ -159,66 +115,58 @@
   "ground_rod": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 24,
-        "name": "block.anvil.place",
-        "pitch": 1.5,
-        "volume": 0.4
+        "name": "voltcraft:ground_rod_1"
+      },
+      {
+        "attenuation_distance": 24,
+        "name": "voltcraft:ground_rod_2"
+      },
+      {
+        "attenuation_distance": 24,
+        "name": "voltcraft:ground_rod_3"
       }
     ],
     "subtitle": "subtitles.voltcraft.ground_rod"
   },
   "hand_crank": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "block.lever.click",
-        "pitch": 1.4,
-        "volume": 0.6
-      }
+      "voltcraft:hand_crank_1",
+      "voltcraft:hand_crank_2",
+      "voltcraft:hand_crank_3"
     ],
     "subtitle": "subtitles.voltcraft.hand_crank"
   },
   "inverter_fan": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 8,
-        "name": "item.elytra.flying",
-        "pitch": 1.4,
-        "volume": 0.15
+        "name": "voltcraft:inverter_fan"
       }
     ],
     "subtitle": "subtitles.voltcraft.inverter_fan"
   },
   "knife_switch_close": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "block.lever.click",
-        "pitch": 0.9
-      }
+      "voltcraft:knife_switch_close"
     ],
     "subtitle": "subtitles.voltcraft.knife_switch_close"
   },
   "knife_switch_open": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "block.lever.click",
-        "pitch": 0.6
-      }
+      "voltcraft:knife_switch_open"
     ],
     "subtitle": "subtitles.voltcraft.knife_switch_open"
   },
   "plug_in": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 10,
-        "name": "block.wooden_button.click_on",
-        "pitch": 1.2,
-        "volume": 0.5
+        "name": "voltcraft:plug_in_1"
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "voltcraft:plug_in_2"
       }
     ],
     "subtitle": "subtitles.voltcraft.plug_in"
@@ -226,11 +174,12 @@
   "plug_out": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 10,
-        "name": "block.wooden_button.click_on",
-        "pitch": 0.8,
-        "volume": 0.5
+        "name": "voltcraft:plug_out_1"
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "voltcraft:plug_out_2"
       }
     ],
     "subtitle": "subtitles.voltcraft.plug_out"
@@ -238,11 +187,16 @@
   "short_circuit": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 24,
-        "name": "entity.firework_rocket.blast",
-        "pitch": 1.6,
-        "volume": 0.7
+        "name": "voltcraft:short_circuit_1"
+      },
+      {
+        "attenuation_distance": 24,
+        "name": "voltcraft:short_circuit_2"
+      },
+      {
+        "attenuation_distance": 24,
+        "name": "voltcraft:short_circuit_3"
       }
     ],
     "subtitle": "subtitles.voltcraft.short_circuit"
@@ -250,11 +204,8 @@
   "transformer_hum": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 8,
-        "name": "block.beacon.ambient",
-        "pitch": 0.7,
-        "volume": 0.6
+        "name": "voltcraft:transformer_hum"
       }
     ],
     "subtitle": "subtitles.voltcraft.transformer_hum"
@@ -262,34 +213,32 @@
   "wall_switch": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 10,
-        "name": "block.lever.click",
-        "pitch": 1.3,
-        "volume": 0.4
+        "name": "voltcraft:wall_switch_1"
+      },
+      {
+        "attenuation_distance": 10,
+        "name": "voltcraft:wall_switch_2"
       }
     ],
     "subtitle": "subtitles.voltcraft.wall_switch"
   },
   "wire_burn": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "block.fire.extinguish",
-        "pitch": 1.2,
-        "volume": 0.6
-      }
+      "voltcraft:wire_burn_1",
+      "voltcraft:wire_burn_2"
     ],
     "subtitle": "subtitles.voltcraft.wire_burn"
   },
   "wire_cut": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 12,
-        "name": "entity.sheep.shear",
-        "pitch": 1.4,
-        "volume": 0.6
+        "name": "voltcraft:wire_cut_1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "voltcraft:wire_cut_2"
       }
     ],
     "subtitle": "subtitles.voltcraft.wire_cut"
@@ -297,11 +246,16 @@
   "wire_lay": {
     "sounds": [
       {
-        "type": "event",
         "attenuation_distance": 12,
-        "name": "block.wool.place",
-        "pitch": 1.3,
-        "volume": 0.7
+        "name": "voltcraft:wire_lay_1"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "voltcraft:wire_lay_2"
+      },
+      {
+        "attenuation_distance": 12,
+        "name": "voltcraft:wire_lay_3"
       }
     ],
     "subtitle": "subtitles.voltcraft.wire_lay"
