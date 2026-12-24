@@ -1,15 +1,8 @@
 # Tools, Diagnostic Instruments & Safety Equipment
 
-> [!CAUTION]
-> **IMPLEMENTATION STATUS (audited 2026-09-28): NOT IMPLEMENTED — Phases 7 and 14.**
-> Zero tool/PPE/bench items exist in code (`VoltcraftItems`: 35 standalone items, none are tools;
-> no `*Tool*`, `*Multimeter*`, `*Oscilloscope*`, `*Glove*`, `*Stripper*`, `*FuseItem*`,
-> `*Charger*` classes; no `fuse_cartridge_*` or `digital_multimeter`/`clamp_meter`/
-> `oscilloscope_tablet`/`thermal_imaging_camera`/`wire_stripper_pliers`/`electrician_gloves`/
-> `battery_charger_station` registry IDs, recipes, lang entries, or models).
-> Everything below is **design spec for Phases 7 and 14**, not a description of working blocks.
-> The only implemented battery-bay mechanic is `voltcraft:battery_bay` (`BatteryBayData`) +
-> `BatteryRackBlockEntity` (16 slots) and item-cell `DataComponentTypes`.
+> [!NOTE]
+> **Status:** the multimeter (`voltcraft:multimeter`) and its battery bay work (Phase 7).
+> All other tools, protective gear and the charging bench below are design notes for Phase 14.
 
 Part of the [[../core-idea|VoltCraft Core Idea & Architecture]] specification.
 
@@ -37,7 +30,7 @@ Electronic tools operate under an internal target voltage range. The standard ha
 
 * **Series Sum Calculation:**
   $$V_{\text{bay}} = \sum_{i=1}^{N} V_{\text{cell}, i}$$
-* **Brownout Protection:** If $V_{\text{bay}} < V_{\text{min}}$ ($< 2.8\text{ V}$), the device screen flickers and refuses to take readings.
+* **Brownout Protection:** If $V_{\text{bay}} < V_{\text{min}}$ ($< 2.0\text{ V}$), the device refuses to take readings.
 * **Over-Voltage Hazard:** If $V_{\text{bay}} > V_{\text{max}}$ (e.g. attempting to force multiple 3.7V Li-Ion cells into a 3.7V bay without proper regulation), the tool's internal input protection fuse pops or the logic board is destroyed.
 * **Individual Cell Health Tracking:** Each slotted cell maintains its own Minecraft 1.21 `DataComponentTypes` (`voltcraft:battery_charge`, `voltcraft:battery_health`, `voltcraft:battery_temperature`).
 
@@ -47,16 +40,17 @@ Electronic tools operate under an internal target voltage range. The standard ha
 
 All powered tools produce **Empty Chassis** with spring-loaded battery contacts.
 
-### 2.1 Digital Multimeter (`voltcraft:digital_multimeter`)
-* **Chassis:** Handheld meter with LCD readout.
-* **Battery Bay:** Accepts $1\times$ 18650 Li-Ion ($3.7\text{ V}$) OR $2\times$ Alkaline / Zinc-Carbon ($3.0\text{ V}$).
-* **Functions:** Right-click any cable or machine face to inspect real-time Voltage ($V$), Current ($I$), Power ($W$), and Resistance ($R$).
-* Crafting Table (Empty Chassis):
+### 2.1 Digital Multimeter (`voltcraft:multimeter`) — implemented
+* **Battery bay:** 1 × 18650, or 2 × alkaline or zinc-carbon, or 3 × NiMH or NiCd. Sneak + right-click opens it. The cells must be of one kind.
+* **Supply:** 30 mA for 12 minutes of game time per measurement. Refuses below 2.0 V, about 1 V per spent 1.5 V cell.
+* **Right-click a cable:** volts to the farthest rail of the circuit, AC or DC and frequency, amps, temperature, and volts to the point measured before (two probes).
+* **Right-click a device:** volts, amps and watts, for a converter on both sides. It reads the device instead of opening its window.
+* **Reasons it can name:** protection tripped, not running, battery empty, no return path (with the side of a bare terminal), interrupted by a tripped breaker or fuse, no working source, AC instead of DC or the reverse, voltage too low or too high.
+* **Recipe (empty chassis):**
   ```
-  [ Redstone Torch    ] [ Glass Pane       ] [ Redstone Torch    ]
-  [ Bare Copper Wire  ] [ Redstone Dust    ] [ Bare Copper Wire  ]
-  [ Iron Ingot        ] [ Copper Nugget    ] [ Iron Ingot        ]
-  ==> Yields: 1x Digital Multimeter (Empty Battery Bay)
+  [ Rubber Sheet       ] [ Glass Pane       ] [ Rubber Sheet       ]
+  [ Copper Magnet Wire ] [ Power MOSFET     ] [ Copper Magnet Wire ]
+  [ Rubber Sheet       ] [ Redstone Dust    ] [ Rubber Sheet       ]
   ```
 
 ### 2.2 Clamp Meter (`voltcraft:clamp_meter`)

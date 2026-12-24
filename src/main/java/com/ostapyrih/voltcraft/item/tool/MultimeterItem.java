@@ -1,0 +1,193 @@
+package com.ostapyrih.voltcraft.item.tool;
+
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
+import com.ostapyrih.voltcraft.api.electrical.GridConstants;
+import com.ostapyrih.voltcraft.api.electrical.PointReading;
+import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.block.AbstractGridBlock;
+import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
+import com.ostapyrih.voltcraft.screen.handler.BatteryBayScreenHandler;
+import com.ostapyrih.voltcraft.simulation.grid.CircuitProbe;
+import com.ostapyrih.voltcraft.simulation.grid.GridManager;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** Right-click measures a wire or a device, sneak + right-click opens the battery compartment. */
+public class MultimeterItem extends Item {
+    /** Processor, display and backlight of a pocket meter. */
+    public static final double SUPPLY_AMPS = 0.03;
+    /** The meter stays on this long after a measurement: 12 minutes of game time. */
+    public static final double ON_SECONDS = 10.0 * GridConstants.STORAGE_TIME_SCALE;
+    /** Input rating of a CAT III meter; above it the display shows OL. */
+    private static final double MAX_VOLTS = 1000.0;
+    private static final String KEY = "item.voltcraft.multimeter.";
+
+    public MultimeterItem(Properties settings) {
+        super(settings.stacksTo(1));
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!player.isShiftKeyDown()) {
+            return InteractionResultHolder.pass(stack);
+        }
+        openBay(level, player, hand);
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
+    /** Runs before the block's own reaction, so the meter reads a device instead of opening its window. */
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        Level level = context.getLevel();
+        Player player = context.getPlayer();
+        if (player == null) {
+            return InteractionResult.PASS;
+        }
+        if (player.isShiftKeyDown()) {
+            openBay(level, player, context.getHand());
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
+        BlockPos pos = context.getClickedPos();
+        if (!(level.getBlockState(pos).getBlock() instanceof AbstractGridBlock)) {
+            return InteractionResult.PASS;
+        }
+        if (level instanceof ServerLevel world) {
+            List<Component> lines = measure(world, player, stack, pos);
+            player.displayClientMessage(lines.getFirst(), true);
+            lines.stream().skip(1).forEach(line -> player.displayClientMessage(line, false));
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    private static void openBay(Level level, Player player, InteractionHand hand) {
+        if (!level.isClientSide()) {
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BatteryBayScreenHandler(id, inventory, hand),
+                player.getItemInHand(hand).getHoverName()), buf -> buf.writeEnum(hand));
+        }
+    }
+
+    /** First line for the display of the meter, the others explain what is wrong. Drains the cells. */
+    public static List<Component> measure(ServerLevel world, Player player, ItemStack meter, BlockPos pos) {
+        if (!player.getAbilities().instabuild) {
+            BatteryBay.Status status = BatteryBay.status(BatteryBay.cells(meter), SUPPLY_AMPS, ON_SECONDS);
+            if (status != BatteryBay.Status.READY) {
+                return List.of(Component.translatable(KEY + "bay." + status.name().toLowerCase(Locale.ROOT))
+                    .withStyle(ChatFormatting.RED));
+            }
+            BatteryBay.drain(meter, SUPPLY_AMPS, ON_SECONDS);
+        }
+        GridManager grid = GridManager.get(world);
+        return world.getBlockEntity(pos) instanceof KernelAttachedBlock block
+            ? device(grid, block) : wire(grid, meter, pos);
+    }
+
+    private static List<Component> wire(GridManager grid, ItemStack meter, BlockPos pos) {
+        CircuitProbe.WireReading wire = CircuitProbe.wire(grid, pos);
+        if (wire == null) {
+            return List.of(Component.translatable(KEY + "nothing").withStyle(ChatFormatting.GRAY));
+        }
+        PointReading point = wire.point();
+        MutableComponent line = Component.literal(String.format(Locale.ROOT, "%s %s | %s A | %.0f \u00b0C",
+            volts(wire.volts()), kind(point.frequencyHz(), wire.volts()), number(point.currentAmps()), point.temperatureC()));
+        BlockPos last = meter.get(VoltcraftDataComponents.PROBE_POINT);
+        PointReading before = last != null && !last.equals(pos) ? grid.readingAt(last) : null;
+        if (before != null && before.circuit().equals(point.circuit())) {
+            line.append(" | ").append(Component.translatable(KEY + "from_last", volts(point.voltsTo(before))));
+        }
+        meter.set(VoltcraftDataComponents.PROBE_POINT, pos.immutable());
+        List<Component> lines = new ArrayList<>();
+        lines.add(line.withStyle(ChatFormatting.AQUA));
+        if (wire.fault() != DeviceFault.NONE) {
+            lines.add(explain(wire.fault()));
+        }
+        return lines;
+    }
+
+    private static List<Component> device(GridManager grid, KernelAttachedBlock block) {
+        List<CircuitProbe.PortReading> ports = CircuitProbe.device(grid, block);
+        MutableComponent line = Component.empty();
+        List<Component> faults = new ArrayList<>();
+        for (int i = 0; i < ports.size(); i++) {
+            CircuitProbe.PortReading port = ports.get(i);
+            if (i > 0) {
+                line.append(" \u2192 ");
+            }
+            line.append(String.format(Locale.ROOT, "%s %s | %s A | ",
+                volts(port.volts()), kind(port.frequencyHz(), port.volts()), number(port.amps())));
+            line.append(Component.translatable(KEY + (port.watts() < -0.05 ? "gives" : "takes"), number(Math.abs(port.watts()))));
+            if (port.fault() == DeviceFault.NONE) {
+                continue;
+            }
+            Component reason = explain(port.fault());
+            if (port.looseEnd() != null) {
+                BlockPos d = port.looseEnd().subtract(block.getBlockPos());
+                Direction side = Direction.getNearest(d.getX(), d.getY(), d.getZ());
+                reason = Component.translatable(KEY + "loose_end", Component.translatable(KEY + "side." + side.getName()))
+                    .withStyle(ChatFormatting.GOLD);
+            }
+            faults.add(ports.size() < 2 ? reason
+                : Component.translatable(KEY + (i == 0 ? "input" : "output"), reason).withStyle(ChatFormatting.GOLD));
+        }
+        List<Component> lines = new ArrayList<>();
+        lines.add(line.withStyle(ChatFormatting.AQUA));
+        lines.addAll(faults);
+        return lines;
+    }
+
+    private static Component explain(DeviceFault fault) {
+        return Component.translatable(KEY + "fault." + fault.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GOLD);
+    }
+
+    private static String kind(double frequencyHz, double volts) {
+        return frequencyHz > 0.0 ? String.format(Locale.ROOT, "AC %.0f Hz", frequencyHz) : volts > 0.0 ? "DC" : "";
+    }
+
+    private static String volts(double volts) {
+        return volts > MAX_VOLTS ? "OL V" : number(volts) + " V";
+    }
+
+    /** Four digits, like the display of a 6000-count meter. */
+    static String number(double value) {
+        int decimals = value < 9.9995 ? 3 : value < 99.995 ? 2 : value < 999.95 ? 1 : 0;
+        return String.format(Locale.ROOT, "%." + decimals + "f", value);
+    }
+
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        List<ItemStack> cells = BatteryBay.cells(stack);
+        BatteryBay.Status status = BatteryBay.status(cells, SUPPLY_AMPS, ON_SECONDS);
+        if (status == BatteryBay.Status.READY) {
+            tooltip.add(Component.translatable(KEY + "supply", String.format(Locale.ROOT, "%.2f V",
+                BatteryBay.volts(cells, SUPPLY_AMPS))).withStyle(ChatFormatting.GREEN));
+        } else {
+            tooltip.add(Component.translatable(KEY + "bay." + status.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.RED));
+        }
+        tooltip.add(Component.translatable(KEY + "hint.measure").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(KEY + "hint.bay").withStyle(ChatFormatting.GRAY));
+    }
+}

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.simulation.grid.IslandContext;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import net.minecraft.world.MenuProvider;
@@ -265,6 +266,20 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
 
     public boolean isOutputPort(Direction side) {
         return side == getOutputPortDirection();
+    }
+
+    @Override
+    public DeviceFault fault(double volts, double frequencyHz) {
+        if (isTripped()) {
+            return DeviceFault.TRIPPED;
+        }
+        if (!acceptsInputFrequency(frequencyHz)) {
+            return DeviceFault.WRONG_CURRENT;
+        }
+        if (volts < getMinInputVoltage()) {
+            return DeviceFault.UNDERVOLTAGE;
+        }
+        return volts > getMaxInputVoltage() * ConverterElement.OVERVOLTAGE_MARGIN ? DeviceFault.OVERVOLTAGE : DeviceFault.NONE;
     }
 
     @Override

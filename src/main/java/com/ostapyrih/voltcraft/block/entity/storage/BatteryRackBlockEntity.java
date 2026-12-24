@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.storage;
 
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -265,6 +266,11 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     @Override
     public void setStateArray(double[] state) {
         BatteryElement.assignState(stateArray, state);
+    }
+
+    @Override
+    public DeviceFault fault(double volts, double frequencyHz) {
+        return getSlottedCellCount() == 0 || getStateOfCharge() <= 0.0 ? DeviceFault.EMPTY : DeviceFault.NONE;
     }
 
     @Override

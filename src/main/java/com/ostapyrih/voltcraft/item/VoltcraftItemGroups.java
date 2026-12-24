@@ -82,6 +82,9 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftItems.TRANSFORMER_CORE_LAMINATED);
                 entries.accept(VoltcraftItems.BMS_LOGIC_BOARD);
 
+                // Instruments
+                entries.accept(VoltcraftItems.MULTIMETER);
+
                 // Portable Battery Cells (Item Form)
                 entries.accept(VoltcraftItems.BATTERY_18650_LI_ION);
                 entries.accept(VoltcraftItems.BATTERY_21700_HIGH_DRAIN);

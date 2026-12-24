@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.creative;
 
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import net.minecraft.world.MenuProvider;
 import com.ostapyrih.voltcraft.util.NbtAccess;
 import net.minecraft.core.HolderLookup;
@@ -215,6 +216,11 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
     @Override
     public void setStateArray(double[] state) {
         CreativeGeneratorElement.assignState(stateArray, state);
+    }
+
+    @Override
+    public DeviceFault fault(double volts, double frequencyHz) {
+        return isActiveSource() ? DeviceFault.NONE : DeviceFault.NOT_RUNNING;
     }
 
     @Override

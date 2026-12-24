@@ -126,7 +126,7 @@ Item batteries are individual chemical cells or compact packs held in player inv
     * `voltcraft:battery_health` (`Double`): SOH fraction.
     * `voltcraft:battery_temperature` (`Double`): live cell $^\circ\text{C}$.
     * `voltcraft:battery_cell_chemistry` (`String`): chemistry key.
-    * `voltcraft:battery_bay` (`BatteryBayData` codec): tool-bay cell list + rail limits.
+    * `voltcraft:battery_bay` (vanilla `ItemContainerContents`): the cells inside a tool.
   * **Stackability:** factory-fresh cells `maxCount = 16` (`BatteryCellItem`); once charged/aged they
     carry components and stop stacking. Overheated cells trigger thermal-runaway explosion
     (`BatteryCellItem`, per-chemistry $T_{\text{crit}}$ above — e.g. $150^\circ\text{C}$ Li-Ion).

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.util.NbtAccess;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -116,6 +117,14 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     @Override
     public void setStateArray(double[] state) {
         GeneratorElement.assignState(stateArray, state);
+    }
+
+    @Override
+    public DeviceFault fault(double volts, double frequencyHz) {
+        if (breakerOpen) {
+            return DeviceFault.TRIPPED;
+        }
+        return isRunning() ? DeviceFault.NONE : DeviceFault.NOT_RUNNING;
     }
 
     @Override

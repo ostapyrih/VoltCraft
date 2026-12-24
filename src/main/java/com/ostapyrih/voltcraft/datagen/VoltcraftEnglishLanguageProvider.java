@@ -98,6 +98,38 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("creative_generator", "Creative Power Generator");
         registerBlock("creative_load", "Creative Electrical Load");
 
+        // Instruments
+        add(VoltcraftItems.MULTIMETER, "Digital Multimeter");
+        add("item.voltcraft.multimeter.bay.no_cells", "No batteries: sneak + right-click to insert");
+        add("item.voltcraft.multimeter.bay.incomplete", "Not enough cells of this kind");
+        add("item.voltcraft.multimeter.bay.flat", "Batteries are flat");
+        add("item.voltcraft.multimeter.bay.sizes", "1x 18650, 2x 1.5 V or 3x 1.2 V");
+        add("item.voltcraft.multimeter.supply", "Supply: %s");
+        add("item.voltcraft.multimeter.hint.measure", "Right-click a cable or a device to measure");
+        add("item.voltcraft.multimeter.hint.bay", "Sneak + right-click: batteries");
+        add("item.voltcraft.multimeter.nothing", "Not part of a circuit");
+        add("item.voltcraft.multimeter.from_last", "%s to last point");
+        add("item.voltcraft.multimeter.takes", "takes %s W");
+        add("item.voltcraft.multimeter.gives", "gives %s W");
+        add("item.voltcraft.multimeter.input", "Input: %s");
+        add("item.voltcraft.multimeter.output", "Output: %s");
+        add("item.voltcraft.multimeter.loose_end", "No return path: nothing is connected on the %s side");
+        add("item.voltcraft.multimeter.side.north", "north");
+        add("item.voltcraft.multimeter.side.south", "south");
+        add("item.voltcraft.multimeter.side.east", "east");
+        add("item.voltcraft.multimeter.side.west", "west");
+        add("item.voltcraft.multimeter.side.up", "upper");
+        add("item.voltcraft.multimeter.side.down", "lower");
+        add("item.voltcraft.multimeter.fault.tripped", "Its protection has tripped: reset it");
+        add("item.voltcraft.multimeter.fault.not_running", "It is not running: switched off, out of fuel or without sun");
+        add("item.voltcraft.multimeter.fault.empty", "The battery is empty");
+        add("item.voltcraft.multimeter.fault.no_return_path", "No return path: a wire is missing or a switch is open");
+        add("item.voltcraft.multimeter.fault.protection_open", "A breaker, fuse or tripped device interrupts this circuit");
+        add("item.voltcraft.multimeter.fault.no_voltage", "No voltage: no source in this circuit is working");
+        add("item.voltcraft.multimeter.fault.wrong_current", "Wrong kind of current: this input does not take it (AC or DC)");
+        add("item.voltcraft.multimeter.fault.undervoltage", "Voltage is too low for this device");
+        add("item.voltcraft.multimeter.fault.overvoltage", "Voltage is too high for this device");
+
         // Raw Ores
         add(VoltcraftItems.RAW_BAUXITE, "Raw Bauxite");
         add(VoltcraftItems.RAW_GALENA, "Raw Galena");

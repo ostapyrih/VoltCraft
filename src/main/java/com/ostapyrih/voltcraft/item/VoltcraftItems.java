@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.item;
 
+import com.ostapyrih.voltcraft.item.tool.MultimeterItem;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.item.battery.BatteryCellItem;
@@ -144,6 +145,9 @@ public class VoltcraftItems {
     public static final Item BATTERY_CELL_LISOCL2 = registerItem("battery_cell_lisocl2", s -> new BatteryCellItem(s, BatteryChemistry.LITHIUM_THIONYL));
     public static final Item BATTERY_CELL_NICD = registerItem("battery_cell_nicd", s -> new BatteryCellItem(s, BatteryChemistry.NICD));
     public static final Item BATTERY_CELL_NIMH = registerItem("battery_cell_nimh", s -> new BatteryCellItem(s, BatteryChemistry.NIMH));
+
+    // --- Instruments ---
+    public static final Item MULTIMETER = registerItem("multimeter", MultimeterItem::new);
 
     private static Item registerItem(String name, Function<Item.Properties, Item> itemFactory) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, name);

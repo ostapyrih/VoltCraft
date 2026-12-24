@@ -114,7 +114,7 @@ Recipes and constants: `wiki/` catalog, start at `wiki/index.md`.
 Contracts live in `src/main/java/com/ostapyrih/voltcraft/api/` and avoid leaking internals:
 
 - `electrical/ElectricalElement.java`, `Conductor.java`, `Complex.java`, `Stamps.java`, `GridConstants.java`
-- `data/ElectricalState.java`, `Phasor.java`, `BatteryCellSpec.java`
+- `data/ElectricalState.java`, `Phasor.java`
 - `grid/KernelAttachedBlock.java`, `IElectricalConnectable.java`
 - ❌ `api/energy/*` is an empty legacy directory — no contracts live there; the kernel islands are the single subsystem (legacy `ElectricalGrid` / `GridNode` / `GridConductor` / `GridTopologyHelper` / `ModifiedNodalAnalysis` / `ACSolver` types are deleted)
 

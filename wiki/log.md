@@ -362,3 +362,7 @@
 * AC sources of different frequency in one circuit now disconnect; air temperature follows height, hour and cover, and loose cells follow the air.
 * The solver eliminates every cable node, so solid fields of cable are fast too; the matrix solve skips zeros.
 * Added `docs/assets.md`, the brief for redrawing the textures; switches, breaker, fuse and generator now show their state. Concentrator panel name corrected to 320 W.
+
+## [2026-12-24] update | Multimeter (Phase 7)
+* Added `voltcraft:multimeter` with a replaceable battery bay, `CircuitProbe` and `DeviceFault`; updated [[tools/instruments-and-safety|Tools and safety]], [[implementation-plan|the plan]] and `docs/assets.md`.
+* Removed the unused `BatteryBayData` and `BatteryCellSpec`: their linear voltages disagreed with the battery simulation and they lost the temperature of a cell.

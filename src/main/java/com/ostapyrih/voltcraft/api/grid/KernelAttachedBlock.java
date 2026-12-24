@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.api.grid;
 
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.api.electrical.GridConstants;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.Waveform;
@@ -43,6 +44,21 @@ public interface KernelAttachedBlock {
     /** Frequency an AC source runs at; ignored for DC sources. */
     default double outputFrequencyHz() {
         return GridConstants.AC_FREQUENCY_HZ;
+    }
+
+    /**
+     * What is wrong with the device itself, for instruments. The wiring around it is not its concern.
+     *
+     * @param volts RMS voltage on its input or only terminal pair
+     * @param frequencyHz frequency there; 0 for DC
+     */
+    default DeviceFault fault(double volts, double frequencyHz) {
+        return DeviceFault.NONE;
+    }
+
+    /** Whether it sits in one wire like a breaker, where no voltage across it is the healthy state. */
+    default boolean isSeriesDevice() {
+        return false;
     }
 
     /** Called on an AC source whose circuit holds a source of another frequency; it must disconnect. */

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
@@ -85,6 +86,11 @@ public class HandCrankGeneratorBlockEntity extends BlockEntity implements Kernel
     @Override
     public void setStateArray(double[] state) {
         CrankElement.assignState(stateArray, state);
+    }
+
+    @Override
+    public DeviceFault fault(double volts, double frequencyHz) {
+        return isActiveSource() ? DeviceFault.NONE : DeviceFault.NOT_RUNNING;
     }
 
     @Override

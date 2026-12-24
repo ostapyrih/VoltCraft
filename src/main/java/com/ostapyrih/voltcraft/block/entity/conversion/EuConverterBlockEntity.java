@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.minecraft.world.MenuProvider;
@@ -235,6 +236,21 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
     private double resolveInputFrequencyHz(ServerLevel world) {
         IslandContext island = world != null ? GridManager.get(world).getIslandOf(this) : null;
         return island != null ? island.inputFrequencyHz(worldPosition) : 0.0;
+    }
+
+    @Override
+    public DeviceFault fault(double volts, double frequencyHz) {
+        if (isTripped()) {
+            return DeviceFault.TRIPPED;
+        }
+        if (frequencyHz <= 0.0) {
+            return DeviceFault.WRONG_CURRENT;
+        }
+        return switch (getElectricalState()) {
+            case BROWNOUT -> DeviceFault.UNDERVOLTAGE;
+            case SURGE -> DeviceFault.OVERVOLTAGE;
+            default -> DeviceFault.NONE;
+        };
     }
 
     @Override

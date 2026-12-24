@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.component;
 
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.core.BlockPos;
 import com.mojang.serialization.Codec;
 import com.ostapyrih.voltcraft.Voltcraft;
 import java.util.function.UnaryOperator;
@@ -35,8 +37,14 @@ public class VoltcraftDataComponents {
         builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG.cast())
     );
 
-    public static final DataComponentType<BatteryBayData> BATTERY_BAY = register("battery_bay",
-        builder -> builder.persistent(BatteryBayData.CODEC).networkSynchronized(BatteryBayData.PACKET_CODEC.cast())
+    /** The very cells inside a powered tool, with their charge, health and temperature. */
+    public static final DataComponentType<ItemContainerContents> BATTERY_BAY = register("battery_bay",
+        builder -> builder.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC)
+    );
+
+    /** Where a multimeter was last put to a wire. */
+    public static final DataComponentType<BlockPos> PROBE_POINT = register("probe_point",
+        builder -> builder.persistent(BlockPos.CODEC).networkSynchronized(BlockPos.STREAM_CODEC.cast())
     );
 
     private static <T> DataComponentType<T> register(String name, UnaryOperator<DataComponentType.Builder<T>> builderOperator) {

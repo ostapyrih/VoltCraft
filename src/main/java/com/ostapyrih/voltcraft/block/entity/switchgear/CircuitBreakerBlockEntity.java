@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.switchgear;
 
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
@@ -92,6 +93,16 @@ public class CircuitBreakerBlockEntity extends BlockEntity implements KernelAtta
     @Override
     public void setStateArray(double[] state) {
         BreakerElement.checkState(state);
+    }
+
+    @Override
+    public DeviceFault fault(double volts, double frequencyHz) {
+        return tripped ? DeviceFault.TRIPPED : DeviceFault.NONE;
+    }
+
+    @Override
+    public boolean isSeriesDevice() {
+        return true;
     }
 
     @Override

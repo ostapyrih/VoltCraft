@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.client;
 
+import com.ostapyrih.voltcraft.client.screen.BatteryBayScreen;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.client.screen.ConverterScreen;
 import com.ostapyrih.voltcraft.client.screen.CreativeGeneratorScreen;
@@ -21,6 +22,7 @@ public class VoltcraftClient {
             event.register(VoltcraftScreenHandlers.EU_CONVERTER_SCREEN_HANDLER, EuConverterScreen::new);
             event.register(VoltcraftScreenHandlers.CREATIVE_GENERATOR_SCREEN_HANDLER, CreativeGeneratorScreen::new);
             event.register(VoltcraftScreenHandlers.CREATIVE_LOAD_SCREEN_HANDLER, CreativeLoadScreen::new);
+            event.register(VoltcraftScreenHandlers.BATTERY_BAY_SCREEN_HANDLER, BatteryBayScreen::new);
         });
     }
 }

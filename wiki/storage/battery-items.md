@@ -12,7 +12,7 @@ Battery items are individual chemical cells carried in inventories or inserted i
 * `voltcraft:battery_health`: State of Health fraction.
 * `voltcraft:battery_temperature`: Active cell temperature (runaway at per-chemistry $T_{\text{crit}}$ — $150^\circ\text{C}$ Li-Ion, $85^\circ\text{C}$ alkaline, $60^\circ\text{C}$ Zn-C, $70^\circ\text{C}$ CR2032, $120^\circ\text{C}$ Li-SOCl2, $80^\circ\text{C}$ NiCd, $65^\circ\text{C}$ NiMH; cell explodes via `BatteryCellItem`).
 * `voltcraft:battery_cell_chemistry`: Chemistry key string.
-* `voltcraft:battery_bay`: Tool-bay packing (`BatteryBayData`).
+* `voltcraft:battery_bay`: the cells inside a tool, kept as whole items (`BatteryBay`).
 
 > Implemented cells: 8 (`item/battery/BatteryCellItem.java`, `maxCount = 16`).
 > Specs below ($R_{\text{int}}$, C-rate, cycles) are the exact `BatteryChemistry` enum values.

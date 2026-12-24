@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
@@ -121,6 +122,11 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
     @Override
     public void setStateArray(double[] state) {
         SolarElement.assignState(stateArray, state);
+    }
+
+    @Override
+    public DeviceFault fault(double volts, double frequencyHz) {
+        return getPeakPowerAvailable() <= 0.0 ? DeviceFault.NOT_RUNNING : DeviceFault.NONE;
     }
 
     @Override

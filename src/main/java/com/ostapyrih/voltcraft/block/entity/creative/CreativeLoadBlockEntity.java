@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.creative;
 
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import net.minecraft.world.MenuProvider;
 import com.ostapyrih.voltcraft.util.NbtAccess;
 import net.minecraft.core.HolderLookup;
@@ -218,6 +219,14 @@ public class CreativeLoadBlockEntity extends BlockEntity implements KernelAttach
     @Override
     public void setStateArray(double[] state) {
         CreativeLoadElement.assignState(stateArray, state);
+    }
+
+    @Override
+    public DeviceFault fault(double volts, double frequencyHz) {
+        if (!isEnabled()) {
+            return DeviceFault.NOT_RUNNING;
+        }
+        return droppedOut ? DeviceFault.UNDERVOLTAGE : DeviceFault.NONE;
     }
 
     @Override

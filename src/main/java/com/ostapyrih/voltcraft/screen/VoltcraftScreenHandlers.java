@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.screen;
 
+import com.ostapyrih.voltcraft.screen.handler.BatteryBayScreenHandler;
+import net.minecraft.world.InteractionHand;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.screen.handler.ConverterScreenHandler;
 import com.ostapyrih.voltcraft.screen.handler.CreativeGeneratorScreenHandler;
@@ -42,6 +44,13 @@ public class VoltcraftScreenHandlers {
             BuiltInRegistries.MENU,
             ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "creative_load"),
             IMenuTypeExtension.create((id, inventory, buf) -> new CreativeLoadScreenHandler(id, inventory, buf.readBlockPos()))
+        );
+
+    public static final MenuType<BatteryBayScreenHandler> BATTERY_BAY_SCREEN_HANDLER =
+        Registry.register(
+            BuiltInRegistries.MENU,
+            ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "battery_bay"),
+            IMenuTypeExtension.create((id, inventory, buf) -> new BatteryBayScreenHandler(id, inventory, buf.readEnum(InteractionHand.class)))
         );
 
     public static void initialize() {

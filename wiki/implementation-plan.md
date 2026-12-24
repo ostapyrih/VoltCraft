@@ -15,9 +15,9 @@ This page is the single source of truth for project status. Other pages (`core-i
 | --- | --- | --- | --- |
 | 1–6 | Materials, cables, storage, kernel, conversion, solar, Energy Bridge | — | ✅ Done |
 | 6.5–6.8 | Protection, NeoForge 1.21.1 port, physics correction, foundations | — | ✅ Done in code, client play-test open |
-| 7 | Multimeter | Seeing volts and amps | ⏭ Next |
+| 7 | Multimeter | Seeing volts and amps | ✅ Done |
 | 8 | Performance of large grids | — | ✅ Done with 6.8 |
-| 9 | First consumers and energy balance | A reason to generate power | Queued |
+| 9 | First consumers and energy balance | A reason to generate power | ⏭ Next |
 | 10 | Cells in time and cold, small devices | Self-discharge, temperature | Queued |
 | 11 | A real AC grid and the motor | Synchronisation, inrush current | Queued |
 | 11b | Three-phase supply | Three wires instead of six, motors that start by themselves | Queued |
@@ -26,7 +26,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 14 | Remaining instruments, tools, bench and PPE | — | Queued |
 | — | Ideas, not committed: insulation fire, flow batteries, graphite blocks | — | — |
 
-Order: the multimeter first, because no other phase can be debugged without it. Phases 10–13 are independent of each other and can be swapped.
+Phases 10–13 are independent of each other and can be swapped.
 
 ## What each component is for
 
@@ -83,10 +83,10 @@ is not simulated yet.
 
 | Component | Job in real life | In the game |
 | --- | --- | --- |
-| `battery_18650_li_ion`, `battery_21700_high_drain` | Rechargeable tools; high current | Rack works; tools from Phase 7 |
-| `battery_cell_nimh`, `battery_cell_nicd` | Rechargeable replacement for AA; NiCd for cold | Tools from Phase 7; differences in Phase 10 |
-| `battery_cell_alkaline` | Ready at once, keeps for years | Tools from Phase 7; shelf life in Phase 10 |
-| `battery_cell_zinc_carbon` | Cheapest cell for small loads | Tools from Phase 7; short shelf life in Phase 10 |
+| `battery_18650_li_ion`, `battery_21700_high_drain` | Rechargeable tools; high current | Rack works; 18650 runs the multimeter |
+| `battery_cell_nimh`, `battery_cell_nicd` | Rechargeable replacement for AA; NiCd for cold | Runs the multimeter; differences in Phase 10 |
+| `battery_cell_alkaline` | Ready at once, keeps for years | Runs the multimeter; shelf life in Phase 10 |
+| `battery_cell_zinc_carbon` | Cheapest cell for small loads | Runs the multimeter; short shelf life in Phase 10 |
 | `battery_coin_cr2032` | Years in a clock or sensor, microamps | Phase 10: small devices |
 | `battery_cell_lisocl2` | Ten years and hard frost in a remote sensor | Phase 10: remote sensor |
 
@@ -111,18 +111,6 @@ Materials (ingots, wafers, MOSFETs, cores, BMS board and so on) exist to craft t
 | Gloves, strippers, spare fuses (14) | `rubber_sheet`, leather, iron, `fuse_alloy_ingot` | — |
 
 ---
-
-## Phase 7: Multimeter (NEXT)
-
-* Handheld tool with an empty battery bay (AGENTS.md law 5): 1 × 18650, or 2 × AA alkaline or zinc-carbon, or 3 × NiMH or NiCd.
-* Right-click a cable or a terminal: voltage to the other rail, AC or DC, frequency. Right-click a device: volts, amps, watts, and why it is off (no return path, undervoltage, trip).
-* Read-only: takes `GridManager.readingAt(pos)` (`PointReading`: voltage, current, temperature, frequency, waveform) on the server and sends it to the client. No meter reads solver nodes directly.
-
-**Done when**
-* it shows a creative source's 48.0 V, 230 V AC and the current of a known load within 1%;
-* a circuit with one wire missing says "no return path";
-* it works on each of the five cell types, drains them, and refuses flat ones;
-* changing cells by Shift + right-click survives a reload.
 
 ## Phase 9: First consumers and energy balance
 
@@ -262,7 +250,15 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * **Frequency relays**: AC sources more than 0.5 Hz apart in one circuit all disconnect after 5 ticks. Converters latch a trip, the fuel generator opens a breaker (empty hand closes it), the creative generator switches off.
 * **Save format**: wear per cable, last check time per cell, factory charge of new cells and blocks. A mined battery block keeps its charge and wear.
 
+### Phase 7: Multimeter
+* `voltcraft:multimeter`, crafted empty. Sneak + right-click opens the bay: 1 × 18650, 2 × alkaline or zinc-carbon, 3 × NiMH or NiCd. The cells are stored as whole items and keep charge, health and temperature.
+* A cable shows voltage to the farthest rail of its circuit, AC or DC with frequency, amps, temperature, and the voltage to the point measured before. A device shows volts, amps and watts per terminal pair.
+* When nothing works it names the reason (`DeviceFault`), and the side of a bare terminal. `CircuitProbe` does the reading, only when someone asks.
+* One measurement costs 30 mA for 12 minutes of game time; creative players need no cells. Tests: `MultimeterGameTests`.
+
 ## Known gaps outside the phases
+* The meter's reasons know breakers, fuses and tripped devices, but an open knife switch or contactor only shows as "no return path".
+* A multimeter never burns out, not even above its 1000 V rating: it shows OL.
 * The AC side of a converter draws power as a resistor; reactive power and phase angle are not simulated. Phase 11 decides how much of it is needed.
 * Battery blocks open their BMS at 60 °C and never explode; only loose cells do.
 * Overheated cables do not set fire to blocks (`Blocks.FIRE` deferred).

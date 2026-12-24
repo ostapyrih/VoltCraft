@@ -324,6 +324,10 @@ public final class IslandContext {
         }
     }
 
+    BlockPos nodePosition(int node) {
+        return nodePositions[node];
+    }
+
     /** Air temperature around the block at {@code pos}. */
     public double ambientC(BlockPos pos) {
         Integer index = elementIndex.get(pos);

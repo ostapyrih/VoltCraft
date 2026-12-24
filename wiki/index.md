@@ -57,7 +57,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 ---
 
 ## 🛠️ Tools, Bench & Diagnostics (`wiki/tools/`)
-* [[tools/instruments-and-safety|Tools, Diagnostic Instruments & Safety PPE]] ❌ **Design-only — Phases 7 and 14, 0 items implemented.** Multimeters, clamp meters, oscilloscope tablets, thermal cameras, strippers, gloves, cartridge fuses, charger bench: spec text with banner.
+* [[tools/instruments-and-safety|Tools, Diagnostic Instruments & Safety PPE]] 🟡 **Multimeter works (Phase 7); the rest is design for Phase 14.** Multimeter, clamp meters, oscilloscope tablets, thermal cameras, strippers, gloves, cartridge fuses, charger bench: spec text with banner.
 * [[tools/creative-testing|Creative Testing Blocks & Grid Diagnostic Tools]] ✅ — Both creative blocks implemented (no recipes); exact voltage/current/$R_{\text{int}}$/frequency preset arrays; `/voltcraft` command syntax corrected to raycast form (no XYZ args, no 400 Hz preset).
 
 > Note: `AGENTS.md` references a `wiki/machinery/` category (furnaces, motors, electrolyzers, pumps,

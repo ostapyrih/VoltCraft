@@ -181,6 +181,19 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .save(output);
 
         // ==================== 4. DISCRETE ELECTRONIC COMPONENTS ====================\
+        // Multimeter: empty chassis, cells are added by hand
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, VoltcraftItems.MULTIMETER)
+            .pattern("RGR")
+            .pattern("WMW")
+            .pattern("RDR")
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('G', Items.GLASS_PANE)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('D', Items.REDSTONE)
+            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
+            .save(output);
+
         // Power MOSFET Transistor
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, VoltcraftItems.MOSFET_POWER_TRANSISTOR, 4)
             .pattern("RIR")
