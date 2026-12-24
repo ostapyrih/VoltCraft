@@ -147,30 +147,30 @@
 | ✅ `block/inverter_pure_sine_right.png` | бік із решіткою; внизу вихід, клема `N` |
 | ✅ `block/inverter_pure_sine_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
 | ✅ `block/inverter_pure_sine_bottom.png` | основа |
-| `block/inverter_grid_tie_front.png` | мережевий інвертор: синусоїда й значок опори лінії; внизу вихід, клема `L` |
-| `block/inverter_grid_tie_back.png` | задня стінка; внизу вхід, клема `+` |
-| `block/inverter_grid_tie_left.png` | бік із решіткою; внизу вхід, клема `−` |
-| `block/inverter_grid_tie_right.png` | бік із решіткою; внизу вихід, клема `N` |
-| `block/inverter_grid_tie_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/inverter_grid_tie_bottom.png` | основа |
-| `block/inverter_hybrid_ess_front.png` | гібридний інвертор: синусоїда, батарея й сонце; внизу вихід, клема `L` |
-| `block/inverter_hybrid_ess_back.png` | задня стінка; внизу вхід, клема `+` |
-| `block/inverter_hybrid_ess_left.png` | бік із решіткою; внизу вхід, клема `−` |
-| `block/inverter_hybrid_ess_right.png` | бік із решіткою; внизу вихід, клема `N` |
-| `block/inverter_hybrid_ess_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/inverter_hybrid_ess_bottom.png` | основа |
-| `block/transformer_ac_step_down_front.png` | понижувальний трансформатор: осердя, велика й мала котушки, стрілка вниз; внизу вихід, клема `L` |
-| `block/transformer_ac_step_down_back.png` | задня стінка; внизу вхід, клема `L` |
-| `block/transformer_ac_step_down_left.png` | бік із решіткою; внизу вхід, клема `N` |
-| `block/transformer_ac_step_down_right.png` | бік із решіткою; внизу вихід, клема `N` |
-| `block/transformer_ac_step_down_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/transformer_ac_step_down_bottom.png` | основа |
-| `block/transformer_ac_step_up_front.png` | підвищувальний трансформатор: осердя, мала й велика котушки, стрілка вгору; внизу вихід, клема `L` |
-| `block/transformer_ac_step_up_back.png` | задня стінка; внизу вхід, клема `L` |
-| `block/transformer_ac_step_up_left.png` | бік із решіткою; внизу вхід, клема `N` |
-| `block/transformer_ac_step_up_right.png` | бік із решіткою; внизу вихід, клема `N` |
-| `block/transformer_ac_step_up_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/transformer_ac_step_up_bottom.png` | основа |
+| ✅ `block/inverter_grid_tie_front.png` | мережевий інвертор: синусоїда й значок опори лінії; внизу вихід, клема `L` |
+| ✅ `block/inverter_grid_tie_back.png` | задня стінка; внизу вхід, клема `+` |
+| ✅ `block/inverter_grid_tie_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| ✅ `block/inverter_grid_tie_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| ✅ `block/inverter_grid_tie_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/inverter_grid_tie_bottom.png` | основа |
+| ✅ `block/inverter_hybrid_ess_front.png` | гібридний інвертор: синусоїда, батарея й сонце; внизу вихід, клема `L` |
+| ✅ `block/inverter_hybrid_ess_back.png` | задня стінка; внизу вхід, клема `+` |
+| ✅ `block/inverter_hybrid_ess_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| ✅ `block/inverter_hybrid_ess_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| ✅ `block/inverter_hybrid_ess_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/inverter_hybrid_ess_bottom.png` | основа |
+| ✅ `block/transformer_ac_step_down_front.png` | понижувальний трансформатор: осердя, велика й мала котушки, стрілка вниз; внизу вихід, клема `L` |
+| ✅ `block/transformer_ac_step_down_back.png` | задня стінка; внизу вхід, клема `L` |
+| ✅ `block/transformer_ac_step_down_left.png` | бік із решіткою; внизу вхід, клема `N` |
+| ✅ `block/transformer_ac_step_down_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| ✅ `block/transformer_ac_step_down_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/transformer_ac_step_down_bottom.png` | основа |
+| ✅ `block/transformer_ac_step_up_front.png` | підвищувальний трансформатор: осердя, мала й велика котушки, стрілка вгору; внизу вихід, клема `L` |
+| ✅ `block/transformer_ac_step_up_back.png` | задня стінка; внизу вхід, клема `L` |
+| ✅ `block/transformer_ac_step_up_left.png` | бік із решіткою; внизу вхід, клема `N` |
+| ✅ `block/transformer_ac_step_up_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| ✅ `block/transformer_ac_step_up_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/transformer_ac_step_up_bottom.png` | основа |
 
 ### Генератори
 
