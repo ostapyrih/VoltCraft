@@ -6,6 +6,7 @@ import com.ostapyrih.voltcraft.item.WireItem;
 import com.ostapyrih.voltcraft.simulation.grid.DeviceTerminal;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.grid.Terminals;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import com.ostapyrih.voltcraft.simulation.wire.WireEnd;
 import com.ostapyrih.voltcraft.simulation.wire.WireEnd.Reach;
@@ -31,24 +32,21 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.WeakHashMap;
-import java.util.function.Predicate;
 
 /**
- * A player leads one wire by hand: a click on a terminal fixes its start there, every click on a floor or wall
- * goes on from its end, and a click on another terminal fixes it there. It joins nothing that was not clicked.
+ * A player leads one wire by hand: a click on a terminal fixes its start there, a click on the floor or wall next to
+ * its end goes on from it, and a click on another terminal fixes it there. It lies where the player clicked, comes
+ * straight off the screw, and joins nothing that was not clicked.
  */
 public final class WireLeading {
-    /** Blocks one click may add: the next one, or round a corner that was skipped. */
-    private static final int MAX_STEP = 3;
-    /** This far from its end the player has left the wire and begins another. */
-    private static final int LEFT_BEHIND = 12;
+    /** Places across a block a wire is laid at: those of the screws. */
+    private static final int[] PLACES = {3, 5, 8, 11, 13};
+    /** Closer than this two wires side by side look like one. */
+    private static final int APART = 2;
     private static final String KEY = "voltcraft.lead.";
     private static final List<Reach> REACHES = List.of(Reach.INNER, Reach.FLAT, Reach.OUTER);
     private static final List<WireColor> COLORS =
@@ -62,16 +60,12 @@ public final class WireLeading {
     private record Lead(GlobalPos at, Direction face, WireItem wire, @Nullable WireColor color, @Nullable BlockPos from) {
     }
 
-    /** Last block of a new stretch, the way back to its first, and the end that the block before gets. */
-    private record Step(BlockPos pos, Direction face, WireEnd in, @Nullable Step before, WireEnd outOfBefore, int length) {
-    }
-
     /** Comes before the windows of the devices. */
     public static void register(IEventBus bus) {
         bus.addListener(PlayerInteractEvent.RightClickBlock.class, event -> {
             Player player = event.getEntity();
             ItemStack stack = event.getItemStack();
-            if (!(stack.getItem() instanceof WireItem wire) || player.isShiftKeyDown() || !player.mayBuild()) {
+            if (!(stack.getItem() instanceof WireItem wire) || !player.mayBuild()) {
                 return;
             }
             BlockPos pos = event.getPos().immutable();
@@ -107,12 +101,12 @@ public final class WireLeading {
         return new WireRun(wire.type(), color, face, null, null);
     }
 
-    /** The wire the player leads with what is in hand; null once its end is joined, gone or far behind. */
+    /** The wire the player leads with what is in hand; null once its end is joined or gone. */
     @Nullable
-    private static Lead current(ServerLevel level, Player player, WireItem wire, @Nullable WireColor color, BlockPos clicked) {
+    private static Lead current(ServerLevel level, Player player, WireItem wire, @Nullable WireColor color) {
         Lead lead = LEADS.get(player);
         if (lead == null || lead.wire() != wire || lead.color() != color || lead.at().dimension() != level.dimension()
-            || lead.at().pos().distManhattan(clicked) > LEFT_BEHIND || !level.isLoaded(lead.at().pos())) {
+            || !level.isLoaded(lead.at().pos())) {
             return null;
         }
         WireRun end = endOf(level, lead);
@@ -132,11 +126,11 @@ public final class WireLeading {
 
     private static boolean say(Player player, String key, ChatFormatting style) {
         player.displayClientMessage(Component.translatable(KEY + key).withStyle(style), true);
-        return false;
+        return true;
     }
 
     private static boolean refuse(Player player, String key) {
-        return say(player, key, ChatFormatting.GOLD);
+        return !say(player, key, ChatFormatting.GOLD);
     }
 
     /**
@@ -147,21 +141,18 @@ public final class WireLeading {
     public static boolean clickEndpoint(ServerLevel level, Player player, ItemStack stack, BlockPos target, Direction side, Vec3 hit) {
         WireItem wire = (WireItem) stack.getItem();
         WireColor held = wire.color(stack);
-        Lead lead = current(level, player, wire, held, target);
+        Lead lead = current(level, player, wire, held);
         WireRun loose = looseWire(level, target, hit, held);
         if (loose != null) {
-            if (lead == null) {
-                remember(level, player, target, loose.face(), wire, held, null);
-                say(player, "start", ChatFormatting.AQUA);
-                return true;
-            }
             // Holding the button down clicks the block just laid as well.
-            return !lead.at().pos().equals(target) && joinWire(level, player, stack, lead, target, loose);
+            if (lead != null && (lead.at().pos().equals(target) && lead.face() == loose.face() || joinWire(level, player, lead, target, loose))) {
+                return !lead.at().pos().equals(target);
+            }
+            remember(level, player, target, loose.face(), wire, held, null);
+            return say(player, "start", ChatFormatting.AQUA);
         }
-        if (lead != null) {
-            return !target.equals(lead.from()) && end(level, player, stack, lead, target, side, hit);
-        }
-        return start(level, player, stack, target, side, hit);
+        return lead != null && !target.equals(lead.from()) && end(level, player, stack, lead, target, side, hit)
+            || start(level, player, stack, target, side, hit);
     }
 
     /** Sides of the clicked block a wire may come from: the one with the screw under the crosshair. */
@@ -220,61 +211,149 @@ public final class WireLeading {
                     continue;
                 }
                 terminal = true;
+                WireEnd in = new WireEnd(out.getOpposite(), Reach.BLOCK);
+                WiringBlockEntity wiring = WireLaying.at(level, pos);
+                WireRun there = wiring != null ? wiring.run(face, run.lane()) : null;
+                if (there != null && there.goesTo(in) && there.hasLooseEnd()) {
+                    remember(level, player, pos, face, wire, color, target);
+                    dye(stack, color);
+                    return say(player, "start", ChatFormatting.AQUA);
+                }
                 if (!isFree(level, pos, face, run.lane())) {
                     continue;
                 }
-                if (color != null) {
-                    stack.set(VoltcraftDataComponents.WIRE_COLOR, color);
-                }
-                put(level, pos, run.joined(new WireEnd(out.getOpposite(), Reach.BLOCK)));
+                dye(stack, color);
+                put(level, pos, onto(level, pos, run.moved(Direction.Axis.X, 8).moved(Direction.Axis.Y, 8).moved(Direction.Axis.Z, 8), in));
                 remember(level, player, pos, face, wire, color, target);
                 pay(player, stack, 1);
                 VoltcraftSounds.play(level, pos, VoltcraftSounds.WIRE_LAY);
-                say(player, "start", ChatFormatting.AQUA);
-                return true;
+                return say(player, "start", ChatFormatting.AQUA);
             }
         }
         return refuse(player, terminal ? "no_room" : wire.isMains() ? "no_mains_terminal" : "no_terminal");
     }
 
+    private static void dye(ItemStack stack, @Nullable WireColor color) {
+        if (color != null) {
+            stack.set(VoltcraftDataComponents.WIRE_COLOR, color);
+        }
+    }
+
+    /** Leads the end of {@code run} to the block over {@code in}: straight to its screw where the wire can still be moved. */
+    private static WireRun onto(ServerLevel level, BlockPos pos, WireRun run, WireEnd in) {
+        KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(pos.relative(in.side())));
+        List<Terminals.Screw> screws = device == null || run.isMains() || run.color() == WireColor.EARTH ? List.of()
+            : Terminals.screwsFor(level, device, pos, in.side(), run);
+        WireRun out = run;
+        if (!screws.isEmpty()) {
+            for (Direction.Axis axis : Direction.Axis.values()) {
+                if (axis != run.face().getAxis() && axis != in.side().getAxis() && run.isFreeAlong(axis)) {
+                    out = out.moved(axis, (int) Math.round(screws.getFirst().at().get(axis)));
+                }
+            }
+        }
+        return out.joined(in);
+    }
+
+    /** Whether the player points at the screw this wire goes to, not at the one beside it. */
+    private static boolean isMeant(ServerLevel level, BlockPos target, BlockPos outside, Direction side, Vec3 hit, @Nullable WireColor color) {
+        KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(target));
+        DeviceTerminal clicked = DeviceTerminal.at(device, side, hit);
+        if (clicked == null || color == null || color == WireColor.EARTH) {
+            return true;
+        }
+        int taken = Terminals.forWire(device, outside, color);
+        return taken >= 0 && device.getTerminalRoles()[taken] == clicked.role();
+    }
+
+    /** Fixes the wire to the clicked block if its end is right there, or one block before. */
     private static boolean end(ServerLevel level, Player player, ItemStack stack, Lead lead, BlockPos target, Direction side, Vec3 hit) {
         WireRun tail = endOf(level, lead);
         BlockPos at = lead.at().pos();
-        boolean terminal = false;
         List<Direction> sides = sides(level, target, side, hit);
+        sides = sides.stream().filter(out -> isMeant(level, target, target.relative(out), side, hit, lead.color())).toList();
         for (Direction out : sides) {
             Direction in = out.getOpposite();
-            if (target.relative(out).equals(at) && tail.ends().stream().noneMatch(end -> end.side() == in)
-                && WireLaying.reaches(level, at, tail, in)) {
-                put(level, at, tail.joined(new WireEnd(in, Reach.BLOCK)));
+            if (target.relative(out).equals(at) && isFreeEnd(tail, in) && WireLaying.reaches(level, at, tail, in)) {
+                put(level, at, onto(level, at, tail, new WireEnd(in, Reach.BLOCK)));
                 return done(level, player, at);
             }
         }
-        Step best = null;
         for (Direction out : sides) {
             Direction in = out.getOpposite();
             BlockPos pos = target.relative(out);
             for (Direction face : facesBeside(out)) {
-                if (!WireLaying.reaches(level, pos, fresh(lead.wire(), lead.color(), face), in)) {
+                WireEnd way = wayTo(level, at, tail, pos, face);
+                if (way == null || way.partner(at, tail.face()).end().side() == in || !isFree(level, pos, face, tail.lane())
+                    || !WireLaying.reaches(level, pos, fresh(lead.wire(), lead.color(), face), in)) {
                     continue;
                 }
-                terminal = true;
-                Step way = way(level, lead, tail, step -> step.pos().equals(pos) && step.face() == face && step.in().side() != in);
-                if (way != null && (best == null || way.length() < best.length())) {
-                    best = way;
+                WireEnd screw = new WireEnd(in, Reach.BLOCK);
+                // A turn towards the device is made in line with the screw.
+                WireRun aim = onto(level, pos, fresh(lead.wire(), lead.color(), face).moved(Direction.Axis.X, 8)
+                    .moved(Direction.Axis.Y, 8).moved(Direction.Axis.Z, 8), screw);
+                WireRun last = goOn(level, at, tail, way, new Vec3(aim.at(Direction.Axis.X), aim.at(Direction.Axis.Y), aim.at(Direction.Axis.Z)));
+                put(level, pos, onto(level, pos, last, screw));
+                pay(player, stack, 1);
+                return done(level, player, pos);
+            }
+        }
+        return false;
+    }
+
+    /** The end of {@code run} that leads to {@code face} of {@code target} right next to it; null when it does not touch. */
+    @Nullable
+    private static WireEnd wayTo(ServerLevel level, BlockPos pos, WireRun run, BlockPos target, Direction face) {
+        for (Direction side : Direction.values()) {
+            for (Reach reach : REACHES) {
+                WireEnd.Partner next = next(level, pos, run, side, reach);
+                if (next != null && next.pos().equals(target) && next.face() == face) {
+                    return new WireEnd(side, reach);
                 }
             }
         }
-        if (best == null) {
-            return refuse(player, terminal ? "too_far" : lead.color() == null ? "no_mains_terminal" : "no_terminal");
+        return null;
+    }
+
+    /**
+     * Joins the wire at {@code pos} to a new block of it over {@code way}. Straight on it keeps its line,
+     * at a turn it takes the line the player clicked.
+     *
+     * @param click pixels from the corner of the new block space
+     */
+    private static WireRun goOn(ServerLevel level, BlockPos pos, WireRun tail, WireEnd way, Vec3 click) {
+        WireEnd.Partner next = way.partner(pos, tail.face());
+        Direction.Axis across = across(tail, way);
+        int line = tail.at(across);
+        if (!tail.isMains() && !tail.ends().isEmpty() && tail.isFreeAlong(across)) {
+            line = freeLine(level, next.pos(), next.face(), pos, tail, across, click.get(across));
+            tail = tail.moved(across, line);
         }
-        Direction in = null;
-        for (Direction out : sides) {
-            if (target.relative(out).equals(best.pos())) {
-                in = out.getOpposite();
+        put(level, pos, tail.joined(way));
+        return new WireRun(tail.type(), tail.color(), next.face(), next.end(), null, new WireRun.Spot(8, 8, 8)).moved(across, line);
+    }
+
+    private static Direction.Axis across(WireRun run, WireEnd end) {
+        return Direction.Axis.values()[3 - run.face().getAxis().ordinal() - end.side().getAxis().ordinal()];
+    }
+
+    /** The place nearest to the click that no other wire takes on either side of the edge. */
+    private static int freeLine(ServerLevel level, BlockPos next, Direction nextFace, BlockPos pos, WireRun run, Direction.Axis axis, double wanted) {
+        List<WireRun> others = new ArrayList<>();
+        for (var place : List.of(Map.entry(pos, run.face()), Map.entry(next, nextFace))) {
+            WiringBlockEntity wiring = WireLaying.at(level, place.getKey());
+            if (wiring != null) {
+                wiring.runs().stream().filter(other -> other.face() == place.getValue() && other.lane() != run.lane()).forEach(others::add);
             }
         }
-        return layWay(level, player, stack, lead, tail, best, new WireEnd(in, Reach.BLOCK)) && done(level, player, best.pos());
+        int best = -1;
+        for (int place : PLACES) {
+            if (others.stream().noneMatch(other -> Math.abs(other.at(axis) - place) < APART)
+                && (best < 0 || Math.abs(place - wanted) < Math.abs(best - wanted))) {
+                best = place;
+            }
+        }
+        return best < 0 ? run.at(axis) : best;
     }
 
     private static boolean done(ServerLevel level, Player player, BlockPos pos) {
@@ -284,86 +363,59 @@ public final class WireLeading {
         return true;
     }
 
-    private static boolean joinWire(ServerLevel level, Player player, ItemStack stack, Lead lead, BlockPos target, WireRun other) {
+    /** Joins the end of the wire to another loose end right next to it. */
+    private static boolean joinWire(ServerLevel level, Player player, Lead lead, BlockPos target, WireRun other) {
         WireRun tail = endOf(level, lead);
         BlockPos at = lead.at().pos();
-        for (Direction side : Direction.values()) {
-            for (Reach reach : REACHES) {
-                WireEnd.Partner next = next(level, at, tail, side, reach);
-                if (next != null && next.pos().equals(target) && next.face() == other.face() && isFreeEnd(other, next.end())) {
-                    put(level, at, tail.joined(new WireEnd(side, reach)));
-                    put(level, target, other.joined(next.end()));
-                    return done(level, player, target);
-                }
-            }
+        WireEnd way = wayTo(level, at, tail, target, other.face());
+        WireEnd back = way != null ? way.partner(at, tail.face()).end() : null;
+        if (back == null || !isFreeEnd(other, back.side())) {
+            return false;
         }
-        for (Direction side : Direction.values()) {
-            for (Reach reach : REACHES) {
-                WireEnd.Partner gap = next(level, target, other, side, reach);
-                Step way = gap == null ? null : way(level, lead, tail,
-                    step -> step.pos().equals(gap.pos()) && step.face() == gap.face() && step.in().side() != gap.end().side());
-                if (way != null && layWay(level, player, stack, lead, tail, way, gap.end())) {
-                    put(level, target, other.joined(new WireEnd(side, reach)));
-                    return done(level, player, target);
-                }
-            }
+        Direction.Axis across = across(tail, way);
+        if (tail.isFreeAlong(across)) {
+            tail = tail.moved(across, other.at(across));
+        } else if (other.isFreeAlong(across)) {
+            other = other.moved(across, tail.at(across));
         }
-        return refuse(player, "too_far");
+        put(level, at, tail.joined(way));
+        put(level, target, other.joined(back));
+        return done(level, player, target);
     }
 
-    private static boolean isFreeEnd(WireRun run, WireEnd end) {
-        return run.ends().stream().noneMatch(taken -> taken.side() == end.side());
+    private static boolean isFreeEnd(WireRun run, Direction side) {
+        return run.ends().stream().noneMatch(end -> end.side() == side);
     }
 
-    /**
-     * A click on a floor or wall: goes on from the end of the wire the player leads, or begins a wire there.
-     *
-     * @param anew begins a new one in any case
-     */
-    public static boolean clickSurface(ServerLevel level, Player player, ItemStack stack, BlockPos pos, Direction face, boolean anew) {
+    /** A click on a floor or wall: goes on from the end of the wire the player leads if that is next to it, or begins a wire there. */
+    public static boolean clickSurface(ServerLevel level, Player player, ItemStack stack, BlockPos pos, Direction face, Vec3 hit) {
         WireItem wire = (WireItem) stack.getItem();
         WireColor color = wire.color(stack);
-        Lead lead = anew ? null : current(level, player, wire, color, pos);
-        if (lead == null) {
-            if (!WireLaying.lay(level, pos, face, wire.type(), color, false)) {
-                return false;
-            }
-            WireLaying.leaveAlone(level, pos, fresh(wire, color, face));
-            pay(player, stack, 1);
-            remember(level, player, pos, face, wire, color, null);
-            VoltcraftSounds.play(level, pos, VoltcraftSounds.WIRE_LAY);
-            return true;
-        }
-        if (lead.at().pos().equals(pos) && lead.face() == face) {
+        Lead lead = current(level, player, wire, color);
+        if (lead != null && lead.at().pos().equals(pos) && lead.face() == face) {
             return false;
         }
-        WireRun tail = endOf(level, lead);
-        if (!isFree(level, pos, face, tail.lane())) {
+        WireRun run = fresh(wire, color, face);
+        if (!isFree(level, pos, face, run.lane())) {
             return refuse(player, "no_room");
         }
-        Step way = way(level, lead, tail, step -> step.pos().equals(pos) && step.face() == face);
-        if (way == null) {
-            return refuse(player, "too_far");
+        Vec3 click = hit.subtract(Vec3.atLowerCornerOf(pos)).scale(16.0);
+        WireRun tail = lead != null ? endOf(level, lead) : null;
+        WireEnd way = lead != null ? wayTo(level, lead.at().pos(), tail, pos, face) : null;
+        if (way != null) {
+            put(level, pos, goOn(level, lead.at().pos(), tail, way, click));
+        } else {
+            for (Direction.Axis axis : Direction.Axis.values()) {
+                if (color != null && axis != face.getAxis()) {
+                    run = run.moved(axis, freeLine(level, pos, face, pos, run, axis, click.get(axis)));
+                }
+            }
+            put(level, pos, run);
+            say(player, "separate", ChatFormatting.GRAY);
         }
-        if (!layWay(level, player, stack, lead, tail, way, null)) {
-            return false;
-        }
-        remember(level, player, pos, face, wire, color, lead.from());
+        remember(level, player, pos, face, wire, color, way != null ? lead.from() : null);
+        pay(player, stack, 1);
         VoltcraftSounds.play(level, pos, VoltcraftSounds.WIRE_LAY);
-        return true;
-    }
-
-    private static boolean layWay(ServerLevel level, Player player, ItemStack stack, Lead lead, WireRun tail, Step last, @Nullable WireEnd end) {
-        if (!player.hasInfiniteMaterials() && player.getInventory().countItem(lead.wire()) < last.length()) {
-            return refuse(player, "too_little");
-        }
-        WireEnd out = end;
-        for (Step step = last; step != null; step = step.before()) {
-            put(level, step.pos(), new WireRun(lead.wire().type(), lead.color(), step.face(), step.in(), out));
-            out = step.outOfBefore();
-        }
-        put(level, lead.at().pos(), tail.joined(out));
-        pay(player, stack, last.length());
         return true;
     }
 
@@ -413,49 +465,5 @@ public final class WireLeading {
             }
         }
         return new WireEnd(side, reach).partner(pos, run.face());
-    }
-
-    /** The shortest way from the end of the wire to the place {@code goal} accepts, at most {@link #MAX_STEP} blocks. */
-    @Nullable
-    private static Step way(ServerLevel level, Lead lead, WireRun tail, Predicate<Step> goal) {
-        record Spot(BlockPos pos, Direction face, Direction in) {
-        }
-        ArrayDeque<Step> queue = new ArrayDeque<>();
-        Set<Spot> seen = new HashSet<>();
-        grow(level, lead.at().pos(), tail, null, queue);
-        while (!queue.isEmpty()) {
-            Step step = queue.poll();
-            if (!seen.add(new Spot(step.pos(), step.face(), step.in().side())) || !isFree(level, step.pos(), step.face(), tail.lane())
-                || crossesItself(step)) {
-                continue;
-            }
-            if (goal.test(step)) {
-                return step;
-            }
-            if (step.length() < MAX_STEP) {
-                grow(level, step.pos(), new WireRun(tail.type(), tail.color(), step.face(), step.in(), null), step, queue);
-            }
-        }
-        return null;
-    }
-
-    private static void grow(ServerLevel level, BlockPos pos, WireRun run, @Nullable Step before, ArrayDeque<Step> queue) {
-        for (Direction side : Direction.values()) {
-            for (Reach reach : REACHES) {
-                WireEnd.Partner next = next(level, pos, run, side, reach);
-                if (next != null) {
-                    queue.add(new Step(next.pos(), next.face(), next.end(), before, new WireEnd(side, reach), before == null ? 1 : before.length() + 1));
-                }
-            }
-        }
-    }
-
-    private static boolean crossesItself(Step last) {
-        for (Step step = last.before(); step != null; step = step.before()) {
-            if (step.pos().equals(last.pos()) && step.face() == last.face()) {
-                return true;
-            }
-        }
-        return false;
     }
 }

@@ -144,8 +144,6 @@ public class WireLeadingGameTests {
         Player other = player(context, wire(WireColor.RED));
         lead(context, other, at(4, 1, 4), DOWN);
         context.assertTrue(run(context, at(4, 1, 4), DOWN, WireColor.RED).ends().isEmpty(), "Must not join another wire by itself");
-        context.assertTrue(!lead(context, player, at(7, 1, 0), DOWN), "Too far from the end");
-        context.assertTrue(run(context, at(7, 1, 0), DOWN, WireColor.RED) == null, "Nothing may be laid there");
         context.getLevel().updateNeighborsAt(context.absolutePos(at(3, 1, 3)), VoltcraftBlocks.CREATIVE_GENERATOR);
         context.assertTrue(run(context, at(3, 1, 4), DOWN, WireColor.RED).ends().size() == 1, "Nor when the device changes");
         context.assertTrue(device(context, player, at(3, 1, 3), S, 0.0), "Clicked, it joins");
@@ -172,7 +170,8 @@ public class WireLeadingGameTests {
         context.assertTrue(event.isCanceled(), "The window must stay shut");
         context.assertTrue(run(context, at(3, 1, 3), DOWN, null) != null, "The cable goes onto L and N");
         context.assertTrue(lead(context, player, at(4, 1, 3), DOWN), "On along the floor");
-        context.assertTrue(lead(context, player, at(4, 1, 5), DOWN), "A skipped block is filled in");
+        context.assertTrue(lead(context, player, at(4, 1, 4), DOWN) && lead(context, player, at(4, 1, 5), DOWN), "Along the wall");
+        context.assertTrue(lead(context, player, at(4, 1, 6), DOWN), "Up to the wall");
         context.assertTrue(lead(context, player, at(5, 1, 6), DOWN), "Round a corner");
         context.assertTrue(lead(context, player, at(5, 1, 6), S), "Up the wall");
         context.assertTrue(device(context, player, socket, N, 0.0), "Into the socket");
@@ -183,6 +182,32 @@ public class WireLeadingGameTests {
         context.assertTrue(device(context, dc, inverter, S, 3.0), "The other one");
         context.assertTrue(run(context, at(2, 1, 4), DOWN, WireColor.RED) != null && run(context, at(2, 1, 4), DOWN, WireColor.BLACK) != null,
             "Red and black, each on its screw");
+        context.succeed();
+    }
+
+    /** Straight off the screw, at a turn where the player clicked, straight onto the other screw, and nothing filled in. */
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public void testWireLiesWhereItWasLaid(GameTestHelper context) {
+        room(context);
+        BlockPos inverter = at(2, 1, 2);
+        context.setBlock(inverter, VoltcraftBlocks.INVERTER_PURE_SINE.defaultBlockState().setValue(InverterBlock.FACING, N));
+        Player player = player(context, wire(WireColor.RED));
+        context.assertTrue(device(context, player, inverter, S, -3.0), "One screw of the battery side");
+        WireColor color = ((WireItem) player.getMainHandItem().getItem()).color(player.getMainHandItem());
+        int column = run(context, at(2, 1, 3), DOWN, color).at(Direction.Axis.X);
+        context.assertTrue(column == 5 || column == 11, "In line with the screw, not at " + column);
+        lead(context, player, at(2, 1, 4), DOWN);
+        lead(context, player, at(2, 1, 5), DOWN);
+        context.assertTrue(run(context, at(2, 1, 5), DOWN, color).at(Direction.Axis.X) == column, "Straight on it keeps its line");
+        BlockPos wall = context.absolutePos(at(3, 0, 5));
+        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(
+            new Vec3(wall.getX() + 0.5, wall.getY() + 1.0, wall.getZ() + 0.7), Direction.UP, wall, false)));
+        context.assertTrue(run(context, at(3, 1, 5), DOWN, color).at(Direction.Axis.Z) == 11, "At a turn it takes the line that was clicked");
+        context.assertTrue(run(context, at(2, 1, 5), DOWN, color).at(Direction.Axis.Z) == 11, "And the corner is there as well");
+        int left = player.getMainHandItem().getCount();
+        lead(context, player, at(6, 1, 5), DOWN);
+        context.assertTrue(player.getMainHandItem().getCount() == left - 1 && run(context, at(4, 1, 5), DOWN, color) == null, "Nothing is filled in");
+        context.assertTrue(run(context, at(6, 1, 5), DOWN, color).ends().isEmpty(), "A piece laid apart stays apart");
         context.succeed();
     }
 

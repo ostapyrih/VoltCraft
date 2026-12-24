@@ -76,7 +76,6 @@ Every stage of the [plan](wiki/implementation-plan.md) is done. Not simulated ye
 |---|---|
 | Change the colour of a wire | Shift + right-click in the air |
 | Go on with a wire | right-click its loose end, then the floor or wall |
-| Begin a new wire next to another | Shift while placing |
 | Take the plug of a device, then plug it in | Shift + right-click it with an empty hand, then right-click a socket |
 | Start a fuel generator | add fuel, then right-click with an empty hand until it catches; it takes a few pulls |
 | Stop it | sneak and right-click with an empty hand |

@@ -106,7 +106,7 @@ public class WireItem extends Item {
         }
         if (level instanceof ServerLevel world) {
             if (player != null) {
-                return WireLeading.clickSurface(world, player, stack, pos, face, player.isShiftKeyDown())
+                return WireLeading.clickSurface(world, player, stack, pos, face, context.getClickLocation())
                     ? InteractionResult.CONSUME : InteractionResult.FAIL;
             }
             if (!WireLaying.lay(world, pos, face, type, color(stack), true)) {

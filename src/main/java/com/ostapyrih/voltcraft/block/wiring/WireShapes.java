@@ -51,13 +51,21 @@ public final class WireShapes {
     public record Piece(AABB box, @Nullable WireColor core) {
     }
 
-    /** A wire and the screws its ends are led to. */
-    public record Laid(WireRun run, Map<Direction, List<Terminals.Screw>> screws) {
+    /** A wire, the screws its ends are led to, and where it has to reach over to a neighbour that lies elsewhere. */
+    public record Laid(WireRun run, Map<Direction, List<Terminals.Screw>> screws, Map<Direction, Integer> reachOver) {
     }
 
     public static Laid laid(BlockGetter level, BlockPos pos, WireRun run) {
         Map<Direction, List<Terminals.Screw>> out = new EnumMap<>(Direction.class);
+        Map<Direction, Integer> reachOver = new EnumMap<>(Direction.class);
         for (WireEnd end : run.ends()) {
+            if (end.reach() != Reach.BLOCK) {
+                Integer there = neighbour(level, pos, run, end);
+                if (there != null) {
+                    reachOver.put(end.side(), there);
+                }
+                continue;
+            }
             if (Earthing.isEarth(run)) {
                 if (end.reach() == Reach.BLOCK && level.getBlockState(pos.relative(end.side())).getBlock() instanceof GroundRodBlock) {
                     out.put(end.side(), List.of(new Terminals.Screw(WireColor.EARTH, ROD.add(Vec3.atLowerCornerOf(end.side().getNormal()).scale(16.0)))));
@@ -71,7 +79,20 @@ public final class WireShapes {
                 out.put(end.side(), screws);
             }
         }
-        return new Laid(run, Map.copyOf(out));
+        return new Laid(run, Map.copyOf(out), Map.copyOf(reachOver));
+    }
+
+    /** Place of the wire that {@code end} meets if it is another one and this wire is the one to bridge it. */
+    @Nullable
+    private static Integer neighbour(BlockGetter level, BlockPos pos, WireRun run, WireEnd end) {
+        WireEnd.Partner partner = end.partner(pos, run.face());
+        WireRun other = level.getBlockEntity(partner.pos()) instanceof WireHost host ? host.run(partner.face(), run.lane()) : null;
+        if (other == null) {
+            return null;
+        }
+        int order = pos.equals(partner.pos()) ? run.face().compareTo(partner.face()) : pos.compareTo(partner.pos());
+        int there = other.at(other(end.side().getAxis(), run.face().getAxis()));
+        return order < 0 && there != run.at(other(end.side().getAxis(), run.face().getAxis())) ? there : null;
     }
 
     /** May reach beyond the block space. */
@@ -82,12 +103,11 @@ public final class WireShapes {
         return out;
     }
 
-    /** From the lane, along the face of the device to below the screw, and up to it. */
+    /** From where the wire lies, along the face of the device to below the screw, and up to it. */
     private static void lead(List<Piece> out, WireRun run, Direction side, List<Terminals.Screw> screws) {
         Direction.Axis up = run.face().getAxis();
         double w = halfWidth(run);
-        double lane = run.isMains() ? 8.0 : run.color().lane();
-        double[] start = {lane, lane, lane};
+        double[] start = {run.at(Direction.Axis.X), run.at(Direction.Axis.Y), run.at(Direction.Axis.Z)};
         Direction.Axis first;
         if (side == run.face()) {
             first = side.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
@@ -158,8 +178,7 @@ public final class WireShapes {
     private static List<AABB> boxes(Laid laid) {
         WireRun run = laid.run();
         List<AABB> out = new ArrayList<>(3);
-        double lane = run.isMains() ? 8.0 : run.color().lane();
-        out.add(piece(run, null, lane, 0.0));
+        out.add(piece(run, null, 0.0));
         Direction loose = null;
         for (WireEnd end : run.ends()) {
             if (end.side() == run.face()) {
@@ -174,23 +193,39 @@ public final class WireShapes {
                     > run.face().get3DDataValue() ? height(run) : 0.0;
                 case BLOCK -> laid.screws().containsKey(end.side()) ? 0.0 : INTO_FIXTURE;
             };
-            out.add(piece(run, end.side(), lane, (end.side().getAxisDirection() == Direction.AxisDirection.POSITIVE
-                ? 16.0 - lane : lane) + beyond));
+            int from = run.at(end.side().getAxis());
+            out.add(piece(run, end.side(), (end.side().getAxisDirection() == Direction.AxisDirection.POSITIVE ? 16.0 - from : from) + beyond));
+            Integer there = laid.reachOver().get(end.side());
+            if (there != null) {
+                out.add(bridge(run, end.side(), there));
+            }
             loose = end.side().getOpposite();
         }
         if (run.hasLooseEnd()) {
             if (run.ends().isEmpty()) {
                 loose = run.face().getAxis() == Direction.Axis.X ? Direction.SOUTH : Direction.EAST;
-                out.add(piece(run, loose.getOpposite(), lane, LOOSE));
+                out.add(piece(run, loose.getOpposite(), LOOSE));
             }
             if (loose != null) {
-                out.add(piece(run, loose, lane, LOOSE));
+                out.add(piece(run, loose, LOOSE));
             }
         }
         return out;
     }
 
-    private static AABB piece(WireRun run, Direction towards, double lane, double length) {
+    /** Along the edge of the block space to where the neighbour lies. */
+    private static AABB bridge(WireRun run, Direction side, int there) {
+        AABB own = piece(run, null, 0.0);
+        Direction.Axis across = other(side.getAxis(), run.face().getAxis());
+        double w = halfWidth(run);
+        double edge = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 16.0 - w : w;
+        double here = run.at(across);
+        Vec3 min = new Vec3(own.minX, own.minY, own.minZ).with(side.getAxis(), edge - w).with(across, Math.min(here, there) - w);
+        Vec3 max = new Vec3(own.maxX, own.maxY, own.maxZ).with(side.getAxis(), edge + w).with(across, Math.max(here, there) + w);
+        return new AABB(min, max);
+    }
+
+    private static AABB piece(WireRun run, @Nullable Direction towards, double length) {
         double[] min = new double[3];
         double[] max = new double[3];
         for (Direction.Axis axis : Direction.Axis.values()) {
@@ -200,6 +235,7 @@ public final class WireShapes {
                 min[i] = far ? 16.0 - height(run) : 0.0;
                 max[i] = far ? 16.0 : height(run);
             } else {
+                double lane = run.at(axis);
                 min[i] = lane - halfWidth(run);
                 max[i] = lane + halfWidth(run);
                 if (towards != null && towards.getAxis() == axis) {

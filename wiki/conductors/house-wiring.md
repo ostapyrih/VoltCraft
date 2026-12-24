@@ -5,8 +5,9 @@
 
 ## 1. Thin wires
 * One item, five insulation colours, chosen by sneaking and clicking into the air: red (plus), black (minus or L2), brown (live or L1), blue (neutral), grey (L3).
-* A wire lies on one face of a block space. Each colour has its own lane, so four wires share a block without touching.
-* **A player leads a wire** (`WireLeading`). A click on a terminal fixes the start there, on the screw under the crosshair, and the wire takes its colour. Every click on a floor or wall goes on from the end of that wire, up to three blocks at once. A click on another terminal, fixture or loose end fixes it there. It joins nothing that was not clicked. A click on a loose end takes it up again; sneaking begins a new wire.
+* A wire lies on one face of a block space. A face takes one wire of each colour; they never touch electrically.
+* **A player leads a wire** (`WireLeading`). A click on a terminal fixes the start there, on the screw under the crosshair, and the wire takes its colour. A click on the floor or wall next to the end goes on from it; anywhere else it begins a separate wire. A click on another terminal, fixture or loose end next to the end fixes it there. Nothing is filled in and nothing joins that was not clicked.
+* **Where it lies** (`WireRun.Spot`): straight off the screw, straight on in the same line, and at a turn in the line the player clicked (3, 5, 8, 11 or 13 pixels, clear of other colours). Two wires that meet on different lines are bridged at the edge of the block.
 * Without a player (a dispenser, a test) a new wire joins loose ends of its colour, then terminals its colour belongs to.
 * On a face with several screws a wire takes the screw of its colour and is drawn right up to it. Laid on a face with a single screw it takes that one whatever its colour.
 * A whole-block cable on a face with several screws touches all of them: a short circuit, see section 6.

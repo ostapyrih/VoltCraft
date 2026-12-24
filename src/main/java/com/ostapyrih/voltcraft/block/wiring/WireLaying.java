@@ -109,9 +109,9 @@ public final class WireLaying {
 
     /** The side of the block space that the point {@code hit} on the wire lies towards. */
     public static Direction sideAt(WireRun run, BlockPos pos, Vec3 hit) {
-        double lane = (run.isMains() ? 8.0 : run.color().lane()) / 16.0;
         Direction.Axis up = run.face().getAxis();
-        Vec3 d = hit.subtract(Vec3.atLowerCornerOf(pos)).subtract(lane, lane, lane).with(up, 0.0);
+        Vec3 d = hit.subtract(Vec3.atLowerCornerOf(pos))
+            .subtract(run.at(Direction.Axis.X) / 16.0, run.at(Direction.Axis.Y) / 16.0, run.at(Direction.Axis.Z) / 16.0).with(up, 0.0);
         if (d.length() < 0.12 && run.goesTo(new WireEnd(run.face(), Reach.BLOCK))) {
             return run.face();
         }
