@@ -258,18 +258,18 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `block/ore_bauxite.png` | червоно-бурі зерна бокситу, камінь |
-| `block/deepslate_ore_bauxite.png` | червоно-бурі зерна бокситу, глибинний сланець |
-| `block/ore_galena.png` | сріблясто-сірі кубічні кристали галеніту, камінь |
-| `block/deepslate_ore_galena.png` | сріблясто-сірі кубічні кристали галеніту, глибинний сланець |
-| `block/ore_pentlandite.png` | бронзово-жовті зерна, камінь |
-| `block/deepslate_ore_pentlandite.png` | бронзово-жовті зерна, глибинний сланець |
-| `block/ore_high_purity_quartz.png` | прозоро-білі кристали кварцу, камінь |
-| `block/deepslate_ore_quartz.png` | прозоро-білі кристали кварцу, глибинний сланець |
-| `block/ore_sphalerite.png` | темні медово-коричневі кристали, камінь |
-| `block/deepslate_ore_sphalerite.png` | темні медово-коричневі кристали, глибинний сланець |
-| `block/ore_spodumene.png` | рожево-бузкові видовжені кристали, камінь |
-| `block/deepslate_ore_spodumene.png` | рожево-бузкові видовжені кристали, глибинний сланець |
+| ✅ `block/ore_bauxite.png` | червоно-бурі зерна бокситу, камінь |
+| ✅ `block/deepslate_ore_bauxite.png` | червоно-бурі зерна бокситу, глибинний сланець |
+| ✅ `block/ore_galena.png` | сріблясто-сірі кубічні кристали галеніту, камінь |
+| ✅ `block/deepslate_ore_galena.png` | сріблясто-сірі кубічні кристали галеніту, глибинний сланець |
+| ✅ `block/ore_pentlandite.png` | бронзово-жовті зерна, камінь |
+| ✅ `block/deepslate_ore_pentlandite.png` | бронзово-жовті зерна, глибинний сланець |
+| ✅ `block/ore_high_purity_quartz.png` | прозоро-білі кристали кварцу, камінь |
+| ✅ `block/deepslate_ore_quartz.png` | прозоро-білі кристали кварцу, глибинний сланець |
+| ✅ `block/ore_sphalerite.png` | темні медово-коричневі кристали, камінь |
+| ✅ `block/deepslate_ore_sphalerite.png` | темні медово-коричневі кристали, глибинний сланець |
+| ✅ `block/ore_spodumene.png` | рожево-бузкові видовжені кристали, камінь |
+| ✅ `block/deepslate_ore_spodumene.png` | рожево-бузкові видовжені кристали, глибинний сланець |
 
 ### Батарейки (предмети)
 
@@ -277,14 +277,14 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `item/battery_18650_li_ion.png` | бірюзова обгортка |
-| `item/battery_21700_high_drain.png` | фіолетова, помітно більша за 18650 |
-| `item/battery_cell_alkaline.png` | чорна з мідним верхом |
-| `item/battery_cell_zinc_carbon.png` | синя з червоним верхом |
-| `item/battery_cell_nimh.png` | зелена |
-| `item/battery_cell_nicd.png` | жовта |
-| `item/battery_cell_lisocl2.png` | оливкова, промислова |
-| `item/battery_coin_cr2032.png` | плоска срібна таблетка зі знаком `+` |
+| ✅ `item/battery_18650_li_ion.png` | бірюзова обгортка |
+| ✅ `item/battery_21700_high_drain.png` | фіолетова, помітно більша за 18650 |
+| ✅ `item/battery_cell_alkaline.png` | чорна з мідним верхом |
+| ✅ `item/battery_cell_zinc_carbon.png` | синя з червоним верхом |
+| ✅ `item/battery_cell_nimh.png` | зелена |
+| ✅ `item/battery_cell_nicd.png` | жовта |
+| ✅ `item/battery_cell_lisocl2.png` | оливкова, промислова |
+| ✅ `item/battery_coin_cr2032.png` | плоска срібна таблетка зі знаком `+` |
 
 ### Злитки й сира руда (предмети)
 
@@ -292,20 +292,20 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `item/aluminum_ingot.png` | злиток, світло-сріблястий |
-| `item/lead_ingot.png` | злиток, темний синювато-сірий |
-| `item/lithium_ingot.png` | злиток, сріблясто-білий із рожевим відтінком |
-| `item/nickel_ingot.png` | злиток, сірий із теплим відтінком |
-| `item/nichrome_ingot.png` | злиток, сталевий із коричневим відтінком |
-| `item/silver_ingot.png` | злиток, яскраво-білий срібний |
-| `item/zinc_ingot.png` | злиток, синювато-сірий |
-| `item/fuse_alloy_ingot.png` | злиток, матовий темно-сірий |
-| `item/silver_nugget.png` | маленький срібний самородок, форма ванільного самородка, **не** злиток |
-| `item/raw_bauxite.png` | шматок породи, червоно-бурі зерна бокситу |
-| `item/raw_galena.png` | шматок породи, сріблясто-сірі кубічні кристали галеніту |
-| `item/raw_pentlandite.png` | шматок породи, бронзово-жовті зерна |
-| `item/raw_sphalerite.png` | шматок породи, темні медово-коричневі кристали |
-| `item/raw_spodumene.png` | шматок породи, рожево-бузкові видовжені кристали |
+| ✅ `item/aluminum_ingot.png` | злиток, світло-сріблястий |
+| ✅ `item/lead_ingot.png` | злиток, темний синювато-сірий |
+| ✅ `item/lithium_ingot.png` | злиток, сріблясто-білий із рожевим відтінком |
+| ✅ `item/nickel_ingot.png` | злиток, сірий із теплим відтінком |
+| ✅ `item/nichrome_ingot.png` | злиток, сталевий із коричневим відтінком |
+| ✅ `item/silver_ingot.png` | злиток, яскраво-білий срібний |
+| ✅ `item/zinc_ingot.png` | злиток, синювато-сірий |
+| ✅ `item/fuse_alloy_ingot.png` | злиток, матовий темно-сірий |
+| ✅ `item/silver_nugget.png` | маленький срібний самородок, форма ванільного самородка, **не** злиток |
+| ✅ `item/raw_bauxite.png` | шматок породи, червоно-бурі зерна бокситу |
+| ✅ `item/raw_galena.png` | шматок породи, сріблясто-сірі кубічні кристали галеніту |
+| ✅ `item/raw_pentlandite.png` | шматок породи, бронзово-жовті зерна |
+| ✅ `item/raw_sphalerite.png` | шматок породи, темні медово-коричневі кристали |
+| ✅ `item/raw_spodumene.png` | шматок породи, рожево-бузкові видовжені кристали |
 
 ### Деталі (предмети)
 
@@ -313,19 +313,19 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `item/bms_logic_board.png` | зелена плата з мікросхемою |
-| `item/copper_magnet_wire.png` | котушка мідного дроту |
-| `item/doped_wafer_n.png` | кругла кремнієва пластина, синій відтінок |
-| `item/doped_wafer_p.png` | кругла кремнієва пластина, червоний відтінок |
-| `item/filter_capacitor_electrolytic.png` | циліндричний конденсатор із двома ніжками й світлою смугою |
-| `item/mosfet_power_transistor.png` | чорний транзистор із металевою пластиною й трьома ніжками |
-| `item/photovoltaic_cell.png` | синя сонячна комірка зі срібними смужками |
-| `item/pure_silica_dust.png` | купка білого порошку |
-| `item/rubber_sheet.png` | чорний аркуш гуми із загнутим кутом |
-| `item/schottky_diode.png` | чорний діод зі срібною смужкою, два виводи |
-| `item/silicon_boule.png` | темно-сірий блискучий кремнієвий злиток-циліндр |
-| `item/silicon_wafer.png` | кругла дзеркальна сіра пластина |
-| `item/transformer_core_laminated.png` | Ш-подібне осердя зі сталевих пластин |
+| ✅ `item/bms_logic_board.png` | зелена плата з мікросхемою |
+| ✅ `item/copper_magnet_wire.png` | котушка мідного дроту |
+| ✅ `item/doped_wafer_n.png` | кругла кремнієва пластина, синій відтінок |
+| ✅ `item/doped_wafer_p.png` | кругла кремнієва пластина, червоний відтінок |
+| ✅ `item/filter_capacitor_electrolytic.png` | циліндричний конденсатор із двома ніжками й світлою смугою |
+| ✅ `item/mosfet_power_transistor.png` | чорний транзистор із металевою пластиною й трьома ніжками |
+| ✅ `item/photovoltaic_cell.png` | синя сонячна комірка зі срібними смужками |
+| ✅ `item/pure_silica_dust.png` | купка білого порошку |
+| ✅ `item/rubber_sheet.png` | чорний аркуш гуми із загнутим кутом |
+| ✅ `item/schottky_diode.png` | чорний діод зі срібною смужкою, два виводи |
+| ✅ `item/silicon_boule.png` | темно-сірий блискучий кремнієвий злиток-циліндр |
+| ✅ `item/silicon_wafer.png` | кругла дзеркальна сіра пластина |
+| ✅ `item/transformer_core_laminated.png` | Ш-подібне осердя зі сталевих пластин |
 
 ## 3. Додати нові
 
