@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
+import com.ostapyrih.voltcraft.device.DeviceAdapter;
 import com.example.appliances.Appliance;
 import com.example.appliances.ApplianceBlock;
 import com.example.appliances.ApplianceBlockEntity;
@@ -394,5 +396,20 @@ public class WiringGameTests {
             }
         }).thenWaitUntil(() -> context.assertBlockNotPresent(VoltcraftBlocks.EXTENSION_LEAD_5, lead)).thenExecute(() ->
             context.assertTrue(entity(context, at(1, 1, 6), OutletBlockEntity.class).plug(0) == null, "Its plug must be out")).thenSucceed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public void testPowerInletTurnsWithTheBlock(GameTestHelper context) {
+        // The kettle's inlet is at (8, 2, 16) of its model: low in the middle of the back.
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            context.setBlock(at(3, 1, 3), ExampleMod.APPLIANCES.get(Appliance.KETTLE).get().defaultBlockState().setValue(ApplianceBlock.FACING, facing));
+            DeviceAdapter adapter = (DeviceAdapter) GridDevices.of(context.getLevel().getBlockEntity(context.absolutePos(at(3, 1, 3))));
+            Vec3 back = Vec3.atLowerCornerOf(facing.getOpposite().getNormal());
+            context.assertTrue(adapter.inlet().side() == facing.getOpposite(), "the plug sticks out of the back");
+            context.assertTrue(adapter.inlet().point().distanceTo(new Vec3(0.5, 0.125, 0.5).add(back.scale(0.5))) < 1e-6,
+                "inlet facing " + facing + " at " + adapter.inlet().point());
+            context.setBlock(at(3, 1, 3), Blocks.AIR);
+        }
+        context.succeed();
     }
 }

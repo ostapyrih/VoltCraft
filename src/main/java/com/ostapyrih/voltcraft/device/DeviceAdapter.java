@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.device;
 
+import net.minecraft.world.phys.Vec3;
 import com.ostapyrih.voltcraft.simulation.electrical.ShortCircuit;
 import com.ostapyrih.voltcraft.block.ShortCircuitEffects;
 import java.util.Collections;
@@ -212,6 +213,29 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
     @Override
     public boolean hasPlug() {
         return inputSpec != null && inputSpec.plugged();
+    }
+
+    /** The power inlet in the world's directions, relative to the corner of the block. */
+    public record Inlet(Vec3 point, Direction side) {
+    }
+
+    /** Null when the mod did not say where the cord goes. */
+    @Nullable
+    public Inlet inlet() {
+        InputSpec.Cord cord = inputSpec != null ? inputSpec.cord() : null;
+        if (cord == null) {
+            return null;
+        }
+        Direction facing = facing();
+        Vec3 point = new Vec3(0.5, 0.5, 0.5)
+            .add(along(RelativeSide.RIGHT, facing, cord.x()))
+            .add(along(RelativeSide.TOP, facing, cord.y()))
+            .add(along(RelativeSide.BACK, facing, cord.z()));
+        return new Inlet(point, cord.side().resolve(facing));
+    }
+
+    private static Vec3 along(RelativeSide side, Direction facing, double pixels) {
+        return Vec3.atLowerCornerOf(side.resolve(facing).getNormal()).scale(pixels / 16.0 - 0.5);
     }
 
     @Override

@@ -3,6 +3,7 @@ package com.ostapyrih.voltcraft.api.device;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.DoubleSupplier;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * How a device takes power. The suppliers are asked every tick, so a device may change its demand
@@ -15,10 +16,11 @@ import java.util.function.DoubleSupplier;
  * @param starting extra current after switching on; {@link Starting#NONE} for most devices. Since 1.1.
  * @param moreLines sides of L2 and L3 of a three-phase input; empty otherwise. Since 1.1.
  * @param plugged whether it has a cord with a mains plug instead of the terminals; see {@link #plug}. Since 1.1.
+ * @param cord where that cord leaves the device; null for the middle of the side nearest to the socket. Since 1.2.
  */
 public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, double nominalVolts,
                         double minVolts, double maxVolts, RelativeSide plus, RelativeSide minus, Starting starting,
-                        List<RelativeSide> moreLines, boolean plugged) {
+                        List<RelativeSide> moreLines, boolean plugged, @Nullable Cord cord) {
     /**
      * A motor or a big transformer draws several times its running current until it is up to speed.
      *
@@ -42,6 +44,23 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
         }
     }
 
+    /**
+     * The power inlet of a device, in pixels of its block model facing north: x from west to east, y upwards,
+     * z from the front (0) to the back (16).
+     *
+     * @param side where the plug sticks out
+     */
+    public record Cord(double x, double y, double z, RelativeSide side) {
+        public Cord {
+            Objects.requireNonNull(side, "side");
+            for (double at : new double[]{x, y, z}) {
+                if (!(at >= -16.0 && at <= 32.0)) {
+                    throw new IllegalArgumentException("Need -16 to 32 pixels, got " + x + ", " + y + ", " + z);
+                }
+            }
+        }
+    }
+
     public enum Load {
         /** Heaters and filament lamps: power falls with the square of the voltage. Never disconnects itself. */
         RESISTANCE,
@@ -61,21 +80,31 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
         if (plugged && (current != CurrentType.AC || !moreLines.isEmpty())) {
             throw new IllegalArgumentException("Only a single-phase AC device has a mains plug");
         }
+        if (cord != null && !plugged) {
+            throw new IllegalArgumentException("Only a device with a mains plug has a cord: call plug() before cordAt()");
+        }
         if (!(nominalVolts > 0.0) || !(minVolts >= 0.0) || !(minVolts <= nominalVolts) || !(maxVolts >= nominalVolts)) {
             throw new IllegalArgumentException("Need 0 <= min <= nominal <= max volts, got " + minVolts + ", "
                 + nominalVolts + ", " + maxVolts);
         }
     }
 
+    /** With the cord at the side nearest to the socket. */
+    public InputSpec(Load load, DoubleSupplier demand, CurrentType current, double nominalVolts,
+                     double minVolts, double maxVolts, RelativeSide plus, RelativeSide minus, Starting starting,
+                     List<RelativeSide> moreLines, boolean plugged) {
+        this(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, starting, moreLines, plugged, null);
+    }
+
     /** Without starting current. */
     public InputSpec(Load load, DoubleSupplier demand, CurrentType current, double nominalVolts,
                      double minVolts, double maxVolts, RelativeSide plus, RelativeSide minus) {
-        this(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, Starting.NONE, List.of(), false);
+        this(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, Starting.NONE, List.of(), false, null);
     }
 
     /** Draws {@code multiple} times the current at first and settles within {@code seconds} of game time. Since 1.1. */
     public InputSpec starting(double multiple, double seconds) {
-        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, new Starting(multiple, seconds), moreLines, plugged);
+        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, new Starting(multiple, seconds), moreLines, plugged, cord);
     }
 
     /** A heater or lamp giving {@code ratedWatts} at its nominal voltage. */
@@ -107,16 +136,16 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
     }
 
     private InputSpec with(CurrentType type) {
-        return new InputSpec(load, demand, type, nominalVolts, minVolts, maxVolts, plus, minus, starting, moreLines, plugged);
+        return new InputSpec(load, demand, type, nominalVolts, minVolts, maxVolts, plus, minus, starting, moreLines, plugged, cord);
     }
 
     /** Permitted voltage, such as 100 to 240 V for a universal power supply. */
     public InputSpec range(double min, double max) {
-        return new InputSpec(load, demand, current, nominalVolts, min, max, plus, minus, starting, moreLines, plugged);
+        return new InputSpec(load, demand, current, nominalVolts, min, max, plus, minus, starting, moreLines, plugged, cord);
     }
 
     public InputSpec terminals(RelativeSide plusOrLive, RelativeSide minusOrNeutral) {
-        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plusOrLive, minusOrNeutral, starting, moreLines, plugged);
+        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plusOrLive, minusOrNeutral, starting, moreLines, plugged, cord);
     }
 
     /**
@@ -125,7 +154,22 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
      * socket remembers what is plugged in; the device has nothing to store. Up to about 3500 W at 230 V. Since 1.1.
      */
     public InputSpec plug() {
-        return new InputSpec(load, demand, CurrentType.AC, nominalVolts, minVolts, maxVolts, plus, minus, starting, List.of(), true);
+        return new InputSpec(load, demand, CurrentType.AC, nominalVolts, minVolts, maxVolts, plus, minus, starting, List.of(), true, cord);
+    }
+
+    /**
+     * Where the cord of {@link #plug} enters the device, with the plug sticking out of its back. Pixels of the
+     * block model facing north, as Blockbench shows them; VoltCraft turns the point with the block. Only the
+     * picture changes. The client needs it too, so describe the device on both sides. Since 1.2.
+     */
+    public InputSpec cordAt(double x, double y, double z) {
+        return cordAt(x, y, z, RelativeSide.BACK);
+    }
+
+    /** The same with the plug sticking out of {@code side}. Since 1.2. */
+    public InputSpec cordAt(double x, double y, double z, RelativeSide side) {
+        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, starting, moreLines,
+            plugged, new Cord(x, y, z, side));
     }
 
     /**
@@ -134,6 +178,6 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
      */
     public InputSpec threePhase(RelativeSide line1, RelativeSide line2, RelativeSide line3, RelativeSide neutral) {
         return new InputSpec(load, demand, CurrentType.AC, nominalVolts, minVolts, maxVolts, line1, neutral, starting,
-            List.of(line2, line3), false);
+            List.of(line2, line3), false, null);
     }
 }

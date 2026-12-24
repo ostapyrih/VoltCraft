@@ -4,7 +4,7 @@ For mods that use, make or measure VoltCraft's electricity. You describe a devic
 VoltCraft wires it, calculates the circuit and tells you every tick what arrived.
 
 * Everything is in `com.ostapyrih.voltcraft.api`. Classes outside it may change in any version.
-* API version 1.1.0. Within one major version, code compiled against it keeps working.
+* API version 1.2.0. Within one major version, code compiled against it keeps working.
 * A complete example mod is in [`src/example`](../src/example/java/com/example/appliances): lamp, heater, computer,
   phone with a dock, generators, a power supply and a flashlight. It is compiled against the API alone.
 
@@ -14,8 +14,8 @@ Take both jars from a release, or build them with `./gradlew assemble`, and put 
 
 ```groovy
 dependencies {
-    compileOnly files('libs/voltcraft-api-1.1.0.jar')                 // compile against the API only
-    runtimeOnly files('libs/voltcraft-neoforge-1.21.1-0.3.jar')       // the mod itself, for runClient and tests
+    compileOnly files('libs/voltcraft-api-1.2.0.jar')                 // compile against the API only
+    runtimeOnly files('libs/voltcraft-neoforge-1.21.1-0.5.jar')       // the mod itself, for runClient and tests
 }
 ```
 
@@ -25,7 +25,7 @@ Do not put either jar inside your own. In `neoforge.mods.toml`:
 [[dependencies.yourmod]]
 modId = "voltcraft"
 type = "required"        # or "optional", see below
-versionRange = "[0.3,)"
+versionRange = "[0.5,)"
 ordering = "AFTER"
 side = "BOTH"
 ```
@@ -93,6 +93,17 @@ device.input(InputSpec.constantPower(230, () -> watts).plug());   // no terminal
 The device gets a cord with a plug. The player sneaks and clicks it with an empty hand to take the plug, then clicks a wall
 socket or an extension lead up to three blocks away. VoltCraft draws the cord and remembers the socket; you store nothing.
 Without a socket the port reads `NO_POWER`. Single-phase AC only, up to about 3500 W.
+
+The cord enters the middle of the side nearest to the socket. To lead it to the power inlet of your model, give the point
+in pixels of the block model facing north, as Blockbench shows them (since 1.2.0):
+
+```java
+device.input(InputSpec.constantPower(230, () -> watts).plug().cordAt(4, 3, 15));                      // plug sticks out of the back
+device.input(InputSpec.constantPower(230, () -> watts).plug().cordAt(16, 3, 8, RelativeSide.RIGHT));  // or out of another side
+```
+
+x runs from west to east, y upwards, z from the front (0) to the back (16); -16 to 32 is allowed. The point turns with the
+block's `facing`. The client draws the cord, so build the device in the block entity's constructor, not only on the server.
 
 ### Clean power
 

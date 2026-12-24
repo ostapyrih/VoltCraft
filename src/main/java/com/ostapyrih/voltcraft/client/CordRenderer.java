@@ -1,5 +1,12 @@
 package com.ostapyrih.voltcraft.client;
 
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ClipContext;
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
+import com.ostapyrih.voltcraft.device.DeviceAdapter;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -26,8 +33,12 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
     private static final RenderType TYPE = RenderType.entitySolid(
         ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "textures/block/wire.png"));
     private static final int SEGMENTS = 14;
-    private static final double CORD = 0.028;
+    private static final double CORD = 0.018;
     private static final double PLUG = 0.075;
+    private static final double ABOVE_FLOOR = 0.004;
+    /** The connector on the device is smaller than the plug in the wall. */
+    private static final double CONNECTOR = 0.045;
+    private static final double CONNECTOR_LENGTH = 0.1;
     private static final int COLOR = 0xFF2A2A2E;
 
     CordRenderer(BlockEntityRendererProvider.Context context) {
@@ -43,36 +54,70 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
             }
             Vec3 outlet = socket.outletPosition(i);
             Vec3 start = outlet.add(out.scale(0.12));
-            Vec3 end = entry(socket, device);
-            int near = LevelRenderer.getLightColor(socket.getLevel(), ((BlockEntity) socket).getBlockPos().offset(BlockPos.containing(start)));
+            Entry entry = entry(socket, device);
+            Vec3 end = entry.point().add(entry.out().scale(entry.connector() ? CONNECTOR_LENGTH : 0.0));
+            BlockPos corner = ((BlockEntity) socket).getBlockPos();
+            int near = LevelRenderer.getLightColor(socket.getLevel(), corner.offset(BlockPos.containing(start)));
+            int far = LevelRenderer.getLightColor(socket.getLevel(), corner.offset(BlockPos.containing(end)));
             VertexConsumer buffer = buffers.getBuffer(TYPE);
             tube(pose.last(), buffer, outlet, start, PLUG, near, near);
-            int far = LevelRenderer.getLightColor(socket.getLevel(), ((BlockEntity) socket).getBlockPos().offset(BlockPos.containing(end)));
+            if (entry.connector()) {
+                tube(pose.last(), buffer, entry.point(), end, CONNECTOR, far, far);
+            }
             double span = start.distanceTo(end);
             double sag = Math.min(0.55, 0.12 + 0.12 * span);
+            // The cord leaves both plugs straight before it bends.
+            double stiff = Math.min(0.3, 0.3 * span);
+            Vec3 bendA = start.add(out.scale(stiff));
+            Vec3 bendB = end.add(entry.out().scale(stiff));
+            Vec3 origin = Vec3.atLowerCornerOf(corner);
             Vec3 from = start;
             for (int s = 1; s <= SEGMENTS; s++) {
                 double t = (double) s / SEGMENTS;
-                Vec3 to = start.lerp(end, t).subtract(0.0, 4.0 * sag * t * (1.0 - t), 0.0);
+                Vec3 taut = start.scale((1 - t) * (1 - t) * (1 - t)).add(bendA.scale(3 * t * (1 - t) * (1 - t)))
+                    .add(bendB.scale(3 * t * t * (1 - t))).add(end.scale(t * t * t));
+                Vec3 to = s == SEGMENTS ? end : hang(socket.getLevel(), origin, taut, 4.0 * sag * t * (1.0 - t));
                 tube(pose.last(), buffer, from, to, CORD, mix(near, far, t), mix(near, far, t));
                 from = to;
             }
         }
     }
 
-    /** Where the cord enters the device, relative to the socket's corner. */
-    private static Vec3 entry(BlockEntity socket, BlockPos device) {
-        Vec3 centre = Vec3.atLowerCornerOf(device.subtract(socket.getBlockPos())).add(0.5, 0.5, 0.5);
+    /** Lets a point of the cord sink by {@code sag}, but no deeper than the floor below it. */
+    static Vec3 hang(Level level, Vec3 origin, Vec3 taut, double sag) {
+        Vec3 top = origin.add(taut);
+        BlockHitResult floor = level.clip(new ClipContext(top, top.subtract(0.0, sag + CORD, 0.0),
+            ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+        if (floor.getType() == HitResult.Type.MISS) {
+            return taut.subtract(0.0, sag, 0.0);
+        }
+        // Inside a case nobody sees the cord, so it only has to stay above the block's own floor.
+        double ground = floor.isInside() ? Math.floor(top.y) : floor.getLocation().y;
+        return new Vec3(taut.x, Math.min(taut.y, Math.max(taut.y - sag, ground - origin.y + CORD + ABOVE_FLOOR)), taut.z);
+    }
+
+    /** Where a cord enters a device, relative to the socket's corner, and the way out of it. */
+    private record Entry(Vec3 point, Vec3 out, boolean connector) {
+    }
+
+    private static Entry entry(BlockEntity socket, BlockPos device) {
+        Vec3 corner = Vec3.atLowerCornerOf(device.subtract(socket.getBlockPos()));
+        Vec3 centre = corner.add(0.5, 0.5, 0.5);
         BlockState state = socket.getLevel().getBlockState(device);
         if (state.getBlock() instanceof OutletBlock) {
             Direction facing = state.getValue(FixtureBlock.FACING);
-            return centre.add(Vec3.atLowerCornerOf(facing.getNormal()).scale(-0.4))
-                .add(Vec3.atLowerCornerOf(FixtureBlock.right(facing).getNormal()).scale(-0.43));
+            Vec3 left = Vec3.atLowerCornerOf(FixtureBlock.right(facing).getNormal()).reverse();
+            return new Entry(centre.add(Vec3.atLowerCornerOf(facing.getNormal()).scale(-0.4)).add(left.scale(0.43)), left, false);
+        }
+        if (GridDevices.of(socket.getLevel().getBlockEntity(device)) instanceof DeviceAdapter adapter && adapter.inlet() != null) {
+            DeviceAdapter.Inlet inlet = adapter.inlet();
+            return new Entry(corner.add(inlet.point()), Vec3.atLowerCornerOf(inlet.side().getNormal()), true);
         }
         Vec3 way = new Vec3(0.5, 0.5, 0.5).subtract(centre);
         Direction side = Math.abs(way.x) < 0.1 && Math.abs(way.z) < 0.1 ? Direction.getNearest(0.0, way.y, 0.0)
             : Direction.getNearest(way.x, 0.0, way.z);
-        return centre.add(Vec3.atLowerCornerOf(side.getNormal()).scale(0.49)).add(0.0, side.getAxis().isVertical() ? 0.0 : -0.3, 0.0);
+        Vec3 out = Vec3.atLowerCornerOf(side.getNormal());
+        return new Entry(centre.add(out.scale(0.49)).add(0.0, side.getAxis().isVertical() ? 0.0 : -0.3, 0.0), out, true);
     }
 
     private static int mix(int a, int b, double t) {
