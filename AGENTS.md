@@ -28,7 +28,7 @@ The project maintains an active, persistent LLM Wiki in `wiki/` following the pr
    * `wiki/storage/`: Electrochemistry theory, portable cell items (18650, 21700, alkaline), and stationary BESS blocks ($LiFePO_4$, flow batteries).
    * `wiki/conversion/`: DC-AC inverters, switched-mode DC-DC converters (buck/boost/SEPIC), transformers, and rectifiers.
    * `wiki/generation/`: Photovoltaic physics, MPPT tracking, weather attenuation, solar panels, and mechanical fuel generators.
-   * `wiki/machinery/`: Industrial consumers (furnaces, motors, luminaires) — planned in Phase 9, directory not created yet.
+   * `wiki/machinery/`: Not used: consumers (furnaces, motors, luminaires) are separate mods built on the API (`wiki/implementation-plan.md`, rule 5).
    * `wiki/tools/`: Diagnostic meters (multimeters, oscilloscopes, thermal HUDs), PPE gloves, wire strippers, and replacement fuses.
    * `wiki/materials/`: Ore stratigraphy (worldgen Y-levels, vein sizes), smelting, and semiconductor manufacturing (boules, wafers, PV cells, MOSFETs).
 4. **Catalogs & Logs:**

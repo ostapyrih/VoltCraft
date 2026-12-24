@@ -366,3 +366,7 @@
 ## [2026-12-24] update | Multimeter (Phase 7)
 * Added `voltcraft:multimeter` with a replaceable battery bay, `CircuitProbe` and `DeviceFault`; updated [[tools/instruments-and-safety|Tools and safety]], [[implementation-plan|the plan]] and `docs/assets.md`.
 * Removed the unused `BatteryBayData` and `BatteryCellSpec`: their linear voltages disagreed with the battery simulation and they lost the temperature of a cell.
+
+## [2026-12-24] update | Consumers move to separate mods
+* The user decided that VoltCraft is the electricity mod and consumers are separate mods on its API. Phase 9 is now that API.
+* Lamps, furnace, motor, clock, sensor and controller moved with their figures, recipes and textures to [[ideas/consumer-mod|the idea page]].

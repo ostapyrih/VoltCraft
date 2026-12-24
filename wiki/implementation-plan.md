@@ -8,6 +8,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 2. **A phase is done when its "Done when" list passes** in unit tests or GameTests, and the phase has been played once in the client.
 3. **Physics is real, time is not.** Volts, amps and watts are real units. Storage and ageing run 72 times faster (`STORAGE_TIME_SCALE`): one Minecraft day is one real day.
 4. **Figures come from real devices or are computed from physics** (decided 2026-12-24). Those marked *proposed* are not settled and need the user's approval before the phase starts.
+5. **VoltCraft makes, stores, converts, carries, protects and measures electricity. It does not use it up** (decided 2026-12-24). Lamps, furnaces, motors and other consumers are separate mods built on `com.ostapyrih.voltcraft.api`. Here they exist only as test devices. Ideas for the first such mod: [[ideas/consumer-mod|consumer mod]].
 
 ## Roadmap at a glance
 
@@ -17,11 +18,11 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 6.5–6.8 | Protection, NeoForge 1.21.1 port, physics correction, foundations | — | ✅ Done in code, client play-test open |
 | 7 | Multimeter | Seeing volts and amps | ✅ Done |
 | 8 | Performance of large grids | — | ✅ Done with 6.8 |
-| 9 | First consumers and energy balance | A reason to generate power | ⏭ Next |
-| 10 | Cells in time and cold, small devices | Self-discharge, temperature | Queued |
-| 11 | A real AC grid and the motor | Synchronisation, inrush current | Queued |
-| 11b | Three-phase supply | Three wires instead of six, motors that start by themselves | Queued |
-| 12 | Power quality and electronics | Ripple | Queued |
+| 9 | API for consumer mods | Other mods can use the power | ⏭ Next |
+| 10 | Cells in time and cold | Self-discharge, temperature | Queued |
+| 11 | A real AC grid | Synchronisation, inrush current | Queued |
+| 11b | Three-phase supply | Three wires instead of six | Queued |
+| 12 | Power quality | Ripple | Queued |
 | 13 | Weather | Corrosion, water | Queued |
 | 14 | Remaining instruments, tools, bench and PPE | — | Queued |
 | — | Ideas, not committed: insulation fire, flow batteries, graphite blocks | — | — |
@@ -42,7 +43,7 @@ is not simulated yet.
 | `cable_copper_heavy` | High current, low voltage | Works: 120 A |
 | `cable_aluminum_transmission` | Long lines: light and cheap | Works: 64 A |
 | `cable_steel_fence` | Electric fence, not a power line | Works: shock and knockback |
-| `cable_nichrome_heating` | Heating element | Works: burns on touch, thaws snow and ice; furnace element in Phase 9 |
+| `cable_nichrome_heating` | Heating element | Works: burns on touch, thaws snow and ice; heating element for consumer mods |
 | `cable_silver_precision` | Least resistance; power contacts, where current rubs off the tarnish | Phase 13 |
 | `cable_gold_bus` | Never corrodes; signals and connectors, where even a thin film matters | Phase 13 |
 | `conduit_superconductor` | No losses at all | Works: end-game, no cooling needed yet |
@@ -60,14 +61,14 @@ is not simulated yet.
 | `solar_panel_concentrator` | Best in direct sun, useless without it | Works: 320 W, nothing in rain |
 | `charge_controller_mppt` | Matches panel to battery | Works |
 | `generator_hand_crank` | Emergency start | Works |
-| `generator_portable_inverter` | Power without sun, for fuel | Works; fuel balance in Phase 9, parallel running in Phase 11 |
+| `generator_portable_inverter` | Power without sun, for fuel | Works; real fuel use in Phase 9, parallel running in Phase 11 |
 | `converter_dc_buck`, `converter_dc_boost` | One direction: cheap, strong, efficient | Works: 94% and 100 A down, 92% and 60 A up |
 | `converter_dc_buck_boost` | Input may be above or below the output, as with a battery | Works: both ways, but 90%, 40 A and a costlier recipe |
 | `regulator_linear_ldo` | Clean voltage for sensitive electronics behind a switching converter | Phase 12; today only its losses show |
 | `transformer_ac_step_down`, `transformer_ac_step_up` | High voltage for distance, low for use | Works |
 | `rectifier_bridge` | Cheap AC to DC | Works: 1.4 V drop |
 | `rectifier_active_synchronous` | Low loss at low voltage | Works: 0.05 V drop, matters at 12–24 V |
-| `inverter_square_wave`, `inverter_modified_sine` | Cheap AC for heaters and lamps | Works: distortion lowers the rectified bus and burdens transformers; motors in Phase 11 |
+| `inverter_square_wave`, `inverter_modified_sine` | Cheap AC for heaters and lamps | Works: distortion lowers the rectified bus and burdens transformers; consumer mods read the waveform (Phase 9) |
 | `inverter_pure_sine` | AC for everything | Works |
 | `inverter_grid_tie` | Feeds an AC grid that already runs, saves its fuel | Phase 11; today it behaves as a sine inverter |
 | `inverter_hybrid_ess` | Backup: battery takes over when the grid fails | Phase 11; today a strong sine inverter |
@@ -87,8 +88,8 @@ is not simulated yet.
 | `battery_cell_nimh`, `battery_cell_nicd` | Rechargeable replacement for AA; NiCd for cold | Runs the multimeter; differences in Phase 10 |
 | `battery_cell_alkaline` | Ready at once, keeps for years | Runs the multimeter; shelf life in Phase 10 |
 | `battery_cell_zinc_carbon` | Cheapest cell for small loads | Runs the multimeter; short shelf life in Phase 10 |
-| `battery_coin_cr2032` | Years in a clock or sensor, microamps | Phase 10: small devices |
-| `battery_cell_lisocl2` | Ten years and hard frost in a remote sensor | Phase 10: remote sensor |
+| `battery_coin_cr2032` | Years in a clock or sensor, microamps | Phase 10; used by devices of consumer mods |
+| `battery_cell_lisocl2` | Ten years and hard frost in a remote sensor | Phase 10; used by devices of consumer mods |
 
 Materials (ingots, wafers, MOSFETs, cores, BMS board and so on) exist to craft the components above.
 `SurvivalObtainabilityTest` proves that every item except the two creative blocks can be made from ores and vanilla items.
@@ -97,104 +98,96 @@ Materials (ingots, wafers, MOSFETs, cores, BMS board and so on) exist to craft t
 
 | Device | Parts | Missing part |
 | --- | --- | --- |
-| Multimeter (7) | `mosfet_power_transistor`, `copper_magnet_wire`, `rubber_sheet`, glass pane, redstone | — |
-| Incandescent lamp (9) | Glass, charcoal (carbon filament, as in the first lamps), `cable_copper_bare` | — |
-| LED lamp (9) | `doped_wafer_p`, `doped_wafer_n`, `silver_nugget`, glass pane | — |
-| Electric furnace (9) | `cable_nichrome_heating`, terracotta, iron, `contactor_relay` | — |
-| Clock (10) | Quartz, `copper_magnet_wire`, redstone, glass pane | — |
-| Remote sensor (10) | `mosfet_power_transistor`, `rubber_sheet`, quartz, redstone | — |
-| Motor (11) | `copper_magnet_wire`, `transformer_core_laminated`, iron | — |
 | Capacitor bank (12) | `filter_capacitor_electrolytic`, `copper_busbar` | The block itself |
-| Logic controller (12) | `mosfet_power_transistor`, `silicon_wafer`, gold nugget, `filter_capacitor_electrolytic` | — |
 | Clamp meter, oscilloscope (14) | Multimeter parts, `transformer_core_laminated`, `bms_logic_board` | — |
 | Thermal camera (14) | Oscilloscope parts, lens | Germanium: a by-product of sphalerite, as silver is of galena |
 | Gloves, strippers, spare fuses (14) | `rubber_sheet`, leather, iron, `fuse_alloy_ingot` | — |
 
 ---
 
-## Phase 9: First consumers and energy balance
+## Phase 9: API for consumer mods (NEXT)
 
-Device figures are taken from real devices. The rate of smelting follows from physics, not from taste.
+What stands in the way today (checked in code 2026-12-24):
+* A device must fill the solver's matrix itself (`ElectricalElement.stamp`). That is numerical mathematics, not something to ask of the author of a lamp.
+* A placed block joins the grid only by extending the internal `AbstractGridBlock` or calling the internal `GridManager`.
+* `Stamps.constantPower` and `constantCurrent` work on DC only and throw on AC.
+* The multimeter ignores blocks that do not extend `AbstractGridBlock`.
+* There is no public way to read a circuit, and the API is not published apart from the mod.
 
-| Device | Supply | Power | What the player gets |
-| --- | --- | --- | --- |
-| Incandescent lamp | 12 V or 230 V, AC or DC | 60 W | Light level 15, dims with voltage |
-| LED lamp | 12 V DC | 9 W, the same light | Light level 15, goes out below 9 V |
-| Electric furnace (nichrome element) | 230 V, AC or DC | 3000 W, 13 A | One item in 10 s, as fast as a plain furnace, without fuel |
-
-Why 3000 W and 10 s: ten seconds are 12 minutes of game time (× 72), so one item takes 0.6 kWh. Melting 1 kg of iron
-needs 0.34 kWh in theory and 0.55–0.8 kWh in real furnaces. One item therefore stands for about 1 kg of metal.
-The furnace is too much for the square-wave inverter (1500 W) and all the modified-sine one can give (3000 W).
-
-What these figures lead to (one night is 12 hours of game time):
-
-| Energy source | Energy | Items smelted | LED lamps for a night | Incandescent lamps for a night |
-| --- | --- | --- | --- | --- |
-| One mono panel, one day | 1.3 kWh | 2 | 12 | 2 |
-| One full LiFePO₄ block | 4.8 kWh | 8 | 44 | 7 |
-| One coal in the generator (planned) | 1.4 kWh | 2.3 | 13 | 2 |
-| One coal in the generator (today) | 2.9 kWh | 4.8 | 27 | 4 |
-
-* About 28 panels keep one furnace running through a sunny day. Heat is expensive and light is cheap, as in life.
-* The generator gets 1 kg of coal: 27.9 MJ/kg at 18% efficiency (small generators reach 15–20%) is 1.4 kWh,
-  or 39 s at full load instead of today's 80 s. Other fuels scale alike.
-* A new battery block has the charge it ships with in life: lithium and nickel 30%, lead-acid full. Done in 6.8.
-* The portable generator (1800 W) cannot run the furnace alone; it charges a battery that does.
-* Every device uses `ElectricalState`: brownout slows, surge above 1.3 × maximum destroys.
+**What gets built**
+* **A device described in words, not equations**: its terminals, the kind of load (resistance, constant power, constant current), rated and permitted voltage, AC, DC or both. VoltCraft does the solving. It works on AC and DC.
+* **What the device gets back every tick**: volts, amps, watts, frequency, waveform, and its state (off, nominal, brownout, surge). It decides itself what to do with them.
+* **Joining and leaving the grid without internals**, on placing, breaking and chunk loading.
+* **Sources too**, so another mod can add a generator.
+* **Reading any point of a circuit**, as the multimeter does; the multimeter works on foreign devices.
+* **A battery bay for tools of other mods** (`BatteryBay` moves into the API).
+* **A separate API jar with a version**, a guide in `docs/api.md`, and a promise: what is in `api.*` does not change without a new major version.
+* Machines that know only FE keep using the Energy Bridge.
+* **Fuel**: one coal is 1 kg at 27.9 MJ/kg and 18% efficiency, 1.4 kWh, or 39 s at full load instead of today's 80 s. Other fuels scale alike.
 
 **Done when**
-* the item counts above hold in a GameTest within 10%;
-* at 80% voltage the furnace gives 64% of its power (one item in 15.6 s) and the incandescent lamp dims;
-* a new LiFePO₄ block gives 1.4 kWh and no more;
-* a survival player can go from the first panel to a lit, heated base without the Energy Bridge.
+* a test mod that imports nothing but `api.*` adds a lamp, a 3000 W heater, a constant-power machine and a generator, and all four run in GameTests on DC and AC;
+* a build check fails if the test mod touches anything outside `api.*`;
+* its devices survive a chunk reload, and breaking one leaves nothing behind in the grid;
+* a 3000 W, 230 V heater draws 13 A within 1%, and gives 64% of its power at 80% voltage;
+* brownout and surge reach the device within one tick after the solve;
+* the multimeter reads a device of the test mod and names its fault.
 
-## Phase 10: Cells in time and cold, small devices
+### Figures for the authors of consumer mods
+Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9 W, small electric furnace 3000 W (13 A at 230 V),
+0.75 kW motor 4.3 A running and 26 A starting. Melting 1 kg of iron takes 0.55–0.8 kWh in real furnaces; ten seconds at 3000 W are 0.6 kWh (× 72).
+
+| Energy source | Energy | At 0.6 kWh per item | 9 W lamps for a night (12 h) |
+| --- | --- | --- | --- |
+| One mono panel, one day | 1.3 kWh | 2 | 12 |
+| One full LiFePO₄ block | 4.8 kWh | 8 | 44 |
+| One coal in the generator (after this phase) | 1.4 kWh | 2.3 | 13 |
+
+## Phase 10: Cells in time and cold
 
 * **Self-discharge** per Minecraft day, by chemistry. Orders of magnitude: NiMH about 30% a month, NiCd 15–20%, lead-acid 3–5%, Li-ion 1–4%, alkaline 2–3% a year, Li-SOCl₂ about 1% a year. Exact values to be set from datasheets.
 * **Frost.** Biome temperature already reaches battery blocks, cables, panels and converters (6.8), and resistance rises with cold. Loose cells follow the air around the player who carries them. Missing: the refusal to charge: lithium-ion and LiFePO₄ refuse to charge below 0 °C, LTO, NiCd and Li-SOCl₂ keep working.
-* **Small devices**: a clock with a display on a CR2032 (15 µA, about 600 days); a remote sensor with redstone output on a Li-SOCl₂ cell.
 * Computed when a cell is looked at (time passed since `voltcraft:battery_checked_at`), not every tick.
 
 **Done when**
 * after 30 days in a chest a NiMH cell has lost about 30% and an alkaline cell under 1%;
 * in a snowy biome LiFePO₄ takes no charge while LTO does;
-* a CR2032 has used about a sixth of its charge after 100 days in the clock, and collapses under a tool;
-* the remote sensor works in frost where an alkaline cell fails.
+* a CR2032 feeding 15 µA has used about a sixth of its charge after 100 days, and collapses under the load of a tool;
+* a Li-SOCl₂ cell feeds a small load in frost where an alkaline cell fails.
 
-## Phase 11: A real AC grid and the motor
+## Phase 11: A real AC grid
 
 * **Frequency and phase** belong to the running grid. Every source already has its own (6.8), and sources of different frequency in one circuit disconnect. Missing: joining two sources of one frequency but different phase.
 * **Grid-tie inverter**: follows a running AC grid and feeds current into it; stops within 2 ticks when the grid is gone (law 6). Its real use here is beside the portable generator, which then burns less fuel. The generator keeps a minimum load of about 30%.
 * **Hybrid inverter**: carries its loads from the battery when the grid fails, returns when it is back.
-* **Motor**: 0.75 kW, 230 V, 4.3 A running and 26 A starting (6 times). What it drives (pump, grinder) is to be agreed. Heats up on square and modified sine.
+* **Starting current** as a kind of load in the API: a motor draws about 6 times its running current at first. The motor itself belongs to consumer mods.
 
 **Done when**
 * a grid-tie inverter alone gives nothing, and beside a generator cuts its fuel use by the solar share;
 * pulling the generator leaves the hybrid's loads running and the grid-tie off;
-* the breaker survives a motor start that blows a fuse of the same rating;
-* a motor on a square wave runs hotter than on a sine.
+* the breaker survives a motor-like start that blows a fuse of the same rating.
 
 ## Phase 11b: Three-phase supply
 
 * Three AC lines, each 120° behind the last, and one neutral: 230 V from line to neutral, 400 V between lines. The kernel already solves this (`WireAccuracyTest.threePhasesShareOneNeutral`); the devices are missing.
-* **Why anyone wants it**: with equal loads the neutral carries nothing, so three wires do the work of six and waste half as much. Power is steady instead of pulsing, so a motor starts by itself and runs smoothly.
-* **Devices**: three-phase generator, transformer, bridge rectifier (six diodes, about 540 V DC from 400 V) and motor. Lamps and the furnace stay single-phase and are spread over the lines.
-* **Phase order matters**: swapping two lines makes the motor turn backwards.
+* **Why anyone wants it**: with equal loads the neutral carries nothing, so three wires do the work of six and waste half as much. Power is steady instead of pulsing, and a motor starts by itself.
+* **Devices**: three-phase generator, transformer and bridge rectifier (six diodes, about 540 V DC from 400 V). Three-phase loads through the API.
+* **Phase order** is given to the device, so a motor of another mod can turn backwards when two lines are swapped.
 * Insulated cables make the four wires practical: they lie side by side without touching.
 
 **Done when**
 * three equal loads leave the neutral at 0 A, and unequal ones do not;
 * the same power over three wires loses half of what it loses over single-phase pairs of the same cable;
-* swapping two lines reverses the motor, and a missing line stops it from starting;
+* a test load learns the phase order and notices a missing line;
 * the multimeter shows 230 V to neutral and 400 V between lines.
 
-## Phase 12: Power quality and electronics
+## Phase 12: Power quality
 
 * **Ripple** on DC, carried per network like the waveform: high behind a rectifier, small behind a switching converter, none from a battery or a linear regulator. Capacitors reduce it.
-* **Electronics** that need clean power: a logic controller or computer resets above 1% ripple, the limit computer power supplies are built to (120 mV on 12 V).
+* **Given to devices through the API**, so electronics of other mods can fail on dirty power. Guide value: 1%, the limit computer power supplies are built to (120 mV on 12 V).
 
 **Done when**
-* the controller fails behind a bare rectifier, works from a battery, and works behind buck + linear regulator;
+* a test load sees more than 1% ripple behind a bare rectifier, none from a battery, and under 1% behind buck + linear regulator;
 * the linear regulator wastes the voltage difference as heat, so using it for power is a bad idea.
 
 ## Phase 13: Weather
