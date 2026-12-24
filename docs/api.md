@@ -84,6 +84,13 @@ device.input(InputSpec.constantPower(230, () -> 4000)       // volts from line t
 lines were swapped, or `NONE` when one is missing. The neutral may stay unconnected. A missing line is a `BROWNOUT`.
 `OutputSpec.threePhase` makes a source; its volts and amps are those of one line.
 
+### Clean power
+
+`reading().waveform()` tells how good the power is. `distortion()` is that of an AC wave: 0 for a sine, 0.48 for a square
+wave. `ripple()` is the swing left on DC: 0.08 behind a bare rectifier, 0.02 behind a switching converter, 0 from a battery.
+Computer power supplies are built to stay below 0.01. What your device does with dirty power is up to you.
+A DC source of yours states its own with `OutputSpec.ripple(0.02)`.
+
 ### Starting current
 
 `InputSpec.constantPower(230, () -> 750).ac().starting(6, 1)` draws six times its current at first and settles within a

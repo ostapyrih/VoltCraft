@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.simulation.grid.RippleFilter;
 import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.simulation.grid.IslandContext;
@@ -221,6 +222,11 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
 
     public double getOutputFrequency() {
         return 0.0;
+    }
+
+    @Override
+    public double outputRipple(double farads, double ohms) {
+        return RippleFilter.switching(RippleFilter.SWITCHING_RIPPLE, farads);
     }
 
     @Override

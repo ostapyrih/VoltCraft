@@ -55,6 +55,14 @@ public record OutputSpec(DoubleSupplier volts, DoubleSupplier maxAmps, double oh
         return new OutputSpec(volts, maxAmps, newOhms, frequencyHz, waveform, plus, minus, moreLines);
     }
 
+    /** Swing of a DC voltage as a fraction of it, 0.02 for a plain switching supply. Since 1.1. */
+    public OutputSpec ripple(double fraction) {
+        if (frequencyHz > 0.0 || !(fraction >= 0.0) || !(fraction <= 1.0)) {
+            throw new IllegalArgumentException("Only a DC source has ripple, from 0 to 1");
+        }
+        return new OutputSpec(volts, maxAmps, ohms, frequencyHz, Waveform.rippled(fraction), plus, minus, moreLines);
+    }
+
     /** Frequency and shape of an AC source. */
     public OutputSpec wave(double hz, Waveform shape) {
         if (!(hz > 0.0) || frequencyHz == 0.0) {

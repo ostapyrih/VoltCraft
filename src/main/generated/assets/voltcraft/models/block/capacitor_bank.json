@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "voltcraft:block/capacitor_bank_bottom",
+    "east": "voltcraft:block/capacitor_bank_side",
+    "north": "voltcraft:block/capacitor_bank_front",
+    "particle": "voltcraft:block/capacitor_bank_front",
+    "south": "voltcraft:block/capacitor_bank_back",
+    "up": "voltcraft:block/capacitor_bank_top",
+    "west": "voltcraft:block/capacitor_bank_side"
+  }
+}

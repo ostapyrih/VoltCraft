@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block;
 
+import com.ostapyrih.voltcraft.block.storage.CapacitorBankBlock;
 import com.ostapyrih.voltcraft.block.generation.ThreePhaseGeneratorBlock;
 import com.ostapyrih.voltcraft.block.conversion.ThreePhaseRectifierBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryChargerBlock;
@@ -209,6 +210,9 @@ public class VoltcraftBlocks {
         "battery_rack_modular", BatteryRackBlock::new, batterySettings()
     );
 
+    public static final Block CAPACITOR_BANK = register(
+        "capacitor_bank", CapacitorBankBlock::new, conversionSettings()
+    );
     public static final Block BATTERY_CHARGER = register(
         "battery_charger", BatteryChargerBlock::new, batterySettings()
     );

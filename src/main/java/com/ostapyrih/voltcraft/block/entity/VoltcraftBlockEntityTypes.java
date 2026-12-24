@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity;
 
+import com.ostapyrih.voltcraft.block.entity.storage.CapacitorBankBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.conversion.ThreePhaseRectifierBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.generation.ThreePhaseGeneratorBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryChargerBlockEntity;
@@ -130,6 +131,12 @@ public class VoltcraftBlockEntityTypes {
         "three_phase_rectifier_block_entity",
         ThreePhaseRectifierBlockEntity::new,
         VoltcraftBlocks.RECTIFIER_THREE_PHASE
+    );
+
+    public static final BlockEntityType<CapacitorBankBlockEntity> CAPACITOR_BANK_BLOCK_ENTITY = register(
+        "capacitor_bank_block_entity",
+        CapacitorBankBlockEntity::new,
+        VoltcraftBlocks.CAPACITOR_BANK
     );
 
     public static final BlockEntityType<CreativeGeneratorBlockEntity> CREATIVE_GENERATOR_BLOCK_ENTITY = register(

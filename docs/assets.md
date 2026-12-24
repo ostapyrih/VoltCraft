@@ -6,6 +6,8 @@
 * **96 граней:** оновлено клеми та прибрано старі дублікати на кришках; інший малюнок збережено.
 * **8 нових файлів** із розділу 3.3: батарейки AAA й зарядка готові.
 
+**Нове:** 18 файлів у розділі 3.4, трифазні пристрої й блок конденсаторів.
+
 Усе з позначкою ✅ готове, його не чіпати. Коли файл готовий, постав ✅ біля нього.
 
 Усі шляхи нижче рахуються від теки `src/main/resources/assets/voltcraft/textures/`.
@@ -395,6 +397,31 @@
 | ✅ `block/battery_charger_minus.png` | бік із клемою входу `−` |
 | ✅ `block/battery_charger_plus.png` | бік із клемою входу `+` |
 | ✅ `block/battery_charger_bottom.png` | основа |
+
+### 3.4. Треба намалювати: трифазні пристрої й блок конденсаторів
+
+Моделі вже підключені, на цих місцях лежать тимчасові картинки. Клеми за правилами з розділу 1.
+
+| Файл | Що намалювати |
+|---|---|
+| `block/generator_three_phase_front.png` | паливний генератор 6 кВт: клема `N`, панель із трьома індикаторами фаз, вимкнений |
+| `block/generator_three_phase_front_running.png` | той самий перед, індикатори світяться |
+| `block/generator_three_phase_back.png` | клема `L1`, решітка вентиляції |
+| `block/generator_three_phase_left.png` | клема `L2`, без риски |
+| `block/generator_three_phase_right.png` | клема `L3`, без риски |
+| `block/generator_three_phase_top.png` | кришка бака й вихлоп, без клем |
+| `block/generator_three_phase_bottom.png` | основа, без клем |
+| `block/rectifier_three_phase_front.png` | трифазний випрямляч 540 В: передня грань, клема `+` і риска виходу |
+| `block/rectifier_three_phase_back.png` | клема `L1`, риска входу |
+| `block/rectifier_three_phase_left.png` | клема `L2`, риска входу |
+| `block/rectifier_three_phase_right.png` | клема `L3`, риска входу |
+| `block/rectifier_three_phase_bottom.png` | клема `N`, риска входу |
+| `block/rectifier_three_phase_top.png` | клема `−` і риска виходу |
+| `block/capacitor_bank_front.png` | блок конденсаторів: ряд синіх циліндрів, клема `−` |
+| `block/capacitor_bank_back.png` | ті самі циліндри, клема `+` |
+| `block/capacitor_bank_side.png` | циліндри на всю висоту, без клем |
+| `block/capacitor_bank_top.png` | девʼять круглих кришок із насічкою хрестом |
+| `block/capacitor_bank_bottom.png` | основа |
 
 ## 4. ✅ Видалено зайві (25 файлів)
 

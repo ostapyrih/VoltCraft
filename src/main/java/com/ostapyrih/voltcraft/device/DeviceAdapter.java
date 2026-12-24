@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.device;
 
+import com.ostapyrih.voltcraft.simulation.grid.RippleFilter;
 import com.ostapyrih.voltcraft.api.device.PhaseOrder;
 import com.ostapyrih.voltcraft.api.device.CurrentType;
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
@@ -286,6 +287,17 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
     @Override
     public Waveform outputWaveform() {
         return outputSpec != null ? outputSpec.waveform() : Waveform.SINE;
+    }
+
+    @Override
+    public double outputRipple(double farads, double ohms) {
+        return owner instanceof RippleFilter filter ? filter.outputRipple(farads, ohms)
+            : outputSpec == null ? 0.0 : RippleFilter.switching(outputSpec.waveform().ripple(), farads);
+    }
+
+    @Override
+    public double capacitanceFarads() {
+        return owner instanceof RippleFilter filter ? filter.capacitanceFarads() : 0.0;
     }
 
     @Override

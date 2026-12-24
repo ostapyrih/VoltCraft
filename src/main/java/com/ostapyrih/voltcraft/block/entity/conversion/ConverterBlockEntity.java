@@ -37,6 +37,12 @@ public class ConverterBlockEntity extends AbstractPowerConverterBlockEntity {
         return frequencyHz <= 0.001; // DC only
     }
 
+    /** A linear regulator holds its output against the swings of its input; a loop of 40 dB leaves a hundredth. */
+    @Override
+    public double outputRipple(double farads, double ohms) {
+        return converterType.isLinearDissipative() ? 0.01 * inputWaveform.ripple() : super.outputRipple(farads, ohms);
+    }
+
     @Override
     public double getOutputFrequency() {
         return 0.0; // DC output

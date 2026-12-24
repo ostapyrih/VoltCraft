@@ -147,6 +147,12 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
     }
 
     @Override
+    public double smoothingOhms() {
+        return bmsOpen ? Double.POSITIVE_INFINITY : BatteryElement.packResistance(chemistry, seriesCount, parallelCount,
+            stateArray[BatteryElement.STATE_SOC], stateArray[BatteryElement.STATE_TEMP], stateArray[BatteryElement.STATE_HEALTH]);
+    }
+
+    @Override
     public BlockPos[] getTerminalPositions() {
         return BatteryElement.resolveTerminals(worldPosition, readFacing());
     }

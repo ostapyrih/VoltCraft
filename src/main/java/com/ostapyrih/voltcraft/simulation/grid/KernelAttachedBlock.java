@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerLevel;
  * (sources, storage, converters, creative blocks). Cables and passive switchgear are plain
  * grid nodes and do not implement it.</p>
  */
-public interface KernelAttachedBlock {
+public interface KernelAttachedBlock extends RippleFilter {
     double[] SINGLE_PHASE = {0.0};
     double[] THREE_PHASE = {0.0, -2.0 * Math.PI / 3.0, 2.0 * Math.PI / 3.0};
 

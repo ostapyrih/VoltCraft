@@ -59,6 +59,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("battery_block_lto", "Lithium-Titanate (LTO) Block (24V 60Ah)");
         registerBlock("battery_rack_modular", "Modular 18650 Battery Rack");
         registerBlock("battery_charger", "Cell Charger (5-12V DC, 4 bays)");
+        registerBlock("capacitor_bank", "Capacitor Bank (100mF, 600V DC)");
         add("block.voltcraft.battery_charger.full", "Full");
         add("block.voltcraft.battery_charger.no_supply", "No supply: needs 5-12 V DC");
         add("block.voltcraft.battery_charger.undervoltage", "Voltage too low: needs 5 V");
@@ -140,6 +141,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.multimeter.hint.bay", "Sneak + right-click: batteries");
         add("item.voltcraft.multimeter.nothing", "Not part of a circuit");
         add("item.voltcraft.multimeter.from_last", "%s to last point");
+        add("item.voltcraft.multimeter.ripple", "ripple %s%%");
         add("item.voltcraft.multimeter.takes", "takes %s W");
         add("item.voltcraft.multimeter.gives", "gives %s W");
         add("item.voltcraft.multimeter.input", "Input: %s");

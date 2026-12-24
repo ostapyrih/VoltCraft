@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import java.util.Arrays;
 import com.ostapyrih.voltcraft.simulation.core.Complex;
 import com.ostapyrih.voltcraft.simulation.core.Conductor;
 import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
@@ -63,6 +64,8 @@ public final class ElectricalKernel {
                                     double residual, int newtonIterations, int linearEliminationSteps,
                                     boolean fallbackActive) {
     }
+
+    private static final double REACH_GROWTH = 1.3;
 
     private List<ElectricalElement> elements = List.of();
     private List<int[]> elementTerminals = List.of();
@@ -279,11 +282,62 @@ public final class ElectricalKernel {
                 result = retry;
             }
         }
+        if (!result.converged() && !result.singular()) {
+            KernelSolveResult retry = narrowingSolve(start);
+            if (retry.converged()) {
+                result = retry;
+            }
+        }
         Complex[] full = network.expand(result.voltage());
         lastSolution = full.clone();
         lastSolutionUsable = result.converged() && !result.singular();
         return new KernelSolveResult(full, result.converged(), result.singular(), result.residual(),
             result.newtonIterations(), result.linearEliminationSteps(), result.fallbackActive());
+    }
+
+    /**
+     * For a source whose diode blocks just above its voltage and whose current limit acts just below:
+     * plain Newton jumps over the narrow stretch between the two for ever. Here every node halves its
+     * step whenever it turns around, which closes in on that stretch like a bisection. It grows back
+     * slower than it shrinks, or a node that turns every second time would never settle.
+     */
+    private KernelSolveResult narrowingSolve(Complex[] start) {
+        int n = network.nodeCount();
+        Complex[] v = start.clone();
+        Complex[] last = ComplexNodalSolver.zeroVector(n);
+        double[] reach = new double[n];
+        Arrays.fill(reach, GridConstants.NEWTON_MAX_STEP);
+        int steps = 0;
+        double residual = Double.POSITIVE_INFINITY;
+        for (int iteration = 1; iteration <= 2 * GridConstants.NEWTON_MAX_ITER; iteration++) {
+            Complex[][] y = ComplexNodalSolver.zeroMatrix(n);
+            Complex[] inj = ComplexNodalSolver.zeroVector(n);
+            Stamps.clearFallbackFlag();
+            buildSystem(y, inj, v);
+            boolean fallback = Stamps.isFallbackFlagSet();
+            residual = ComplexNodalSolver.normalizedResidual(y, inj, v);
+            SolveResult res = ComplexNodalSolver.solve(y, inj);
+            steps += res.linearEliminationSteps();
+            if (res.singular() || !allFinite(res.voltage())) {
+                break;
+            }
+            double maxDelta = 0.0;
+            Complex[] next = new Complex[n];
+            for (int k = 0; k < n; k++) {
+                Complex step = res.voltage()[k].sub(v[k]);
+                double size = step.magnitude();
+                maxDelta = Math.max(maxDelta, size);
+                boolean turned = step.re * last[k].re + step.im * last[k].im < 0.0;
+                reach[k] = turned ? reach[k] / 2.0 : Math.min(GridConstants.NEWTON_MAX_STEP, reach[k] * REACH_GROWTH);
+                last[k] = size > reach[k] ? step.mul(new Complex(reach[k] / size, 0.0)) : step;
+                next[k] = v[k].add(last[k]);
+            }
+            if (maxDelta < GridConstants.NEWTON_TOL && residual < GridConstants.LINEAR_RESIDUAL_TOL) {
+                return new KernelSolveResult(v, true, false, residual, iteration, steps, fallback);
+            }
+            v = next;
+        }
+        return new KernelSolveResult(v, false, false, residual, 2 * GridConstants.NEWTON_MAX_ITER, steps, false);
     }
 
     /** Damped Newton iteration on the reduced network from {@code start}; does not touch {@code lastSolution}. */

@@ -87,6 +87,7 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         dropPack(VoltcraftBlocks.BATTERY_BLOCK_LTO);
         dropSelf(VoltcraftBlocks.BATTERY_RACK_MODULAR);
         dropSelf(VoltcraftBlocks.BATTERY_CHARGER);
+        dropSelf(VoltcraftBlocks.CAPACITOR_BANK);
         dropPack(VoltcraftBlocks.BATTERY_BLOCK_NIMH);
         dropPack(VoltcraftBlocks.BATTERY_BLOCK_NICD);
 

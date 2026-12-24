@@ -151,6 +151,27 @@ public class ThreePhaseGameTests {
         });
     }
 
+    // Whether the solver finds the narrow working range after the line is lost depends on the place; five try more of them.
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public void testThreePhaseRectifierAgain1(GameTestHelper context) {
+        testThreePhaseRectifier(context);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public void testThreePhaseRectifierAgain2(GameTestHelper context) {
+        testThreePhaseRectifier(context);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public void testThreePhaseRectifierAgain3(GameTestHelper context) {
+        testThreePhaseRectifier(context);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public void testThreePhaseRectifierAgain4(GameTestHelper context) {
+        testThreePhaseRectifier(context);
+    }
+
     private static TransformerBlockEntity transformer(GameTestHelper context, BlockPos pos, Direction facing) {
         Block block = VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN;
         context.setBlock(pos, block.defaultBlockState().setValue(AbstractPowerConverterBlock.FACING, facing));

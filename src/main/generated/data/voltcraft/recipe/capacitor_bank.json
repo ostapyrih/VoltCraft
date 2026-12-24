@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": {
+      "item": "voltcraft:copper_busbar"
+    },
+    "E": {
+      "item": "voltcraft:filter_capacitor_electrolytic"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    }
+  },
+  "pattern": [
+    "EEE",
+    "BRB",
+    "EEE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:capacitor_bank"
+  }
+}

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.simulation.grid.RippleFilter;
 import com.ostapyrih.voltcraft.api.device.ElectricalBlockEntity;
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
 import com.ostapyrih.voltcraft.api.device.ElectricalPort;
@@ -15,13 +16,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Works without a bulk capacitor: the six half waves overlap, so its output is their mean, not their peak. */
-public class ThreePhaseRectifierBlockEntity extends ElectricalBlockEntity {
+public class ThreePhaseRectifierBlockEntity extends ElectricalBlockEntity implements RippleFilter {
     private static final double LINE_VOLTS = 230.0;
     private static final double MAX_AMPS = 32.0;
     /** Mean of six pulses against the RMS voltage between lines. */
     public static final double SIX_PULSE_MEAN = 3.0 * Math.sqrt(2.0) / Math.PI;
     /** The same with only two lines left. */
     private static final double TWO_PULSE_MEAN = 2.0 * Math.sqrt(2.0) / Math.PI;
+    /** From the peak down to where the next line takes over, 30 degrees later. */
+    private static final double SIX_PULSE_SWING = (1.0 - Math.cos(Math.PI / 6.0)) * Math.PI / 3.0;
     private static final double IDLE_WATTS = 2.0;
 
     public ThreePhaseRectifierBlockEntity(BlockPos pos, BlockState state) {
@@ -55,6 +58,14 @@ public class ThreePhaseRectifierBlockEntity extends ElectricalBlockEntity {
         }
         double mean = missesLine() ? TWO_PULSE_MEAN : SIX_PULSE_MEAN;
         return Math.max(0.0, Math.sqrt(3.0) * live * mean - RectifierType.BRIDGE.getForwardVoltageDrop());
+    }
+
+    @Override
+    public double outputRipple(double farads, double ohms) {
+        PortReading out = getElectricalDevice().output().reading();
+        int pulses = missesLine() ? 2 : 6;
+        return RippleFilter.pulses(out.amps(), pulses * input().reading().frequencyHz(), out.volts(), farads, ohms,
+            missesLine() ? Math.PI / 2.0 : SIX_PULSE_SWING);
     }
 
     /** What the output took, as the rating of a resistor on a 230 V supply. */

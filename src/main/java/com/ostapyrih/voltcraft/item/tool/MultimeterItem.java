@@ -117,6 +117,10 @@ public class MultimeterItem extends Item implements BatteryPowered {
         PointReading point = wire.point();
         MutableComponent line = Component.literal(String.format(Locale.ROOT, "%s %s | %s A | %.0f \u00b0C",
             volts(wire.volts()), kind(point.frequencyHz(), wire.volts()), number(point.currentAmps()), point.temperatureC()));
+        if (point.waveform().ripple() >= 0.0005) {
+            line.append(" | ").append(Component.translatable(KEY + "ripple",
+                String.format(Locale.ROOT, "%.1f", point.waveform().ripple() * 100.0)));
+        }
         BlockPos last = meter.get(VoltcraftDataComponents.PROBE_POINT);
         PointReading before = last != null && !last.equals(pos) ? grid.readingAt(last) : null;
         if (before != null && before.circuit().equals(point.circuit())) {

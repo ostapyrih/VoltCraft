@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.simulation.grid.RippleFilter;
 import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import com.ostapyrih.voltcraft.block.conversion.RectifierBlock;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
@@ -12,6 +13,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * Block entity for AC-DC rectifiers (Bridge Rectifier, Active Synchronous Rectifier).
  */
 public class RectifierBlockEntity extends AbstractPowerConverterBlockEntity {
+
+    /** The capacitor inside. */
+    private static final double RESERVOIR_FARADS = 0.01;
 
     private final RectifierType rectifierType;
 
@@ -36,6 +40,17 @@ public class RectifierBlockEntity extends AbstractPowerConverterBlockEntity {
     @Override
     public boolean acceptsInputFrequency(double frequencyHz) {
         return true; // Rectifiers accept both AC and DC input
+    }
+
+    @Override
+    public double outputRipple(double farads, double ohms) {
+        if (inputFrequencyHz <= 0.0) {
+            return inputWaveform.ripple();
+        }
+        double ripple = RippleFilter.pulses(outputCurrentAmps, 2.0 * inputFrequencyHz, actualOutputVoltage,
+            RESERVOIR_FARADS + farads, ohms, 1.0);
+        // A square wave has no gaps between its pulses.
+        return ripple * Math.clamp((inputWaveform.crestFactor() - 1.0) / (Math.sqrt(2.0) - 1.0), 0.0, 1.0);
     }
 
     @Override

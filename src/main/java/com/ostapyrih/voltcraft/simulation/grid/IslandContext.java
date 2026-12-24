@@ -52,6 +52,8 @@ public final class IslandContext {
     private final BlockPos[] nodePositions;
     /** AC networks by galvanic component; a component that is absent is DC. */
     private final Map<Integer, AcFeed> acFeeds = new java.util.HashMap<>();
+    /** DC networks with ripple by galvanic component. */
+    private final Map<Integer, Waveform> dcWaveforms = new java.util.HashMap<>();
     private final Map<BlockPos, List<KernelAttachedBlock>> inputCircuits = new java.util.HashMap<>();
     private final Map<BlockPos, List<KernelAttachedBlock>> outputCircuits = new java.util.HashMap<>();
     private final int nodeCount;
@@ -196,13 +198,44 @@ public final class IslandContext {
             phaseClashTicks = 0;
             outOfStep.forEach(i -> blocks.get(i).onFrequencyClash());
         }
+        refreshRipple();
         for (int i = 0; i < elementOmega.length; i++) {
             int[] terminals = terminalIndices.get(i);
             AcFeed ac = terminals.length > 0 ? acFeeds.get(galvanicComponents[terminals[0]]) : null;
             elementOmega[i] = ac != null ? 2.0 * Math.PI * ac.frequencyHz() : 0.0;
-            elementWaveform[i] = ac != null ? ac.waveform() : Waveform.DC;
+            elementWaveform[i] = ac != null ? ac.waveform() : terminals.length > 0
+                ? dcWaveforms.getOrDefault(galvanicComponents[terminals[0]], Waveform.DC) : Waveform.DC;
         }
         this.kernel.setElementOmega(elementOmega);
+    }
+
+    /** The roughest source of a DC network sets its ripple, capacitors and batteries on the network smooth it. */
+    private void refreshRipple() {
+        dcWaveforms.clear();
+        Map<Integer, double[]> filters = new java.util.HashMap<>();
+        for (int i = 0; i < blocks.size(); i++) {
+            int[] terminals = terminalIndices.get(i);
+            double farads = blocks.get(i).capacitanceFarads();
+            double siemens = 1.0 / blocks.get(i).smoothingOhms();
+            if (terminals.length > 0 && (farads > 0.0 || siemens > 0.0)) {
+                double[] filter = filters.computeIfAbsent(galvanicComponents[terminals[0]], key -> new double[2]);
+                filter[0] += farads;
+                filter[1] += siemens;
+            }
+        }
+        for (int i = 0; i < blocks.size(); i++) {
+            KernelAttachedBlock block = blocks.get(i);
+            int[] terminals = terminalIndices.get(i);
+            if (terminals.length == 0 || !block.isActiveSource() || block.isACSource()) {
+                continue;
+            }
+            int network = galvanicComponents[terminals[sourcePort(i)]];
+            double[] filter = filters.getOrDefault(network, new double[2]);
+            double ripple = block.outputRipple(filter[0], 1.0 / filter[1]);
+            if (ripple > 0.0 && !acFeeds.containsKey(network)) {
+                dcWaveforms.merge(network, Waveform.rippled(ripple), (a, b) -> a.ripple() >= b.ripple() ? a : b);
+            }
+        }
     }
 
     void setRunningPhases(Map<BlockPos, Double> phases, long gameTime) {
@@ -560,7 +593,7 @@ public final class IslandContext {
         int circuit = galvanicComponents[node];
         AcFeed ac = acFeeds.get(circuit);
         return new PointReading(solution[node], amps, hottest > Double.NEGATIVE_INFINITY ? hottest : GridConstants.AMBIENT_C,
-            ac != null ? ac.frequencyHz() : 0.0, ac != null ? ac.waveform() : Waveform.DC, nodePositions[circuit]);
+            ac != null ? ac.frequencyHz() : 0.0, ac != null ? ac.waveform() : dcWaveforms.getOrDefault(circuit, Waveform.DC), nodePositions[circuit]);
     }
 
     public int nodeCount() {

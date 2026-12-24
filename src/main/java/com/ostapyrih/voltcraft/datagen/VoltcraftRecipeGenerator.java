@@ -763,6 +763,17 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.SCHOTTKY_DIODE), has(VoltcraftItems.SCHOTTKY_DIODE))
             .save(output);
 
+        // Capacitor Bank
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.CAPACITOR_BANK, 1)
+            .pattern("EEE")
+            .pattern("BRB")
+            .pattern("EEE")
+            .define('E', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
+            .define('B', VoltcraftBlocks.COPPER_BUSBAR)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC), has(VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC))
+            .save(output);
+
         // 8. Active Synchronous Rectifier
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS, 1)
             .pattern("AMA")

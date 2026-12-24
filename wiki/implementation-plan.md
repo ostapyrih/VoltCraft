@@ -22,7 +22,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 10 | Cells in time and cold | Self-discharge, temperature | ✅ Done |
 | 11 | A real AC grid | Synchronisation, inrush current | ✅ Done |
 | 11b | Three-phase supply | Three wires instead of six | ✅ Done |
-| 12 | Power quality | Ripple | Queued |
+| 12 | Power quality | Ripple | ✅ Done |
 | 13 | Weather | Corrosion, water | Queued |
 | 14 | Remaining instruments, tools, bench and PPE | — | Queued |
 | — | Ideas, not committed: insulation fire, flow batteries, graphite blocks | — | — |
@@ -64,7 +64,8 @@ is not simulated yet.
 | `generator_portable_inverter` | Power without sun, for fuel | Works; runs in parallel when started on a live line |
 | `converter_dc_buck`, `converter_dc_boost` | One direction: cheap, strong, efficient | Works: 94% and 100 A down, 92% and 60 A up |
 | `converter_dc_buck_boost` | Input may be above or below the output, as with a battery | Works: both ways, but 90%, 40 A and a costlier recipe |
-| `regulator_linear_ldo` | Clean voltage for sensitive electronics behind a switching converter | Phase 12; today only its losses show |
+| `regulator_linear_ldo` | Clean voltage for sensitive electronics behind a switching converter | Works: leaves a hundredth of the ripple, burns the voltage difference |
+| `capacitor_bank` | Smooths rectified mains | Works: 100 mF, 600 V DC |
 | `transformer_ac_step_down`, `transformer_ac_step_up` | High voltage for distance, low for use | Works |
 | `rectifier_bridge` | Cheap AC to DC | Works: 1.4 V drop |
 | `generator_three_phase` | Three wires instead of six | Works: 6 kW, 400 V |
@@ -102,7 +103,6 @@ Materials (ingots, wafers, MOSFETs, cores, BMS board and so on) exist to craft t
 
 | Device | Parts | Missing part |
 | --- | --- | --- |
-| Capacitor bank (12) | `filter_capacitor_electrolytic`, `copper_busbar` | The block itself |
 | Clamp meter, oscilloscope (14) | Multimeter parts, `transformer_core_laminated`, `bms_logic_board` | — |
 | Thermal camera (14) | Oscilloscope parts, lens | Germanium: a by-product of sphalerite, as silver is of galena |
 | Gloves, strippers, spare fuses (14) | `rubber_sheet`, leather, iron, `fuse_alloy_ingot` | — |
@@ -130,15 +130,6 @@ Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9
 | One mono panel, one day | 1.3 kWh | 2 | 12 |
 | One full LiFePO₄ block | 4.8 kWh | 8 | 44 |
 | One coal in the generator | 1.4 kWh | 2.3 | 13 |
-
-## Phase 12: Power quality
-
-* **Ripple** on DC, carried per network like the waveform: high behind a rectifier, small behind a switching converter, none from a battery or a linear regulator. Capacitors reduce it.
-* **Given to devices through the API**, so electronics of other mods can fail on dirty power. Guide value: 1%, the limit computer power supplies are built to (120 mV on 12 V).
-
-**Done when**
-* a test load sees more than 1% ripple behind a bare rectifier, none from a battery, and under 1% behind buck + linear regulator;
-* the linear regulator wastes the voltage difference as heat, so using it for power is a bad idea.
 
 ## Phase 13: Weather
 
@@ -225,6 +216,14 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * **Transformer**: three single-phase transformers make a bank; each keeps the angle of its line.
 * **API**: `InputSpec.threePhase` and `OutputSpec.threePhase`; the port gives each line and the `PhaseOrder`. A balanced load works with its neutral open and reports a brownout when a line is missing.
 * Covered by `ThreePhaseGameTests`, `PhaseOrderTest` and `WireAccuracyTest.threeLinesLoseHalfOfWhatThreePairsLose`.
+
+### Phase 12: Power quality
+
+* **Ripple** is carried per DC network, peak to peak as a fraction of the voltage (`Waveform.ripple`). The roughest source sets it.
+* Rectifier: the load lives on the capacitors between two pulses, so ripple is current / (pulses per second × farads). 10 mF inside; 2 A at 24 V give 8%. A square wave leaves almost none.
+* Three-phase rectifier 14% without any capacitor, switching converter 2%, linear regulator a hundredth of its input, battery none.
+* `capacitor_bank` (100 mF) and batteries on the network smooth it. The meter shows it on a cable; other mods read it from their port. Guide value 1%.
+* Covered by `RippleGameTests`.
 
 ## Known gaps outside the phases
 * The meter's reasons know breakers, fuses and tripped devices, but an open knife switch or contactor only shows as "no return path".

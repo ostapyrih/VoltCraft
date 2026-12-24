@@ -64,6 +64,7 @@ public class VoltcraftItems {
     public static final Item BATTERY_BLOCK_LTO = registerBlockItem("battery_block_lto", VoltcraftBlocks.BATTERY_BLOCK_LTO);
     public static final Item BATTERY_RACK_MODULAR = registerBlockItem("battery_rack_modular", VoltcraftBlocks.BATTERY_RACK_MODULAR);
     public static final Item BATTERY_CHARGER = registerBlockItem("battery_charger", VoltcraftBlocks.BATTERY_CHARGER);
+    public static final Item CAPACITOR_BANK = registerBlockItem("capacitor_bank", VoltcraftBlocks.CAPACITOR_BANK);
     public static final Item BATTERY_BLOCK_NIMH = registerBlockItem("battery_block_nimh", VoltcraftBlocks.BATTERY_BLOCK_NIMH);
     public static final Item BATTERY_BLOCK_NICD = registerBlockItem("battery_block_nicd", VoltcraftBlocks.BATTERY_BLOCK_NICD);
 

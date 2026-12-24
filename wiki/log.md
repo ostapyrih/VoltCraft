@@ -402,3 +402,7 @@
 ## [2026-12-24] update | Phase 11b: three-phase supply
 * Three-phase generator and rectifier, three-phase ports in the API, phase order and missing lines.
 * Fixed: several terminals of one device on the same side were counted as separate wires.
+
+## [2026-12-24] update | Phase 12: power quality
+* Ripple on DC networks, capacitor bank, clean output of the linear regulator, ripple in the API and on the multimeter.
+* Fixed: a stiff DC source could leave the solver jumping between "blocked" and "current limit", which froze every reading of the circuit.
