@@ -81,20 +81,18 @@ public class MultimeterItem extends InstrumentItem {
     }
 
     public static List<Component> measure(ServerLevel world, Player player, ItemStack meter, BlockPos pos, @Nullable Vec3 hit) {
-        if (!player.getAbilities().instabuild) {
-            List<ItemStack> cells = BatteryBay.cells(meter);
-            BatteryBaySpec.Status status = BatteryBay.status(cells, BAY, SUPPLY_WATTS, ON_SECONDS);
-            if (status != BatteryBaySpec.Status.READY) {
-                return List.of(Component.translatable(KEY + "bay." + status.name().toLowerCase(Locale.ROOT))
-                    .withStyle(ChatFormatting.RED));
-            }
-            Long last = meter.get(VoltcraftDataComponents.TOOL_USED_AT);
-            double idle = last == null ? ON_SECONDS
-                : Math.max(0.0, (world.getGameTime() - last) * GridConstants.DT * GridConstants.STORAGE_TIME_SCALE);
-            // A measurement keeps the meter on for longer; a meter still on is not switched on again.
-            BatteryBay.drain(meter, SUPPLY_WATTS, Math.min(ON_SECONDS, idle));
-            meter.set(VoltcraftDataComponents.TOOL_USED_AT, world.getGameTime());
+        List<ItemStack> cells = BatteryBay.cells(meter);
+        BatteryBaySpec.Status status = BatteryBay.status(cells, BAY, SUPPLY_WATTS, ON_SECONDS);
+        if (status != BatteryBaySpec.Status.READY) {
+            return List.of(Component.translatable(KEY + "bay." + status.name().toLowerCase(Locale.ROOT))
+                .withStyle(ChatFormatting.RED));
         }
+        Long last = meter.get(VoltcraftDataComponents.TOOL_USED_AT);
+        double idle = last == null ? ON_SECONDS
+            : Math.max(0.0, (world.getGameTime() - last) * GridConstants.DT * GridConstants.STORAGE_TIME_SCALE);
+        // A measurement keeps the meter on for longer; a meter still on is not switched on again.
+        BatteryBay.drain(meter, SUPPLY_WATTS, Math.min(ON_SECONDS, idle));
+        meter.set(VoltcraftDataComponents.TOOL_USED_AT, world.getGameTime());
         GridManager grid = GridManager.get(world);
         KernelAttachedBlock device = world.getBlockEntity(pos) instanceof WireHost ? null : GridDevices.of(world.getBlockEntity(pos));
         if (device != null) {

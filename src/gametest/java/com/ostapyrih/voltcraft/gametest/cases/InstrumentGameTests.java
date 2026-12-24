@@ -270,6 +270,8 @@ public class InstrumentGameTests {
             InstrumentItem item = (InstrumentItem) pair[0];
             Player player = player(context, new BlockPos(1, 1, 1), tool);
             context.assertFalse(item.run(player, tool, 20), "no cells, no reading: " + pair[0]);
+            player.getAbilities().instabuild = true;
+            context.assertFalse(item.run(player, tool, 20), "nor in creative mode: " + pair[0]);
             context.assertFalse(BatteryBay.accepts(item.batteryBay(), new ItemStack(VoltcraftItems.BATTERY_CELL_ALKALINE),
                 BatteryBay.cells(tool)), "AA does not fit " + pair[0]);
             var cells = BatteryBay.cells(tool);

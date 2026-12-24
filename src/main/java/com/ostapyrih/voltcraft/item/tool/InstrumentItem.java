@@ -33,10 +33,10 @@ public abstract class InstrumentItem extends Item implements BatteryPowered {
         return bay;
     }
 
-    /** Why the tool stays dark, or null when its cells last for {@code ticks} more. Creative players need no cells. */
+    /** Why the tool stays dark, or null when its cells last for {@code ticks} more. Creative players need cells too. */
     @Nullable
     protected final Component supplyProblem(Player player, ItemStack tool, int ticks) {
-        BatteryBaySpec.Status status = player.getAbilities().instabuild ? BatteryBaySpec.Status.READY : batteryStatus(tool, ticks);
+        BatteryBaySpec.Status status = batteryStatus(tool, ticks);
         return status == BatteryBaySpec.Status.READY ? null
             : Component.translatable(KEY + "bay." + status.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.RED);
     }
@@ -46,9 +46,7 @@ public abstract class InstrumentItem extends Item implements BatteryPowered {
         if (supplyProblem(player, tool, ticks) != null) {
             return false;
         }
-        if (!player.getAbilities().instabuild) {
-            drainBattery(tool, bay.watts(), ticks);
-        }
+        drainBattery(tool, bay.watts(), ticks);
         return true;
     }
 

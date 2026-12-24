@@ -220,6 +220,9 @@ public class MultimeterGameTests {
                 "a meter that is on already is not switched on again");
             context.assertTrue(says(measure(context, player, new ItemStack(VoltcraftItems.MULTIMETER), PLUS_WIRE), "bay.no_cells"),
                 "an empty meter reads nothing");
+            player.getAbilities().instabuild = true;
+            context.assertTrue(says(measure(context, player, new ItemStack(VoltcraftItems.MULTIMETER), PLUS_WIRE), "bay.no_cells"),
+                "nor in creative mode");
             context.succeed();
         });
     }

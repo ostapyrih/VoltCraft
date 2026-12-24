@@ -82,7 +82,7 @@ Every stage of the [plan](wiki/implementation-plan.md) is done. Not simulated ye
 | Branch a wire | click the wire, or a terminal that already has one; a mains cable needs a junction box |
 | Cut or join the end of a wire | right-click it with the pliers |
 | Drive a ground rod deeper | right-click it with another rod |
-| Change the cells of the multimeter | Shift + right-click |
+| Put cells into the multimeter or another instrument | Shift + right-click; they need cells in creative mode too |
 | Try things without a panel | Creative Generator and Creative Load |
 
 ## For mod authors

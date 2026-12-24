@@ -191,7 +191,7 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * `voltcraft:multimeter`, crafted empty. Sneak + right-click opens the bay: 2 × AA of one kind, alkaline, zinc-carbon, NiMH or NiCd. The cells are stored as whole items and keep charge, health and temperature.
 * A cable shows voltage to the farthest rail of its circuit, AC or DC with frequency, amps, temperature, and the voltage to the point measured before. A device shows volts, amps and watts per terminal pair.
 * When nothing works it names the reason (`DeviceFault`), and the side of a bare terminal. `CircuitProbe` does the reading, only when someone asks.
-* It draws 9.1 mW, 3.5 mA from two fresh NiMH cells, as measured on a real handheld meter, and switches off 15 minutes of game time after the last measurement. A pair of alkaline cells lasts about 500 hours of use. Creative players need no cells. Tests: `MultimeterGameTests`.
+* It draws 9.1 mW, 3.5 mA from two fresh NiMH cells, as measured on a real handheld meter, and switches off 15 minutes of game time after the last measurement. A pair of alkaline cells lasts about 500 hours of use. Creative players need cells too. Tests: `MultimeterGameTests`.
 
 ### Cell charger
 * `voltcraft:battery_charger`: four independent bays for any rechargeable loose cell. 4.5–16 V DC, at most 3 A from the supply (15 W from 5 V), 90% efficient. Get 5 V from the buck converter or the linear regulator.

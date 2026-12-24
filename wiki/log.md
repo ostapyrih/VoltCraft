@@ -453,3 +453,5 @@
 
 ## [2026-12-24] update | Storage and fuel run 24 times faster than the clock instead of 72
 - A full LiFePO4 block feeds 170 W for about 67 minutes of play; one coal lasts 116 s at full load. Watts, currents and the ratio of panels to loads stay the same.
+
+## [2026-12-24] update | Instruments need their cells in creative mode too; release 0.7
