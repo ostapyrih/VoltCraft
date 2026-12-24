@@ -361,4 +361,4 @@
 ## [2026-12-24] update | Frequency relays, daily temperature, cable fields, texture list
 * AC sources of different frequency in one circuit now disconnect; air temperature follows height, hour and cover, and loose cells follow the air.
 * The solver eliminates every cable node, so solid fields of cable are fast too; the matrix solve skips zeros.
-* Added `docs/textures.md`, the list of all textures in use. Concentrator panel name corrected to 320 W.
+* Added `docs/assets.md`, the brief for redrawing the textures; switches, breaker, fuse and generator now show their state. Concentrator panel name corrected to 320 W.

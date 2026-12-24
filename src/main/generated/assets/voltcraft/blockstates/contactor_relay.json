@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "closed=false,powered=false": {
       "model": "voltcraft:block/contactor_relay"
+    },
+    "closed=false,powered=true": {
+      "model": "voltcraft:block/contactor_relay"
+    },
+    "closed=true,powered=false": {
+      "model": "voltcraft:block/contactor_relay_closed"
+    },
+    "closed=true,powered=true": {
+      "model": "voltcraft:block/contactor_relay_closed"
     }
   }
 }

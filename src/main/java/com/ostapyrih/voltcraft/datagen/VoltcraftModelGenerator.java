@@ -1,5 +1,12 @@
 package com.ostapyrih.voltcraft.datagen;
 
+import com.ostapyrih.voltcraft.block.switchgear.CircuitBreakerBlock;
+import com.ostapyrih.voltcraft.block.switchgear.ContactorRelayBlock;
+import com.ostapyrih.voltcraft.block.switchgear.FuseBoxBlock;
+import com.ostapyrih.voltcraft.block.switchgear.KnifeSwitchBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import java.util.function.Function;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.cable.InsulatedCableBlock;
@@ -46,7 +53,21 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         if (block instanceof AbstractPowerConverterBlock || block instanceof EuConverterBlock) {
             // North = output (+ / L), east = output (- / N), south = input (+ / L), west = input (- / N).
             horizontal(block, directional(name, "_right", "_left"));
-        } else if (block instanceof HandCrankGeneratorBlock || block instanceof PortableGeneratorBlock) {
+        } else if (block instanceof PortableGeneratorBlock) {
+            ModelFile stopped = directional(name, "_side", "_side");
+            ModelFile running = models().withExistingParent(name + "_running", modLoc("block/" + name))
+                .texture("north", texture(name, "_front_running"));
+            horizontal(block, state -> state.getValue(PortableGeneratorBlock.RUNNING) ? running : stopped);
+            simpleBlockItem(block, stopped);
+        } else if (block instanceof KnifeSwitchBlock) {
+            twoStates(name, block, KnifeSwitchBlock.OPEN, "_open");
+        } else if (block instanceof ContactorRelayBlock) {
+            twoStates(name, block, ContactorRelayBlock.CLOSED, "_closed");
+        } else if (block instanceof CircuitBreakerBlock) {
+            twoStates(name, block, CircuitBreakerBlock.TRIPPED, "_tripped");
+        } else if (block instanceof FuseBoxBlock) {
+            twoStates(name, block, FuseBoxBlock.BLOWN, "_blown");
+        } else if (block instanceof HandCrankGeneratorBlock) {
             // Terminals on the front and back only.
             horizontal(block, directional(name, "_side", "_side"));
         } else if (block instanceof SolarPanelBlock) {
@@ -95,11 +116,25 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
 
     /** One model turned to the block's horizontal facing, with the model facing north. */
     private void horizontal(Block block, ModelFile model) {
+        horizontal(block, state -> model);
+        simpleBlockItem(block, model);
+    }
+
+    private void horizontal(Block block, Function<BlockState, ModelFile> model) {
         getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
-            .modelFile(model)
+            .modelFile(model.apply(state))
             .rotationY(((int) state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot() + 180) % 360)
             .build());
-        simpleBlockItem(block, model);
+    }
+
+    /** One texture on all faces, and another one ({@code name + suffix}) while {@code property} is set. */
+    private void twoStates(String name, Block block, BooleanProperty property, String suffix) {
+        ModelFile off = cubeAll(block);
+        ModelFile on = models().cubeAll(name + suffix, texture(name, suffix));
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+            .modelFile(state.getValue(property) ? on : off)
+            .build());
+        simpleBlockItem(block, off);
     }
 
     private ResourceLocation texture(String name, String suffix) {

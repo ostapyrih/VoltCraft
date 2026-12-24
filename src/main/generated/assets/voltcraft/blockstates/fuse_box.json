@@ -1,7 +1,52 @@
 {
   "variants": {
-    "": {
+    "blown=false,facing=east,has_fuse=false": {
       "model": "voltcraft:block/fuse_box"
+    },
+    "blown=false,facing=east,has_fuse=true": {
+      "model": "voltcraft:block/fuse_box"
+    },
+    "blown=false,facing=north,has_fuse=false": {
+      "model": "voltcraft:block/fuse_box"
+    },
+    "blown=false,facing=north,has_fuse=true": {
+      "model": "voltcraft:block/fuse_box"
+    },
+    "blown=false,facing=south,has_fuse=false": {
+      "model": "voltcraft:block/fuse_box"
+    },
+    "blown=false,facing=south,has_fuse=true": {
+      "model": "voltcraft:block/fuse_box"
+    },
+    "blown=false,facing=west,has_fuse=false": {
+      "model": "voltcraft:block/fuse_box"
+    },
+    "blown=false,facing=west,has_fuse=true": {
+      "model": "voltcraft:block/fuse_box"
+    },
+    "blown=true,facing=east,has_fuse=false": {
+      "model": "voltcraft:block/fuse_box_blown"
+    },
+    "blown=true,facing=east,has_fuse=true": {
+      "model": "voltcraft:block/fuse_box_blown"
+    },
+    "blown=true,facing=north,has_fuse=false": {
+      "model": "voltcraft:block/fuse_box_blown"
+    },
+    "blown=true,facing=north,has_fuse=true": {
+      "model": "voltcraft:block/fuse_box_blown"
+    },
+    "blown=true,facing=south,has_fuse=false": {
+      "model": "voltcraft:block/fuse_box_blown"
+    },
+    "blown=true,facing=south,has_fuse=true": {
+      "model": "voltcraft:block/fuse_box_blown"
+    },
+    "blown=true,facing=west,has_fuse=false": {
+      "model": "voltcraft:block/fuse_box_blown"
+    },
+    "blown=true,facing=west,has_fuse=true": {
+      "model": "voltcraft:block/fuse_box_blown"
     }
   }
 }

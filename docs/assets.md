@@ -1,0 +1,401 @@
+# Текстури VoltCraft: завдання для Астри
+
+Мод про електрику для Minecraft 1.21.1. Треба зробити три речі:
+
+1. **Перегенерувати** всі файли з розділу 2.
+2. **Додати нові** з розділу 3.
+3. **Видалити зайві** з розділу 4.
+
+Усі шляхи нижче рахуються від теки `src/main/resources/assets/voltcraft/textures/`.
+
+## 1. Правила
+
+**Формат**
+* PNG, RGBA, 16×16 пікселів. Один файл на одну грань або один предмет.
+* Назви й теки не міняти: гра шукає файли саме за ними.
+* Чіткі пікселі: без згладжування, розмиття, напівпрозорості та шуму від стиснення.
+* Якщо генератор дає велике зображення, зменшити його до 16×16 методом найближчого пікселя й підчистити вручну.
+* Блоки повністю непрозорі. У предметів фон прозорий (alpha 0), сам предмет непрозорий, поля приблизно 1 піксель.
+* Без тексту й логотипів. Дозволені лише знаки клем: `+`, `−`, `L`, `N`.
+
+**Стиль**
+* Як у звичайному Minecraft: 3–5 відтінків на матеріал, світло зверху зліва, без чорного контуру навколо блока.
+* Реалістичне промислове обладнання: метал, радіатори, гвинти, клеми, мідь, ізоляція.
+* Корпуси однієї групи в одному стилі, але кожен блок має впізнаватися з першого погляду за передом і верхом.
+
+**Кольори клем, однакові в усьому моді**
+
+| Що | Колір |
+|---|---|
+| `+` постійного струму | червоний, білий знак `+` |
+| `−` постійного струму | темно-сірий, білий знак `−` |
+| `L` змінного струму (фаза) | помаранчевий |
+| `N` змінного струму (нуль) | синій |
+| Рамка входу | синя |
+| Рамка виходу | зелена |
+
+Клеми треба зберегти обовʼязково: за ними гравець підключає проводи. Клема стоїть посередині нижньої половини грані.
+
+**Як повернуті грані**
+* `_front`, `_back`, `_left`, `_right`, `_side`: верх картинки це верх блока.
+* `_top`: верхній край картинки це перед блока, нижній це зад, лівий це `_left`, правий це `_right`. На `_top` показати ті самі клеми біля відповідних країв.
+* `_bottom`: проста основа без клем.
+
+**Не чіпати**: файли `.json`, код Java і теку `src/main/generated`.
+
+## 2. Перегенерувати
+
+### Ізольовані кабелі
+
+Блок має вигляд повного куба. Файл без суфікса це ізоляція з чотирьох боків, вона має без шва повторюватися в усі сторони. `_end` це голий торець: коло металу в кільці ізоляції.
+
+| Файл | Що намалювати |
+|---|---|
+| `block/cable_copper_insulated.png` | червона гумова ізоляція |
+| `block/cable_copper_insulated_end.png` | тонка мідна жила в товстій червоній ізоляції |
+| `block/cable_copper_heavy.png` | чорна промислова ізоляція з мідною смужкою |
+| `block/cable_copper_heavy_end.png` | товста багатожильна мідь, майже на всю грань |
+| `block/cable_silver_precision.png` | біла гладка ізоляція |
+| `block/cable_silver_precision_end.png` | срібна жила в білій ізоляції |
+| `block/cable_gold_bus.png` | жовта ізоляція |
+| `block/cable_gold_bus_end.png` | золота жила в жовтій ізоляції |
+| `block/conduit_superconductor.png` | холодна блакитна труба з інеєм |
+| `block/conduit_superconductor_end.png` | блакитне сяйво надпровідника всередині труби |
+
+### Голі кабелі
+
+Одна текстура на всі шість граней, без шва в усі сторони.
+
+| Файл | Що намалювати |
+|---|---|
+| `block/cable_copper_bare.png` | скручена гола мідь |
+| `block/cable_aluminum_transmission.png` | світлий скручений алюміній |
+| `block/cable_steel_fence.png` | оцинкована сталь, сірий метал |
+| `block/cable_nichrome_heating.png` | ніхромова спіраль, темний метал із ледь помітним червоним жаром |
+
+### Перетворювачі
+
+Найважливіша група: зараз ці 15 блоків майже однакові. `_front` це вихід, `_back` це вхід. Кожному потрібні **різні** `_front` і `_top`. Боки й низ можуть бути в спільному стилі, але колір корпусу свій.
+
+| Файл | Що намалювати |
+|---|---|
+| `block/charge_controller_mppt_front.png` | сонячний контролер заряду: екран із сонцем і батареєю; внизу вихід, клема `+` |
+| `block/charge_controller_mppt_back.png` | задня стінка; внизу вхід, клема `+` |
+| `block/charge_controller_mppt_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| `block/charge_controller_mppt_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| `block/charge_controller_mppt_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/charge_controller_mppt_bottom.png` | основа |
+| `block/converter_dc_buck_front.png` | понижувач напруги: стрілка вниз, котушка; внизу вихід, клема `+` |
+| `block/converter_dc_buck_back.png` | задня стінка; внизу вхід, клема `+` |
+| `block/converter_dc_buck_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| `block/converter_dc_buck_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| `block/converter_dc_buck_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/converter_dc_buck_bottom.png` | основа |
+| `block/converter_dc_boost_front.png` | підвищувач напруги: стрілка вгору, котушка; внизу вихід, клема `+` |
+| `block/converter_dc_boost_back.png` | задня стінка; внизу вхід, клема `+` |
+| `block/converter_dc_boost_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| `block/converter_dc_boost_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| `block/converter_dc_boost_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/converter_dc_boost_bottom.png` | основа |
+| `block/converter_dc_buck_boost_front.png` | понижувач і підвищувач: стрілка в обидва боки, дві котушки; внизу вихід, клема `+` |
+| `block/converter_dc_buck_boost_back.png` | задня стінка; внизу вхід, клема `+` |
+| `block/converter_dc_buck_boost_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| `block/converter_dc_buck_boost_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| `block/converter_dc_buck_boost_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/converter_dc_buck_boost_bottom.png` | основа |
+| `block/regulator_linear_ldo_front.png` | лінійний стабілізатор: великий алюмінієвий радіатор, один транзистор; внизу вихід, клема `+` |
+| `block/regulator_linear_ldo_back.png` | задня стінка; внизу вхід, клема `+` |
+| `block/regulator_linear_ldo_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| `block/regulator_linear_ldo_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| `block/regulator_linear_ldo_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/regulator_linear_ldo_bottom.png` | основа |
+| `block/converter_eu_front.png` | міст енергії в FE: обертовий двигун, червоне сяйво на виході; внизу вихід, порт FE |
+| `block/converter_eu_back.png` | задня стінка; внизу вхід, клема `L` |
+| `block/converter_eu_left.png` | бік із решіткою; внизу вхід, клема `N` |
+| `block/converter_eu_right.png` | бік із решіткою; внизу вихід, порт FE |
+| `block/converter_eu_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/converter_eu_bottom.png` | основа |
+| `block/rectifier_bridge_front.png` | мостовий випрямляч: ромб із чотирьох діодів; внизу вихід, клема `+` |
+| `block/rectifier_bridge_back.png` | задня стінка; внизу вхід, клема `L` |
+| `block/rectifier_bridge_left.png` | бік із решіткою; внизу вхід, клема `N` |
+| `block/rectifier_bridge_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| `block/rectifier_bridge_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/rectifier_bridge_bottom.png` | основа |
+| `block/rectifier_active_synchronous_front.png` | активний випрямляч: ромб із чотирьох транзисторів, зелена плата; внизу вихід, клема `+` |
+| `block/rectifier_active_synchronous_back.png` | задня стінка; внизу вхід, клема `L` |
+| `block/rectifier_active_synchronous_left.png` | бік із решіткою; внизу вхід, клема `N` |
+| `block/rectifier_active_synchronous_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| `block/rectifier_active_synchronous_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/rectifier_active_synchronous_bottom.png` | основа |
+| `block/inverter_square_wave_front.png` | дешевий інвертор: екран із прямокутною хвилею; внизу вихід, клема `L` |
+| `block/inverter_square_wave_back.png` | задня стінка; внизу вхід, клема `+` |
+| `block/inverter_square_wave_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| `block/inverter_square_wave_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| `block/inverter_square_wave_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/inverter_square_wave_bottom.png` | основа |
+| `block/inverter_modified_sine_front.png` | інвертор: екран зі східчастою хвилею; внизу вихід, клема `L` |
+| `block/inverter_modified_sine_back.png` | задня стінка; внизу вхід, клема `+` |
+| `block/inverter_modified_sine_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| `block/inverter_modified_sine_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| `block/inverter_modified_sine_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/inverter_modified_sine_bottom.png` | основа |
+| `block/inverter_pure_sine_front.png` | якісний інвертор: екран із плавною синусоїдою; внизу вихід, клема `L` |
+| `block/inverter_pure_sine_back.png` | задня стінка; внизу вхід, клема `+` |
+| `block/inverter_pure_sine_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| `block/inverter_pure_sine_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| `block/inverter_pure_sine_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/inverter_pure_sine_bottom.png` | основа |
+| `block/inverter_grid_tie_front.png` | мережевий інвертор: синусоїда й значок опори лінії; внизу вихід, клема `L` |
+| `block/inverter_grid_tie_back.png` | задня стінка; внизу вхід, клема `+` |
+| `block/inverter_grid_tie_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| `block/inverter_grid_tie_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| `block/inverter_grid_tie_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/inverter_grid_tie_bottom.png` | основа |
+| `block/inverter_hybrid_ess_front.png` | гібридний інвертор: синусоїда, батарея й сонце; внизу вихід, клема `L` |
+| `block/inverter_hybrid_ess_back.png` | задня стінка; внизу вхід, клема `+` |
+| `block/inverter_hybrid_ess_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| `block/inverter_hybrid_ess_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| `block/inverter_hybrid_ess_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/inverter_hybrid_ess_bottom.png` | основа |
+| `block/transformer_ac_step_down_front.png` | понижувальний трансформатор: осердя, велика й мала котушки, стрілка вниз; внизу вихід, клема `L` |
+| `block/transformer_ac_step_down_back.png` | задня стінка; внизу вхід, клема `L` |
+| `block/transformer_ac_step_down_left.png` | бік із решіткою; внизу вхід, клема `N` |
+| `block/transformer_ac_step_down_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| `block/transformer_ac_step_down_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/transformer_ac_step_down_bottom.png` | основа |
+| `block/transformer_ac_step_up_front.png` | підвищувальний трансформатор: осердя, мала й велика котушки, стрілка вгору; внизу вихід, клема `L` |
+| `block/transformer_ac_step_up_back.png` | задня стінка; внизу вхід, клема `L` |
+| `block/transformer_ac_step_up_left.png` | бік із решіткою; внизу вхід, клема `N` |
+| `block/transformer_ac_step_up_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| `block/transformer_ac_step_up_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| `block/transformer_ac_step_up_bottom.png` | основа |
+
+### Генератори
+
+`_front` це −, `_back` це +. `_side` іде на обидва боки.
+
+| Файл | Що намалювати |
+|---|---|
+| `block/generator_hand_crank_front.png` | ручна динамо-машина: стрілковий прилад, клема `−` |
+| `block/generator_hand_crank_back.png` | задня стінка, клема `+` |
+| `block/generator_hand_crank_side.png` | бік із ручкою |
+| `block/generator_hand_crank_top.png` | вал і ручка зверху, `−` біля верхнього краю, `+` біля нижнього |
+| `block/generator_hand_crank_bottom.png` | основа |
+| `block/generator_portable_inverter_front.png` | паливний генератор 1,8 кВт, червоний корпус: панель приладів, лампочки не горять, клема `N` |
+| `block/generator_portable_inverter_back.png` | задня стінка, стартер зі шнуром, клема `L` |
+| `block/generator_portable_inverter_side.png` | решітка й вихлопна труба |
+| `block/generator_portable_inverter_top.png` | кришка бака й ручка, `N` біля верхнього краю, `L` біля нижнього |
+| `block/generator_portable_inverter_bottom.png` | основа з ніжками |
+
+### Сонячні панелі
+
+Блок має висоту пів блока. Від `_side` видно лише **нижні 8 пікселів**, важливе малювати там. На `_top` біля верхнього краю позначка −, біля нижнього +.
+
+| Файл | Що намалювати |
+|---|---|
+| `block/solar_panel_monocrystalline_top.png` | майже чорні комірки зі зрізаними кутами, тонкі срібні смужки |
+| `block/solar_panel_monocrystalline_side.png` | рама панелі збоку |
+| `block/solar_panel_monocrystalline_bottom.png` | тильний бік із розподільною коробкою |
+| `block/solar_panel_polycrystalline_top.png` | сині комірки з кристалічним візерунком |
+| `block/solar_panel_polycrystalline_side.png` | рама панелі збоку |
+| `block/solar_panel_polycrystalline_bottom.png` | тильний бік із розподільною коробкою |
+| `block/solar_panel_thin_film_top.png` | рівна темно-бордова поверхня з тонкими лініями |
+| `block/solar_panel_thin_film_side.png` | рама панелі збоку |
+| `block/solar_panel_thin_film_bottom.png` | тильний бік із розподільною коробкою |
+| `block/solar_panel_concentrator_top.png` | чотири круглі лінзи на золотистій рамі |
+| `block/solar_panel_concentrator_side.png` | рама панелі збоку |
+| `block/solar_panel_concentrator_bottom.png` | тильний бік із розподільною коробкою |
+
+### Батареї, стійка й творчі блоки
+
+`_side` іде на всі чотири боки, тому клем на ньому не малювати. На `_top` клема `−` біля верхнього краю, `+` біля нижнього: це єдине місце, де видно полярність.
+
+| Файл | Що намалювати |
+|---|---|
+| `block/battery_block_lead_acid_side.png` | свинцевий акумулятор: чорний корпус, пробки |
+| `block/battery_block_lead_acid_top.png` | кришка того самого кольору з клемами |
+| `block/battery_block_lead_acid_bottom.png` | основа |
+| `block/battery_block_lifepo4_side.png` | LiFePO₄: синій корпус, індикатор заряду |
+| `block/battery_block_lifepo4_top.png` | кришка того самого кольору з клемами |
+| `block/battery_block_lifepo4_bottom.png` | основа |
+| `block/battery_block_lto_side.png` | LTO: білий корпус |
+| `block/battery_block_lto_top.png` | кришка того самого кольору з клемами |
+| `block/battery_block_lto_bottom.png` | основа |
+| `block/battery_block_nicd_side.png` | NiCd: помаранчевий корпус |
+| `block/battery_block_nicd_top.png` | кришка того самого кольору з клемами |
+| `block/battery_block_nicd_bottom.png` | основа |
+| `block/battery_block_nimh_side.png` | NiMH: зелений корпус |
+| `block/battery_block_nimh_top.png` | кришка того самого кольору з клемами |
+| `block/battery_block_nimh_bottom.png` | основа |
+| `block/battery_rack_modular_side.png` | відкрита стійка з рядами комірок 18650 |
+| `block/battery_rack_modular_top.png` | кришка того самого кольору з клемами |
+| `block/battery_rack_modular_bottom.png` | основа |
+| `block/creative_generator_side.png` | творче джерело: фіолетовий корпус, блискавка |
+| `block/creative_generator_top.png` | кришка того самого кольору з клемами |
+| `block/creative_generator_bottom.png` | основа |
+| `block/creative_load_side.png` | творче навантаження: червоний корпус, розжарений резистор |
+| `block/creative_load_top.png` | кришка того самого кольору з клемами |
+| `block/creative_load_bottom.png` | основа |
+
+### Комутація
+
+Одна текстура на всі шість граней.
+
+| Файл | Що намалювати |
+|---|---|
+| `block/copper_busbar.png` | товста мідна шина з болтами |
+| `block/junction_box.png` | сіра розподільна коробка з вводами з усіх боків |
+| `block/knife_switch.png` | рубильник **увімкнений**: мідне лезо зʼєднує обидва контакти |
+| `block/contactor_relay.png` | контактор **розімкнений**: котушка, між контактами щілина |
+| `block/circuit_breaker.png` | автомат **увімкнений**: важіль угорі, зелена мітка |
+| `block/fuse_box.png` | запобіжник **цілий**: скляна трубка з цілою дротинкою |
+
+### Руди
+
+Одна текстура на всі грані. Візерунок зерен однаковий у парі, фон різний: звичайний камінь або глибинний сланець.
+
+| Файл | Що намалювати |
+|---|---|
+| `block/ore_bauxite.png` | червоно-бурі зерна бокситу, камінь |
+| `block/deepslate_ore_bauxite.png` | червоно-бурі зерна бокситу, глибинний сланець |
+| `block/ore_galena.png` | сріблясто-сірі кубічні кристали галеніту, камінь |
+| `block/deepslate_ore_galena.png` | сріблясто-сірі кубічні кристали галеніту, глибинний сланець |
+| `block/ore_pentlandite.png` | бронзово-жовті зерна, камінь |
+| `block/deepslate_ore_pentlandite.png` | бронзово-жовті зерна, глибинний сланець |
+| `block/ore_high_purity_quartz.png` | прозоро-білі кристали кварцу, камінь |
+| `block/deepslate_ore_quartz.png` | прозоро-білі кристали кварцу, глибинний сланець |
+| `block/ore_sphalerite.png` | темні медово-коричневі кристали, камінь |
+| `block/deepslate_ore_sphalerite.png` | темні медово-коричневі кристали, глибинний сланець |
+| `block/ore_spodumene.png` | рожево-бузкові видовжені кристали, камінь |
+| `block/deepslate_ore_spodumene.png` | рожево-бузкові видовжені кристали, глибинний сланець |
+
+### Батарейки (предмети)
+
+Циліндри однакового ракурсу, плюсовий контакт угорі. Розрізняти за кольором обгортки й розміром.
+
+| Файл | Що намалювати |
+|---|---|
+| `item/battery_18650_li_ion.png` | бірюзова обгортка |
+| `item/battery_21700_high_drain.png` | фіолетова, помітно більша за 18650 |
+| `item/battery_cell_alkaline.png` | чорна з мідним верхом |
+| `item/battery_cell_zinc_carbon.png` | синя з червоним верхом |
+| `item/battery_cell_nimh.png` | зелена |
+| `item/battery_cell_nicd.png` | жовта |
+| `item/battery_cell_lisocl2.png` | оливкова, промислова |
+| `item/battery_coin_cr2032.png` | плоска срібна таблетка зі знаком `+` |
+
+### Злитки й сира руда (предмети)
+
+Злитки у формі ванільного злитка, сира руда у формі ванільного сирого заліза. Зараз усі вони однакові квадрати.
+
+| Файл | Що намалювати |
+|---|---|
+| `item/aluminum_ingot.png` | злиток, світло-сріблястий |
+| `item/lead_ingot.png` | злиток, темний синювато-сірий |
+| `item/lithium_ingot.png` | злиток, сріблясто-білий із рожевим відтінком |
+| `item/nickel_ingot.png` | злиток, сірий із теплим відтінком |
+| `item/nichrome_ingot.png` | злиток, сталевий із коричневим відтінком |
+| `item/silver_ingot.png` | злиток, яскраво-білий срібний |
+| `item/zinc_ingot.png` | злиток, синювато-сірий |
+| `item/fuse_alloy_ingot.png` | злиток, матовий темно-сірий |
+| `item/silver_nugget.png` | маленький срібний самородок, форма ванільного самородка, **не** злиток |
+| `item/raw_bauxite.png` | шматок породи, червоно-бурі зерна бокситу |
+| `item/raw_galena.png` | шматок породи, сріблясто-сірі кубічні кристали галеніту |
+| `item/raw_pentlandite.png` | шматок породи, бронзово-жовті зерна |
+| `item/raw_sphalerite.png` | шматок породи, темні медово-коричневі кристали |
+| `item/raw_spodumene.png` | шматок породи, рожево-бузкові видовжені кристали |
+
+### Деталі (предмети)
+
+Кожна деталь має впізнаваний силует.
+
+| Файл | Що намалювати |
+|---|---|
+| `item/bms_logic_board.png` | зелена плата з мікросхемою |
+| `item/copper_magnet_wire.png` | котушка мідного дроту |
+| `item/doped_wafer_n.png` | кругла кремнієва пластина, синій відтінок |
+| `item/doped_wafer_p.png` | кругла кремнієва пластина, червоний відтінок |
+| `item/filter_capacitor_electrolytic.png` | циліндричний конденсатор із двома ніжками й світлою смугою |
+| `item/mosfet_power_transistor.png` | чорний транзистор із металевою пластиною й трьома ніжками |
+| `item/photovoltaic_cell.png` | синя сонячна комірка зі срібними смужками |
+| `item/pure_silica_dust.png` | купка білого порошку |
+| `item/rubber_sheet.png` | чорний аркуш гуми із загнутим кутом |
+| `item/schottky_diode.png` | чорний діод зі срібною смужкою, два виводи |
+| `item/silicon_boule.png` | темно-сірий блискучий кремнієвий злиток-циліндр |
+| `item/silicon_wafer.png` | кругла дзеркальна сіра пластина |
+| `item/transformer_core_laminated.png` | Ш-подібне осердя зі сталевих пластин |
+
+## 3. Додати нові
+
+### 3.1. Стани блоків, потрібні зараз
+
+Модель уже підключена. На цих місцях лежать тимчасові копії базової текстури, їх треба замінити. Картинка має відрізнятися від базової **лише станом**: той самий корпус, ті самі кольори.
+
+| Файл | Що намалювати |
+|---|---|
+| `block/knife_switch_open.png` | рубильник **вимкнений**: лезо відкинуте, контакти розʼєднані |
+| `block/contactor_relay_closed.png` | контактор **замкнений**: контакти зведені, горить зелена лампочка |
+| `block/circuit_breaker_tripped.png` | автомат **вибитий**: важіль унизу, червона мітка |
+| `block/fuse_box_blown.png` | запобіжник **згорілий**: дротинка розірвана, скло закопчене |
+| `block/generator_portable_inverter_front_running.png` | той самий перед, що й `generator_portable_inverter_front`, але **працює**: екран світиться, лампочки зелені, клема `N` на тому самому місці |
+
+### 3.2. Наступні пристрої
+
+Цих файлів ще немає, і в коді цих пристроїв теж ще немає. Їх можна намалювати наперед: гра їх просто не бачитиме, доки пристрої не зʼявляться.
+
+| Файл | Що намалювати |
+|---|---|
+| `item/multimeter.png` | жовтий мультиметр з екраном і двома щупами |
+| `block/lamp_incandescent.png` | лампа розжарення, вимкнена: скляна колба, темна нитка |
+| `block/lamp_incandescent_on.png` | та сама лампа, світить теплим жовтим |
+| `block/lamp_led.png` | LED-лампа, вимкнена: біла матова панель |
+| `block/lamp_led_on.png` | та сама лампа, світить холодним білим |
+| `block/furnace_electric_front.png` | електропіч 3 кВт, вимкнена: дверцята й темна спіраль |
+| `block/furnace_electric_front_on.png` | та сама піч, спіраль розжарена помаранчевим |
+| `block/furnace_electric_back.png` | задня стінка, клема `L` |
+| `block/furnace_electric_left.png` | бік із решіткою |
+| `block/furnace_electric_right.png` | бік із решіткою, клема `N` |
+| `block/furnace_electric_top.png` | кришка з отворами для тепла |
+| `block/furnace_electric_bottom.png` | основа |
+
+Логотип мода лежить окремо: `src/main/resources/assets/voltcraft/icon.png`, 128×128. Блискавка й мідний кабель, видно й у малому розмірі.
+
+## 4. Видалити зайві (25 файлів)
+
+Жодна модель їх не використовує. Видаляти лише файли з цього списку. Нові файли з розділу 3.2 теж не використовуються, але їх **не** видаляти.
+
+```
+block/battery_block_lead_acid.png
+block/battery_block_lifepo4.png
+block/battery_block_lto.png
+block/battery_block_nicd.png
+block/battery_block_nimh.png
+block/battery_rack_modular.png
+block/charge_controller_mppt_side.png
+block/converter_dc_boost_side.png
+block/converter_dc_buck_boost_side.png
+block/converter_dc_buck_side.png
+block/converter_eu_side.png
+block/creative_generator.png
+block/creative_load.png
+block/deepslate_ore_high_purity_quartz.png
+block/inverter_grid_tie_side.png
+block/inverter_hybrid_ess_side.png
+block/inverter_modified_sine_side.png
+block/inverter_pure_sine_side.png
+block/inverter_square_wave_side.png
+block/ore_quartz.png
+block/rectifier_active_synchronous_side.png
+block/rectifier_bridge_side.png
+block/regulator_linear_ldo_side.png
+block/transformer_ac_step_down_side.png
+block/transformer_ac_step_up_side.png
+```
+
+## 5. Перевірка
+
+* Усі файли з розділів 2 і 3.1 на місці (208 штук), 16×16, із правильними назвами.
+* Файли з розділу 4 видалено.
+* Клеми на `_front`, `_back`, `_left`, `_right` і `_top` стоять там, де написано в таблиці.
+* Команда `./gradlew runData` проходить без помилок. Якщо якоїсь потрібної текстури немає, вона про це скаже.
+* Після `runData` тека `src/main/generated` не змінилася.

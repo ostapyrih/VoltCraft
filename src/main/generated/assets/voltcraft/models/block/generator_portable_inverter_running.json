@@ -1,0 +1,6 @@
+{
+  "parent": "voltcraft:block/generator_portable_inverter",
+  "textures": {
+    "north": "voltcraft:block/generator_portable_inverter_front_running"
+  }
+}
