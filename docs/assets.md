@@ -111,36 +111,36 @@
 | ✅ `block/regulator_linear_ldo_right.png` | бік із решіткою; внизу вихід, клема `−` |
 | ✅ `block/regulator_linear_ldo_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
 | ✅ `block/regulator_linear_ldo_bottom.png` | основа |
-| `block/converter_eu_front.png` | міст енергії в FE: обертовий двигун, червоне сяйво на виході; внизу вихід, порт FE |
-| `block/converter_eu_back.png` | задня стінка; внизу вхід, клема `L` |
-| `block/converter_eu_left.png` | бік із решіткою; внизу вхід, клема `N` |
-| `block/converter_eu_right.png` | бік із решіткою; внизу вихід, порт FE |
-| `block/converter_eu_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/converter_eu_bottom.png` | основа |
-| `block/rectifier_bridge_front.png` | мостовий випрямляч: ромб із чотирьох діодів; внизу вихід, клема `+` |
-| `block/rectifier_bridge_back.png` | задня стінка; внизу вхід, клема `L` |
-| `block/rectifier_bridge_left.png` | бік із решіткою; внизу вхід, клема `N` |
-| `block/rectifier_bridge_right.png` | бік із решіткою; внизу вихід, клема `−` |
-| `block/rectifier_bridge_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/rectifier_bridge_bottom.png` | основа |
-| `block/rectifier_active_synchronous_front.png` | активний випрямляч: ромб із чотирьох транзисторів, зелена плата; внизу вихід, клема `+` |
-| `block/rectifier_active_synchronous_back.png` | задня стінка; внизу вхід, клема `L` |
-| `block/rectifier_active_synchronous_left.png` | бік із решіткою; внизу вхід, клема `N` |
-| `block/rectifier_active_synchronous_right.png` | бік із решіткою; внизу вихід, клема `−` |
-| `block/rectifier_active_synchronous_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/rectifier_active_synchronous_bottom.png` | основа |
-| `block/inverter_square_wave_front.png` | дешевий інвертор: екран із прямокутною хвилею; внизу вихід, клема `L` |
-| `block/inverter_square_wave_back.png` | задня стінка; внизу вхід, клема `+` |
-| `block/inverter_square_wave_left.png` | бік із решіткою; внизу вхід, клема `−` |
-| `block/inverter_square_wave_right.png` | бік із решіткою; внизу вихід, клема `N` |
-| `block/inverter_square_wave_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/inverter_square_wave_bottom.png` | основа |
-| `block/inverter_modified_sine_front.png` | інвертор: екран зі східчастою хвилею; внизу вихід, клема `L` |
-| `block/inverter_modified_sine_back.png` | задня стінка; внизу вхід, клема `+` |
-| `block/inverter_modified_sine_left.png` | бік із решіткою; внизу вхід, клема `−` |
-| `block/inverter_modified_sine_right.png` | бік із решіткою; внизу вихід, клема `N` |
-| `block/inverter_modified_sine_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/inverter_modified_sine_bottom.png` | основа |
+| ✅ `block/converter_eu_front.png` | міст енергії в FE: обертовий двигун, червоне сяйво на виході; внизу вихід, порт FE |
+| ✅ `block/converter_eu_back.png` | задня стінка; внизу вхід, клема `L` |
+| ✅ `block/converter_eu_left.png` | бік із решіткою; внизу вхід, клема `N` |
+| ✅ `block/converter_eu_right.png` | бік із решіткою; внизу вихід, порт FE |
+| ✅ `block/converter_eu_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/converter_eu_bottom.png` | основа |
+| ✅ `block/rectifier_bridge_front.png` | мостовий випрямляч: ромб із чотирьох діодів; внизу вихід, клема `+` |
+| ✅ `block/rectifier_bridge_back.png` | задня стінка; внизу вхід, клема `L` |
+| ✅ `block/rectifier_bridge_left.png` | бік із решіткою; внизу вхід, клема `N` |
+| ✅ `block/rectifier_bridge_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| ✅ `block/rectifier_bridge_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/rectifier_bridge_bottom.png` | основа |
+| ✅ `block/rectifier_active_synchronous_front.png` | активний випрямляч: ромб із чотирьох транзисторів, зелена плата; внизу вихід, клема `+` |
+| ✅ `block/rectifier_active_synchronous_back.png` | задня стінка; внизу вхід, клема `L` |
+| ✅ `block/rectifier_active_synchronous_left.png` | бік із решіткою; внизу вхід, клема `N` |
+| ✅ `block/rectifier_active_synchronous_right.png` | бік із решіткою; внизу вихід, клема `−` |
+| ✅ `block/rectifier_active_synchronous_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/rectifier_active_synchronous_bottom.png` | основа |
+| ✅ `block/inverter_square_wave_front.png` | дешевий інвертор: екран із прямокутною хвилею; внизу вихід, клема `L` |
+| ✅ `block/inverter_square_wave_back.png` | задня стінка; внизу вхід, клема `+` |
+| ✅ `block/inverter_square_wave_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| ✅ `block/inverter_square_wave_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| ✅ `block/inverter_square_wave_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/inverter_square_wave_bottom.png` | основа |
+| ✅ `block/inverter_modified_sine_front.png` | інвертор: екран зі східчастою хвилею; внизу вихід, клема `L` |
+| ✅ `block/inverter_modified_sine_back.png` | задня стінка; внизу вхід, клема `+` |
+| ✅ `block/inverter_modified_sine_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| ✅ `block/inverter_modified_sine_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| ✅ `block/inverter_modified_sine_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/inverter_modified_sine_bottom.png` | основа |
 | `block/inverter_pure_sine_front.png` | якісний інвертор: екран із плавною синусоїдою; внизу вихід, клема `L` |
 | `block/inverter_pure_sine_back.png` | задня стінка; внизу вхід, клема `+` |
 | `block/inverter_pure_sine_left.png` | бік із решіткою; внизу вхід, клема `−` |
