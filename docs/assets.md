@@ -178,16 +178,16 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `block/generator_hand_crank_front.png` | ручна динамо-машина: стрілковий прилад, клема `−` |
-| `block/generator_hand_crank_back.png` | задня стінка, клема `+` |
-| `block/generator_hand_crank_side.png` | бік із ручкою |
-| `block/generator_hand_crank_top.png` | вал і ручка зверху, `−` біля верхнього краю, `+` біля нижнього |
-| `block/generator_hand_crank_bottom.png` | основа |
-| `block/generator_portable_inverter_front.png` | паливний генератор 1,8 кВт, червоний корпус: панель приладів, лампочки не горять, клема `N` |
-| `block/generator_portable_inverter_back.png` | задня стінка, стартер зі шнуром, клема `L` |
-| `block/generator_portable_inverter_side.png` | решітка й вихлопна труба |
-| `block/generator_portable_inverter_top.png` | кришка бака й ручка, `N` біля верхнього краю, `L` біля нижнього |
-| `block/generator_portable_inverter_bottom.png` | основа з ніжками |
+| ✅ `block/generator_hand_crank_front.png` | ручна динамо-машина: стрілковий прилад, клема `−` |
+| ✅ `block/generator_hand_crank_back.png` | задня стінка, клема `+` |
+| ✅ `block/generator_hand_crank_side.png` | бік із ручкою |
+| ✅ `block/generator_hand_crank_top.png` | вал і ручка зверху, `−` біля верхнього краю, `+` біля нижнього |
+| ✅ `block/generator_hand_crank_bottom.png` | основа |
+| ✅ `block/generator_portable_inverter_front.png` | паливний генератор 1,8 кВт, червоний корпус: панель приладів, лампочки не горять, клема `N` |
+| ✅ `block/generator_portable_inverter_back.png` | задня стінка, стартер зі шнуром, клема `L` |
+| ✅ `block/generator_portable_inverter_side.png` | решітка й вихлопна труба |
+| ✅ `block/generator_portable_inverter_top.png` | кришка бака й ручка, `N` біля верхнього краю, `L` біля нижнього |
+| ✅ `block/generator_portable_inverter_bottom.png` | основа з ніжками |
 
 ### Сонячні панелі
 
@@ -195,18 +195,18 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `block/solar_panel_monocrystalline_top.png` | майже чорні комірки зі зрізаними кутами, тонкі срібні смужки |
-| `block/solar_panel_monocrystalline_side.png` | рама панелі збоку |
-| `block/solar_panel_monocrystalline_bottom.png` | тильний бік із розподільною коробкою |
-| `block/solar_panel_polycrystalline_top.png` | сині комірки з кристалічним візерунком |
-| `block/solar_panel_polycrystalline_side.png` | рама панелі збоку |
-| `block/solar_panel_polycrystalline_bottom.png` | тильний бік із розподільною коробкою |
-| `block/solar_panel_thin_film_top.png` | рівна темно-бордова поверхня з тонкими лініями |
-| `block/solar_panel_thin_film_side.png` | рама панелі збоку |
-| `block/solar_panel_thin_film_bottom.png` | тильний бік із розподільною коробкою |
-| `block/solar_panel_concentrator_top.png` | чотири круглі лінзи на золотистій рамі |
-| `block/solar_panel_concentrator_side.png` | рама панелі збоку |
-| `block/solar_panel_concentrator_bottom.png` | тильний бік із розподільною коробкою |
+| ✅ `block/solar_panel_monocrystalline_top.png` | майже чорні комірки зі зрізаними кутами, тонкі срібні смужки |
+| ✅ `block/solar_panel_monocrystalline_side.png` | рама панелі збоку |
+| ✅ `block/solar_panel_monocrystalline_bottom.png` | тильний бік із розподільною коробкою |
+| ✅ `block/solar_panel_polycrystalline_top.png` | сині комірки з кристалічним візерунком |
+| ✅ `block/solar_panel_polycrystalline_side.png` | рама панелі збоку |
+| ✅ `block/solar_panel_polycrystalline_bottom.png` | тильний бік із розподільною коробкою |
+| ✅ `block/solar_panel_thin_film_top.png` | рівна темно-бордова поверхня з тонкими лініями |
+| ✅ `block/solar_panel_thin_film_side.png` | рама панелі збоку |
+| ✅ `block/solar_panel_thin_film_bottom.png` | тильний бік із розподільною коробкою |
+| ✅ `block/solar_panel_concentrator_top.png` | чотири круглі лінзи на золотистій рамі |
+| ✅ `block/solar_panel_concentrator_side.png` | рама панелі збоку |
+| ✅ `block/solar_panel_concentrator_bottom.png` | тильний бік із розподільною коробкою |
 
 ### Батареї, стійка й творчі блоки
 
@@ -214,30 +214,30 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `block/battery_block_lead_acid_side.png` | свинцевий акумулятор: чорний корпус, пробки |
-| `block/battery_block_lead_acid_top.png` | кришка того самого кольору з клемами |
-| `block/battery_block_lead_acid_bottom.png` | основа |
-| `block/battery_block_lifepo4_side.png` | LiFePO₄: синій корпус, індикатор заряду |
-| `block/battery_block_lifepo4_top.png` | кришка того самого кольору з клемами |
-| `block/battery_block_lifepo4_bottom.png` | основа |
-| `block/battery_block_lto_side.png` | LTO: білий корпус |
-| `block/battery_block_lto_top.png` | кришка того самого кольору з клемами |
-| `block/battery_block_lto_bottom.png` | основа |
-| `block/battery_block_nicd_side.png` | NiCd: помаранчевий корпус |
-| `block/battery_block_nicd_top.png` | кришка того самого кольору з клемами |
-| `block/battery_block_nicd_bottom.png` | основа |
-| `block/battery_block_nimh_side.png` | NiMH: зелений корпус |
-| `block/battery_block_nimh_top.png` | кришка того самого кольору з клемами |
-| `block/battery_block_nimh_bottom.png` | основа |
-| `block/battery_rack_modular_side.png` | відкрита стійка з рядами комірок 18650 |
-| `block/battery_rack_modular_top.png` | кришка того самого кольору з клемами |
-| `block/battery_rack_modular_bottom.png` | основа |
-| `block/creative_generator_side.png` | творче джерело: фіолетовий корпус, блискавка |
-| `block/creative_generator_top.png` | кришка того самого кольору з клемами |
-| `block/creative_generator_bottom.png` | основа |
-| `block/creative_load_side.png` | творче навантаження: червоний корпус, розжарений резистор |
-| `block/creative_load_top.png` | кришка того самого кольору з клемами |
-| `block/creative_load_bottom.png` | основа |
+| ✅ `block/battery_block_lead_acid_side.png` | свинцевий акумулятор: чорний корпус, пробки |
+| ✅ `block/battery_block_lead_acid_top.png` | кришка того самого кольору з клемами |
+| ✅ `block/battery_block_lead_acid_bottom.png` | основа |
+| ✅ `block/battery_block_lifepo4_side.png` | LiFePO₄: синій корпус, індикатор заряду |
+| ✅ `block/battery_block_lifepo4_top.png` | кришка того самого кольору з клемами |
+| ✅ `block/battery_block_lifepo4_bottom.png` | основа |
+| ✅ `block/battery_block_lto_side.png` | LTO: білий корпус |
+| ✅ `block/battery_block_lto_top.png` | кришка того самого кольору з клемами |
+| ✅ `block/battery_block_lto_bottom.png` | основа |
+| ✅ `block/battery_block_nicd_side.png` | NiCd: помаранчевий корпус |
+| ✅ `block/battery_block_nicd_top.png` | кришка того самого кольору з клемами |
+| ✅ `block/battery_block_nicd_bottom.png` | основа |
+| ✅ `block/battery_block_nimh_side.png` | NiMH: зелений корпус |
+| ✅ `block/battery_block_nimh_top.png` | кришка того самого кольору з клемами |
+| ✅ `block/battery_block_nimh_bottom.png` | основа |
+| ✅ `block/battery_rack_modular_side.png` | відкрита стійка з рядами комірок 18650 |
+| ✅ `block/battery_rack_modular_top.png` | кришка того самого кольору з клемами |
+| ✅ `block/battery_rack_modular_bottom.png` | основа |
+| ✅ `block/creative_generator_side.png` | творче джерело: фіолетовий корпус, блискавка |
+| ✅ `block/creative_generator_top.png` | кришка того самого кольору з клемами |
+| ✅ `block/creative_generator_bottom.png` | основа |
+| ✅ `block/creative_load_side.png` | творче навантаження: червоний корпус, розжарений резистор |
+| ✅ `block/creative_load_top.png` | кришка того самого кольору з клемами |
+| ✅ `block/creative_load_bottom.png` | основа |
 
 ### Комутація
 
@@ -245,12 +245,12 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `block/copper_busbar.png` | товста мідна шина з болтами |
-| `block/junction_box.png` | сіра розподільна коробка з вводами з усіх боків |
-| `block/knife_switch.png` | рубильник **увімкнений**: мідне лезо зʼєднує обидва контакти |
-| `block/contactor_relay.png` | контактор **розімкнений**: котушка, між контактами щілина |
-| `block/circuit_breaker.png` | автомат **увімкнений**: важіль угорі, зелена мітка |
-| `block/fuse_box.png` | запобіжник **цілий**: скляна трубка з цілою дротинкою |
+| ✅ `block/copper_busbar.png` | товста мідна шина з болтами |
+| ✅ `block/junction_box.png` | сіра розподільна коробка з вводами з усіх боків |
+| ✅ `block/knife_switch.png` | рубильник **увімкнений**: мідне лезо зʼєднує обидва контакти |
+| ✅ `block/contactor_relay.png` | контактор **розімкнений**: котушка, між контактами щілина |
+| ✅ `block/circuit_breaker.png` | автомат **увімкнений**: важіль угорі, зелена мітка |
+| ✅ `block/fuse_box.png` | запобіжник **цілий**: скляна трубка з цілою дротинкою |
 
 ### Руди
 
@@ -335,11 +335,11 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `block/knife_switch_open.png` | рубильник **вимкнений**: лезо відкинуте, контакти розʼєднані |
-| `block/contactor_relay_closed.png` | контактор **замкнений**: контакти зведені, горить зелена лампочка |
-| `block/circuit_breaker_tripped.png` | автомат **вибитий**: важіль унизу, червона мітка |
-| `block/fuse_box_blown.png` | запобіжник **згорілий**: дротинка розірвана, скло закопчене |
-| `block/generator_portable_inverter_front_running.png` | той самий перед, що й `generator_portable_inverter_front`, але **працює**: екран світиться, лампочки зелені, клема `N` на тому самому місці |
+| ✅ `block/knife_switch_open.png` | рубильник **вимкнений**: лезо відкинуте, контакти розʼєднані |
+| ✅ `block/contactor_relay_closed.png` | контактор **замкнений**: контакти зведені, горить зелена лампочка |
+| ✅ `block/circuit_breaker_tripped.png` | автомат **вибитий**: важіль унизу, червона мітка |
+| ✅ `block/fuse_box_blown.png` | запобіжник **згорілий**: дротинка розірвана, скло закопчене |
+| ✅ `block/generator_portable_inverter_front_running.png` | той самий перед, що й `generator_portable_inverter_front`, але **працює**: екран світиться, лампочки зелені, клема `N` на тому самому місці |
 
 ### 3.2. Наступні пристрої
 
