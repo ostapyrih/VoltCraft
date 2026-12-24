@@ -1,8 +1,7 @@
 # Tools, Diagnostic Instruments & Safety Equipment
 
 > [!NOTE]
-> **Status:** the multimeter (`voltcraft:multimeter`) and its battery bay work (Phase 7), and so do the gloves (`voltcraft:electrician_gloves`).
-> All other tools and the charging bench below are design notes for Phase 14.
+> **Status:** everything on this page is in the game (Phases 7 and 14). Checked by `MultimeterGameTests`, `InstrumentGameTests`, `ShockGameTests` and `EarthingGameTests`.
 
 Part of the [[../core-idea|VoltCraft Core Idea & Architecture]] specification.
 
@@ -17,10 +16,9 @@ All powered electronic instruments, diagnostic meters, and portable tools in Vol
 * **Degradation & Hot-Swapping:** Real chemical cells degrade over time (State of Health / SOH % decreases with cycle count and thermal strain). When a cell exhausts its charge or permanently degrades in capacity, players pop open the tool's compartment and replace or recharge the cell.
 * **In-Game Interaction:**
   * **Shift + Right-Click** in the air with the tool in hand opens the **Battery Compartment GUI**.
-  * Alternatively, combine the tool with compatible battery cells in a 2x2 or 3x3 crafting grid to insert/swap cells.
 
 ### 1.2 Battery sizes
-A tool takes the cells its real counterpart takes. The multimeter takes two AA cells in series: 3.0 V alkaline or zinc-carbon, 2.4 V NiMH or NiCd. Planned: two AAA for the clamp meter, one 18650 for the oscilloscope and the thermal camera.
+A tool takes the cells its real counterpart takes. The multimeter takes two AA cells in series: 3.0 V alkaline or zinc-carbon, 2.4 V NiMH or NiCd. The clamp meter takes two AAA, the oscilloscope and the thermal camera one 18650 each.
 
 * **Series Sum Calculation:**
   $$V_{\text{bay}} = \sum_{i=1}^{N} V_{\text{cell}, i}$$
@@ -48,49 +46,46 @@ All powered tools produce **Empty Chassis** with spring-loaded battery contacts.
   ```
 
 ### 2.2 Clamp Meter (`voltcraft:clamp_meter`)
-* **Chassis:** Induction clamp probe for live circuits.
-* **Battery Bay:** Accepts $1\times$ 18650 Li-Ion ($3.7\text{ V}$) OR $2\times$ Alkaline / Zinc-Carbon ($3.0\text{ V}$).
-* **Functions:** Non-invasive AC/DC current measurement through cables without disconnecting circuits.
-* Crafting Table (Empty Chassis):
+* **Battery bay:** 2 × AAA, as in a [Fluke 323](https://www.manualslib.com/manual/1541789/Fluke-323.html?page=12). Draw 20 mW, an assumption: no source gives a figure.
+* **Right-click one wire** to put the clamp on. While the player holds it within 6 blocks it shows the current now and the highest since, which catches the surge of a starting motor.
+* **A mains cable reads 0 A**: the currents there and back cancel out. Clamp a single wire.
+* **An earth wire shows the leakage**, so it leads to the wet device. In a ring of earth wires it reads 0.
+* **Recipe:**
   ```
-  [ Iron Nugget        ] [ Transformer Core ] [ Iron Nugget        ]
-  [ Iron Ingot         ] [ Copper Magnet Wire] [ Iron Ingot        ]
-  [ Insulated Cable    ] [ Copper Nugget    ] [ Insulated Cable    ]
-  ==> Yields: 1x Clamp Meter (Empty Battery Bay)
+  [ Iron Nugget     ] [ Transformer Core   ] [ Iron Nugget     ]
+  [ Iron Ingot      ] [ Copper Magnet Wire ] [ Iron Ingot      ]
+  [ Insulated Cable ] [ Power MOSFET       ] [ Insulated Cable ]
   ```
 
 ### 2.3 Oscilloscope Tablet (`voltcraft:oscilloscope_tablet`)
-* **Chassis:** High-speed graphical waveform analyzer.
-* **Battery Bay:** Accepts $1\times$ 18650 Li-Ion ($3.7\text{ V}$) OR $1\times$ 21700 cell OR $3\times$ NiMH cells ($3.6\text{ V}$).
-* **Functions:** Opens GUI rendering live AC/DC waveform graphs, frequency ($f$), THD %, and phase angle ($\phi$).
-* Crafting Table (Empty Chassis):
+* **Battery bay:** 1 × 18650, 1.4 W: about 8 hours, as sellers state for [handheld scopes with 3000 mAh](https://www.diyfixtool.com/products/fnirsi-5012h-anti-burn-digital-oscilloscope-support-waveform-storage). It drains only while its window is open.
+* **Right-click a wire or a device** for two periods of voltage and current: RMS, peak, frequency, distortion, phase angle; ripple on DC; three curves on a three-phase port. On a converter the clicked input side shows the input, any other side the output.
+* The curve is drawn from the figures the grid keeps (`WaveShape`): a sine, the steps of a cheap inverter, or a sawtooth ripple. The current is drawn with the shape of the voltage, moved by the phase angle.
+* **Recipe:**
   ```
-  [ Glass Pane         ] [ Glass Pane       ] [ Glass Pane         ]
-  [ Gold Wire          ] [ BMS Logic Board  ] [ Gold Wire          ]
-  [ Aluminum Ingot     ] [ Copper Busbar    ] [ Aluminum Ingot     ]
-  ==> Yields: 1x Oscilloscope Tablet (Empty Battery Bay)
+  [ Glass Pane     ] [ Glass Pane      ] [ Glass Pane     ]
+  [ Gold Wire      ] [ BMS Logic Board ] [ Gold Wire      ]
+  [ Aluminum Ingot ] [ Copper Busbar   ] [ Aluminum Ingot ]
   ```
 
 ### 2.4 Thermal Imaging Camera (`voltcraft:thermal_imaging_camera`)
-* **Chassis:** Infrared micro-bolometer camera.
-* **Battery Bay:** Accepts $1\times$ 18650 Li-Ion ($3.7\text{ V}$) OR $1\times$ 21700 cell OR $2\times$ Alkaline cells ($3.0\text{ V}$).
-* **Functions:** Renders a real-time thermal HUD overlay: highlights overheating cables, overloaded transformers, and shaded solar panel hot-spots.
-* Crafting Table (Empty Chassis):
+* **Battery bay:** 1 × 18650, 2.35 W: a [FLIR E4](https://www.meilhaus.de/cosmoshop/default/articleMedia/flir-ex/en/Datasheet_FLIR_E4_en.pdf) runs about 4 hours on [9.4 Wh](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6592/t199362accdatasheet.pdf).
+* **Hold right-click:** cables, wires and devices within 10 blocks take the colour of their temperature, twice a second. The scale goes from the air to the hottest one, at least 20 °C apart. Walls hide what is behind them.
+* Devices whose temperature is not simulated keep their own look.
+* **Recipe** (the spyglass gives the lens):
   ```
-  [ Optical Glass Lens ] [ Gold Nugget      ] [ Aluminum Ingot     ]
-  [ Pure Silica Dust   ] [ BMS Logic Board  ] [ Iron Ingot         ]
-  [ Aluminum Ingot     ] [ Copper Busbar    ] [ Aluminum Ingot     ]
-  ==> Yields: 1x Thermal Imaging Camera (Empty Battery Bay)
+  [ Spyglass         ] [ Gold Nugget     ] [ Aluminum Ingot ]
+  [ Pure Silica Dust ] [ BMS Logic Board ] [ Iron Ingot     ]
+  [ Aluminum Ingot   ] [ Copper Busbar   ] [ Aluminum Ingot ]
   ```
 
-### 2.5 Wire Stripper & Crimper Pliers (`voltcraft:wire_stripper_pliers`)
-* Non-powered hand tool ($500$ uses). Strips insulated cables to bare wire, cuts cables instantly, and crimps lug connectors.
-* Crafting Table:
+### 2.5 Wire Stripper Pliers (`voltcraft:wire_stripper_pliers`)
+* 500 uses. Right-click a thin wire near one of its ends: a joined end is cut, a loose one is joined to what lies there. An end cut off a terminal stays off until the pliers join it.
+* **Recipe:**
   ```
-  [ Iron Ingot   ] [ Shears       ] [    None    ]
-  [ Rubber Sheet ] [ Iron Ingot   ] [    None    ]
-  [ Rubber Sheet ] [ Rubber Sheet ] [    None    ]
-  ==> Yields: 1x Wire Stripper Pliers
+  [ Iron Ingot   ] [ Shears       ]
+  [ Rubber Sheet ] [ Iron Ingot   ]
+  [ Rubber Sheet ] [ Rubber Sheet ]
   ```
 
 ### 2.6 Insulated Electrician's Gloves (`voltcraft:electrician_gloves`) — implemented
@@ -104,30 +99,26 @@ All powered tools produce **Empty Chassis** with spring-loaded battery contacts.
   ==> Yields: 1x Electrician Gloves
   ```
 
-### 2.7 Sacrificial Cartridge Fuses (10A, 16A, 32A, 64A)
-* Sacrificial lead-tin alloy elements for `voltcraft:fuse_box`.
-* **10A Fuse (`voltcraft:fuse_cartridge_10a`):**
-  Crafting Table (Shapeless): `[ Glass Pane ] + [ Lead-Tin Fuse Alloy ] + [ Copper Nugget ]` $\to$ 4x
-* **16A Fuse (`voltcraft:fuse_cartridge_16a`):**
-  Crafting Table (Shapeless): `[ Glass Pane ] + [ Lead-Tin Fuse Alloy ] + [ Iron Nugget ]` $\to$ 4x
-* **32A Fuse (`voltcraft:fuse_cartridge_32a`):**
-  Crafting Table (Shapeless): `[ Glass Pane ] + [ Lead-Tin Fuse Alloy ] + [ Bare Copper Wire ]` $\to$ 4x
-* **64A Industrial Fuse (`voltcraft:fuse_cartridge_64a`):**
-  Crafting Table (Shapeless): `[ Ceramic / Terracotta ] + [ Lead-Tin Fuse Alloy ] + [ Silver Nugget ]` $\to$ 4x
+### 2.7 Fuse cartridges (10, 16, 32 and 64 A)
+* For `voltcraft:fuse_box`, which is built empty. Behaviour: [[../conductors/switchgear|Switchgear]].
+* Shapeless, 4 at a time, from one `fuse_alloy_ingot`, a body and a cap:
 
-### 2.8 Battery Charger & Diagnostic Bench (`voltcraft:battery_charger_station`)
-* **Stationary Diagnostic Workstation:** Placed in the world and connected to an electrical circuit ($12\text{--}240\text{V}$ AC/DC).
-* **Slots & Capacity:** Features 4 multi-chemistry cell charging bays and 1 tool chassis dock.
-* **Functions:**
-  * Recharges 18650, 21700, NiCd, and NiMH cells following proper CC/CV multi-stage charging algorithms.
-  * Direct tool charging: docks any modular powered tool (multimeter, thermal camera, oscilloscope) to recharge its installed cells in-situ without needing manual extraction.
-  * Diagnostic Cycle: Performs battery health diagnostic cycling, reporting exact real-world remaining capacity (mAh), internal resistance ($m\Omega$), and State of Health (SOH %).
-* **Crafting Table:**
+| Item | Body | Cap |
+|---|---|---|
+| `fuse_cartridge_10a` | glass pane | copper magnet wire |
+| `fuse_cartridge_16a` | glass pane | iron nugget |
+| `fuse_cartridge_32a` | glass pane | bare copper wire |
+| `fuse_cartridge_64a` | terracotta | silver nugget |
+
+### 2.8 Battery Test Bench (`voltcraft:battery_bench`)
+* Has a mains plug: 230 V AC, 3 W at rest, 85% efficient (both assumed).
+* One place for a loose cell or a whole tool. For each cell: charge, health, mAh left, internal resistance, open-circuit voltage.
+* Charges the rechargeable cells inside a tool without taking them out, each on its own, by the same rules as `battery_charger` (`CellCharging`). Primary cells are only measured.
+* **Recipe:**
   ```
-  [ Iron Ingot             ] [ Digital Multimeter ] [ Iron Ingot             ]
-  [ Pure Sine Inverter     ] [ Crafting Table     ] [ Buck DC Converter      ]
-  [ Insulated Copper Cable ] [ BMS Logic Board    ] [ Insulated Copper Cable ]
-  ==> Yields: 1x Battery Charger Station
+  [ Iron Ingot       ] [ Multimeter      ] [ Iron Ingot      ]
+  [ Bridge Rectifier ] [ Crafting Table  ] [ Buck Converter  ]
+  [ Insulated Cable  ] [ BMS Logic Board ] [ Insulated Cable ]
   ```
 
 ---

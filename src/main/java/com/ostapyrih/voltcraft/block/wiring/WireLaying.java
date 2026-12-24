@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import net.minecraft.world.phys.Vec3;
 import com.ostapyrih.voltcraft.simulation.grid.Earthing;
 import net.minecraft.world.level.material.Fluids;
 import java.util.Comparator;
@@ -93,14 +94,62 @@ public final class WireLaying {
             run = run.joined(new WireEnd(face, Reach.BLOCK));
         }
         if (automatic) {
-            run = joinTerminals(level, pos, joinWires(level, pos, run), EnumSet.allOf(Direction.class));
+            run = joinTerminals(level, pos, joinWires(level, pos, run, List.of(Direction.values())), EnumSet.allOf(Direction.class));
         }
         wiring.put(run);
         return true;
     }
 
-    private static WireRun joinWires(ServerLevel level, BlockPos pos, WireRun run) {
-        for (Direction side : Direction.values()) {
+    /** What the pliers did to one end of a wire. */
+    public enum Turned {
+        CUT, JOINED,
+        /** Both ends lead elsewhere; one has to be cut first. */
+        NO_FREE_END,
+        NOTHING_THERE
+    }
+
+    /** The side of the block space that the point {@code hit} on the wire lies towards. */
+    public static Direction sideAt(WireRun run, BlockPos pos, Vec3 hit) {
+        double lane = (run.isMains() ? 8.0 : run.color().lane()) / 16.0;
+        Direction.Axis up = run.face().getAxis();
+        Vec3 d = hit.subtract(Vec3.atLowerCornerOf(pos)).subtract(lane, lane, lane).with(up, 0.0);
+        if (d.length() < 0.12 && run.goesTo(new WireEnd(run.face(), Reach.BLOCK))) {
+            return run.face();
+        }
+        return Direction.getNearest(d.x, d.y, d.z);
+    }
+
+    /** Cuts the wire where it goes on over {@code side}, or joins its loose end to what is there. */
+    public static Turned turnEnd(ServerLevel level, BlockPos pos, WireRun run, Direction side) {
+        WiringBlockEntity wiring = at(level, pos);
+        if (wiring == null) {
+            return Turned.NOTHING_THERE;
+        }
+        for (WireEnd end : run.ends()) {
+            if (end.side() == side) {
+                wiring.put(run.loosened(end));
+                loosenPartner(level, pos, run, end);
+                wiring.setCut(run, side, end.reach() == Reach.BLOCK);
+                return Turned.CUT;
+            }
+        }
+        if (!run.hasLooseEnd()) {
+            return Turned.NO_FREE_END;
+        }
+        WireRun joined = joinWires(level, pos, run, List.of(side));
+        if (joined.equals(run) && contact(level, pos, run, side) != Contact.NONE) {
+            joined = run.joined(new WireEnd(side, Reach.BLOCK));
+        }
+        if (joined.equals(run)) {
+            return Turned.NOTHING_THERE;
+        }
+        wiring.setCut(run, side, false);
+        wiring.put(joined);
+        return Turned.JOINED;
+    }
+
+    private static WireRun joinWires(ServerLevel level, BlockPos pos, WireRun run, List<Direction> sides) {
+        for (Direction side : sides) {
             if (side.getAxis() == run.face().getAxis()) {
                 continue;
             }
@@ -193,16 +242,18 @@ public final class WireLaying {
     }
 
     static void loosenPartners(ServerLevel level, BlockPos pos, WireRun run) {
-        for (WireEnd end : run.ends()) {
-            if (end.reach() == Reach.BLOCK) {
-                continue;
-            }
-            WireEnd.Partner partner = end.partner(pos, run.face());
-            WiringBlockEntity host = level.isLoaded(partner.pos()) ? at(level, partner.pos()) : null;
-            WireRun other = host != null ? host.run(partner.face(), run.lane()) : null;
-            if (other != null && other.goesTo(partner.end())) {
-                host.put(other.loosened(partner.end()));
-            }
+        run.ends().forEach(end -> loosenPartner(level, pos, run, end));
+    }
+
+    private static void loosenPartner(ServerLevel level, BlockPos pos, WireRun run, WireEnd end) {
+        if (end.reach() == Reach.BLOCK) {
+            return;
+        }
+        WireEnd.Partner partner = end.partner(pos, run.face());
+        WiringBlockEntity host = level.isLoaded(partner.pos()) ? at(level, partner.pos()) : null;
+        WireRun other = host != null ? host.run(partner.face(), run.lane()) : null;
+        if (other != null && other.goesTo(partner.end())) {
+            host.put(other.loosened(partner.end()));
         }
     }
 
@@ -229,7 +280,9 @@ public final class WireLaying {
                     next = next.loosened(end);
                 }
             }
-            next = joinTerminals(level, pos, next, changed);
+            EnumSet<Direction> open = changed.clone();
+            open.removeIf(side -> wiring.isCut(run, side));
+            next = joinTerminals(level, pos, next, open);
             if (!next.equals(run)) {
                 wiring.put(next);
             }

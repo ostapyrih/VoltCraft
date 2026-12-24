@@ -39,14 +39,14 @@ import net.minecraft.world.level.block.Blocks;
 @PrefixGameTestTemplate(false)
 public class SwitchgearProtectionGameTests {
 
-    private static final BlockPos GEN_POS = new BlockPos(1, 1, 1);
-    private static final BlockPos LOAD_POS = new BlockPos(3, 1, 1);
-    private static final BlockPos PROTECTION_POS = new BlockPos(2, 1, 2);
+    static final BlockPos GEN_POS = new BlockPos(1, 1, 1);
+    static final BlockPos LOAD_POS = new BlockPos(3, 1, 1);
+    static final BlockPos PROTECTION_POS = new BlockPos(2, 1, 2);
     private static final double SOURCE_V = 48.0;
 
-    private enum Device { BREAKER, FUSE }
+    enum Device { BREAKER, FUSE }
 
-    private static void build(GameTestHelper context, Device device, double loadOhms) {
+    static void build(GameTestHelper context, Device device, double loadOhms) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 context.setBlock(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
@@ -98,7 +98,7 @@ public class SwitchgearProtectionGameTests {
         return (CreativeGeneratorBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(GEN_POS));
     }
 
-    private static CreativeLoadBlockEntity load(GameTestHelper context) {
+    static CreativeLoadBlockEntity load(GameTestHelper context) {
         return (CreativeLoadBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(LOAD_POS));
     }
 
@@ -107,7 +107,7 @@ public class SwitchgearProtectionGameTests {
             instanceof CircuitBreakerBlockEntity be ? be : null;
     }
 
-    private static FuseBoxBlockEntity fuse(GameTestHelper context) {
+    static FuseBoxBlockEntity fuse(GameTestHelper context) {
         return context.getLevel().getBlockEntity(context.absolutePos(PROTECTION_POS))
             instanceof FuseBoxBlockEntity be ? be : null;
     }

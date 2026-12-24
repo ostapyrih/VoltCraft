@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": {
+      "item": "voltcraft:converter_dc_buck"
+    },
+    "C": {
+      "item": "voltcraft:cable_copper_insulated"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "voltcraft:bms_logic_board"
+    },
+    "M": {
+      "item": "voltcraft:multimeter"
+    },
+    "T": {
+      "item": "minecraft:crafting_table"
+    },
+    "V": {
+      "item": "voltcraft:rectifier_bridge"
+    }
+  },
+  "pattern": [
+    "IMI",
+    "VTB",
+    "CLC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:battery_bench"
+  }
+}

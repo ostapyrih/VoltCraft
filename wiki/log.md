@@ -428,3 +428,6 @@
 
 ## [2026-12-24] update | Earthing
 * Ground rod (at least 3 blocks deep, resistance from depth and soil), yellow-green wire, working earth core in mains cables, sockets and cords. Wet devices put voltage on their case; earth makes them safe and trips the residual-current breaker.
+
+## [2026-12-24] update | Instruments and tools
+* Second part of phase 14: clamp meter, oscilloscope, thermal camera, wire pliers, fuse cartridges 10-64 A, battery bench. The fuse box is now built empty.

@@ -40,7 +40,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Right-click measures a wire or a device, sneak + right-click opens the battery compartment. */
-public class MultimeterItem extends Item implements BatteryPowered {
+public class MultimeterItem extends InstrumentItem {
     /** A handheld meter measured at 3.5 mA from 2.6 V; it draws more current as the cells run down. */
     private static final double SUPPLY_WATTS = 0.0091;
     /** Runs on until the pair is nearly spent, about 1 V per cell. */
@@ -49,37 +49,16 @@ public class MultimeterItem extends Item implements BatteryPowered {
     public static final double ON_SECONDS = 900.0;
     /** Input rating of a CAT III meter; above it the display shows OL. */
     private static final double MAX_VOLTS = 1000.0;
-    private static final String KEY = "item.voltcraft.multimeter.";
 
     public MultimeterItem(Properties settings) {
-        super(settings.stacksTo(1));
+        super(settings, BAY);
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (!player.isShiftKeyDown()) {
-            return InteractionResultHolder.pass(stack);
-        }
-        openBatteryBay(player, hand);
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
-    }
-
-    /** Runs before the block's own reaction, so the meter reads a device instead of opening its window. */
-    @Override
-    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+    protected InteractionResult measureAt(ItemStack stack, UseOnContext context, Player player) {
         Level level = context.getLevel();
-        Player player = context.getPlayer();
-        if (player == null) {
-            return InteractionResult.PASS;
-        }
-        if (player.isShiftKeyDown()) {
-            openBatteryBay(player, context.getHand());
-            return InteractionResult.sidedSuccess(level.isClientSide());
-        }
         BlockPos pos = context.getClickedPos();
-        if (!(level.getBlockState(pos).getBlock() instanceof AbstractGridBlock || level.getBlockState(pos).getBlock() instanceof GroundRodBlock)
-            && GridDevices.of(level.getBlockEntity(pos)) == null && !(level.getBlockEntity(pos) instanceof WireHost)) {
+        if (!isMeasurable(level, pos)) {
             return InteractionResult.PASS;
         }
         if (level instanceof ServerLevel world) {
@@ -90,9 +69,9 @@ public class MultimeterItem extends Item implements BatteryPowered {
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    @Override
-    public BatteryBaySpec batteryBay() {
-        return BAY;
+    static boolean isMeasurable(Level level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof AbstractGridBlock || level.getBlockState(pos).getBlock() instanceof GroundRodBlock
+            || level.getBlockEntity(pos) instanceof WireHost || GridDevices.of(level.getBlockEntity(pos)) != null;
     }
 
     /** First line for the display of the meter, the others explain what is wrong. Drains the cells. */
@@ -227,28 +206,8 @@ public class MultimeterItem extends Item implements BatteryPowered {
     }
 
     /** Four digits, like the display of a 6000-count meter. */
-    static String number(double value) {
+    public static String number(double value) {
         int decimals = value < 9.9995 ? 3 : value < 99.995 ? 2 : value < 999.95 ? 1 : 0;
         return String.format(Locale.ROOT, "%." + decimals + "f", value);
-    }
-
-    @Override
-    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
-        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
-        List<ItemStack> cells = BatteryBay.cells(stack);
-        BatteryBaySpec.Status status = BatteryBay.status(cells, BAY, SUPPLY_WATTS, ON_SECONDS);
-        if (status == BatteryBaySpec.Status.READY) {
-            tooltip.add(Component.translatable(KEY + "supply", String.format(Locale.ROOT, "%.2f V",
-                BatteryBay.volts(cells, SUPPLY_WATTS))).withStyle(ChatFormatting.GREEN));
-        } else {
-            tooltip.add(Component.translatable(KEY + "bay." + status.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.RED));
-        }
-        tooltip.add(Component.translatable(KEY + "hint.measure").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable(KEY + "hint.bay").withStyle(ChatFormatting.GRAY));
     }
 }

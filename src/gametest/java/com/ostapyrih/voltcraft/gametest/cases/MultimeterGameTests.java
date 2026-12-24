@@ -42,13 +42,13 @@ import java.util.List;
 @GameTestHolder("voltcrafttest")
 @PrefixGameTestTemplate(false)
 public class MultimeterGameTests {
-    private static final BlockPos SOURCE = new BlockPos(1, 1, 3);
-    private static final BlockPos LOAD = new BlockPos(6, 1, 3);
-    private static final BlockPos MINUS_WIRE = new BlockPos(3, 1, 2);
-    private static final BlockPos PLUS_WIRE = new BlockPos(3, 1, 4);
+    static final BlockPos SOURCE = new BlockPos(1, 1, 3);
+    static final BlockPos LOAD = new BlockPos(6, 1, 3);
+    static final BlockPos MINUS_WIRE = new BlockPos(3, 1, 2);
+    static final BlockPos PLUS_WIRE = new BlockPos(3, 1, 4);
 
     /** Source and load between two bare wires, minus on z = 2 and plus on z = 4. */
-    private static void circuit(GameTestHelper context, double volts, double hz, double ohms) {
+    static void circuit(GameTestHelper context, double volts, double hz, double ohms) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 context.setBlock(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
@@ -93,7 +93,7 @@ public class MultimeterGameTests {
         context.assertTrue(expected == actual, what + ": expected " + expected + ", got " + actual);
     }
 
-    private static ItemStack meter(Item cell, int count, double charge) {
+    static ItemStack meter(Item cell, int count, double charge) {
         ItemStack meter = new ItemStack(VoltcraftItems.MULTIMETER);
         List<ItemStack> cells = BatteryBay.cells(meter);
         for (int i = 0; i < count; i++) {

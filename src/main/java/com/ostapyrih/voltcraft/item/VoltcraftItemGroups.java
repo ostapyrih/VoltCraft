@@ -85,6 +85,10 @@ public class VoltcraftItemGroups {
 
                 // Instruments
                 entries.accept(VoltcraftItems.MULTIMETER);
+                entries.accept(VoltcraftItems.CLAMP_METER);
+                entries.accept(VoltcraftItems.OSCILLOSCOPE_TABLET);
+                entries.accept(VoltcraftItems.THERMAL_IMAGING_CAMERA);
+                entries.accept(VoltcraftItems.WIRE_STRIPPER_PLIERS);
                 entries.accept(VoltcraftItems.ELECTRICIAN_GLOVES);
 
                 // Portable Battery Cells (Item Form)
@@ -137,6 +141,7 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.CIRCUIT_BREAKER);
                 entries.accept(VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER);
                 entries.accept(VoltcraftBlocks.FUSE_BOX);
+                VoltcraftItems.FUSE_CARTRIDGES.forEach(entries::accept);
                 entries.accept(VoltcraftBlocks.CONTACTOR_RELAY);
 
                 // Stationary Energy Storage Systems (BESS)
@@ -145,6 +150,7 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.BATTERY_BLOCK_LTO);
                 entries.accept(VoltcraftBlocks.BATTERY_RACK_MODULAR);
                 entries.accept(VoltcraftBlocks.BATTERY_CHARGER);
+                entries.accept(VoltcraftBlocks.BATTERY_BENCH);
                 entries.accept(VoltcraftBlocks.CAPACITOR_BANK);
                 entries.accept(VoltcraftBlocks.BATTERY_BLOCK_NIMH);
                 entries.accept(VoltcraftBlocks.BATTERY_BLOCK_NICD);

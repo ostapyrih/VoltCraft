@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity;
 
+import com.ostapyrih.voltcraft.block.entity.storage.BatteryBenchBlockEntity;
 import com.ostapyrih.voltcraft.block.wiring.PanelBlockEntity;
 import com.ostapyrih.voltcraft.block.wiring.OutletBlockEntity;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlockEntity;
@@ -58,6 +59,12 @@ public class VoltcraftBlockEntityTypes {
         "battery_rack_block_entity",
         BatteryRackBlockEntity::new,
         VoltcraftBlocks.BATTERY_RACK_MODULAR
+    );
+
+    public static final BlockEntityType<BatteryBenchBlockEntity> BATTERY_BENCH_BLOCK_ENTITY = register(
+        "battery_bench_block_entity",
+        BatteryBenchBlockEntity::new,
+        VoltcraftBlocks.BATTERY_BENCH
     );
 
     public static final BlockEntityType<BatteryChargerBlockEntity> BATTERY_CHARGER_BLOCK_ENTITY = register(

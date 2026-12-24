@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": {
+      "item": "voltcraft:aluminum_ingot"
+    },
+    "B": {
+      "item": "voltcraft:copper_busbar"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "M": {
+      "item": "voltcraft:bms_logic_board"
+    },
+    "W": {
+      "item": "voltcraft:cable_gold_bus"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "WMW",
+    "ABA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:oscilloscope_tablet"
+  }
+}

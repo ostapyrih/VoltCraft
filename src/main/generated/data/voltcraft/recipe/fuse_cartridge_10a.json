@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_pane"
+    },
+    {
+      "item": "voltcraft:fuse_alloy_ingot"
+    },
+    {
+      "item": "voltcraft:copper_magnet_wire"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "voltcraft:fuse_cartridge_10a"
+  }
+}

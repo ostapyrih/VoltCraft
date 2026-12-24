@@ -34,13 +34,13 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("voltcrafttest")
 @PrefixGameTestTemplate(false)
 public class EarthingGameTests {
-    private static final BlockPos SOURCE = new BlockPos(3, 4, 1);
-    private static final BlockPos BREAKER = new BlockPos(3, 4, 3);
-    private static final BlockPos LAMP = new BlockPos(3, 4, 5);
-    private static final BlockPos EARTH_WIRE = new BlockPos(4, 4, 1);
-    private static final BlockPos ROD = new BlockPos(5, 4, 1);
+    static final BlockPos SOURCE = new BlockPos(3, 4, 1);
+    static final BlockPos BREAKER = new BlockPos(3, 4, 3);
+    static final BlockPos LAMP = new BlockPos(3, 4, 5);
+    static final BlockPos EARTH_WIRE = new BlockPos(4, 4, 1);
+    static final BlockPos ROD = new BlockPos(5, 4, 1);
 
-    private static void ground(GameTestHelper context) {
+    static void ground(GameTestHelper context) {
         for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 7, 5, 7)) {
             context.setBlock(pos, pos.getY() == 0 ? Blocks.SMOOTH_STONE : pos.getY() < 4 ? Blocks.DIRT : Blocks.AIR);
         }
@@ -50,18 +50,18 @@ public class EarthingGameTests {
         return GroundRodBlock.drive(context.getLevel(), context.absolutePos(pos), context.getBlockState(pos));
     }
 
-    private static void rod(GameTestHelper context) {
+    static void rod(GameTestHelper context) {
         context.setBlock(ROD, VoltcraftBlocks.GROUND_ROD);
         drive(context, ROD);
         drive(context, ROD);
     }
 
-    private static void mains(GameTestHelper context, BlockPos pos, Direction face) {
+    static void mains(GameTestHelper context, BlockPos pos, Direction face) {
         context.assertTrue(WireLaying.lay(context.getLevel(), context.absolutePos(pos), face, ConductorType.MAINS_CABLE, null, true),
             "no room for a cable at " + pos);
     }
 
-    private static void earthWire(GameTestHelper context, BlockPos pos) {
+    static void earthWire(GameTestHelper context, BlockPos pos) {
         context.assertTrue(WireLaying.lay(context.getLevel(), context.absolutePos(pos), Direction.DOWN,
             ConductorType.INSULATED_COPPER, WireColor.EARTH, true), "no room for a wire at " + pos);
     }
@@ -70,7 +70,7 @@ public class EarthingGameTests {
         return Earthing.ohms(GridManager.get(context.getLevel()), context.getLevel(), context.absolutePos(pos));
     }
 
-    private static void source(GameTestHelper context, BlockPos pos) {
+    static void source(GameTestHelper context, BlockPos pos) {
         context.setBlock(pos, VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
         CreativeGeneratorBlockEntity source = (CreativeGeneratorBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(pos));
         source.setVoltage(230.0);
@@ -79,7 +79,7 @@ public class EarthingGameTests {
     }
 
     /** Source, mains cable, breaker, mains cable, lamp. */
-    private static void circuit(GameTestHelper context, Block breaker) {
+    static void circuit(GameTestHelper context, Block breaker) {
         ground(context);
         source(context, SOURCE);
         context.setBlock(BREAKER, breaker.defaultBlockState().setValue(CircuitBreakerBlock.FACING, Direction.NORTH));
@@ -88,7 +88,7 @@ public class EarthingGameTests {
         mains(context, LAMP.north(), Direction.DOWN);
     }
 
-    private static void wetLamp(GameTestHelper context) {
+    static void wetLamp(GameTestHelper context) {
         BlockPos water = LAMP.south();
         for (Direction side : new Direction[]{Direction.EAST, Direction.WEST, Direction.SOUTH}) {
             context.setBlock(water.relative(side), Blocks.GLASS);

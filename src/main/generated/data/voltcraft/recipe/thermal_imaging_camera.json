@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": {
+      "item": "voltcraft:aluminum_ingot"
+    },
+    "B": {
+      "item": "voltcraft:copper_busbar"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "minecraft:spyglass"
+    },
+    "M": {
+      "item": "voltcraft:bms_logic_board"
+    },
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "S": {
+      "item": "voltcraft:pure_silica_dust"
+    }
+  },
+  "pattern": [
+    "LNA",
+    "SMI",
+    "ABA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:thermal_imaging_camera"
+  }
+}

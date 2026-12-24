@@ -579,6 +579,19 @@ public final class IslandContext {
     }
 
     /** Reading at the cable or bare terminal at {@code pos}; null where there is none, or before the first solve. */
+    /** Current in the busiest cable link at {@code pos}; its sign depends on how the link is laid. */
+    Complex busiestCurrent(BlockPos pos) {
+        Complex most = Complex.ZERO;
+        int node = nodeIndex.getOrDefault(pos, -1);
+        for (Conductor conductor : conductors) {
+            if (conductor.nodeA() == node || conductor.nodeB() == node) {
+                Complex amps = kernel.conductorCurrent(conductor);
+                most = amps.magnitude() > most.magnitude() ? amps : most;
+            }
+        }
+        return most;
+    }
+
     public PointReading reading(BlockPos pos) {
         Integer node = nodeIndex.get(pos);
         Complex[] solution = kernel.getLastSolution();

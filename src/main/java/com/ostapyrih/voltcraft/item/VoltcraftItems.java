@@ -1,5 +1,11 @@
 package com.ostapyrih.voltcraft.item;
 
+import java.util.List;
+import com.ostapyrih.voltcraft.item.tool.FuseCartridgeItem;
+import com.ostapyrih.voltcraft.item.tool.WireStripperItem;
+import com.ostapyrih.voltcraft.item.tool.ThermalCameraItem;
+import com.ostapyrih.voltcraft.item.tool.OscilloscopeItem;
+import com.ostapyrih.voltcraft.item.tool.ClampMeterItem;
 import com.ostapyrih.voltcraft.item.tool.ElectricianGlovesItem;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.item.tool.MultimeterItem;
@@ -74,6 +80,7 @@ public class VoltcraftItems {
     public static final Item BATTERY_BLOCK_LEAD_ACID = registerBlockItem("battery_block_lead_acid", VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID);
     public static final Item BATTERY_BLOCK_LTO = registerBlockItem("battery_block_lto", VoltcraftBlocks.BATTERY_BLOCK_LTO);
     public static final Item BATTERY_RACK_MODULAR = registerBlockItem("battery_rack_modular", VoltcraftBlocks.BATTERY_RACK_MODULAR);
+    public static final Item BATTERY_BENCH = registerBlockItem("battery_bench", VoltcraftBlocks.BATTERY_BENCH);
     public static final Item BATTERY_CHARGER = registerBlockItem("battery_charger", VoltcraftBlocks.BATTERY_CHARGER);
     public static final Item CAPACITOR_BANK = registerBlockItem("capacitor_bank", VoltcraftBlocks.CAPACITOR_BANK);
     public static final Item BATTERY_BLOCK_NIMH = registerBlockItem("battery_block_nimh", VoltcraftBlocks.BATTERY_BLOCK_NIMH);
@@ -166,6 +173,16 @@ public class VoltcraftItems {
     // --- Instruments ---
     public static final Item MULTIMETER = registerItem("multimeter", MultimeterItem::new);
     public static final Item ELECTRICIAN_GLOVES = registerItem("electrician_gloves", ElectricianGlovesItem::new);
+
+    public static final Item CLAMP_METER = registerItem("clamp_meter", ClampMeterItem::new);
+    public static final Item OSCILLOSCOPE_TABLET = registerItem("oscilloscope_tablet", OscilloscopeItem::new);
+    public static final Item THERMAL_IMAGING_CAMERA = registerItem("thermal_imaging_camera", ThermalCameraItem::new);
+    public static final Item WIRE_STRIPPER_PLIERS = registerItem("wire_stripper_pliers", WireStripperItem::new);
+    public static final Item FUSE_CARTRIDGE_10A = registerItem("fuse_cartridge_10a", s -> new FuseCartridgeItem(s, 10));
+    public static final Item FUSE_CARTRIDGE_16A = registerItem("fuse_cartridge_16a", s -> new FuseCartridgeItem(s, 16));
+    public static final Item FUSE_CARTRIDGE_32A = registerItem("fuse_cartridge_32a", s -> new FuseCartridgeItem(s, 32));
+    public static final Item FUSE_CARTRIDGE_64A = registerItem("fuse_cartridge_64a", s -> new FuseCartridgeItem(s, 64));
+    public static final List<Item> FUSE_CARTRIDGES = List.of(FUSE_CARTRIDGE_10A, FUSE_CARTRIDGE_16A, FUSE_CARTRIDGE_32A, FUSE_CARTRIDGE_64A);
 
     private static Item registerItem(String name, Function<Item.Properties, Item> itemFactory) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, name);

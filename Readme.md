@@ -33,6 +33,7 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 - **Conversion:** DC-DC converters, transformers, rectifiers, and inverters from square wave to pure sine. The waveform matters: a rectifier after a square wave gives less voltage, and a transformer runs hotter.
 - **Safety:** short circuits trip or burn what is not protected, bare live wires shock, also through water. Gloves, a residual-current breaker and a ground rod protect you.
 - **Multimeter** on two AA cells. It shows volts, amps and watts, and says why a circuit does not work.
+- **Instruments and tools:** a clamp meter that remembers the highest current, an oscilloscope, a thermal camera, pliers to cut and join wires, fuse cartridges from 10 to 64 A, and a bench that tests cells and charges them inside a tool.
 - **Materials:** six ores and the whole way from quartz to solar cells and transistors.
 - **Energy Bridge** from 230 V to FE for machines of other mods.
 
@@ -48,7 +49,7 @@ VoltCraft makes, stores, carries and measures electricity. Lamps, furnaces and c
 | ⚡ | Three-phase supply | done |
 | 📈 | Ripple and power quality | done |
 | 🧤 | Shock protection: gloves, residual-current breaker, live wires in water, ground rods | done |
-| 🧰 | Oscilloscope, thermal camera and other tools | planned |
+| 🧰 | Oscilloscope, thermal camera and other tools | done |
 
 Details are in the [plan](wiki/implementation-plan.md).
 

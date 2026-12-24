@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import com.ostapyrih.voltcraft.item.tool.FuseCartridgeItem;
 import net.minecraft.world.ItemInteractionResult;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.entity.switchgear.FuseBoxBlockEntity;
@@ -34,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
  * Its block entity sits in series between the front and back cables and blows when
  * sustained current exceeds the rating ({@code FuseElement}). {@link #BLOWN} mirrors
  * the block entity's latch for rendering.
- * Right-clicking with Fuse Alloy Ingot replaces the blown fuse.
+ * It is built empty and takes one {@link FuseCartridgeItem}.
  */
 public class FuseBoxBlock extends AbstractGridBlock {
 
@@ -59,7 +62,7 @@ public class FuseBoxBlock extends AbstractGridBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection());
+        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection()).setValue(HAS_FUSE, false);
     }
 
     @Override
@@ -94,31 +97,70 @@ public class FuseBoxBlock extends AbstractGridBlock {
         }
     }
 
-    @Override
-    protected ItemInteractionResult useItemOn(
-        ItemStack stack,
-        BlockState state,
-        Level world,
-        BlockPos pos,
-        Player player,
-        InteractionHand hand,
-        BlockHitResult hit
-    ) {
-        if (stack.is(VoltcraftItems.FUSE_ALLOY_INGOT) && (!state.getValue(HAS_FUSE) || state.getValue(BLOWN))) {
-            if (world.isClientSide()) {
-                return ItemInteractionResult.SUCCESS;
+    /** The cartridge in the box; empty when there is none or it is burnt. */
+    public static ItemStack cartridge(Level world, BlockPos pos, BlockState state) {
+        if (state.getValue(HAS_FUSE) && !state.getValue(BLOWN) && world.getBlockEntity(pos) instanceof FuseBoxBlockEntity fuse) {
+            for (Item item : VoltcraftItems.FUSE_CARTRIDGES) {
+                if (((FuseCartridgeItem) item).ratedAmps() == fuse.getRatedAmps()) {
+                    return new ItemStack(item);
+                }
             }
-            if (!(world.getBlockEntity(pos) instanceof FuseBoxBlockEntity fuse)) {
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-            }
-            if (!player.getAbilities().instabuild) {
-                stack.shrink(1);
-            }
-            fuse.replaceFuse();
-            world.setBlock(pos, state.setValue(HAS_FUSE, true).setValue(BLOWN, false), Block.UPDATE_ALL);
-            world.playSound(null, pos, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 1.0f, 1.5f);
-            return ItemInteractionResult.SUCCESS;
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return ItemStack.EMPTY;
+    }
+
+    /** A cartridge in hand goes in, the one before comes out if it is still good. */
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        if (!(stack.getItem() instanceof FuseCartridgeItem cartridge)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!world.isClientSide() && world.getBlockEntity(pos) instanceof FuseBoxBlockEntity fuse) {
+            giveBack(world, pos, state, player);
+            fuse.fitFuse(cartridge.ratedAmps());
+            stack.consume(1, player);
+            world.setBlock(pos, state.setValue(HAS_FUSE, true).setValue(BLOWN, false), Block.UPDATE_ALL);
+            say(world, pos, player, Component.translatable("block.voltcraft.fuse_box.fitted", cartridge.ratedAmps()));
+        }
+        return ItemInteractionResult.sidedSuccess(world.isClientSide());
+    }
+
+    /** An empty hand pulls the cartridge out, which opens the circuit. */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!state.getValue(HAS_FUSE)) {
+            if (!world.isClientSide()) {
+                player.displayClientMessage(Component.translatable("block.voltcraft.fuse_box.empty"), true);
+            }
+            return InteractionResult.sidedSuccess(world.isClientSide());
+        }
+        if (!world.isClientSide() && world.getBlockEntity(pos) instanceof FuseBoxBlockEntity fuse) {
+            giveBack(world, pos, state, player);
+            fuse.fitFuse(fuse.getRatedAmps());
+            world.setBlock(pos, state.setValue(HAS_FUSE, false).setValue(BLOWN, false), Block.UPDATE_ALL);
+            say(world, pos, player, Component.translatable("block.voltcraft.fuse_box.removed"));
+        }
+        return InteractionResult.sidedSuccess(world.isClientSide());
+    }
+
+    private static void giveBack(Level world, BlockPos pos, BlockState state, Player player) {
+        ItemStack old = cartridge(world, pos, state);
+        if (!old.isEmpty() && !player.getAbilities().instabuild) {
+            player.getInventory().placeItemBackInInventory(old);
+        }
+    }
+
+    private static void say(Level world, BlockPos pos, Player player, Component text) {
+        world.playSound(null, pos, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 1.0f, 1.5f);
+        player.displayClientMessage(text, true);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!level.isClientSide() && !state.is(newState.getBlock())) {
+            Block.popResource(level, pos, cartridge(level, pos, state));
+        }
+        super.onRemove(state, level, pos, newState, moved);
     }
 }

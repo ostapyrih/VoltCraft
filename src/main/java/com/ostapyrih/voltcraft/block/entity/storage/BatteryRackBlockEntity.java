@@ -182,6 +182,11 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         return count > 0 ? (totalTemp / count) : 20.0;
     }
 
+    @Override
+    public double getTemperatureCelsius() {
+        return getMaxCellTemperatureCelsius();
+    }
+
     public double getMaxCellTemperatureCelsius() {
         double maxT = 20.0;
         for (ItemStack stack : inventory) {

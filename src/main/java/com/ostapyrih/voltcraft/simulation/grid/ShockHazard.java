@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.item.tool.WireStripperItem;
+import com.ostapyrih.voltcraft.item.tool.InstrumentItem;
 import org.jetbrains.annotations.Nullable;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -81,9 +83,13 @@ public final class ShockHazard {
         });
     }
 
-    /** The probes of a multimeter are insulated. */
+    private static boolean isInsulatedTool(ItemStack stack) {
+        return stack.getItem() instanceof InstrumentItem || stack.getItem() instanceof WireStripperItem;
+    }
+
+    /** The probes of instruments and the handles of pliers are insulated. */
     private static void handle(Player player, BlockPos pos) {
-        if (player.level() instanceof ServerLevel world && !player.getMainHandItem().is(VoltcraftItems.MULTIMETER)
+        if (player.level() instanceof ServerLevel world && !isInsulatedTool(player.getMainHandItem())
             && touchCase(world, pos, player)) {
             player.displayClientMessage(Component.translatable("voltcraft.shock.case").withStyle(ChatFormatting.RED), true);
         }

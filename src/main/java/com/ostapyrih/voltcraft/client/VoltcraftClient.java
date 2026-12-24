@@ -1,5 +1,9 @@
 package com.ostapyrih.voltcraft.client;
 
+import com.ostapyrih.voltcraft.client.screen.BatteryBenchScreen;
+import com.ostapyrih.voltcraft.client.screen.OscilloscopeScreen;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -49,6 +53,9 @@ public class VoltcraftClient {
             });
         modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAbove(VanillaGuiLayers.CROSSHAIR,
             ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "terminal_label"), TerminalLabel::render));
+        modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAbove(VanillaGuiLayers.CROSSHAIR,
+            ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "thermal_scale"), ThermalView::renderScale));
+        NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, ThermalView::renderBlocks);
         modBus.addListener(RegisterMenuScreensEvent.class, event -> {
             event.register(VoltcraftScreenHandlers.CONVERTER_SCREEN_HANDLER, ConverterScreen::new);
             event.register(VoltcraftScreenHandlers.EU_CONVERTER_SCREEN_HANDLER, EuConverterScreen::new);
@@ -56,6 +63,8 @@ public class VoltcraftClient {
             event.register(VoltcraftScreenHandlers.CREATIVE_LOAD_SCREEN_HANDLER, CreativeLoadScreen::new);
             event.register(VoltcraftScreenHandlers.BATTERY_BAY_SCREEN_HANDLER, BatteryBayScreen::new);
             event.register(VoltcraftScreenHandlers.BATTERY_CHARGER_SCREEN_HANDLER, BatteryChargerScreen::new);
+            event.register(VoltcraftScreenHandlers.OSCILLOSCOPE_SCREEN_HANDLER, OscilloscopeScreen::new);
+            event.register(VoltcraftScreenHandlers.BATTERY_BENCH_SCREEN_HANDLER, BatteryBenchScreen::new);
         });
     }
 }

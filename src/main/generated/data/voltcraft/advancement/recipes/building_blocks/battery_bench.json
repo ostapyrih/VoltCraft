@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_multimeter": {
+      "conditions": {
+        "items": [
+          {
+            "items": "voltcraft:multimeter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "voltcraft:battery_bench"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_multimeter"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "voltcraft:battery_bench"
+    ]
+  }
+}

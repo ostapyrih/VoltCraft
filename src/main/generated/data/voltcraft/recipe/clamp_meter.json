@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "item": "voltcraft:cable_copper_insulated"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "P": {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    "T": {
+      "item": "voltcraft:transformer_core_laminated"
+    },
+    "W": {
+      "item": "voltcraft:copper_magnet_wire"
+    }
+  },
+  "pattern": [
+    "NTN",
+    "IWI",
+    "CPC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:clamp_meter"
+  }
+}

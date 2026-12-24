@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "voltcraft:block/battery_bench",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "voltcraft:block/battery_bench"
+    },
+    "facing=south": {
+      "model": "voltcraft:block/battery_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "voltcraft:block/battery_bench",
+      "y": 270
+    }
+  }
+}

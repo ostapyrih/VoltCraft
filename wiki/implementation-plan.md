@@ -24,7 +24,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 11b | Three-phase supply | Three wires instead of six | ✅ Done |
 | 12 | Power quality | Ripple | ✅ Done |
 | 12b | House wiring: thin wires, mains cable, sockets, panel, plugs | — | ✅ Done |
-| 14 | Shock protection, water, remaining instruments, tools, bench | Live wires in water, gloves, residual-current breaker | 🔨 Protection done, instruments and tools open |
+| 14 | Shock protection, water, remaining instruments, tools, bench | Live wires in water, gloves, residual-current breaker | ✅ Done |
 | — | Ideas, not committed: insulation fire, flow batteries, graphite blocks | — | — |
 
 Phase 13 (corrosion) was dropped on 2026-12-24: slow upkeep without a decision for the player, and insulated wires would not corrode anyway. Its water moved to phase 14.
@@ -96,7 +96,7 @@ is not simulated yet.
 | `battery_18650_li_ion`, `battery_21700_high_drain` | Rechargeable tools; high current | Works in the rack and the charger |
 | `battery_cell_nimh`, `battery_cell_nimh_aaa` | Rechargeable replacement for alkaline AA and AAA | AA runs the multimeter, both charge in the charger; lose 30% a month |
 | `battery_cell_nicd` | The same for frost | AA runs the multimeter; charges down to -20 °C |
-| `battery_cell_alkaline`, `battery_cell_alkaline_aaa` | Ready at once, keeps for years; AAA for small meters and remotes | AA runs the multimeter; AAA for the clamp meter (Phase 14) and tools of other mods; keeps 97% a year |
+| `battery_cell_alkaline`, `battery_cell_alkaline_aaa` | Ready at once, keeps for years; AAA for small meters and remotes | AA runs the multimeter; AAA runs the clamp meter and tools of other mods; keeps 97% a year |
 | `battery_cell_zinc_carbon` | Cheapest cell for small loads | Runs the multimeter; loses 9% a year |
 | `battery_coin_cr2032` | Years in a clock or sensor, microamps | Works: keeps 99% a year, 10 Ω inside; used by devices of consumer mods |
 | `battery_cell_lisocl2` | Ten years and hard frost in a remote sensor | Works down to -55 °C; used by devices of consumer mods |
@@ -109,7 +109,7 @@ Materials (ingots, wafers, MOSFETs, cores, BMS board and so on) exist to craft t
 | Device | Parts | Missing part |
 | --- | --- | --- |
 | Clamp meter, oscilloscope (14) | Multimeter parts, `transformer_core_laminated`, `bms_logic_board` | — |
-| Thermal camera (14) | Oscilloscope parts, lens | Germanium: a by-product of sphalerite, as silver is of galena |
+| Thermal camera (14) | `bms_logic_board`, spyglass as the lens | — |
 | Gloves, strippers, spare fuses (14) | `rubber_sheet`, leather, iron, `fuse_alloy_ingot` | — |
 
 ---
@@ -140,8 +140,8 @@ Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9
 
 * **Water**: a bare live conductor in or next to water shocks whoever swims near it, weaker with distance. Insulated wires and plain rain do nothing. Checked when an entity is in the water, not per cable per tick (law 1). ✅ Done (`ShockHazard`).
 * **Earth** ✅ done (`Earthing`, `GroundRodBlock`): a ground rod at least 3 blocks deep, a yellow-green wire, and the earth core of mains cables and cords. A wet device leaks to its case; earthed, the case stays at a few volts and a residual-current breaker opens by itself.
-* Clamp meter, oscilloscope (shows the waveform and ripple of Phases 11 and 12), thermal camera.
-* Insulated gloves ✅ done. Open: wire strippers (turn the ends of an insulated cable already laid), battery test bench (health, resistance, charging cells inside a tool), spare fuses. Loose cells already charge in `battery_charger`.
+* **Instruments** ✅ done: clamp meter (live and highest current, leaks in an earth wire), oscilloscope (waveforms and ripple of Phases 11 and 12), thermal camera.
+* **Tools** ✅ done: gloves, pliers that cut and join the ends of laid wires, fuse cartridges of 10 to 64 A, battery bench (health, resistance, charging cells inside a tool).
 * Details: [[tools/instruments-and-safety|Tools and safety]].
 
 **Done when**
@@ -149,7 +149,7 @@ Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9
 * gloves stop the shock, a residual-current breaker cuts it off;
 * a bare line in the rain works as before.
 
-Covered by `ShockGameTests` and `EarthingGameTests`, except the rain: nothing in the code depends on it.
+Covered by `ShockGameTests`, `EarthingGameTests` and `InstrumentGameTests`, except the rain: nothing in the code depends on it.
 
 ---
 

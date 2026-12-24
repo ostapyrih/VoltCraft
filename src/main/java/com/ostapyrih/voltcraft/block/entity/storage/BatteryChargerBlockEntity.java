@@ -1,6 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.storage;
 
-import com.ostapyrih.voltcraft.item.battery.CellCare;
+import com.ostapyrih.voltcraft.item.battery.CellCharging;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
 import com.ostapyrih.voltcraft.simulation.core.GridConstants;
@@ -10,7 +10,6 @@ import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.storage.BatteryChargerBlock;
 import com.ostapyrih.voltcraft.item.battery.BatteryCellItem;
 import com.ostapyrih.voltcraft.screen.handler.BatteryChargerScreenHandler;
-import com.ostapyrih.voltcraft.simulation.chemistry.CellCharger;
 import com.ostapyrih.voltcraft.simulation.electrical.CreativeLoadElement;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
@@ -123,49 +122,15 @@ public class BatteryChargerBlockEntity extends BlockEntity implements KernelAtta
     private void stepCells(double airC, long now) {
         double seconds = stepTicks * GridConstants.DT;
         double available = inputJoules * EFFICIENCY / seconds;
-        double wanted = wantedCellWatts();
+        double wanted = CellCharging.wantedWatts(cells);
         double share = wanted > 0.0 ? Math.min(1.0, available / wanted) : 0.0;
         for (int i = 0; i < BAYS; i++) {
-            ItemStack stack = cells.get(i);
-            bayAmps[i] = 0.0;
-            if (stack.getItem() instanceof BatteryCellItem item) {
-                CellCare.settle(stack, now);
-                CellCharger.Cell cell = cellOf(stack);
-                double amps = share * CellCharger.wantedAmps(item.getChemistry(), cell);
-                CellCharger.Cell next = CellCharger.charge(item.getChemistry(), cell, amps, seconds, airC);
-                bayAmps[i] = amps;
-                if (amps > 0.0) {
-                    BatteryCellItem.setCharge(stack, next.charge());
-                    BatteryCellItem.setHealth(stack, next.health());
-                }
-                // Whole degrees at rest, so that finished cells stack again.
-                double temperature = amps == 0.0 && Math.abs(next.temperatureC() - airC) < 1.0
-                    ? Math.round(airC) : next.temperatureC();
-                if (temperature != cell.temperatureC()) {
-                    BatteryCellItem.setTemperature(stack, temperature);
-                }
-                setChanged();
-            }
+            bayAmps[i] = CellCharging.step(cells.get(i), share, seconds, airC, now);
         }
+        setChanged();
         inputJoules = 0.0;
         stepTicks = 0;
-        wantedCellWatts = wantedCellWatts();
-    }
-
-    private double wantedCellWatts() {
-        double watts = 0.0;
-        for (ItemStack stack : cells) {
-            if (stack.getItem() instanceof BatteryCellItem item) {
-                CellCharger.Cell cell = cellOf(stack);
-                watts += CellCharger.watts(item.getChemistry(), cell, CellCharger.wantedAmps(item.getChemistry(), cell));
-            }
-        }
-        return watts;
-    }
-
-    private static CellCharger.Cell cellOf(ItemStack stack) {
-        return new CellCharger.Cell(BatteryCellItem.getCharge(stack), BatteryCellItem.getHealth(stack),
-            BatteryCellItem.getTemperature(stack));
+        wantedCellWatts = CellCharging.wantedWatts(cells);
     }
 
     @Override

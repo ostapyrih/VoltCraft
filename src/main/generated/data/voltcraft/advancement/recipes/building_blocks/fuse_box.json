@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_fuse_alloy_ingot": {
+    "has_copper_ingot": {
       "conditions": {
         "items": [
           {
-            "items": "voltcraft:fuse_alloy_ingot"
+            "items": "minecraft:copper_ingot"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_fuse_alloy_ingot"
+      "has_copper_ingot"
     ]
   ],
   "rewards": {

@@ -66,6 +66,11 @@ public interface KernelAttachedBlock extends RippleFilter {
         return DeviceFault.NONE;
     }
 
+    /** What a thermal camera sees; NaN for a device whose temperature is not simulated. */
+    default double getTemperatureCelsius() {
+        return Double.NaN;
+    }
+
     /** Whether its screws stand on the lid, above the sides the terminals are on. */
     default boolean hasScrewsOnLid() {
         return false;

@@ -1,6 +1,8 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import java.util.TreeSet;
+import java.util.Set;
 import com.ostapyrih.voltcraft.simulation.grid.Earthing;
 import com.mojang.serialization.Codec;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
@@ -36,7 +38,10 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
     private static final Codec<List<WireRun>> CODEC = WireRun.CODEC.listOf();
     private static final String KEY = "wires";
 
+    private static final String CUT_KEY = "cut";
     private List<WireRun> runs = List.of();
+    /** Ends a player cut off a terminal; they must not join it again by themselves. */
+    private final Set<Integer> cuts = new TreeSet<>();
     @Nullable
     private VoxelShape shape;
 
@@ -66,6 +71,9 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
     void remove(WireRun run) {
         List<WireRun> next = new ArrayList<>(runs);
         next.remove(run);
+        for (Direction side : Direction.values()) {
+            cuts.remove(cutKey(run, side));
+        }
         set(next);
     }
 
@@ -76,6 +84,20 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
         if (level instanceof ServerLevel world) {
             GridManager.get(world).putWireHost(this);
             world.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private static int cutKey(WireRun run, Direction side) {
+        return (run.face().get3DDataValue() * 16 + run.lane()) * 8 + side.get3DDataValue();
+    }
+
+    boolean isCut(WireRun run, Direction side) {
+        return cuts.contains(cutKey(run, side));
+    }
+
+    void setCut(WireRun run, Direction side, boolean cut) {
+        if (cut ? cuts.add(cutKey(run, side)) : cuts.remove(cutKey(run, side))) {
+            setChanged();
         }
     }
 
@@ -134,11 +156,18 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         CODEC.encodeStart(NbtOps.INSTANCE, runs).result().ifPresent(list -> tag.put(KEY, list));
+        if (!cuts.isEmpty()) {
+            tag.putIntArray(CUT_KEY, List.copyOf(cuts));
+        }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        cuts.clear();
+        for (int key : tag.getIntArray(CUT_KEY)) {
+            cuts.add(key);
+        }
         runs = tag.contains(KEY) ? CODEC.parse(NbtOps.INSTANCE, tag.get(KEY)).result().map(List::copyOf).orElse(List.of()) : List.of();
         shape = null;
         if (level != null && level.isClientSide()) {

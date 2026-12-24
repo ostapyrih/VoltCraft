@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.datagen;
 
+import com.ostapyrih.voltcraft.block.storage.BatteryBenchBlock;
 import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -94,6 +95,8 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         } else if (block instanceof AbstractPowerConverterBlock || block instanceof EuConverterBlock) {
             // North = output pair and sockets, south = input pair, east = AC pair of an inverter.
             horizontal(block, directional(name, "_right", "_left"));
+        } else if (block instanceof BatteryBenchBlock) {
+            horizontal(block, models().orientable(name, texture(name, "_side"), texture(name, "_front"), texture(name, "_top")));
         } else if (block instanceof BatteryChargerBlock) {
             horizontal(block, directional(name, "_minus", "_plus"));
         } else if (block instanceof ThreePhaseRectifierBlock) {
@@ -114,7 +117,13 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         } else if (block instanceof CircuitBreakerBlock) {
             twoStates(name, block, CircuitBreakerBlock.TRIPPED, "_tripped");
         } else if (block instanceof FuseBoxBlock) {
-            twoStates(name, block, FuseBoxBlock.BLOWN, "_blown");
+            ModelFile good = cubeAll(block);
+            ModelFile blown = models().cubeAll(name + "_blown", texture(name, "_blown"));
+            ModelFile empty = models().cubeAll(name + "_empty", texture(name, "_empty"));
+            getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(!state.getValue(FuseBoxBlock.HAS_FUSE) ? empty : state.getValue(FuseBoxBlock.BLOWN) ? blown : good)
+                .build());
+            simpleBlockItem(block, empty);
         } else if (block instanceof HandCrankGeneratorBlock) {
             // Terminals on the front and back only.
             horizontal(block, directional(name, "_side", "_side"));

@@ -203,6 +203,98 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.RUBBER_SHEET), has(VoltcraftItems.RUBBER_SHEET))
             .save(output);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, VoltcraftItems.CLAMP_METER)
+            .pattern("NTN")
+            .pattern("IWI")
+            .pattern("CPC")
+            .define('N', Items.IRON_NUGGET)
+            .define('T', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
+            .define('I', Items.IRON_INGOT)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .define('C', VoltcraftItems.CABLE_COPPER_INSULATED)
+            .define('P', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .unlockedBy(getHasName(VoltcraftItems.TRANSFORMER_CORE_LAMINATED), has(VoltcraftItems.TRANSFORMER_CORE_LAMINATED))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, VoltcraftItems.OSCILLOSCOPE_TABLET)
+            .pattern("GGG")
+            .pattern("WMW")
+            .pattern("ABA")
+            .define('G', Items.GLASS_PANE)
+            .define('W', VoltcraftItems.CABLE_GOLD_BUS)
+            .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
+            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('B', VoltcraftItems.COPPER_BUSBAR)
+            .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
+            .save(output);
+
+        // The spyglass gives the lens
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, VoltcraftItems.THERMAL_IMAGING_CAMERA)
+            .pattern("LNA")
+            .pattern("SMI")
+            .pattern("ABA")
+            .define('L', Items.SPYGLASS)
+            .define('N', Items.GOLD_NUGGET)
+            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('S', VoltcraftItems.PURE_SILICA_DUST)
+            .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
+            .define('I', Items.IRON_INGOT)
+            .define('B', VoltcraftItems.COPPER_BUSBAR)
+            .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, VoltcraftItems.WIRE_STRIPPER_PLIERS)
+            .pattern("IS")
+            .pattern("RI")
+            .pattern("RR")
+            .define('I', Items.IRON_INGOT)
+            .define('S', Items.SHEARS)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftItems.RUBBER_SHEET), has(VoltcraftItems.RUBBER_SHEET))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, VoltcraftItems.FUSE_CARTRIDGE_10A, 4)
+            .requires(Items.GLASS_PANE)
+            .requires(VoltcraftItems.FUSE_ALLOY_INGOT)
+            .requires(VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.FUSE_ALLOY_INGOT), has(VoltcraftItems.FUSE_ALLOY_INGOT))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, VoltcraftItems.FUSE_CARTRIDGE_16A, 4)
+            .requires(Items.GLASS_PANE)
+            .requires(VoltcraftItems.FUSE_ALLOY_INGOT)
+            .requires(Items.IRON_NUGGET)
+            .unlockedBy(getHasName(VoltcraftItems.FUSE_ALLOY_INGOT), has(VoltcraftItems.FUSE_ALLOY_INGOT))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, VoltcraftItems.FUSE_CARTRIDGE_32A, 4)
+            .requires(Items.GLASS_PANE)
+            .requires(VoltcraftItems.FUSE_ALLOY_INGOT)
+            .requires(VoltcraftBlocks.CABLE_COPPER_BARE)
+            .unlockedBy(getHasName(VoltcraftItems.FUSE_ALLOY_INGOT), has(VoltcraftItems.FUSE_ALLOY_INGOT))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, VoltcraftItems.FUSE_CARTRIDGE_64A, 4)
+            .requires(Items.TERRACOTTA)
+            .requires(VoltcraftItems.FUSE_ALLOY_INGOT)
+            .requires(VoltcraftItems.SILVER_NUGGET)
+            .unlockedBy(getHasName(VoltcraftItems.FUSE_ALLOY_INGOT), has(VoltcraftItems.FUSE_ALLOY_INGOT))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.BATTERY_BENCH)
+            .pattern("IMI")
+            .pattern("VTB")
+            .pattern("CLC")
+            .define('I', Items.IRON_INGOT)
+            .define('M', VoltcraftItems.MULTIMETER)
+            .define('V', VoltcraftBlocks.RECTIFIER_BRIDGE)
+            .define('T', Items.CRAFTING_TABLE)
+            .define('B', VoltcraftBlocks.CONVERTER_DC_BUCK)
+            .define('C', VoltcraftItems.CABLE_COPPER_INSULATED)
+            .define('L', VoltcraftItems.BMS_LOGIC_BOARD)
+            .unlockedBy(getHasName(VoltcraftItems.MULTIMETER), has(VoltcraftItems.MULTIMETER))
+            .save(output);
+
         // Power MOSFET Transistor
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, VoltcraftItems.MOSFET_POWER_TRANSISTOR, 4)
             .pattern("RIR")
@@ -473,9 +565,9 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('T', Items.TERRACOTTA)
             .define('G', Items.GLASS_PANE)
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
-            .define('F', VoltcraftItems.FUSE_ALLOY_INGOT)
+            .define('F', Items.IRON_NUGGET)
             .define('R', Items.REDSTONE)
-            .unlockedBy(getHasName(VoltcraftItems.FUSE_ALLOY_INGOT), has(VoltcraftItems.FUSE_ALLOY_INGOT))
+            .unlockedBy(getHasName(Items.COPPER_INGOT), has(Items.COPPER_INGOT))
             .save(output);
 
         // Resettable Circuit Breaker

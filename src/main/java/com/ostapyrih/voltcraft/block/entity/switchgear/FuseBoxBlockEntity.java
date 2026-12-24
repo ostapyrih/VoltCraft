@@ -31,10 +31,12 @@ public class FuseBoxBlockEntity extends BlockEntity implements KernelAttachedBlo
 
     private final double[] stateArray = FuseElement.newStateArray();
     private final double[] telemetryCell = new double[1];
+    private static final String KEY_RATING = "ratedAmps";
+    private int ratedAmps = (int) FuseElement.RATED_CURRENT_A;
     private boolean blown;
     private boolean legacyNodeChecked;
 
-    private final ElectricalElement element = new FuseElement(this::isBlown, telemetryCell);
+    private final ElectricalElement element = new FuseElement(this::isOpen, () -> ratedAmps, telemetryCell);
 
     public FuseBoxBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -48,12 +50,22 @@ public class FuseBoxBlockEntity extends BlockEntity implements KernelAttachedBlo
         return blown;
     }
 
-    public boolean isClosed() {
-        return !blown;
+    /** Blown, or no cartridge in the box. */
+    public boolean isOpen() {
+        return blown || !getBlockState().getValue(FuseBoxBlock.HAS_FUSE);
     }
 
-    /** Restores an intact fuse at ambient temperature. */
-    public void replaceFuse() {
+    public boolean isClosed() {
+        return !isOpen();
+    }
+
+    public int getRatedAmps() {
+        return ratedAmps;
+    }
+
+    /** Fits a new cartridge at ambient temperature. */
+    public void fitFuse(int amps) {
+        this.ratedAmps = amps;
         this.blown = false;
         this.stateArray[FuseElement.STATE_TEMP] = GridConstants.AMBIENT_C;
         this.stateArray[FuseElement.STATE_INTEGRITY] = 1.0;
@@ -103,7 +115,7 @@ public class FuseBoxBlockEntity extends BlockEntity implements KernelAttachedBlo
 
     @Override
     public DeviceFault fault(double volts, double frequencyHz) {
-        return blown ? DeviceFault.TRIPPED : DeviceFault.NONE;
+        return isOpen() ? DeviceFault.TRIPPED : DeviceFault.NONE;
     }
 
     @Override
@@ -136,11 +148,15 @@ public class FuseBoxBlockEntity extends BlockEntity implements KernelAttachedBlo
 
     public void writeStateData(CompoundTag view) {
         FuseElement.writeNbt(view, stateArray[FuseElement.STATE_TEMP], stateArray[FuseElement.STATE_INTEGRITY], blown);
+        view.putInt(KEY_RATING, ratedAmps);
     }
 
     public void readStateData(CompoundTag view) {
         FuseElement.assignState(stateArray, FuseElement.readNbtState(view));
         this.blown = FuseElement.readNbtBlown(view);
+        if (view.getInt(KEY_RATING) > 0) {
+            this.ratedAmps = view.getInt(KEY_RATING);
+        }
     }
 
     @Override

@@ -4,7 +4,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.ostapyrih.voltcraft.block.wiring.PanelBlock;
 import com.ostapyrih.voltcraft.item.WireItem;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
-import com.ostapyrih.voltcraft.item.tool.MultimeterItem;
+import com.ostapyrih.voltcraft.item.tool.InstrumentItem;
+import com.ostapyrih.voltcraft.item.tool.WireStripperItem;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.simulation.grid.DeviceTerminal;
 import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
@@ -18,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 
 
-/** Names the terminal under the crosshair while the player holds a cable, switchgear or a multimeter. */
+/** Names the terminal under the crosshair while the player holds a cable, switchgear, an instrument or pliers. */
 public final class TerminalLabel {
     private static final String KEY = "voltcraft.terminal.";
 
@@ -35,7 +36,7 @@ public final class TerminalLabel {
     }
 
     private static boolean isWiringTool(ItemStack stack) {
-        return stack.getItem() instanceof MultimeterItem || stack.getItem() instanceof WireItem
+        return stack.getItem() instanceof InstrumentItem || stack.getItem() instanceof WireStripperItem || stack.getItem() instanceof WireItem
             || stack.getItem() instanceof BlockItem item && item.getBlock() instanceof AbstractGridBlock;
     }
 

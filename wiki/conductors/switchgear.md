@@ -17,13 +17,15 @@ Switchgear hardware controls current flow, isolates network partitions, and prot
 >     $\ge 10\times$ rated ($320\text{ A}$). Thermal trip integrates $(I/I_n)^2 - 1$ per second
 >     and trips at 10 (about $3.3\text{ s}$ at $2\times$ rated); it cools back to 0 below rated.
 >     Right-click resets a tripped breaker.
->   * Fuse (`FuseElement`): rated $30\text{ A}$, integrity decays above rating (about $11\text{ s}$
->     at $60\text{ A}$, one tick at a bolted short). Replace a blown fuse with `fuse_alloy_ingot`.
+>   * Fuse (`FuseElement`): cartridges of 10, 16, 32 and 64 A. Every one lasts about $1\text{ s}$ at
+>     twice its rating and one tick at a bolted short. Resistance $0.16 / I_n$ ohms. Right-click with a
+>     cartridge to fit or swap it, with an empty hand to pull it out and open the circuit. An intact
+>     cartridge comes back, without memory of earlier overloads; a burnt one is lost.
 >   * Breakers and fuse boxes placed before Phase 6.5 have no block entity: break and re-place them.
 > * **Knife switch, contactor, busbar, junction box** stay passive grid nodes (a closed block seeds
 >   a node in `GridManager`; no block entity). Their amp ratings below ($500\text{ A}$,
 >   $100\text{ A}$) are spec text only.
-> * **No `fuse_cartridge_*` items exist**: the `FuseBoxBlock` recipe uses `fuse_alloy_ingot` directly.
+> * The fuse box is built empty; see [[../tools/instruments-and-safety|fuse cartridges]].
 
 ---
 
@@ -60,12 +62,11 @@ Switchgear hardware controls current flow, isolates network partitions, and prot
   ```
 
 ### 2.4 Cartridge Fuse Box (`voltcraft:fuse_box`)
-* Holds 1 sacrificial fuse-alloy element. **No separate cartridge items exist** — the recipe
-  consumes `fuse_alloy_ingot` directly.
-* Pattern `TGT/CFC/TRT` (T = terracotta, G = glass pane, C = bare Cu, F = fuse alloy, R = redstone), 1x:
+* Holds one fuse cartridge, not included.
+* Pattern `TGT/CFC/TRT` (T = terracotta, G = glass pane, C = bare Cu, F = iron nugget, R = redstone), 1x:
   ```
   [ Terracotta       ] [ Glass Pane     ] [ Terracotta       ]
-  [ Bare Copper Wire ] [ Fuse Alloy     ] [ Bare Copper Wire ]
+  [ Bare Copper Wire ] [ Iron Nugget    ] [ Bare Copper Wire ]
   [ Terracotta       ] [ Redstone Dust  ] [ Terracotta       ]
   ==> Yields: 1x Fuse Box
   ```

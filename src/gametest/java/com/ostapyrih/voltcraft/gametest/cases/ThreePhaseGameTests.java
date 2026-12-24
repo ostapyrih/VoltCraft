@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.simulation.grid.ScopeReading;
+import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.example.appliances.Appliance;
 import com.example.appliances.ApplianceBlock;
@@ -102,6 +104,10 @@ public class ThreePhaseGameTests {
             near(context, 400.0, 5.0, volts(context, Direction.SOUTH, Direction.WEST), "line to line");
             near(context, 400.0, 5.0, volts(context, Direction.WEST, Direction.EAST), "line to line");
             context.assertTrue(ElectricalGrid.device(context.getLevel(), context.absolutePos(GENERATOR)).size() == 3, "three lines on the meter");
+            ScopeReading scope = ScopeReading.at(GridManager.get(context.getLevel()), context.getLevel(), context.absolutePos(GENERATOR), null, Direction.UP);
+            context.assertTrue(scope.volts().size() == 3, "three curves on the oscilloscope");
+            double shift = Math.abs(Math.toDegrees(scope.volts().get(1).mul(scope.volts().get(0).conj()).phase()));
+            near(context, 120.0, 1.0, shift, "degrees between two lines");
             appliance(context, LAMP, Appliance.HEATER);
         });
         context.runAfterDelay(60, () -> {

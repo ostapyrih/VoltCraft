@@ -93,6 +93,14 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("circuit_breaker", "Resettable Circuit Breaker");
         registerBlock("residual_current_breaker", "Residual-Current Breaker");
         registerBlock("fuse_box", "Cartridge Fuse Box");
+        add("block.voltcraft.fuse_box.fitted", "%s A fuse fitted");
+        add("block.voltcraft.fuse_box.removed", "Fuse removed: the circuit is open");
+        add("block.voltcraft.fuse_box.empty", "No fuse: right-click with a cartridge");
+        add(VoltcraftItems.FUSE_CARTRIDGE_10A, "10 A Fuse Cartridge");
+        add(VoltcraftItems.FUSE_CARTRIDGE_16A, "16 A Fuse Cartridge");
+        add(VoltcraftItems.FUSE_CARTRIDGE_32A, "32 A Fuse Cartridge");
+        add(VoltcraftItems.FUSE_CARTRIDGE_64A, "64 A Fuse Cartridge");
+        add("item.voltcraft.fuse_cartridge.hint", "Right-click a fuse box to fit it");
         registerBlock("contactor_relay", "Electromagnetic Contactor Relay");
 
         // Stationary Energy Storage Systems (BESS)
@@ -100,6 +108,16 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("battery_block_lead_acid", "Heavy Lead-Acid Battery Bank (12V 120Ah)");
         registerBlock("battery_block_lto", "Lithium-Titanate (LTO) Block (24V 60Ah)");
         registerBlock("battery_rack_modular", "Modular 18650 Battery Rack");
+        registerBlock("battery_bench", "Battery Test Bench (230V AC)");
+        add("block.voltcraft.battery_bench.no_supply", "No supply: plug it into a 230 V socket");
+        add("block.voltcraft.battery_bench.empty", "Put in a cell or a tool");
+        add("block.voltcraft.battery_bench.charge", "Charge");
+        add("block.voltcraft.battery_bench.health", "Health");
+        add("block.voltcraft.battery_bench.capacity", "mAh left");
+        add("block.voltcraft.battery_bench.resistance", "m\u03a9");
+        add("block.voltcraft.battery_bench.volts", "V");
+        add("block.voltcraft.battery_bench.charging", "Charging: %s A per cell, %s W");
+        add("block.voltcraft.battery_bench.resting", "Not charging");
         registerBlock("battery_charger", "Cell Charger (5-12V DC, 4 bays)");
         registerBlock("capacitor_bank", "Capacitor Bank (100mF, 600V DC)");
         add("block.voltcraft.battery_charger.full", "Full");
@@ -152,6 +170,25 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
 
         // Instruments
         add(VoltcraftItems.MULTIMETER, "Digital Multimeter");
+        add(VoltcraftItems.CLAMP_METER, "Clamp Meter");
+        add("item.voltcraft.clamp_meter.hint.measure", "Right-click a single wire to clamp it");
+        add("item.voltcraft.clamp_meter.reading", "%s A %s   max %s A");
+        add("item.voltcraft.clamp_meter.mains", "0 A: the currents of a mains cable cancel out. Clamp a single wire");
+        add("item.voltcraft.clamp_meter.not_a_wire", "The clamp only fits around a wire");
+        add("item.voltcraft.clamp_meter.off", "Clamp removed");
+        add(VoltcraftItems.OSCILLOSCOPE_TABLET, "Oscilloscope Tablet");
+        add("item.voltcraft.oscilloscope_tablet.hint.measure", "Right-click a wire or a device to see its waveform");
+        add("item.voltcraft.oscilloscope_tablet.distortion", "THD %s%%");
+        add("item.voltcraft.oscilloscope_tablet.crest", "Peak %s V");
+        add("item.voltcraft.oscilloscope_tablet.ripple", "Ripple %s%%");
+        add(VoltcraftItems.THERMAL_IMAGING_CAMERA, "Thermal Imaging Camera");
+        add("item.voltcraft.thermal_imaging_camera.hint.measure", "Hold right-click to see temperatures");
+        add(VoltcraftItems.WIRE_STRIPPER_PLIERS, "Wire Stripper Pliers");
+        add("item.voltcraft.wire_stripper_pliers.hint", "Right-click a wire near its end to cut or join it there");
+        add("item.voltcraft.wire_stripper_pliers.cut", "Cut");
+        add("item.voltcraft.wire_stripper_pliers.joined", "Joined");
+        add("item.voltcraft.wire_stripper_pliers.no_free_end", "Both ends are in use: cut one first");
+        add("item.voltcraft.wire_stripper_pliers.nothing_there", "Nothing to join on this side");
         add(VoltcraftItems.ELECTRICIAN_GLOVES, "Insulated Electrician's Gloves");
         add("item.voltcraft.electrician_gloves.hint", "Hold in either hand: no shock up to 1000 V. Useless in water");
         add("death.attack.voltcraft.electric_shock", "%1$s was electrocuted");

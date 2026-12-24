@@ -24,6 +24,7 @@
     "voltcraft:battery_block_lto",
     "voltcraft:battery_rack_modular",
     "voltcraft:battery_charger",
+    "voltcraft:battery_bench",
     "voltcraft:capacitor_bank",
     "voltcraft:battery_block_nimh",
     "voltcraft:battery_block_nicd",
