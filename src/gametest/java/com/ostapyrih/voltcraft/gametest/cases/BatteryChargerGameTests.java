@@ -94,10 +94,10 @@ public class BatteryChargerGameTests {
             context.assertTrue(in.fault() == DeviceFault.NONE, "no fault, got " + in.fault());
         });
         context.runAfterDelay(150, () -> {
-            // 13.5 W into four 3 Ah cells near 3.7 V for 90 to 150 ticks, 72 times faster than the clock.
+            // 13.5 W into four 3 Ah cells near 3.7 V for 90 to 150 ticks, 24 times faster than the clock.
             for (int i = 0; i < 4; i++) {
                 double gained = BatteryCellItem.getCharge(charger.getItem(i)) - 0.2;
-                between(context, 0.02, 13.6 / 4 * 7.5 * 72 / 3600 / 3.0 / 3.6, gained, "gain of cell " + i);
+                between(context, 0.0067, 13.6 / 4 * 7.5 * 24 / 3600 / 3.0 / 3.6, gained, "gain of cell " + i);
             }
             context.succeed();
         });
@@ -119,10 +119,10 @@ public class BatteryChargerGameTests {
     @GameTest(template = "empty", timeoutTicks = 200)
     public void testChargerStopsWhenCellsAreFull(GameTestHelper context) {
         BatteryChargerBlockEntity charger = charger(context, 12.0, 0.0, 0.001, false);
-        charger.setItem(0, cell(VoltcraftItems.BATTERY_18650_LI_ION, 0.99));
-        charger.setItem(1, cell(VoltcraftItems.BATTERY_CELL_NIMH, 0.99));
-        charger.setItem(2, cell(VoltcraftItems.BATTERY_CELL_NIMH_AAA, 0.99));
-        charger.setItem(3, cell(VoltcraftItems.BATTERY_21700_HIGH_DRAIN, 0.99));
+        charger.setItem(0, cell(VoltcraftItems.BATTERY_18650_LI_ION, 0.997));
+        charger.setItem(1, cell(VoltcraftItems.BATTERY_CELL_NIMH, 0.997));
+        charger.setItem(2, cell(VoltcraftItems.BATTERY_CELL_NIMH_AAA, 0.997));
+        charger.setItem(3, cell(VoltcraftItems.BATTERY_21700_HIGH_DRAIN, 0.997));
         context.runAfterDelay(190, () -> {
             for (int i = 0; i < 4; i++) {
                 context.assertTrue(BatteryCellItem.getCharge(charger.getItem(i)) == 1.0, "cell " + i + " is full, got "

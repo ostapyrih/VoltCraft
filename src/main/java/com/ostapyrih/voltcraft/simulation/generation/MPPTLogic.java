@@ -29,7 +29,7 @@ public class MPPTLogic {
     private static final double ABSORPTION_VOLTAGE_PER_12V = 14.4;
     private static final double FLOAT_VOLTAGE_PER_12V = 13.6;
     private static final double BULK_TO_ABSORPTION_MARGIN_V = 0.1;
-    private static final int ABSORPTION_TIMEOUT_TICKS = 1200;
+    private static final int ABSORPTION_TIMEOUT_TICKS = 3600;
     private static final double ABSORPTION_EXIT_CURRENT_A = 0.2;
     /**
      * Absorption-exit debounce: a single low-current tick happens on every

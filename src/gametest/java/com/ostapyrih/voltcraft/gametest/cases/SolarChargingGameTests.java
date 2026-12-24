@@ -257,7 +257,7 @@ public class SolarChargingGameTests {
         placePanel(context, PANEL);
         ChargeControllerBlockEntity mppt = placeController(context, MPPT, 48.0);
         BatteryBlockEntity battery = placeBattery(context, BATTERY, VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4,
-            Direction.SOUTH, 0.993);
+            Direction.SOUTH, 0.9975);
         wireCharger(context);
         double[] bulk = new double[1];
         for (int tick = 20; tick <= 500; tick += 5) {

@@ -13,14 +13,14 @@ import java.util.ServiceLoader;
  * within one major {@link #VERSION}; nothing outside it does. See {@code docs/api.md}.
  */
 public final class VoltcraftApi {
-    public static final String VERSION = "1.3.0";
+    public static final String VERSION = "1.3.1";
     /** Length of one tick in seconds. */
     public static final double TICK_SECONDS = 0.05;
     /**
-     * A Minecraft day lasts 20 minutes, so one second of play stands for 72. Anything that stores
+     * One second of play stands for this many of a real device, so an hour of play is a day of use. Anything that stores
      * energy or turns it into goods should count this many times more joules than the clock says.
      */
-    public static final double TIME_SCALE = 72.0;
+    public static final double TIME_SCALE = Double.valueOf(24.0); // Boxed, or the compiler would copy the number into other mods.
 
     /**
      * How VoltCraft finds the device of a block entity that does not implement

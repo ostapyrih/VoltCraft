@@ -499,7 +499,7 @@ class AdapterSourcesTest {
         BatteryElement.assignState(beState, k.getElementState(0));
         assertTrue(beState[0] < 1.0, "SoC must fall on discharge, soc=" + beState[0]);
         // 1.64 A for 10 s of game-scaled time out of 3 Ah.
-        assertEquals(1.0 - 1.64 * 10.0 * 72.0 / 10800.0, beState[0], 0.003);
+        assertEquals(1.0 - 1.64 * 10.0 * GridConstants.STORAGE_TIME_SCALE / 10800.0, beState[0], 0.001);
         // Telemetry observed delivery (write-only cache, previous-tick values).
         assertTrue(tele[BatteryElement.TELE_I] > 1.0, "telemetry I=" + tele[1]);
         assertTrue(tele[BatteryElement.TELE_V] > 15.0, "telemetry V=" + tele[0]);

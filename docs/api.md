@@ -172,7 +172,8 @@ An output that feeds a short circuit for two ticks trips: its status is `TRIPPED
 
 ## Time
 
-A Minecraft day lasts 20 minutes, so stored energy moves 72 times faster than the clock (`VoltcraftApi.TIME_SCALE`).
+Stored energy moves 24 times faster than the clock (`VoltcraftApi.TIME_SCALE`; it was 72 before API 1.3.1): an hour of play
+is a day of use. Do not copy the number, it may change again.
 Count work with `VoltcraftApi.wattHoursPerTick(watts)` and your machine stays in balance with batteries, panels and fuel.
 Typical figures of real devices are in the [plan](../wiki/implementation-plan.md).
 

@@ -319,7 +319,7 @@ public class WireLeadingGameTests {
         double[] start = new double[1];
         context.startSequence().thenIdle(60).thenExecute(() -> start[0] = battery.getStateOfCharge()).thenIdle(200).thenExecute(() -> {
             double wattHours = (start[0] - battery.getStateOfCharge()) * 4900.0;
-            double expected = 170.0 * 200 * 0.05 * 72.0 / 3600.0;
+            double expected = 170.0 * 200 * 0.05 * 24.0 / 3600.0;
             context.assertTrue(wattHours > expected && wattHours < 1.2 * expected, "Took " + wattHours + " Wh for " + expected + " Wh of load");
         }).thenSucceed();
     }

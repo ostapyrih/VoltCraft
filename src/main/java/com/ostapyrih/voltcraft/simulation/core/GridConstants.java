@@ -22,8 +22,8 @@ public final class GridConstants {
     /** Linear solver convergence tolerance on the normalized residual. */
     public static final double LINEAR_RESIDUAL_TOL = 1e-9;
     /**
-     * Storage fills and drains this much faster than the clock: a Minecraft day lasts 20 minutes,
-     * so one real second stands for 72. Currents, voltages and heat stay in real units.
+     * Storage fills and drains this much faster than the clock: a full battery lasts
+     * a play session, not a day of the calendar. Currents, voltages and heat stay in real units.
      */
     public static final double STORAGE_TIME_SCALE = VoltcraftApi.TIME_SCALE;
     /** Reference temperature in Celsius: resistances are quoted at it, and it is the air where no biome is known. */

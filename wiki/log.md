@@ -450,3 +450,6 @@
 ## [2026-12-24] update | Colour of a wire is only for looks; single wires branch
 - Every end stores its screw, clamp or neighbour. Colours and sizes mix along a wire; a terminal takes several wires.
 - Measured: a 170 W load at 230 V takes 180 W from a LiFePO4 block, so 30% of its charge lasts 6.7 minutes of play (8 hours of game time).
+
+## [2026-12-24] update | Storage and fuel run 24 times faster than the clock instead of 72
+- A full LiFePO4 block feeds 170 W for about 67 minutes of play; one coal lasts 116 s at full load. Watts, currents and the ratio of panels to loads stay the same.

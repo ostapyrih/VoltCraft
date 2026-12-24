@@ -12,30 +12,29 @@ Device figures are taken from real devices. The rate of smelting follows from ph
 | --- | --- | --- | --- |
 | Incandescent lamp | 12 V or 230 V, AC or DC | 60 W | Light level 15, dims with voltage |
 | LED lamp | 12 V DC | 9 W, the same light | Light level 15, goes out below 9 V |
-| Electric furnace (nichrome element) | 230 V, AC or DC | 3000 W, 13 A | One item in 10 s, as fast as a plain furnace, without fuel |
+| Electric furnace (nichrome element) | 230 V, AC or DC | 3000 W, 13 A | One item in 30 s without fuel; a plain furnace takes 10 s |
 
-Why 3000 W and 10 s: ten seconds are 12 minutes of game time (× 72), so one item takes 0.6 kWh. Melting 1 kg of iron
+Why 3000 W and 30 s: thirty seconds are 12 minutes of use (× 24), so one item takes 0.6 kWh. Melting 1 kg of iron
 needs 0.34 kWh in theory and 0.55–0.8 kWh in real furnaces. One item therefore stands for about 1 kg of metal.
 The furnace is too much for the square-wave inverter (1500 W) and all the modified-sine one can give (3000 W).
 
-What these figures lead to (one night is 12 hours of game time):
+What these figures lead to (one night is 10 minutes of play, 4 hours of use):
 
 | Energy source | Energy | Items smelted | LED lamps for a night | Incandescent lamps for a night |
 | --- | --- | --- | --- | --- |
-| One mono panel, one day | 1.3 kWh | 2 | 12 | 2 |
-| One full LiFePO₄ block | 4.8 kWh | 8 | 44 | 7 |
-| One coal in the generator (after Phase 9) | 1.4 kWh | 2.3 | 13 | 2 |
-| One coal in the generator (today) | 2.9 kWh | 4.8 | 27 | 4 |
+| One mono panel, one Minecraft day | 0.43 kWh | 0.7 | 12 | 2 |
+| One full LiFePO₄ block | 4.8 kWh | 8 | 133 | 20 |
+| One coal in the generator | 1.4 kWh | 2.3 | 39 | 6 |
 
 * About 28 panels keep one furnace running through a sunny day. Heat is expensive and light is cheap, as in life.
 * The generator gets 1 kg of coal: 27.9 MJ/kg at 18% efficiency (small generators reach 15–20%) is 1.4 kWh,
-  or 39 s at full load instead of today's 80 s. Other fuels scale alike.
+  or 116 s at full load. Other fuels scale alike.
 * The portable generator (1800 W) cannot run the furnace alone; it charges a battery that does.
 * Every device uses `ElectricalState`: brownout slows, surge above 1.3 × maximum destroys.
 
 **Checks for the mod**
 * the item counts above hold in a GameTest within 10%;
-* at 80% voltage the furnace gives 64% of its power (one item in 15.6 s) and the incandescent lamp dims;
+* at 80% voltage the furnace gives 64% of its power (one item in 47 s) and the incandescent lamp dims;
 * a survival player can go from the first panel to a lit, heated base without the Energy Bridge.
 
 ## Motor (needs Phase 11, three-phase version Phase 11b)

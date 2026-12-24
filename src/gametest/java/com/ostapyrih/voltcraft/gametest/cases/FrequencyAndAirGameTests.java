@@ -119,8 +119,8 @@ public class FrequencyAndAirGameTests {
         context.runAfterDelay(45, () -> {
             double h = BatteryCellItem.getTemperature(hot);
             double c = BatteryCellItem.getTemperature(cold);
-            context.assertTrue(h < air + 5.6 && h > air + 4.5, "a hot cell cools gradually, got " + h + " in " + air);
-            context.assertTrue(c > air - 19.0 && c < air - 15.0, "a cold cell warms gradually, got " + c + " in " + air);
+            context.assertTrue(h < air + 5.8 && h > air + 5.3, "a hot cell cools gradually, got " + h + " in " + air);
+            context.assertTrue(c > air - 19.3 && c < air - 17.8, "a cold cell warms gradually, got " + c + " in " + air);
             context.succeed();
         });
     }

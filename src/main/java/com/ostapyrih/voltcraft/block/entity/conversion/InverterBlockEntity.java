@@ -53,7 +53,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
     /** Grid codes let an inverter work between 85% and 115% of the nominal voltage. */
     private static final double MIN_GRID_SHARE = 0.85;
     private static final double MAX_GRID_SHARE = 1.15;
-    /** Five minutes of a stable grid before an inverter joins it, at 72 game seconds per second. */
+    /** An inverter watches the grid before it joins it. Real ones take five minutes; this is shorter to keep the wait bearable. */
     private static final int RECONNECT_TICKS = 84;
     /** How far above the line the current source aims; bounds the voltage should the grid vanish within a tick. */
     private static final double FOLLOW_OVERVOLTAGE = 0.05;

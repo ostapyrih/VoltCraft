@@ -384,14 +384,14 @@ public class ApiGameTests {
         near(context, 0.3, phone.batteryCharge(dock.phone), "factory charge");
         near(context, 16.65, phone.builtInBattery().wattHours(), "capacity");
         context.startSequence().thenIdle(120).thenExecute(() -> {
-            // 100 ticks at 72 times the clock are 6 minutes, at half the capacity per hour 5%.
+            // 100 ticks at 24 times the clock are 2 minutes, at half the capacity per hour 1.7%.
             double gained = phone.batteryCharge(dock.phone) - 0.3;
-            context.assertTrue(gained > 0.045 && gained < 0.062, "gained " + gained + " from " + input(dock));
+            context.assertTrue(gained > 0.015 && gained < 0.0207, "gained " + gained + " from " + input(dock));
             double before = phone.batteryCharge(dock.phone);
-            // 1 W for 50 ticks: 0.05 Wh of 16.65 Wh.
+            // 1 W for 50 ticks: 0.017 Wh of 16.65 Wh.
             context.assertTrue(phone.drainBattery(dock.phone, 1.0, 50), "has charge");
             double used = before - phone.batteryCharge(dock.phone);
-            context.assertTrue(used > 0.0028 && used < 0.0033, "used " + used);
+            context.assertTrue(used > 0.00093 && used < 0.0011, "used " + used);
             dock.phone.set(VoltcraftDataComponents.BATTERY_CHARGE, 0.0);
             context.assertFalse(phone.drainBattery(dock.phone, 1.0, 1), "empty");
             context.assertTrue(phone.batteryVolts(dock.phone, 1.0) == 0.0, "no voltage when empty");
@@ -414,9 +414,9 @@ public class ApiGameTests {
         context.assertTrue(flashlight.batteryStatus(tool, 20) == BatteryBaySpec.Status.READY, "three cells");
         context.assertTrue(flashlight.batteryVolts(tool) > 4.0, "in series: " + flashlight.batteryVolts(tool));
         flashlight.drainBattery(tool, 1.0, 1000);
-        // One hour at 1 W from 4.8 V is 0.21 Ah of 1.1 Ah.
+        // 20 minutes of use at 1 W from 4.8 V are 0.07 Ah of 1.1 Ah.
         double left = flashlight.batteryCharge(tool);
-        context.assertTrue(left > 0.79 && left < 0.83, "left " + left);
+        context.assertTrue(left > 0.93 && left < 0.943, "left " + left);
         context.assertTrue(BatteryCellItem.getCharge(aaa) == 1.0, "the loose cell is untouched");
         context.succeed();
     }
@@ -464,7 +464,7 @@ public class ApiGameTests {
     @GameTest(template = "empty")
     public void testCoalGivesRealEnergy(GameTestHelper context) {
         // 1.4 kWh at 1800 W is 2790 s of cell time, 38.75 s of play.
-        near(context, 775.0, PortableGeneratorBlock.fuelTicks(1600), "ticks from one coal");
+        near(context, 2325.0, PortableGeneratorBlock.fuelTicks(1600), "ticks from one coal");
         context.succeed();
     }
 }

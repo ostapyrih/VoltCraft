@@ -239,11 +239,11 @@ public class GridRegressionGameTests {
             rack.setItem(i, cell);
         }
         context.runAtTickTime(60, () -> {
-            // About 3.2 A for 3 s, 72 times faster than the clock, out of 3 Ah.
-            assertNear(context, rack.getStateOfCharge(), 0.936, 0.02, "Displayed charge of four used cells");
+            // About 3.2 A for 3 s, 24 times faster than the clock, out of 3 Ah.
+            assertNear(context, rack.getStateOfCharge(), 0.979, 0.007, "Displayed charge of four used cells");
             assertNear(context, load.getLastMeasuredVoltage(), 16.4, 0.6, "Voltage of four full cells in series");
             double charge = BatteryCellItem.getCharge(rack.removeItemNoUpdate(0));
-            context.assertTrue(charge < 0.96 && charge > 0.9, "A used cell must lose charge, got " + charge);
+            context.assertTrue(charge < 0.987 && charge > 0.965, "A used cell must lose charge, got " + charge);
             context.succeed();
         });
     }

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.item.battery;
 
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 import com.ostapyrih.voltcraft.api.item.BatteryPowered;
 import com.ostapyrih.voltcraft.api.item.RechargeableItem;
 import com.ostapyrih.voltcraft.block.storage.BatteryBlock;
@@ -26,8 +27,8 @@ public final class CellCare {
     private static final long DAY_TICKS = 24000L;
     /** Loss that is worth writing down. Cells made within one such period stay equal and stack. */
     private static final double SMALLEST_LOSS = 0.005;
-    /** A bare 18650 takes about 15 minutes to follow the air: 12.5 s at 72 game seconds per second. */
-    private static final double AIR_TIME_CONSTANT_S = 12.5;
+    /** A bare 18650 takes about 15 minutes to follow the air: 37.5 s of play. */
+    private static final double AIR_TIME_CONSTANT_S = 900.0 / GridConstants.STORAGE_TIME_SCALE;
     private static final int INTERVAL_TICKS = 20;
 
     private CellCare() {

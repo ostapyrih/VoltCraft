@@ -98,14 +98,14 @@ class StoragePhysicsTest {
         assertTrue(out[2] < 0.0, "cycling must wear the pack");
     }
 
-    /** 100 Ah at 100 A lasts an hour of game time: 50 real seconds. */
+    /** 100 Ah at 100 A lasts an hour of use: 150 seconds of play. */
     @Test
     void storageRunsOnGameTime() {
         double[] dx = new double[3];
         pack(BatteryChemistry.LIFEPO4).derivatives(dx, new double[]{0.5, 20.0, 1.0},
             new Complex[]{Complex.ZERO, new Complex(13.0, 0.0)},
             new Complex[]{new Complex(100.0, 0.0), new Complex(-100.0, 0.0)});
-        assertEquals(-1.0 / 50.0, dx[0], 1e-9);
+        assertEquals(-1.0 / 150.0, dx[0], 1e-9);
     }
 
     @ParameterizedTest

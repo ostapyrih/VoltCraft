@@ -245,7 +245,7 @@ public class InstrumentGameTests {
             context.assertTrue(problem == null, "plug: " + problem);
         }).thenIdle(100).thenExecute(() -> {
             context.assertTrue(bench.isPowered(), "powered from the socket");
-            context.assertTrue(charge(bench) > 0.23 && bench.getAmps() > 0.5, "NiMH in the tool charges, got " + charge(bench));
+            context.assertTrue(charge(bench) > 0.21 && bench.getAmps() > 0.5, "NiMH in the tool charges, got " + charge(bench));
             double watts = bench.getElectricalDevice().input().reading().watts();
             context.assertTrue(watts > BatteryBenchBlockEntity.IDLE_WATTS + 1.0 && watts < 12.0, "from a few watts, got " + watts);
             bench.setItem(0, MultimeterGameTests.meter(VoltcraftItems.BATTERY_CELL_ALKALINE, 2, 0.5));

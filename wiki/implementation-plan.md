@@ -6,7 +6,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 
 1. **Every component has the job it has in real life.** If a component seems pointless in the game, the simulation is missing the effect it exists for. Add the effect; do not delete the component (decided 2026-12-24).
 2. **A phase is done when its "Done when" list passes** in unit tests or GameTests, and the phase has been played once in the client.
-3. **Physics is real, time is not.** Volts, amps and watts are real units. Storage and ageing run 72 times faster (`STORAGE_TIME_SCALE`): one Minecraft day is one real day.
+3. **Physics is real, time is not.** Volts, amps and watts are real units. Storage, fuel and cycle wear run 24 times faster than the clock (`STORAGE_TIME_SCALE`): an hour of play is a day of use. It was 72, one Minecraft day for one real day, but batteries then emptied in minutes (changed 2026-12-24). The sun and self-discharge follow the Minecraft day.
 4. **Figures come from real devices or are computed from physics** (decided 2026-12-24). Those marked *proposed* are not settled and need the user's approval before the phase starts.
 5. **VoltCraft makes, stores, converts, carries, protects and measures electricity. It does not use it up** (decided 2026-12-24). Lamps, furnaces, motors and other consumers are separate mods built on `com.ostapyrih.voltcraft.api`. Here they exist only as test devices. Ideas for the first such mod: [[ideas/consumer-mod|consumer mod]].
 
@@ -121,20 +121,20 @@ Built 2026-12-24, API version 1.0.0. Guide: `docs/api.md`.
 * Sources, reading any circuit, battery bays for tools, and built-in batteries for phones and laptops.
 * The API is a separate source set and jar that cannot see the mod. The example mod in `src/example` compiles against it alone, so using an internal class fails the build.
 * The multimeter, terminal labels and cables work with foreign devices, also with those of a mod that treats VoltCraft as optional.
-* Fuel: one coal is 1 kg at 27.9 MJ/kg and 18% efficiency, 1.4 kWh, 39 s at full load.
+* Fuel: one coal is 1 kg at 27.9 MJ/kg and 18% efficiency, 1.4 kWh, 116 s at full load.
 * First consumer: the computers of TactCraft.
 
 All criteria are covered by `ApiGameTests`: 3000 W at 230 V draws 13 A within 1%, 64% of the power at 80% voltage, brownout and surge, chunk reload, breaking, the meter on foreign devices.
 
 ### Figures for the authors of consumer mods
 Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9 W, small electric furnace 3000 W (13 A at 230 V),
-0.75 kW motor 4.3 A running and 26 A starting. Melting 1 kg of iron takes 0.55–0.8 kWh in real furnaces; ten seconds at 3000 W are 0.6 kWh (× 72).
+0.75 kW motor 4.3 A running and 26 A starting. Melting 1 kg of iron takes 0.55–0.8 kWh in real furnaces; thirty seconds at 3000 W are 0.6 kWh (× 24).
 
-| Energy source | Energy | At 0.6 kWh per item | 9 W lamps for a night (12 h) |
+| Energy source | Energy | At 0.6 kWh per item | 9 W lamps for a night (10 min of play, 4 h of use) |
 | --- | --- | --- | --- |
-| One mono panel, one day | 1.3 kWh | 2 | 12 |
-| One full LiFePO₄ block | 4.8 kWh | 8 | 44 |
-| One coal in the generator | 1.4 kWh | 2.3 | 13 |
+| One mono panel, one Minecraft day | 0.43 kWh | 0.7 | 12 |
+| One full LiFePO₄ block | 4.8 kWh | 8 | 133 |
+| One coal in the generator | 1.4 kWh | 2.3 | 39 |
 
 ## Phase 14: Shock protection, water, remaining instruments, tools and bench
 
@@ -171,7 +171,7 @@ Covered by `ShockGameTests`, `EarthingGameTests` and `InstrumentGameTests`, exce
 ### Phase 6.7: Physics correction
 * A full battery takes no current, an empty one gives none, primary cells never charge.
 * Resting and charging voltage are separate; the MPPT charges to what the connected pack needs, then floats.
-* Storage runs 72 times faster than the clock: one mono panel fills a LiFePO₄ block in about 4 game days.
+* Storage runs 24 times faster than the clock: one mono panel fills a LiFePO₄ block in about 11 Minecraft days.
 * Cables gain resistance with heat and fail at their insulation limit. Hot ones burn, and thaw snow and ice.
 * Sunlight, panel heat, silver and gold ampacity, rectifier losses and cell venting temperatures follow real figures.
 * The waveform of an inverter reaches rectifiers and transformers.

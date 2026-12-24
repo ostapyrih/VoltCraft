@@ -22,8 +22,8 @@ $$V_{\text{chg}} = V_{\text{ocv}} + (V_{\text{max}} - V_{\text{ocv}}(1)) \cdot \
 with $k = 8$ for lead-acid and $30$ for the others. Between $V_{\text{ocv}}$ and $V_{\text{chg}}$ the pack idles,
 so at constant voltage the current tapers to zero as it fills.
 
-**Time scale:** charge moves 72 times faster than the clock (`GridConstants.STORAGE_TIME_SCALE`), because a
-Minecraft day lasts 20 minutes. Currents, voltages and heat stay in real units: 100 Ah at 100 A lasts 50 real seconds.
+**Time scale:** charge moves 24 times faster than the clock (`GridConstants.STORAGE_TIME_SCALE`): an hour of play
+is a day of use. Currents, voltages and heat stay in real units: 100 Ah at 100 A lasts 150 real seconds.
 
 **Charge stored per charge supplied:** lithium 99%, nickel 90%, lead-acid 85%. Capacity shrinks with health, and
 the rated cycle life ends at 80% health.
