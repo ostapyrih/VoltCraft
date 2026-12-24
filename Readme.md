@@ -13,7 +13,7 @@
 
 [Download](https://github.com/ostapyrih/VoltCraft/releases) · [API](docs/api.md) · [Plan](wiki/implementation-plan.md) · [Wiki](wiki/index.md)
 
-<img src="docs/images/blocks.png" width="768" alt="Blocks and items of VoltCraft">
+<img src="docs/images/house.png" width="900" alt="A room wired from a battery and an inverter through a panel, a switch and sockets">
 
 </div>
 
@@ -23,6 +23,15 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 > [!WARNING]
 > Early development. Blocks, recipes and figures still change between versions, so back up your world.
 
+| | |
+|---|---|
+| ![A solar panel charges a battery through a controller](docs/images/solar.png) | ![Two devices on a socket and an extension lead](docs/images/cords.png) |
+| The multimeter on a charge controller: 40.65 V from the panel, 12.53 V into the battery | Plugs, sockets and an extension lead |
+| ![A generator earthed with a ground rod](docs/images/earth.png) | ![Three phases on the oscilloscope](docs/images/oscilloscope.png) |
+| A generator earthed with a ground rod | Three phases on the oscilloscope |
+| ![Warm wires in the thermal camera](docs/images/thermal.png) | **All of it is calculated.** The figures in these pictures come from the running simulation. |
+| Wires at 27 A through the thermal camera | |
+
 ## What works
 
 - **Cables** of copper, aluminium, silver, gold, steel, nichrome and superconductor, with real resistance, heating and melting. Thin insulated wires in six colours run along walls, up to four in one block.
@@ -31,7 +40,8 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 - **Batteries:** LiFePO₄, lead-acid, LTO, NiMH and NiCd blocks, a rack for 18650 cells, loose AA, AAA, 18650, 21700 and coin cells, and a charger for them. Each chemistry has its own voltage curve, wear and temperature limits.
 - **Generation:** four kinds of solar panels with an MPPT charge controller, a hand crank, a fuel generator.
 - **Conversion:** DC-DC converters, transformers, rectifiers, and inverters from square wave to pure sine. The waveform matters: a rectifier after a square wave gives less voltage, and a transformer runs hotter.
-- **Safety:** short circuits trip or burn what is not protected, bare live wires shock, also through water. Gloves, a residual-current breaker and earthing protect you; the earth is part of the simulated circuit.
+- **Safety:** short circuits trip or burn what is not protected, bare live wires shock, also through water. Gloves and a residual-current breaker protect you.
+- **Earthing:** ground rods, earth wires and the soil are part of the circuit. A live wire on an earthed case trips the breaker, and a supply without earth floats, as in real life.
 - **Multimeter** on two AA cells. It shows volts, amps and watts, and says why a circuit does not work.
 - **Instruments and tools:** a clamp meter that remembers the highest current, an oscilloscope, a thermal camera, pliers to cut and join wires, fuse cartridges from 10 to 64 A, and a bench that tests cells and charges them inside a tool.
 - **Materials:** six ores and the whole way from quartz to solar cells and transistors.
@@ -39,19 +49,14 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 
 VoltCraft makes, stores, carries and measures electricity. Lamps, furnaces and computers come from other mods through its [API](docs/api.md).
 
-## What is next
+## State
 
-| | Stage | State |
-|---|---|---|
-| 🔌 | API for other mods | done |
-| 🥶 | Self-discharge and frost for cells | done |
-| 🔄 | A real AC grid: synchronisation, inrush current | done |
-| ⚡ | Three-phase supply | done |
-| 📈 | Ripple and power quality | done |
-| 🧤 | Shock protection: gloves, residual-current breaker, live wires in water, ground rods | done |
-| 🧰 | Oscilloscope, thermal camera and other tools | done |
+Every stage of the [plan](wiki/implementation-plan.md) is done. Not simulated yet:
 
-Details are in the [plan](wiki/implementation-plan.md).
+- reactive power of motors and long cables
+- fires from overheated cables
+- shocks from terminals, busbars and loose wire ends
+- insulation that wears out; so far only water breaks it down
 
 ## Install
 
@@ -63,7 +68,8 @@ Details are in the [plan](wiki/implementation-plan.md).
 1. Place a solar panel, an MPPT charge controller and a battery block.
 2. Set the controller to the voltage of the battery. It starts at 24 V; a LiFePO₄ block needs 48 V.
 3. Run two wires between each pair, plus to plus and minus to minus. Hold a cable or the multimeter and look at a block to see its terminals.
-4. Right-click a cable or a device with the multimeter to see what flows, or what is missing.
+4. For 230 V, drive a ground rod at least 3 blocks into soil and lead a yellow-green wire from it to the generator or inverter.
+5. Right-click a cable or a device with the multimeter to see what flows, or what is missing.
 
 | Action | How |
 |---|---|
@@ -71,6 +77,8 @@ Details are in the [plan](wiki/implementation-plan.md).
 | Lay a wire without connecting it | Shift while placing |
 | Take the plug of a device, then plug it in | Shift + right-click it with an empty hand, then right-click a socket |
 | Branch a wire | junction box or busbar |
+| Cut or join the end of a wire | right-click it with the pliers |
+| Drive a ground rod deeper | right-click it with another rod |
 | Change the cells of the multimeter | Shift + right-click |
 | Try things without a panel | Creative Generator and Creative Load |
 
