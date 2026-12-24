@@ -141,12 +141,12 @@
 | ✅ `block/inverter_modified_sine_right.png` | бік із решіткою; внизу вихід, клема `N` |
 | ✅ `block/inverter_modified_sine_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
 | ✅ `block/inverter_modified_sine_bottom.png` | основа |
-| `block/inverter_pure_sine_front.png` | якісний інвертор: екран із плавною синусоїдою; внизу вихід, клема `L` |
-| `block/inverter_pure_sine_back.png` | задня стінка; внизу вхід, клема `+` |
-| `block/inverter_pure_sine_left.png` | бік із решіткою; внизу вхід, клема `−` |
-| `block/inverter_pure_sine_right.png` | бік із решіткою; внизу вихід, клема `N` |
-| `block/inverter_pure_sine_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
-| `block/inverter_pure_sine_bottom.png` | основа |
+| ✅ `block/inverter_pure_sine_front.png` | якісний інвертор: екран із плавною синусоїдою; внизу вихід, клема `L` |
+| ✅ `block/inverter_pure_sine_back.png` | задня стінка; внизу вхід, клема `+` |
+| ✅ `block/inverter_pure_sine_left.png` | бік із решіткою; внизу вхід, клема `−` |
+| ✅ `block/inverter_pure_sine_right.png` | бік із решіткою; внизу вихід, клема `N` |
+| ✅ `block/inverter_pure_sine_top.png` | кришка з тим самим знаком, що й на переді, і чотирма портами по краях |
+| ✅ `block/inverter_pure_sine_bottom.png` | основа |
 | `block/inverter_grid_tie_front.png` | мережевий інвертор: синусоїда й значок опори лінії; внизу вихід, клема `L` |
 | `block/inverter_grid_tie_back.png` | задня стінка; внизу вхід, клема `+` |
 | `block/inverter_grid_tie_left.png` | бік із решіткою; внизу вхід, клема `−` |
