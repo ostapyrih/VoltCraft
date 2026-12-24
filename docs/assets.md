@@ -347,20 +347,20 @@
 
 | Файл | Що намалювати |
 |---|---|
-| `item/multimeter.png` | жовтий мультиметр з екраном і двома щупами |
-| `block/lamp_incandescent.png` | лампа розжарення, вимкнена: скляна колба, темна нитка |
-| `block/lamp_incandescent_on.png` | та сама лампа, світить теплим жовтим |
-| `block/lamp_led.png` | LED-лампа, вимкнена: біла матова панель |
-| `block/lamp_led_on.png` | та сама лампа, світить холодним білим |
-| `block/furnace_electric_front.png` | електропіч 3 кВт, вимкнена: дверцята й темна спіраль |
-| `block/furnace_electric_front_on.png` | та сама піч, спіраль розжарена помаранчевим |
-| `block/furnace_electric_back.png` | задня стінка, клема `L` |
-| `block/furnace_electric_left.png` | бік із решіткою |
-| `block/furnace_electric_right.png` | бік із решіткою, клема `N` |
-| `block/furnace_electric_top.png` | кришка з отворами для тепла |
-| `block/furnace_electric_bottom.png` | основа |
+| ✅ `item/multimeter.png` | жовтий мультиметр з екраном і двома щупами |
+| ✅ `block/lamp_incandescent.png` | лампа розжарення, вимкнена: скляна колба, темна нитка |
+| ✅ `block/lamp_incandescent_on.png` | та сама лампа, світить теплим жовтим |
+| ✅ `block/lamp_led.png` | LED-лампа, вимкнена: біла матова панель |
+| ✅ `block/lamp_led_on.png` | та сама лампа, світить холодним білим |
+| ✅ `block/furnace_electric_front.png` | електропіч 3 кВт, вимкнена: дверцята й темна спіраль |
+| ✅ `block/furnace_electric_front_on.png` | та сама піч, спіраль розжарена помаранчевим |
+| ✅ `block/furnace_electric_back.png` | задня стінка, клема `L` |
+| ✅ `block/furnace_electric_left.png` | бік із решіткою |
+| ✅ `block/furnace_electric_right.png` | бік із решіткою, клема `N` |
+| ✅ `block/furnace_electric_top.png` | кришка з отворами для тепла |
+| ✅ `block/furnace_electric_bottom.png` | основа |
 
-Логотип мода лежить окремо: `src/main/resources/assets/voltcraft/icon.png`, 128×128. Блискавка й мідний кабель, видно й у малому розмірі.
+✅ Логотип мода лежить окремо: `src/main/resources/assets/voltcraft/icon.png`, 128×128. Блискавка й мідний кабель, видно й у малому розмірі.
 
 ## 4. Видалити зайві (25 файлів)
 
