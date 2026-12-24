@@ -362,37 +362,37 @@
 
 ✅ Логотип мода лежить окремо: `src/main/resources/assets/voltcraft/icon.png`, 128×128. Блискавка й мідний кабель, видно й у малому розмірі.
 
-## 4. Видалити зайві (25 файлів)
+## 4. ✅ Видалено зайві (25 файлів)
 
 Жодна модель їх не використовує. Видаляти лише файли з цього списку. Нові файли з розділу 3.2 теж не використовуються, але їх **не** видаляти.
 
-```
-block/battery_block_lead_acid.png
-block/battery_block_lifepo4.png
-block/battery_block_lto.png
-block/battery_block_nicd.png
-block/battery_block_nimh.png
-block/battery_rack_modular.png
-block/charge_controller_mppt_side.png
-block/converter_dc_boost_side.png
-block/converter_dc_buck_boost_side.png
-block/converter_dc_buck_side.png
-block/converter_eu_side.png
-block/creative_generator.png
-block/creative_load.png
-block/deepslate_ore_high_purity_quartz.png
-block/inverter_grid_tie_side.png
-block/inverter_hybrid_ess_side.png
-block/inverter_modified_sine_side.png
-block/inverter_pure_sine_side.png
-block/inverter_square_wave_side.png
-block/ore_quartz.png
-block/rectifier_active_synchronous_side.png
-block/rectifier_bridge_side.png
-block/regulator_linear_ldo_side.png
-block/transformer_ac_step_down_side.png
-block/transformer_ac_step_up_side.png
-```
+
+- ✅ `block/battery_block_lead_acid.png`
+- ✅ `block/battery_block_lifepo4.png`
+- ✅ `block/battery_block_lto.png`
+- ✅ `block/battery_block_nicd.png`
+- ✅ `block/battery_block_nimh.png`
+- ✅ `block/battery_rack_modular.png`
+- ✅ `block/charge_controller_mppt_side.png`
+- ✅ `block/converter_dc_boost_side.png`
+- ✅ `block/converter_dc_buck_boost_side.png`
+- ✅ `block/converter_dc_buck_side.png`
+- ✅ `block/converter_eu_side.png`
+- ✅ `block/creative_generator.png`
+- ✅ `block/creative_load.png`
+- ✅ `block/deepslate_ore_high_purity_quartz.png`
+- ✅ `block/inverter_grid_tie_side.png`
+- ✅ `block/inverter_hybrid_ess_side.png`
+- ✅ `block/inverter_modified_sine_side.png`
+- ✅ `block/inverter_pure_sine_side.png`
+- ✅ `block/inverter_square_wave_side.png`
+- ✅ `block/ore_quartz.png`
+- ✅ `block/rectifier_active_synchronous_side.png`
+- ✅ `block/rectifier_bridge_side.png`
+- ✅ `block/regulator_linear_ldo_side.png`
+- ✅ `block/transformer_ac_step_down_side.png`
+- ✅ `block/transformer_ac_step_up_side.png`
+
 
 ## 5. Перевірка
 
