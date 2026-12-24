@@ -1,0 +1,44 @@
+# Generators and solar
+
+## Fuel generator
+
+[[generator_portable_inverter]]: 230 V, up to 1800 W. Two sockets on the front, L and N screws on the back.
+
+1. Right-click with fuel. Anything that burns in a furnace will do.
+2. Right-click with an **empty hand** to pull the cord. A cold engine catches on pull 2 to 5, a warm one on 1 or 2.
+3. Wait a moment until it runs up and gives power.
+4. To stop it, Shift + right-click with an empty hand. A stopped engine burns nothing.
+
+One piece of coal lasts about 2 minutes at full load and longer at a small one, but an idling engine burns fuel too. Turn it off when you do not need it.
+
+[[generator_three_phase]] starts the same way and gives 6 kW on three lines.
+
+[[generator_hand_crank]] gives a little DC while you right-click it.
+
+@recipe generator_portable_inverter generator_three_phase generator_hand_crank
+
+## Solar panels
+
+A panel is one square metre, and the figures are those of real panels.
+
+| Panel | At best | Works at | Good to know |
+|---|---|---|---|
+| [[solar_panel_monocrystalline]] | 215 W | 40 V | the usual choice |
+| [[solar_panel_polycrystalline]] | 170 W | 32 V | iron instead of aluminium |
+| [[solar_panel_thin_film]] | 150 W | 70 V | best in rain: 40% instead of 25% |
+| [[solar_panel_concentrator]] | 320 W | 50 V | nothing at all without direct sun |
+
+- It needs **open sky** and no other panel above it.
+- It gives most at noon, less in the morning and evening, nothing at night.
+- Do not feed devices from a panel directly. Put a controller and a battery between them.
+
+## Solar controller
+
+The [[charge_controller_mppt]] finds the best working point of the panels and charges the battery the way its kind needs.
+
+- Panels on the **back**, battery on the **front**.
+- Right-click it and choose the bank: **12V**, **24V** or **48V**. It starts at 24 V.
+- Up to 150 V in and 60 A out.
+- Only panels count as input. It does not charge from a generator.
+
+@recipe solar_panel_monocrystalline solar_panel_polycrystalline charge_controller_mppt

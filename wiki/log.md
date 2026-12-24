@@ -457,3 +457,7 @@
 ## [2026-12-24] update | Instruments need their cells in creative mode too; release 0.7
 
 ## [2026-12-24] update | Devices of other mods report their temperature (API 1.4.0); oscilloscope and multimeter show it, the thermal camera also sees solar panels
+
+## [2026-12-24] docs | Player guide on GitHub Pages
+
+`site/` holds the player guide (https://ostapyrih.github.io/VoltCraft/): pages in `site/pages`, built by `site/build.py`, published by `.github/workflows/pages.yml`. Names, pictures and recipes come from the generated data; terminal layouts are the `DEVICES` table in `build.py` and must follow `getTerminalPositions`. This wiki stays the design knowledge base.

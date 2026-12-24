@@ -1,0 +1,60 @@
+# Batteries
+
+## Battery blocks
+
+| Battery | Volts | Energy | Set controller and inverter to |
+|---|---|---|---|
+| [[battery_block_lifepo4]] | 48 V | 4.8 kWh | 48 V |
+| [[battery_block_lead_acid]] | 12 V | 1.44 kWh | 12 V |
+| [[battery_block_lto]] | 24 V | 1.44 kWh | 24 V |
+| [[battery_block_nimh]] | 24 V | 1.2 kWh | 24 V |
+| [[battery_block_nicd]] | 24 V | 0.72 kWh | 24 V |
+
+- New lithium, NiMH and NiCd packs come **30% charged**, lead-acid comes full.
+- Right-click a battery with an empty hand to see its charge, health and temperature.
+- A mined battery keeps its charge.
+- [[battery_block_lifepo4]] takes no charge below 0 °C. In cold biomes use [[battery_block_lto]].
+
+## How long does it last?
+
+Energy runs 24 times faster than the clock, so you do not wait for days. A full battery feeds a 170 W load through an inverter for about:
+
+| Battery | Time |
+|---|---|
+| [[battery_block_lifepo4]] | 67 minutes |
+| [[battery_block_lead_acid]] | 20 minutes |
+
+One monocrystalline panel fills an empty LiFePO₄ block in about 11 Minecraft days. More panels are faster in proportion.
+
+## Charging a battery block
+
+Use solar panels with the [[charge_controller_mppt]].
+
+> There is no charger from 230 V for battery blocks yet. A DC converter holds 12, 24 or 48 V and stops there, while a full battery needs more, so it only helps a nearly empty one.
+
+Never connect a battery to AC.
+
+@recipe battery_block_lifepo4 battery_block_lead_acid battery_block_lto battery_block_nimh
+
+## Small cells
+
+| Cell | Used in | Rechargeable |
+|---|---|---|
+| [[battery_cell_nimh]], [[battery_cell_nicd]] | multimeter | yes |
+| [[battery_cell_alkaline]], [[battery_cell_zinc_carbon]] | multimeter | no |
+| [[battery_cell_nimh_aaa]] | clamp meter | yes |
+| [[battery_cell_alkaline_aaa]] | clamp meter | no |
+| [[battery_18650_li_ion]] | oscilloscope, thermal camera, rack | yes |
+| [[battery_21700_high_drain]] | rack | yes |
+
+Charge them in the [[battery_charger]] from 5 to 16 V DC, or in the [[battery_bench]], which plugs into a 230 V socket and charges cells even inside a tool.
+
+@recipe battery_cell_nimh battery_18650_li_ion battery_charger battery_bench
+
+## The rack
+
+The [[battery_rack_modular]] makes one battery from up to 16 cells of one kind.
+
+- Right-click with a cell to put it in, Shift + right-click with an empty hand to take one out.
+- Right-click with a [[copper_busbar]] to change between **series**, where the volts add up, and **parallel**, where the voltage of one cell stays.
+- Thirteen lithium cells in series make about 48 V.

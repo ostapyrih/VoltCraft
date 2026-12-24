@@ -1,0 +1,72 @@
+# Ready circuits
+
+Build them from top to bottom. The circles are screws, the small plates are plugs and mains cable. The words on the right say which side of the block to look for.
+
+## Generator and a plug
+
+No wires. Good for the first evening.
+
+```flow
+generator_portable_inverter ; out=plug @front ; note=Coal in, then pull the cord
+!Any device with a plug ; in=plug ; note=Up to 1800 W together
+```
+
+1. Right-click the generator with coal or another fuel.
+2. Right-click it with an empty hand until the engine catches: 2 to 5 pulls when cold.
+3. Shift + right-click the device with an empty hand to take its plug, then right-click a socket on the generator. The cord is 3 blocks long.
+
+## Sun, battery and 230 V
+
+The panel charges the battery through the controller, and the inverter makes 230 V from the battery.
+
+```flow
+solar_panel_monocrystalline ; out=+ - @+ back, − front ; note=Open sky above it
+charge_controller_mppt ; in=+ - @back ; out=+ - @front ; note=Set it to 48V Bank
+battery_block_lifepo4 ; in=+ - @+ back, − front ; out=+ - @the same screws ; note=48 V
+inverter_pure_sine ; in=+ - @back ; out=plug @front ; note=Set it to 48V In
+!Any device with a plug ; in=plug
+```
+
+1. Panel **+** to the controller's **+** on its back, panel **−** to **−** on its back.
+2. Right-click the controller and choose **48V Bank**. It starts at 24 V and will not charge this battery until you do.
+3. Controller front **+** and **−** to the battery **+** and **−**.
+4. The same battery screws take a second pair of wires, to the back of the inverter. Use the [[cable_copper_heavy]] here.
+
+![The multimeter on a charge controller between a panel and a battery](images/solar.png)
+
+> More panels? Join all plus wires together and all minus wires together. That adds the power and keeps the voltage. The controller gives the battery up to 60 A.
+
+## Several batteries
+
+Join plus with plus and minus with minus, and only batteries of the same kind. The voltage stays, the capacity adds up.
+
+To get a higher voltage, chain them: **+** of the first to **−** of the second. The free **−** and **+** are the new terminals. Four [[battery_block_lead_acid]] in a chain give 48 V.
+
+## Charging AA and 18650 cells
+
+```flow
+battery_block_lead_acid ; out=+ - @+ back, − front ; note=12 V
+battery_charger ; in=+ - @back ; note=5 to 16 V DC, four bays
+```
+
+A [[battery_block_lead_acid]] fits the [[battery_charger]] directly. From a higher voltage put a [[converter_dc_buck]] set to 12 V between them. The [[battery_bench]] charges cells too and simply plugs into 230 V.
+
+## 230 V to machines of other mods (FE)
+
+```flow
+generator_portable_inverter ; out=L N @back
+converter_eu ; in=L N @back ; out=FE @front or left ; note=25 W make 1 FE per tick
+!An FE machine or cable ; in=FE
+```
+
+Lead one [[cable_mains]] or two single wires from L and N to L and N.
+
+## Three phases
+
+```flow
+generator_three_phase ; out=L1 L2 L3 N @back ; note=6 kW, 230 V per line, 400 V between lines
+rectifier_three_phase ; in=L1 L2 L3 N @back ; out=+ - @front ; note=540 V DC
+!A 540 V DC consumer ; in=+ -
+```
+
+Machines with a red plug go straight into the red socket on the front of the generator, or into a [[socket_cee_16]] on the wall.

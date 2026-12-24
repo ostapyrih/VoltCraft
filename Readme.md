@@ -11,7 +11,7 @@
 ![Java 21](https://img.shields.io/badge/Java-21-5382a1)
 ![License MIT](https://img.shields.io/badge/License-MIT-blue)
 
-[Download](https://github.com/ostapyrih/VoltCraft/releases) · [API](docs/api.md) · [Plan](wiki/implementation-plan.md) · [Wiki](wiki/index.md)
+[**Player guide**](https://ostapyrih.github.io/VoltCraft/) · [Download](https://github.com/ostapyrih/VoltCraft/releases) · [API](docs/api.md) · [Plan](wiki/implementation-plan.md) · [Design notes](wiki/index.md)
 
 <img src="docs/images/house.png" width="900" alt="A room wired from a battery and an inverter through a panel, a switch and sockets">
 
@@ -66,6 +66,8 @@ Every stage of the [plan](wiki/implementation-plan.md) is done. Not simulated ye
 
 ## First circuit
 
+The [player guide](https://ostapyrih.github.io/VoltCraft/) shows where every wire goes, with ready circuits, all recipes and what each multimeter message means.
+
 1. Place a solar panel, an MPPT charge controller and a battery block.
 2. Set the controller to the voltage of the battery. It starts at 24 V; a LiFePO₄ block needs 48 V.
 3. Run two wires between each pair, plus to plus and minus to minus: click a terminal, lead the wire along the floor click by click, click the other terminal. Hold a cable or the multimeter and look at a block to see its terminals.
@@ -107,6 +109,7 @@ Needs Java 21.
 ./gradlew test                 # physics tests
 ./gradlew runGameTestServer    # circuits tested in the game
 ./gradlew runClient            # start the game with the mod
+python site/build.py           # the player guide, into build/site
 ./gradlew runData              # regenerate models, recipes and language files
 ```
 
