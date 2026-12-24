@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import com.ostapyrih.voltcraft.block.conversion.TransformerBlock;
@@ -12,7 +13,9 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Block entity for laminated-core AC transformers (Step-Down, Step-Up).
  */
-public class TransformerBlockEntity extends AbstractPowerConverterBlockEntity {
+public class TransformerBlockEntity extends AbstractPowerConverterBlockEntity implements LoopingDevice {
+
+    private static final double MIN_HUM_VOLTS = 5.0;
 
     private final TransformerType transformerType;
 
@@ -32,6 +35,17 @@ public class TransformerBlockEntity extends AbstractPowerConverterBlockEntity {
 
     public TransformerType getTransformerType() {
         return transformerType;
+    }
+
+    @Override
+    public Loop loop() {
+        return Loop.TRANSFORMER;
+    }
+
+    /** The core hums as soon as the primary has voltage, with or without a load. */
+    @Override
+    protected int workingLoopLevel() {
+        return getInputVoltage() > MIN_HUM_VOLTS && inputFrequencyHz > 0.0 ? LoopingDevice.level(loadShare()) : 0;
     }
 
     @Override

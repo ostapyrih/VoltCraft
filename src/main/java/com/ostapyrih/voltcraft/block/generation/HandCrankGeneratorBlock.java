@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.generation;
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.entity.generation.HandCrankGeneratorBlockEntity;
@@ -7,8 +8,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -77,7 +76,7 @@ public class HandCrankGeneratorBlock extends AbstractGridBlock {
                 crank.crank();
                 // Add minor exhaustion to player (cranking requires physical work)
                 player.causeFoodExhaustion(0.3f);
-                world.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6f, 1.4f);
+                VoltcraftSounds.play(world, pos, VoltcraftSounds.HAND_CRANK);
             }
         }
         return InteractionResult.SUCCESS;

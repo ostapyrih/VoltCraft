@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import com.ostapyrih.voltcraft.item.tool.FuseCartridgeItem;
@@ -11,8 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -86,7 +85,7 @@ public class FuseBoxBlock extends AbstractGridBlock {
     public void showBlow(Level world, BlockPos pos, BlockState state) {
         if (state.getValue(HAS_FUSE) && !state.getValue(BLOWN)) {
             world.setBlock(pos, state.setValue(BLOWN, true), Block.UPDATE_ALL);
-            world.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.BLOCKS, 0.8f, 1.6f);
+            VoltcraftSounds.play(world, pos, VoltcraftSounds.FUSE_BLOW);
             if (world instanceof ServerLevel serverWorld) {
                 serverWorld.sendParticles(
                     ParticleTypes.CAMPFIRE_COSY_SMOKE,
@@ -152,7 +151,7 @@ public class FuseBoxBlock extends AbstractGridBlock {
     }
 
     private static void say(Level world, BlockPos pos, Player player, Component text) {
-        world.playSound(null, pos, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 1.0f, 1.5f);
+        VoltcraftSounds.play(world, pos, VoltcraftSounds.FUSE_INSERT);
         player.displayClientMessage(text, true);
     }
 

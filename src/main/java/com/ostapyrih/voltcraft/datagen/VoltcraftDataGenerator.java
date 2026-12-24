@@ -39,6 +39,7 @@ public final class VoltcraftDataGenerator {
         var registries = event.getLookupProvider();
 
         generator.addProvider(event.includeClient(), new VoltcraftModelGenerator(output, existingFiles));
+        generator.addProvider(event.includeClient(), new VoltcraftSoundProvider(output, existingFiles));
         generator.addProvider(event.includeClient(), new VoltcraftEnglishLanguageProvider(output));
         generator.addProvider(event.includeServer(), new DatapackBuiltinEntriesProvider(
             output, registries, WORLDGEN, Set.of(Voltcraft.MOD_ID)));

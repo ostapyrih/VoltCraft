@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import com.ostapyrih.voltcraft.simulation.electrical.ShortCircuit;
 import com.ostapyrih.voltcraft.block.ShortCircuitEffects;
 import net.minecraft.world.phys.Vec3;
@@ -33,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Kernel state is {@code [temperatureC, remainingFuelTicks]} with eco-throttle burn;
  * the discrete phase mirrors the RUNNING blockstate and books delivered energy.
  */
-public class PortableGeneratorBlockEntity extends BlockEntity implements KernelAttachedBlock, OutletHost {
+public class PortableGeneratorBlockEntity extends BlockEntity implements KernelAttachedBlock, OutletHost, LoopingDevice {
 
     public static final double RATED_POWER_WATTS = 1800.0;
     public static final double SURGE_POWER_WATTS = 2200.0;
@@ -56,13 +57,16 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     private boolean shorted;
     private int shortTicks;
 
+    private final RecoilEngine engine = new RecoilEngine();
+    private int loopLevel;
+
     private final ElectricalElement element;
 
     private final OutletBank outlets = new OutletBank(this, 2);
 
     public PortableGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.PORTABLE_GENERATOR_BLOCK_ENTITY, pos, state);
-        this.element = new GeneratorElement(this::isActiveSource, () -> stagedEmf, telemetryCell);
+        this.element = new GeneratorElement(this::isActiveSource, this::isRunning, () -> stagedEmf, telemetryCell);
     }
 
     public void addFuel(int ticks) {
@@ -74,8 +78,27 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
         return stateArray[GeneratorElement.STATE_FUEL];
     }
 
+    /** The engine turns; for the first moments after it catches there is no output yet. */
     public boolean isRunning() {
+        return engine.isOn() && isFuelled();
+    }
+
+    public boolean isFuelled() {
         return stateArray[GeneratorElement.STATE_FUEL] > 0.0;
+    }
+
+    public RecoilEngine engine() {
+        return engine;
+    }
+
+    @Override
+    public Loop loop() {
+        return Loop.ENGINE;
+    }
+
+    @Override
+    public int loopLevel() {
+        return loopLevel;
     }
 
     public double getLastDeliveredCurrentAmps() {
@@ -155,7 +178,7 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
 
     @Override
     public boolean isActiveSource() {
-        return GeneratorElement.isActiveSource(isRunning() && !breakerOpen);
+        return GeneratorElement.isActiveSource(isRunning() && engine.isUpToSpeed() && !breakerOpen);
     }
 
     @Override
@@ -199,6 +222,9 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
         }
+        if (world != null) {
+            engine.tick(world, worldPosition, isFuelled());
+        }
         // Stage the prime-mover limit from the previously solved operating
         // point before the kernel builds the next system.
         double teleI = telemetryCell[GeneratorElement.TELE_I];
@@ -232,10 +258,18 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
                 world.setBlock(worldPosition, cached.setValue(PortableGeneratorBlock.RUNNING, running),
                     BLOCKSTATE_UPDATE_FLAGS);
             }
+            int next = isRunning() && engine.isUpToSpeed()
+                ? LoopingDevice.level(telemetryCell[GeneratorElement.TELE_P] / RATED_POWER_WATTS) : 0;
+            if (next != loopLevel && (next == 0 || loopLevel == 0 || LoopingDevice.isDue(this))) {
+                loopLevel = next;
+                LoopingDevice.send(this);
+            }
         }
     }
 
     public void writeStateData(CompoundTag view) {
+        engine.save(view);
+        view.putInt("loop_level", loopLevel);
         view.putBoolean("breaker_open", breakerOpen);
         view.putBoolean("shorted", shorted);
         GeneratorElement.writeNbt(view, stateArray[GeneratorElement.STATE_TEMP], stateArray[GeneratorElement.STATE_FUEL],
@@ -244,6 +278,8 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
 
     public void readStateData(CompoundTag view) {
         GeneratorElement.assignState(stateArray, GeneratorElement.readNbtState(view));
+        engine.load(view);
+        this.loopLevel = view.getInt("loop_level");
         this.breakerOpen = NbtAccess.getBoolean(view, "breaker_open", false);
         this.shorted = NbtAccess.getBoolean(view, "shorted", false);
         this.totalEnergyJoules = GeneratorElement.readNbtTotalEnergy(view);

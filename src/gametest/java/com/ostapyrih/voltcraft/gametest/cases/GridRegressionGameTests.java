@@ -212,7 +212,10 @@ public class GridRegressionGameTests {
         context.setBlock(SOURCE, VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER.defaultBlockState()
             .setValue(PortableGeneratorBlock.FACING, Direction.NORTH));
         PortableGeneratorBlockEntity gen = entity(context, SOURCE, PortableGeneratorBlockEntity.class);
-        context.runAtTickTime(5, () -> gen.addFuel(1000));
+        context.runAtTickTime(5, () -> {
+            gen.addFuel(1000);
+            gen.engine().start();
+        });
         context.runAtTickTime(20, () -> gen.addFuel(1600));
         context.runAtTickTime(30, () -> {
             context.assertTrue(gen.getRemainingFuelTicks() > 2500.0,

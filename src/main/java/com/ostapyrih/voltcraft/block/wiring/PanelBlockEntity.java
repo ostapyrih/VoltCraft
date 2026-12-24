@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.simulation.core.Complex;
@@ -16,8 +17,6 @@ import com.ostapyrih.voltcraft.simulation.grid.WireNodes;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -130,7 +129,7 @@ public class PanelBlockEntity extends FixtureBlockEntity implements KernelAttach
             if (isClosed(i) && BreakerElement.shouldTrip(loads[i], amps[i], RATED_AMPS[i]) && (i > 0 || state == getBlockState())) {
                 loads[i] = 0.0;
                 world.setBlock(worldPosition, getBlockState().setValue(PanelBlock.BREAKERS.get(i), false), Block.UPDATE_ALL);
-                world.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 1.0F, 0.5F);
+                VoltcraftSounds.play(world, worldPosition, VoltcraftSounds.BREAKER_TRIP);
             }
         }
     }

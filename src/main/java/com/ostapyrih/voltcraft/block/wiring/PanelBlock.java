@@ -1,13 +1,12 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -93,7 +92,7 @@ public class PanelBlock extends FixtureBlock {
         if (!level.isClientSide()) {
             BooleanProperty breaker = BREAKERS.get(breakerAt(state, pos, hit.getLocation()));
             level.setBlock(pos, state.cycle(breaker), Block.UPDATE_ALL);
-            level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6F, state.getValue(breaker) ? 0.8F : 1.1F);
+            VoltcraftSounds.play(level, pos, VoltcraftSounds.BREAKER_SWITCH);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

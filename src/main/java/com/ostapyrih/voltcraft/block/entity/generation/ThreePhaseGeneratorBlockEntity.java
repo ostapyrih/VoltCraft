@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import net.minecraft.server.level.ServerLevel;
+import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -23,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 import java.util.Locale;
 
-public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implements OutletHost {
+public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implements OutletHost, LoopingDevice {
     public static final double LINE_VOLTS = 230.0;
     public static final double RATED_WATTS = 6000.0;
     /** Per line, 20% above rating. */
@@ -37,6 +39,9 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implem
     /** Seconds of game time left at full load. */
     private double fuelSeconds;
 
+    private final RecoilEngine engine = new RecoilEngine();
+    private int loopLevel;
+
     /** One socket to a line. */
     private final OutletBank outlets = new OutletBank(this, 3);
 
@@ -46,17 +51,24 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implem
 
     @Override
     protected void describe(ElectricalDevice.Builder device) {
-        device.output(OutputSpec.ac(() -> isRunning() ? LINE_VOLTS : 0.0, () -> MAX_AMPS).internalResistance(0.15)
+        device.output(OutputSpec.ac(() -> isRunning() && engine.isUpToSpeed() ? LINE_VOLTS : 0.0, () -> MAX_AMPS).internalResistance(0.15)
             .threePhase(RelativeSide.BACK, RelativeSide.BACK, RelativeSide.BACK, RelativeSide.BACK));
     }
 
     @Override
     protected void electricalTick() {
-        boolean wasRunning = isRunning();
-        if (wasRunning) {
-            double load = Math.min(1.0, getElectricalDevice().output().reading().watts() / RATED_WATTS);
+        double load = Math.min(1.0, getElectricalDevice().output().reading().watts() / RATED_WATTS);
+        if (isRunning()) {
             fuelSeconds = Math.max(0.0, fuelSeconds - (IDLE_SHARE + (1.0 - IDLE_SHARE) * load) * VoltcraftApi.TICK_SECONDS);
             setChanged();
+        }
+        if (level instanceof ServerLevel world) {
+            engine.tick(world, worldPosition, isFuelled());
+            int next = isRunning() && engine.isUpToSpeed() ? LoopingDevice.level(load) : 0;
+            if (next != loopLevel && (next == 0 || loopLevel == 0 || LoopingDevice.isDue(this))) {
+                loopLevel = next;
+                LoopingDevice.send(this);
+            }
         }
         BlockState state = getBlockState();
         if (level != null && state.getValue(ThreePhaseGeneratorBlock.RUNNING) != isRunning()) {
@@ -73,13 +85,31 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implem
     }
 
     public boolean isRunning() {
+        return engine.isOn() && isFuelled();
+    }
+
+    public boolean isFuelled() {
         return fuelSeconds > 0.0;
+    }
+
+    public RecoilEngine engine() {
+        return engine;
+    }
+
+    @Override
+    public Loop loop() {
+        return Loop.BIG_ENGINE;
+    }
+
+    @Override
+    public int loopLevel() {
+        return loopLevel;
     }
 
     public String describeState() {
         List<PortReading> lines = getElectricalDevice().output().lines();
         StringBuilder text = new StringBuilder(String.format(Locale.ROOT, "Generator %s | Fuel: %.0fs | %.0f W / %.0f W",
-            isRunning() ? "RUNNING" : "STOPPED (EMPTY)", fuelSeconds, getElectricalDevice().output().reading().watts(), RATED_WATTS));
+            isRunning() ? "RUNNING" : isFuelled() ? "STOPPED" : "STOPPED (EMPTY)", fuelSeconds, getElectricalDevice().output().reading().watts(), RATED_WATTS));
         for (int i = 0; i < lines.size(); i++) {
             text.append(String.format(Locale.ROOT, " | L%d %.1f A", i + 1, lines.get(i).amps()));
         }
@@ -90,6 +120,8 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implem
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         outlets.save(tag);
+        engine.save(tag);
+        tag.putInt("loop_level", loopLevel);
         tag.putDouble("fuel_seconds", fuelSeconds);
     }
 
@@ -97,6 +129,8 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implem
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         outlets.load(tag);
+        engine.load(tag);
+        loopLevel = tag.getInt("loop_level");
         fuelSeconds = tag.getDouble("fuel_seconds");
     }
 

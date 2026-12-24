@@ -135,6 +135,7 @@ public class ScrewsAndSocketsGameTests {
         place(context, DEVICE, VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER, Direction.NORTH);
         PortableGeneratorBlockEntity generator = entity(context, DEVICE);
         generator.addFuel(100000);
+        generator.engine().start();
         BlockPos kettlePos = new BlockPos(5, 1, 3);
         ApplianceBlockEntity kettle = appliance(context, kettlePos, Appliance.KETTLE);
         plug(context, DEVICE, 1, kettlePos);
@@ -197,6 +198,7 @@ public class ScrewsAndSocketsGameTests {
         place(context, DEVICE, VoltcraftBlocks.GENERATOR_THREE_PHASE, Direction.NORTH);
         ThreePhaseGeneratorBlockEntity generator = entity(context, DEVICE);
         generator.addFuel(100000);
+        generator.engine().start();
         BlockPos[] places = {new BlockPos(1, 1, 3), new BlockPos(3, 1, 1), new BlockPos(5, 1, 3)};
         for (int i = 0; i < places.length; i++) {
             appliance(context, places[i], Appliance.KETTLE);

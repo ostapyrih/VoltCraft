@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.item.tool;
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.block.wiring.WireLaying;
 import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
 import com.ostapyrih.voltcraft.simulation.wire.WireRun;
@@ -10,8 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -44,7 +43,7 @@ public class WireStripperItem extends Item {
             player.displayClientMessage(Component.translatable(KEY + turned.name().toLowerCase(Locale.ROOT))
                 .withStyle(turned == WireLaying.Turned.CUT || turned == WireLaying.Turned.JOINED ? ChatFormatting.GREEN : ChatFormatting.GOLD), true);
             if (turned == WireLaying.Turned.CUT || turned == WireLaying.Turned.JOINED) {
-                level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 0.6F, 1.4F);
+                VoltcraftSounds.play(level, pos, VoltcraftSounds.WIRE_CUT);
                 context.getItemInHand().hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
             }
         }

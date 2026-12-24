@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import com.ostapyrih.voltcraft.simulation.wire.WireHost;
@@ -11,8 +12,6 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -70,7 +69,7 @@ public class LightSwitchBlock extends FixtureBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel world) {
             level.setBlock(pos, state.cycle(ON), Block.UPDATE_ALL);
-            level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.4F, state.getValue(ON) ? 1.1F : 1.4F);
+            VoltcraftSounds.play(level, pos, VoltcraftSounds.WALL_SWITCH);
             GridManager.get(world).markTopologyDirty();
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

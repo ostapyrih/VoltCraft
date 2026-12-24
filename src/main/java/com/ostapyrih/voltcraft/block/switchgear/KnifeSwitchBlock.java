@@ -1,11 +1,10 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -83,8 +82,7 @@ public class KnifeSwitchBlock extends AbstractGridBlock {
         boolean newOpen = !state.getValue(OPEN);
         world.setBlock(pos, state.setValue(OPEN, newOpen), Block.UPDATE_ALL);
 
-        float pitch = newOpen ? 0.6f : 0.9f;
-        world.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 1.0f, pitch);
+        VoltcraftSounds.play(world, pos, newOpen ? VoltcraftSounds.KNIFE_SWITCH_OPEN : VoltcraftSounds.KNIFE_SWITCH_CLOSE);
 
         updateGridNode(world, pos, !newOpen);
 

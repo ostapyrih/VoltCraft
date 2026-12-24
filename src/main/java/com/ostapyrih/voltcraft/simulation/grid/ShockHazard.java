@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import java.util.Set;
 import java.util.LinkedHashSet;
 import com.ostapyrih.voltcraft.simulation.core.Conductor;
@@ -260,6 +261,7 @@ public final class ShockHazard {
             return false;
         }
         tripping.forEach(breaker -> breaker.trip(world));
+        VoltcraftSounds.play(world, living.blockPosition(), VoltcraftSounds.ELECTRIC_SHOCK);
         living.hurt(world.damageSources().source(ELECTRIC_SHOCK),
             tripping.isEmpty() ? (float) Math.max(1.0, volts / VOLTS_PER_DAMAGE) : SHORT_SHOCK_DAMAGE);
         return true;

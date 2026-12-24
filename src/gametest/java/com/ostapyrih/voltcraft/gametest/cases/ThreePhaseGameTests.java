@@ -65,6 +65,7 @@ public class ThreePhaseGameTests {
             }
         }
         generator.addFuel(100000);
+        generator.engine().start();
         return generator;
     }
 

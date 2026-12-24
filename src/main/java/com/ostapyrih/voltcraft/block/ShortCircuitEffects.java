@@ -1,11 +1,10 @@
 package com.ostapyrih.voltcraft.block;
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,7 +16,7 @@ public final class ShortCircuitEffects {
     public static void spark(@Nullable ServerLevel level, BlockPos pos) {
         if (level != null) {
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 30, 0.4, 0.2, 0.4, 0.3);
-            level.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.BLOCKS, 0.7F, 1.6F);
+            VoltcraftSounds.play(level, pos, VoltcraftSounds.SHORT_CIRCUIT);
         }
     }
 

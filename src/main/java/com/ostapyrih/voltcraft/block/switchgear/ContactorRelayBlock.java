@@ -1,11 +1,10 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -89,14 +88,7 @@ public class ContactorRelayBlock extends AbstractGridBlock {
         boolean hasPower = world.hasNeighborSignal(pos);
         if (state.getValue(POWERED) != hasPower) {
             world.setBlock(pos, state.setValue(POWERED, hasPower).setValue(CLOSED, hasPower), Block.UPDATE_ALL);
-            world.playSound(
-                null,
-                pos,
-                hasPower ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT,
-                SoundSource.BLOCKS,
-                0.8f,
-                1.4f
-            );
+            VoltcraftSounds.play(world, pos, hasPower ? VoltcraftSounds.CONTACTOR_CLOSE : VoltcraftSounds.CONTACTOR_OPEN);
 
             updateGridNode(world, pos, hasPower);
         }

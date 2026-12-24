@@ -76,6 +76,8 @@ Every stage of the [plan](wiki/implementation-plan.md) is done. Not simulated ye
 | Change the colour of a wire | Shift + right-click in the air |
 | Lay a wire without connecting it | Shift while placing |
 | Take the plug of a device, then plug it in | Shift + right-click it with an empty hand, then right-click a socket |
+| Start a fuel generator | add fuel, then right-click with an empty hand until it catches; it takes a few pulls |
+| Stop it | sneak and right-click with an empty hand |
 | Branch a wire | junction box or busbar |
 | Cut or join the end of a wire | right-click it with the pliers |
 | Drive a ground rod deeper | right-click it with another rod |

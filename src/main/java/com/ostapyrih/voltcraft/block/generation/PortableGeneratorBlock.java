@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.generation;
 
+import com.ostapyrih.voltcraft.sound.LoopingDevice;
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import net.minecraft.world.ItemInteractionResult;
@@ -13,8 +15,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -115,7 +115,7 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
                     int fuelTicks = fuelTicks(burnTicks);
                     gen.addFuel(fuelTicks);
 
-                    world.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.7f, 0.9f);
+                    VoltcraftSounds.play(world, pos, VoltcraftSounds.GENERATOR_REFUEL);
                     player.displayClientMessage(Component.literal("Added fuel: +" + (fuelTicks / 20) + "s at full load.").withStyle(ChatFormatting.GOLD), true);
 
                     if (!player.getAbilities().instabuild) {
@@ -148,12 +148,15 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
                     player.displayClientMessage(Component.literal("Output breaker closed. It had tripped on " + cause).withStyle(ChatFormatting.GOLD), false);
                     return InteractionResult.SUCCESS;
                 }
+                if (gen.engine().use((ServerLevel) world, pos, player, gen.isFuelled())) {
+                    return InteractionResult.SUCCESS;
+                }
                 int fuelSec = (int) Math.round(gen.getRemainingFuelTicks() / 20.0);
                 double loadW = gen.getLastDeliveredPowerWatts();
                 boolean running = gen.isRunning();
                 player.displayClientMessage(
                     Component.literal(String.format("Generator %s | Fuel: %ds | Output: %.0f W / 1800 W @ 230V AC",
-                        running ? "RUNNING" : "STOPPED (EMPTY)", fuelSec, loadW)
+                        running ? "RUNNING" : gen.isFuelled() ? "STOPPED" : "STOPPED (EMPTY)", fuelSec, loadW)
                     ).withStyle(running ? ChatFormatting.GREEN : ChatFormatting.GRAY),
                     false
                 );
@@ -174,11 +177,6 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
 
             world.addParticle(ParticleTypes.SMOKE, px, py, pz,
                 exhaustDir.getStepX() * 0.05, 0.05, exhaustDir.getStepZ() * 0.05);
-
-            if (random.nextInt(6) == 0) {
-                world.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                    SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.4f, 1.2f, false);
-            }
         }
     }
 
@@ -191,7 +189,7 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
-        if (world.isClientSide()) return null;
+        if (world.isClientSide()) return (w, pos, st, be) -> LoopingDevice.Client.ticker.accept(be);
         return (w, pos, st, be) -> {
             if (be instanceof PortableGeneratorBlockEntity gen && w instanceof ServerLevel sw) {
                 gen.tick(sw);

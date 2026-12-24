@@ -1,5 +1,9 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.Packet;
+import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import com.ostapyrih.voltcraft.simulation.electrical.ShortCircuit;
 import com.ostapyrih.voltcraft.block.ShortCircuitEffects;
 import com.ostapyrih.voltcraft.simulation.grid.Terminals;
@@ -100,6 +104,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
 
     // --- Kernel path: BE-owned adapter state ---
     private final double[] stateArray = ConverterElement.newStateArray();
+    private int loopLevel;
     private final double[] telemetryCell = new double[ConverterElement.TELE_LEN];
     private final ElectricalElement element = new ConverterElement(
         this::isTripped, this::getStagedInputDemandWatts, this::getStagedOutputEmf,
@@ -462,6 +467,37 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
             }
         }
         updateKernelReportedState(usableVIn, minVin, maxVin);
+        if (this instanceof LoopingDevice && LoopingDevice.isDue(this)) {
+            int nextLevel = workingLoopLevel();
+            if (nextLevel != loopLevel) {
+                loopLevel = nextLevel;
+                LoopingDevice.send(this);
+            }
+        }
+    }
+
+    /** What the server wants the loop of a {@link LoopingDevice} to play at. */
+    protected int workingLoopLevel() {
+        return 0;
+    }
+
+    public int loopLevel() {
+        return loopLevel;
+    }
+
+    protected final double loadShare() {
+        double rated = getMaxOutputCurrent() * getNominalOutputVoltage();
+        return rated > 0.0 ? getOutputPowerWatts() / rated : 0.0;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     /** Copper or diodes only: a short passes through to the supply and burns the device. */
@@ -673,6 +709,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         this.targetOutputVoltage = NbtAccess.getDouble(view, "target_voltage", DEFAULT_TARGET_OUTPUT_VOLTAGE);
         this.temperatureCelsius = NbtAccess.getDouble(view, "temperature", DEFAULT_TEMPERATURE_C);
         this.tripped = NbtAccess.getBoolean(view, "tripped", false);
+        this.loopLevel = view.getInt("loop_level");
         this.tripGraceTicks = DEFAULT_TRIP_GRACE_TICKS;
         this.lastDemandWatts = UNINITIALIZED_DEMAND_WATTS;
         this.reportedState = ElectricalState.OFF;
@@ -685,6 +722,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         view.putDouble("target_voltage", this.targetOutputVoltage);
         view.putDouble("temperature", this.temperatureCelsius);
         view.putBoolean("tripped", this.tripped);
+        view.putInt("loop_level", loopLevel);
         writeStateData(view);
     }
 }

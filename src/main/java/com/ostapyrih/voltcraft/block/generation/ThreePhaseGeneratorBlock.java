@@ -1,5 +1,10 @@
 package com.ostapyrih.voltcraft.block.generation;
 
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.server.level.ServerLevel;
+import com.ostapyrih.voltcraft.sound.LoopingDevice;
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.device.DeviceAdapter;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.block.DeviceBlock;
@@ -8,8 +13,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -55,7 +58,7 @@ public class ThreePhaseGeneratorBlock extends DeviceBlock {
         }
         if (world.getBlockEntity(pos) instanceof ThreePhaseGeneratorBlockEntity generator && !world.isClientSide()) {
             double seconds = generator.addFuel(burnTicks);
-            world.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.7f, 0.9f);
+            VoltcraftSounds.play(world, pos, VoltcraftSounds.GENERATOR_REFUEL);
             player.displayClientMessage(Component.literal(String.format(Locale.ROOT, "Added fuel: +%.0fs at full load.", seconds))
                 .withStyle(ChatFormatting.GOLD), true);
             if (!player.getAbilities().instabuild) {
@@ -80,7 +83,7 @@ public class ThreePhaseGeneratorBlock extends DeviceBlock {
                     ? "a short circuit." : "another source out of step with this one.";
                 generator.getElectricalDevice().output().reset();
                 player.displayClientMessage(Component.literal("Output breaker closed. It had tripped on " + cause).withStyle(ChatFormatting.GOLD), false);
-            } else {
+            } else if (!generator.engine().use((ServerLevel) world, pos, player, generator.isFuelled())) {
                 player.displayClientMessage(Component.literal(generator.describeState())
                     .withStyle(generator.isRunning() ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
             }
@@ -89,13 +92,14 @@ public class ThreePhaseGeneratorBlock extends DeviceBlock {
     }
 
     @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        return world.isClientSide() ? (w, pos, st, be) -> LoopingDevice.Client.ticker.accept(be) : super.getTicker(world, state, type);
+    }
+
+    @Override
     public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
         if (state.getValue(RUNNING)) {
             world.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 0.0, 0.05, 0.0);
-            if (random.nextInt(4) == 0) {
-                world.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                    SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.6f, 0.8f, false);
-            }
         }
     }
 }

@@ -71,6 +71,7 @@ public class AcGridGameTests {
             .setValue(PortableGeneratorBlock.FACING, Direction.SOUTH));
         PortableGeneratorBlockEntity generator = entity(context, pos);
         generator.addFuel(100000);
+        generator.engine().start();
         BlockPos back = pos.north();
         BlockPos[] path = new BlockPos[neutral.length + 1];
         path[0] = back;

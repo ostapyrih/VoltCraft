@@ -191,6 +191,7 @@ public class GameTestGenCircuitBuilder {
         var be = context.getLevel().getBlockEntity(context.absolutePos(GEN_POS));
         if (be instanceof PortableGeneratorBlockEntity gen) {
             gen.addFuel(ticks);
+            gen.engine().start();
         }
     }
 

@@ -32,6 +32,7 @@ public final class GeneratorElement implements ElectricalElement {
     public static final int TELE_P = 1;
 
     private final BooleanSupplier running;
+    private final BooleanSupplier engine;
     private final DoubleSupplier stagedEmf;
     private final double[] telemetryCell;
     private double ambientC = GridConstants.AMBIENT_C;
@@ -44,6 +45,12 @@ public final class GeneratorElement implements ElectricalElement {
     }
 
     public GeneratorElement(BooleanSupplier running, DoubleSupplier stagedEmf, double[] telemetryCell) {
+        this(running, () -> true, stagedEmf, telemetryCell);
+    }
+
+    /** @param engine whether the engine turns, also with the output breaker open; a still one burns no fuel */
+    public GeneratorElement(BooleanSupplier running, BooleanSupplier engine, DoubleSupplier stagedEmf, double[] telemetryCell) {
+        this.engine = Objects.requireNonNull(engine, "engine");
         this.running = Objects.requireNonNull(running, "running");
         this.stagedEmf = Objects.requireNonNull(stagedEmf, "stagedEmf");
         if (telemetryCell.length < 2) {
@@ -105,11 +112,12 @@ public final class GeneratorElement implements ElectricalElement {
         telemetryCell[TELE_P] = deliveredP;
         double loadFrac = Math.min(1.0,
             deliveredP / PortableGeneratorBlockEntity.RATED_POWER_WATTS);
-        double heatingW = ENGINE_IDLE_HEAT_W + ENGINE_LOAD_HEAT_W * loadFrac
+        boolean turning = engine.getAsBoolean();
+        double heatingW = (turning ? ENGINE_IDLE_HEAT_W + ENGINE_LOAD_HEAT_W * loadFrac : 0.0)
             + imag * imag * INTERNAL_RESISTANCE_OHM;
         double coolingW = COOLING_COEFF_W_PER_K * (state[STATE_TEMP] - ambientC);
         dxdt[STATE_TEMP] = (heatingW - coolingW) / THERMAL_MASS_J_PER_K;
-        dxdt[STATE_FUEL] = -(IDLE_FUEL_BURN_RATIO + LOAD_FUEL_BURN_RATIO * loadFrac) * TICKS_PER_S;
+        dxdt[STATE_FUEL] = !turning ? 0.0 : -(IDLE_FUEL_BURN_RATIO + LOAD_FUEL_BURN_RATIO * loadFrac) * TICKS_PER_S;
     }
 
     /** Part of a voltage or current that is in step with the generator. */

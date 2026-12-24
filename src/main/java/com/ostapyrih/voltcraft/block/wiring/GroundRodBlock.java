@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.simulation.grid.Earthing;
 import java.util.List;
 import java.util.Locale;
@@ -8,8 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -96,7 +95,7 @@ public class GroundRodBlock extends Block {
             return false;
         }
         level.setBlock(pos, state.setValue(DEPTH, depth + 1), Block.UPDATE_ALL);
-        level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.4F, 1.5F);
+        VoltcraftSounds.play(level, pos, VoltcraftSounds.GROUND_ROD);
         return true;
     }
 

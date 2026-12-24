@@ -1,11 +1,10 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.entity.switchgear.CircuitBreakerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -74,7 +73,7 @@ public class CircuitBreakerBlock extends AbstractGridBlock {
     public void showTrip(Level world, BlockPos pos, BlockState state) {
         if (!state.getValue(TRIPPED)) {
             world.setBlock(pos, state.setValue(TRIPPED, true), Block.UPDATE_ALL);
-            world.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.2f, 1.8f);
+            VoltcraftSounds.play(world, pos, VoltcraftSounds.BREAKER_TRIP);
         }
     }
 
@@ -86,7 +85,7 @@ public class CircuitBreakerBlock extends AbstractGridBlock {
         if (!world.isClientSide() && world.getBlockEntity(pos) instanceof CircuitBreakerBlockEntity breaker) {
             breaker.reset();
             world.setBlock(pos, state.setValue(TRIPPED, false), Block.UPDATE_ALL);
-            world.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 1.0f, 1.2f);
+            VoltcraftSounds.play(world, pos, VoltcraftSounds.BREAKER_SWITCH);
         }
         return InteractionResult.SUCCESS;
     }

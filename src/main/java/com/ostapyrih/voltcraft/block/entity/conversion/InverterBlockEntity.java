@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import com.ostapyrih.voltcraft.simulation.electrical.ShortCircuit;
 import com.ostapyrih.voltcraft.simulation.grid.Terminals;
 import net.minecraft.core.Direction;
@@ -34,7 +35,9 @@ import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
  * Block entity for DC-AC inverters (square, modified-sine, pure-sine, grid-tie, hybrid).
  * Overload protection latches TRIPPED with a cooldown before auto-retry.
  */
-public class InverterBlockEntity extends AbstractPowerConverterBlockEntity implements OutletHost {
+public class InverterBlockEntity extends AbstractPowerConverterBlockEntity implements LoopingDevice, OutletHost {
+    private static final double FAN_LOAD_SHARE = 0.1;
+
 
     private static final int OVERLOAD_GRACE_TICKS = 60;
     private static final int TRIP_COOLDOWN_TICKS = 200;
@@ -420,6 +423,17 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
     @Override
     public OutletHost outlets() {
         return this;
+    }
+
+    @Override
+    public Loop loop() {
+        return Loop.FAN;
+    }
+
+    /** The fan starts at a tenth of the rated load. */
+    @Override
+    protected int workingLoopLevel() {
+        return loadShare() >= FAN_LOAD_SHARE ? LoopingDevice.level(loadShare()) : 0;
     }
 
     @Override

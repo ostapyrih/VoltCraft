@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import net.minecraft.world.phys.Vec3;
 import com.ostapyrih.voltcraft.simulation.grid.Earthing;
 import net.minecraft.world.level.material.Fluids;
@@ -30,8 +31,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -295,6 +294,6 @@ public final class WireLaying {
 
     static void smoke(ServerLevel level, BlockPos pos) {
         level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.01);
-        level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6F, 1.2F);
+        VoltcraftSounds.play(level, pos, VoltcraftSounds.WIRE_BURN);
     }
 }

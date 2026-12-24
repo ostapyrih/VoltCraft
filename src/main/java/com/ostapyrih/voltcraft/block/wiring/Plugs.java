@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import java.util.Map;
@@ -10,8 +11,6 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -62,7 +61,7 @@ public final class Plugs {
             for (int i = 0; i < bank.size(); i++) {
                 if (device.equals(bank.plug(i))) {
                     bank.setPlug(i, null);
-                    click(level, host.getBlockPos(), 0.8F);
+                    VoltcraftSounds.play(level, host.getBlockPos(), VoltcraftSounds.PLUG_OUT);
                 }
             }
         }
@@ -70,10 +69,6 @@ public final class Plugs {
 
     static boolean isHolding(Player player) {
         return HELD.containsKey(player);
-    }
-
-    private static void click(ServerLevel level, BlockPos pos, float pitch) {
-        level.playSound(null, pos, SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.5F, pitch);
     }
 
     static void useOutlet(ServerPlayer player, OutletHost socket, int outlet) {
@@ -106,7 +101,7 @@ public final class Plugs {
         }
         unplug(level, device);
         socket.outletBank().setPlug(outlet, device);
-        click(level, socket.getBlockPos(), 1.2F);
+        VoltcraftSounds.play(level, socket.getBlockPos(), VoltcraftSounds.PLUG_IN);
         return null;
     }
 }

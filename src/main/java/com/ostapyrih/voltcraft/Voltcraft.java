@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft;
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.simulation.grid.ShockHazard;
 import com.ostapyrih.voltcraft.block.wiring.Plugs;
 import com.ostapyrih.voltcraft.item.battery.CellCare;
@@ -58,6 +59,8 @@ public class Voltcraft {
             VoltcraftBlockEntityTypes.initialize();
         } else if (registry.equals(Registries.MENU)) {
             VoltcraftScreenHandlers.initialize();
+        } else if (registry.equals(Registries.SOUND_EVENT)) {
+            VoltcraftSounds.initialize();
         } else if (registry.equals(Registries.CREATIVE_MODE_TAB)) {
             VoltcraftItemGroups.initialize();
         }

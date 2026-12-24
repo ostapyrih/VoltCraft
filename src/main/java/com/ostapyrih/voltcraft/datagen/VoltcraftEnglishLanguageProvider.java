@@ -16,6 +16,35 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
+        add("subtitles.voltcraft.generator_pull", "Generator cord pulled");
+        add("subtitles.voltcraft.generator_start", "Generator starts");
+        add("subtitles.voltcraft.generator_idle", "Generator idles");
+        add("subtitles.voltcraft.generator_load", "Generator works hard");
+        add("subtitles.voltcraft.generator_stop", "Generator stops");
+        add("subtitles.voltcraft.generator_stall", "Generator runs dry");
+        add("subtitles.voltcraft.generator_refuel", "Generator refuelled");
+        add("subtitles.voltcraft.hand_crank", "Crank turns");
+        add("subtitles.voltcraft.transformer_hum", "Transformer hums");
+        add("subtitles.voltcraft.inverter_fan", "Fan whirs");
+        add("subtitles.voltcraft.breaker_switch", "Breaker clicks");
+        add("subtitles.voltcraft.breaker_trip", "Breaker trips");
+        add("subtitles.voltcraft.wall_switch", "Switch clicks");
+        add("subtitles.voltcraft.knife_switch_close", "Knife switch closes");
+        add("subtitles.voltcraft.knife_switch_open", "Knife switch opens");
+        add("subtitles.voltcraft.contactor_close", "Contactor closes");
+        add("subtitles.voltcraft.contactor_open", "Contactor opens");
+        add("subtitles.voltcraft.fuse_insert", "Fuse inserted");
+        add("subtitles.voltcraft.fuse_blow", "Fuse blows");
+        add("subtitles.voltcraft.plug_in", "Plug pushed in");
+        add("subtitles.voltcraft.plug_out", "Plug pulled out");
+        add("subtitles.voltcraft.short_circuit", "Short circuit cracks");
+        add("subtitles.voltcraft.electric_shock", "Something gets shocked");
+        add("subtitles.voltcraft.wire_burn", "Wire burns through");
+        add("subtitles.voltcraft.wire_lay", "Wire laid");
+        add("subtitles.voltcraft.wire_cut", "Wire cut");
+        add("subtitles.voltcraft.ground_rod", "Ground rod driven in");
+        add("block.voltcraft.generator.no_fuel", "No fuel: it will not start.");
+
         // Creative Tabs
         add("itemGroup.voltcraft.materials", "VoltCraft: Materials & Metallurgy");
         add("itemGroup.voltcraft.components", "VoltCraft: Electronics & Components");
@@ -244,7 +273,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.multimeter.side.down", "lower");
         add("item.voltcraft.multimeter.fault.tripped", "Its protection has tripped: reset it");
         add("item.voltcraft.multimeter.fault.short_circuit", "Short circuit: the two sides are joined by a bare conductor");
-        add("item.voltcraft.multimeter.fault.not_running", "It is not running: switched off, out of fuel or without sun");
+        add("item.voltcraft.multimeter.fault.not_running", "It is not running: switched off, not started, out of fuel or without sun");
         add("item.voltcraft.multimeter.fault.empty", "The battery is empty");
         add("item.voltcraft.multimeter.fault.too_cold", "The battery is too cold");
         add("item.voltcraft.multimeter.fault.no_grid", "No AC grid to feed: another source must keep the line alive");

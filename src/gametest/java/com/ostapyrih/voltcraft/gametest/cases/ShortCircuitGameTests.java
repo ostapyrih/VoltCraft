@@ -88,6 +88,7 @@ public class ShortCircuitGameTests {
         place(context, DEVICE, VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER, Direction.NORTH);
         PortableGeneratorBlockEntity generator = entity(context, DEVICE);
         generator.addFuel(100000);
+        generator.engine().start();
         bare(context, FRONT);
         context.runAfterDelay(15, () -> {
             context.assertTrue(generator.isBreakerOpen() && generator.isShorted(), "the breaker opens");
@@ -114,6 +115,7 @@ public class ShortCircuitGameTests {
         place(context, DEVICE, VoltcraftBlocks.GENERATOR_THREE_PHASE, Direction.NORTH);
         ThreePhaseGeneratorBlockEntity generator = entity(context, DEVICE);
         generator.addFuel(100000);
+        generator.engine().start();
         bare(context, FRONT);
         context.runAfterDelay(20, () -> {
             var output = generator.getElectricalDevice().output();

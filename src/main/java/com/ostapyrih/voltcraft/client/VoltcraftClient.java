@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.client;
 
+import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import com.ostapyrih.voltcraft.client.screen.BatteryBenchScreen;
 import com.ostapyrih.voltcraft.client.screen.OscilloscopeScreen;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -34,6 +35,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 public class VoltcraftClient {
 
     public VoltcraftClient(IEventBus modBus) {
+        LoopingDevice.Client.ticker = DeviceLoops::tick;
         modBus.addListener(ModelEvent.ModifyBakingResult.class, event ->
             VoltcraftBlocks.WIRING.getStateDefinition().getPossibleStates().forEach(state -> event.getModels().computeIfPresent(
                 BlockModelShaper.stateToModelLocation(state), (id, model) -> new WiringModel(model))));

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.item;
 
+import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
@@ -16,8 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -104,7 +103,7 @@ public class WireItem extends Item {
             if (!WireLaying.lay(world, pos, face, type, color(stack), player == null || !player.isShiftKeyDown())) {
                 return InteractionResult.FAIL;
             }
-            level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.7F, 1.3F);
+            VoltcraftSounds.play(level, pos, VoltcraftSounds.WIRE_LAY);
             stack.consume(1, player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

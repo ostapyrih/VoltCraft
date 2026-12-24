@@ -435,3 +435,7 @@
 ## [2026-12-24] update | Earth is part of the circuit
 * Earth wires, earth cores, rods and leaks are conductors in the solver. Live on earth trips an ordinary breaker, a leak draws power, a supply without earth gives no shock from one wire. AC sources join neutral and case; DC is earthed by hand on the minus. The meter shows the voltage to earth.
 * Cords: `InputSpec.cordAt` sets the power inlet; the cord lies on the floor, is thinner and has a connector (API 1.2.0).
+
+## [2026-12-24] feature | Engines started by hand, sounds
+- Fuel generators start with a random number of pulls and are stopped by hand; a still engine burns no fuel.
+- 27 sound events with vanilla stand-ins until own files exist; the list of files is in `docs/assets.md`, section 3.8.

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.conversion;
 
+import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
@@ -95,7 +96,7 @@ public abstract class AbstractPowerConverterBlock extends AbstractGridBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
-        return world.isClientSide() ? null : (w, p, s, be) -> {
+        return world.isClientSide() ? (w, p, s, be) -> LoopingDevice.Client.ticker.accept(be) : (w, p, s, be) -> {
             if (be instanceof AbstractPowerConverterBlockEntity converter) {
                 converter.tickElectrical((ServerLevel) w);
             }
