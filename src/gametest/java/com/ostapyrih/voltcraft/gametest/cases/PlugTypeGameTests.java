@@ -9,7 +9,7 @@ import com.ostapyrih.voltcraft.block.DeviceBlock;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.entity.generation.ThreePhaseGeneratorBlockEntity;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
-import com.ostapyrih.voltcraft.block.wiring.Plugs;
+import com.ostapyrih.voltcraft.gametest.framework.TestCords;
 import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.ostapyrih.voltcraft.simulation.grid.ShockHazard;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
@@ -58,7 +58,7 @@ public class PlugTypeGameTests {
     }
 
     private static void plug(GameTestHelper context, BlockPos host, int outlet, BlockPos device, String expected) {
-        String result = Plugs.plugIn(context.getLevel(), (OutletHost) entity(context, host), outlet, context.absolutePos(device));
+        String result = TestCords.plugIn(context.getLevel(), (OutletHost) entity(context, host), outlet, context.absolutePos(device));
         context.assertTrue(Objects.equals(expected, result), "outlet " + outlet + " of " + host + ": expected " + expected + ", got " + result);
     }
 

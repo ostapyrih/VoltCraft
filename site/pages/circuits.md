@@ -4,7 +4,7 @@ Build them from top to bottom. The circles are screws, the small plates are plug
 
 ## Generator and a plug
 
-No wires. Good for the first evening.
+One cord, no other wires. Good for the first evening.
 
 ```flow
 generator_portable_inverter ; out=plug @front ; note=Coal in, then pull the cord
@@ -13,7 +13,7 @@ generator_portable_inverter ; out=plug @front ; note=Coal in, then pull the cord
 
 1. Right-click the generator with coal or another fuel.
 2. Right-click it with an empty hand until the engine catches: 2 to 5 pulls when cold.
-3. Shift + right-click the device with an empty hand to take its plug, then right-click a socket on the generator. The cord is 3 blocks long.
+3. Craft a [cord](house.html#cords-and-plugs). Hold it, right-click the device, then a socket on the generator. The cord reaches 3 blocks.
 
 ## Sun, battery and 230 V
 
@@ -47,7 +47,7 @@ battery_block_lifepo4 ; in=+ - @+ back, − front
 ```
 
 1. Charger front **+** to the battery **+**, front **−** to the battery **−**.
-2. Shift + right-click the charger with an empty hand to take its plug, then click a socket.
+2. Join the charger to a socket with a [[cord_schuko]]: click one, then the other.
 3. Right-click the charger: it shows the charge and the current. When the battery is full, it stops by itself.
 
 It takes about 1600 W, nearly all a portable generator can give, so do not run a kettle beside it.

@@ -89,6 +89,11 @@ public interface KernelAttachedBlock extends RippleFilter {
         return null;
     }
 
+    /** Cords that fit its inlet; empty without one. */
+    default java.util.Set<PlugType> cordTypes() {
+        return java.util.Set.of();
+    }
+
     default boolean hasPlug() {
         return plugType() != null;
     }

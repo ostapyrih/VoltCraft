@@ -34,19 +34,26 @@ socket_double ; in=cable @any edge ; out=plug ; note=230 V, 16 A
 
 @recipe distribution_panel junction_box light_switch socket_single socket_double extension_lead_5
 
-## Plugs
+## Cords and plugs
 
-- Shift + right-click a device with an **empty hand** to take its plug.
-- Right-click a socket to plug it in. Right-click it again to pull the plug out.
-- The cord is 3 blocks long. If it does not reach, use an extension lead.
+Devices come without a cord. Craft one, and the one you use is the one you get.
+
+- Hold the cord, right-click the device, then a socket. The other order works too.
+- Right-click the socket with an **empty hand** to pull the cord out, or Shift + right-click the device. You get it back.
+- It reaches 3 blocks. For more use an extension lead, which has a cord of its own: Shift + right-click it to take the plug.
+- Some devices accept only one type of cord. Shift + right-click the device with an empty hand to read which.
+
+> A thin cord fits many devices, but a kettle burns it within three minutes. It also has no earth, so a wet metal case can shock you.
 
 ![Four types of plugs in their sockets](images/plugs.png)
 
-| Plug | Rated | The cord burns above | Fits |
+| Cord | Rated | Burns above | Fits |
 |---|---|---|---|
-| Flat, no earth | 2.5 A | 6.5 A | the common socket too |
-| Common, with earth | 16 A | 20 A | common sockets |
-| Red, three phases | 16 A | 21 A | [[socket_cee_16]] |
-| Large red, three phases | 32 A | 40 A | [[socket_cee_32]] |
+| [[cord_euro]], no earth | 2.5 A | 6.5 A | the common socket too |
+| [[cord_schuko]], with earth | 16 A | 20 A | common sockets |
+| [[cord_cee_16]] | 16 A | 21 A | [[socket_cee_16]] |
+| [[cord_cee_32]] | 32 A | 40 A | [[socket_cee_32]] |
+
+@recipe cord_euro cord_schuko cord_cee_16 cord_cee_32
 
 Now make it safe: [Earth and protection](safety.html).

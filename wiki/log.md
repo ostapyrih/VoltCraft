@@ -465,3 +465,7 @@
 ## [2026-12-24] feature | Mains charger for battery blocks (0.8)
 
 `battery_charger_mains`: 230 V plug at the back, plus and minus at the front, 1500 W, 50 A, up to 60 V, 92 %. Constant current, constant voltage, float. Pack type and charge come from `StorageBank`, the number of packs in series from the voltage found. See [[storage/battery-blocks|Battery blocks]].
+
+## [2026-12-24] feature | Mains cords are crafted items (0.8, API 1.5.0)
+
+Four cords replace the automatic ones. The cord used decides thickness, earth and which sockets fit. `InputSpec.plug(type, others...)` lets a device ask for certain cords. See [[conductors/house-wiring|House wiring]].

@@ -7,7 +7,7 @@ import com.ostapyrih.voltcraft.block.entity.storage.BatteryBenchBlockEntity;
 import com.ostapyrih.voltcraft.block.switchgear.FuseBoxBlock;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
 import com.ostapyrih.voltcraft.block.wiring.OutletBlockEntity;
-import com.ostapyrih.voltcraft.block.wiring.Plugs;
+import com.ostapyrih.voltcraft.gametest.framework.TestCords;
 import com.ostapyrih.voltcraft.block.wiring.WireLaying;
 import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
 import com.ostapyrih.voltcraft.item.VoltcraftItems;
@@ -240,7 +240,7 @@ public class InstrumentGameTests {
         bench.setItem(0, MultimeterGameTests.meter(VoltcraftItems.BATTERY_CELL_NIMH, 2, 0.2));
         context.startSequence().thenIdle(20).thenExecute(() -> {
             near(context, 0.2, charge(bench), "charge without a plug");
-            String problem = Plugs.plugIn(context.getLevel(), (OutletBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(socket)),
+            String problem = TestCords.plugIn(context.getLevel(), (OutletBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(socket)),
                 0, context.absolutePos(pos));
             context.assertTrue(problem == null, "plug: " + problem);
         }).thenIdle(100).thenExecute(() -> {

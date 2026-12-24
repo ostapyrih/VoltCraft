@@ -1,7 +1,9 @@
 package com.ostapyrih.voltcraft.api.device;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.DoubleSupplier;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,12 +19,13 @@ import org.jetbrains.annotations.Nullable;
  * @param moreLines sides of L2 and L3 of a three-phase input; empty otherwise. Since 1.1.
  * @param plugged whether it has a cord with a mains plug instead of the terminals; see {@link #plug}. Since 1.1.
  * @param cord where that cord leaves the device; null for the middle of the side nearest to the socket. Since 1.2.
- * @param plugType null without a plug. Since 1.3.
+ * @param plugType null without a plug; the sort of inlet, which decides about lines and earth. Since 1.3.
+ * @param cords the cords that fit that inlet; empty without a plug. Since 1.5.
  */
 public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, double nominalVolts,
                         double minVolts, double maxVolts, RelativeSide plus, RelativeSide minus, Starting starting,
                         List<RelativeSide> moreLines, boolean plugged, @Nullable Cord cord,
-                        @Nullable PlugType plugType) {
+                        @Nullable PlugType plugType, Set<PlugType> cords) {
     /**
      * A motor or a big transformer draws several times its running current until it is up to speed.
      *
@@ -82,6 +85,15 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
         if (plugged != (plugType != null)) {
             throw new IllegalArgumentException("A plug needs a type, and only a plug has one");
         }
+        cords = Set.copyOf(cords);
+        if (plugged ? !cords.contains(plugType) : !cords.isEmpty()) {
+            throw new IllegalArgumentException("An inlet takes at least the cord of its own type, got " + cords);
+        }
+        for (PlugType type : cords) {
+            if (type.lines() != plugType.lines()) {
+                throw new IllegalArgumentException(type + " and " + plugType + " have not the same number of lines");
+            }
+        }
         if (plugged && (current != CurrentType.AC || moreLines.size() + 1 != plugType.lines())) {
             throw new IllegalArgumentException(plugType + " is for AC with " + plugType.lines() + " line(s)");
         }
@@ -94,12 +106,20 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
         }
     }
 
+    /** Only the cord of its own type fits. */
+    public InputSpec(Load load, DoubleSupplier demand, CurrentType current, double nominalVolts,
+                     double minVolts, double maxVolts, RelativeSide plus, RelativeSide minus, Starting starting,
+                     List<RelativeSide> moreLines, boolean plugged, @Nullable Cord cord, @Nullable PlugType plugType) {
+        this(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, starting, moreLines, plugged, cord,
+            plugType, plugType == null ? Set.of() : Set.of(plugType));
+    }
+
     /** With the common plug, if any. */
     public InputSpec(Load load, DoubleSupplier demand, CurrentType current, double nominalVolts,
                      double minVolts, double maxVolts, RelativeSide plus, RelativeSide minus, Starting starting,
                      List<RelativeSide> moreLines, boolean plugged, @Nullable Cord cord) {
         this(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, starting, moreLines, plugged, cord,
-            plugged ? PlugType.SCHUKO : null);
+            plugged ? PlugType.SCHUKO : null, plugged ? ANY_CORD : Set.of());
     }
 
     /** With the cord at the side nearest to the socket. */
@@ -117,7 +137,7 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
 
     /** Draws {@code multiple} times the current at first and settles within {@code seconds} of game time. Since 1.1. */
     public InputSpec starting(double multiple, double seconds) {
-        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, new Starting(multiple, seconds), moreLines, plugged, cord, plugType);
+        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, new Starting(multiple, seconds), moreLines, plugged, cord, plugType, cords);
     }
 
     /** A heater or lamp giving {@code ratedWatts} at its nominal voltage. */
@@ -149,35 +169,52 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
     }
 
     private InputSpec with(CurrentType type) {
-        return new InputSpec(load, demand, type, nominalVolts, minVolts, maxVolts, plus, minus, starting, moreLines, plugged, cord, plugType);
+        return new InputSpec(load, demand, type, nominalVolts, minVolts, maxVolts, plus, minus, starting, moreLines, plugged, cord, plugType, cords);
     }
 
     /** Permitted voltage, such as 100 to 240 V for a universal power supply. */
     public InputSpec range(double min, double max) {
-        return new InputSpec(load, demand, current, nominalVolts, min, max, plus, minus, starting, moreLines, plugged, cord, plugType);
+        return new InputSpec(load, demand, current, nominalVolts, min, max, plus, minus, starting, moreLines, plugged, cord, plugType, cords);
     }
 
     public InputSpec terminals(RelativeSide plusOrLive, RelativeSide minusOrNeutral) {
-        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plusOrLive, minusOrNeutral, starting, moreLines, plugged, cord, plugType);
+        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plusOrLive, minusOrNeutral, starting, moreLines, plugged, cord, plugType, cords);
     }
 
+    /** Every cord for one line. */
+    private static final Set<PlugType> ANY_CORD = Set.of(PlugType.EURO, PlugType.SCHUKO);
+
     /**
-     * AC from a wall socket or an extension lead instead of terminals on the sides. The player takes the plug by
-     * sneaking and clicking the device with an empty hand, then clicks an outlet at most three blocks away. The
-     * socket remembers what is plugged in; the device has nothing to store. Up to 16 A, 3700 W at 230 V. Since 1.1.
+     * AC from a wall socket or an extension lead instead of terminals on the sides. The player crafts a cord and
+     * clicks the device and an outlet at most three blocks away with it. The socket remembers what is plugged in;
+     * the device has nothing to store. Since 1.1.
+     *
+     * <p>Any cord for one line fits, and the player bears the consequences: a flat one burns above 6.5 A and leaves
+     * the case without earth. Ask for a certain cord with {@link #plug(PlugType)}.</p>
      */
     public InputSpec plug() {
-        return plug(PlugType.SCHUKO);
+        return plugged(PlugType.SCHUKO, ANY_CORD);
     }
 
     /**
-     * {@link #plug()} with a plug of another type. With {@link PlugType#CEE_16} or {@link PlugType#CEE_32} the
-     * device takes three lines, as after {@link #threePhase}. Since 1.3.
+     * {@link #plug()} for a device that takes one type of cord and refuses the others. With {@link PlugType#EURO} it
+     * is double insulated. With {@link PlugType#CEE_16} or {@link PlugType#CEE_32} it takes three lines, as after
+     * {@link #threePhase}. Since 1.3; before 1.5 every device came with its cord.
      */
     public InputSpec plug(PlugType type) {
+        return plugged(type, Set.of(type));
+    }
+
+    /** The same for a device that also takes other cords with as many lines. Since 1.5. */
+    public InputSpec plug(PlugType type, PlugType... others) {
+        Set<PlugType> all = EnumSet.of(type, others);
+        return plugged(type, all);
+    }
+
+    private InputSpec plugged(PlugType type, Set<PlugType> fitting) {
         List<RelativeSide> lines = type.lines() == 1 ? List.of()
             : moreLines.size() == 2 ? moreLines : List.of(RelativeSide.LEFT, RelativeSide.RIGHT);
-        return new InputSpec(load, demand, CurrentType.AC, nominalVolts, minVolts, maxVolts, plus, minus, starting, lines, true, cord, type);
+        return new InputSpec(load, demand, CurrentType.AC, nominalVolts, minVolts, maxVolts, plus, minus, starting, lines, true, cord, type, fitting);
     }
 
     /**
@@ -192,7 +229,7 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
     /** The same with the plug sticking out of {@code side}. Since 1.2. */
     public InputSpec cordAt(double x, double y, double z, RelativeSide side) {
         return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, starting, moreLines,
-            plugged, new Cord(x, y, z, side), plugType);
+            plugged, new Cord(x, y, z, side), plugType, cords);
     }
 
     /**

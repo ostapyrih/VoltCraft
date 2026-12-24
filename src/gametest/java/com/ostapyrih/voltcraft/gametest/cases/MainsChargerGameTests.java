@@ -6,7 +6,7 @@ import com.ostapyrih.voltcraft.block.entity.storage.BatteryBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.MainsChargerBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.MainsChargerBlockEntity.Status;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
-import com.ostapyrih.voltcraft.block.wiring.Plugs;
+import com.ostapyrih.voltcraft.gametest.framework.TestCords;
 import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.ostapyrih.voltcraft.simulation.electrical.BatteryElement;
 import net.minecraft.core.BlockPos;
@@ -71,7 +71,7 @@ public class MainsChargerGameTests {
         generator.addFuel(100000);
         generator.engine().start();
         place(context, CHARGER, VoltcraftBlocks.BATTERY_CHARGER_MAINS, Direction.SOUTH);
-        String problem = Plugs.plugIn(context.getLevel(), (OutletHost) generator, 0, context.absolutePos(CHARGER));
+        String problem = TestCords.plugIn(context.getLevel(), (OutletHost) generator, 0, context.absolutePos(CHARGER));
         context.assertTrue(problem == null, "plug goes in, got " + problem);
         return generator;
     }

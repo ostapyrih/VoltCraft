@@ -36,7 +36,7 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 ## What works
 
 - **Cables** of copper, aluminium, silver, gold, steel, nichrome and superconductor, with real resistance, heating and melting. Thin insulated wires run along walls, up to six on one face; the colour is up to you, and sizes can be mixed.
-- **House wiring:** mains cable, junction boxes, wall switches, sockets, a distribution panel with breakers, plugs on cords and extension leads. Four plug types from a flat 2.5 A one to a red three-phase 32 A one, each with its own socket. Inverters and generators have sockets of their own.
+- **House wiring:** mains cable, junction boxes, wall switches, sockets, a distribution panel with breakers, crafted cords and extension leads. Four types of cord from a flat 2.5 A one to a red three-phase 32 A one, each with its own socket. Inverters and generators have sockets of their own.
 - **Switchgear:** busbar, junction box, knife switch, contactor, circuit breaker, fuse box.
 - **Batteries:** LiFePO₄, lead-acid, LTO, NiMH and NiCd blocks, a rack for 18650 cells, loose AA, AAA, 18650, 21700 and coin cells, and chargers for them: a 230 V one for the blocks and a small one for loose cells. Each chemistry has its own voltage curve, wear and temperature limits.
 - **Generation:** four kinds of solar panels with an MPPT charge controller, a hand crank, a fuel generator.
@@ -78,7 +78,8 @@ The [player guide](https://ostapyrih.github.io/VoltCraft/) shows where every wir
 |---|---|
 | Change the colour of a wire | Shift + right-click in the air |
 | Go on with a wire | right-click its loose end, then the floor or wall |
-| Take the plug of a device, then plug it in | Shift + right-click it with an empty hand, then right-click a socket |
+| Plug a device in | craft a cord, hold it, right-click the device, then a socket |
+| Pull the cord out | right-click the socket with an empty hand |
 | Start a fuel generator | add fuel, then right-click with an empty hand until it catches; it takes a few pulls |
 | Stop it | sneak and right-click with an empty hand |
 | Branch a wire | click the wire, or a terminal that already has one; a mains cable needs a junction box |

@@ -34,11 +34,12 @@ Thin blocks. Wires reach them on the same wall only.
 | `distribution_panel` | Supply on top, main breaker 32 A; group 1 left, group 2 below, group 3 right, 16 A each. Click a lever. Same trip curve as the circuit breaker |
 
 ## 4. Plugs
-* A device with `InputSpec.plug()` has a cord of 3 blocks instead of terminals. Sneak and click it with an empty hand to take the plug, click a free outlet to put it in, click an occupied one to pull it out.
+* A device with `InputSpec.plug()` has an inlet instead of terminals. Cords are crafted items (`cord_euro`, `cord_schuko`, `cord_cee_16`, `cord_cee_32`, reach 3 blocks): click the device and an outlet in either order. Pulling the cord out gives it back, and it drops when either end is broken (decided 2026-12-24: no automatic cords).
+* `plug()` takes any cord for one line; `plug(type, others...)` only the listed ones. The socket stores the type (`cord<N>`); without it, in worlds from before 0.8, the type of the inlet counts.
 * Inverters and generators have one to three sockets of their own in the front: a house is not needed to run a kettle.
 * The socket stores what is plugged in. The plug falls out when the device is gone or out of reach.
 * Four plugs (`PlugType`): flat 2.5 A without earth (2 x 0.75 mm²), common 16 A (3 x 1.5 mm²), red three-phase 16 A (5 x 2.5 mm²) and 32 A (5 x 6 mm²). A plug only goes into its own kind of socket, except that the flat one also fits the common socket. Sockets do not limit the current; breakers and the cord do.
-* A device with a flat plug is double insulated: no earth, and water never makes its case live.
+* A device made for a flat plug (`plug(EURO)`) is double insulated: no earth, and water never makes its case live.
 * The three-phase generator has a common socket on L1, a red 16 A one and a common one on L3.
 * A cord heats like any wire. For long it holds about 6.5, 20, 21 and 40 A; above that it burns: the plug comes out, an extension lead is destroyed.
 

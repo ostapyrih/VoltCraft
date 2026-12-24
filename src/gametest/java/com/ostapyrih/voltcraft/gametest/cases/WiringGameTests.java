@@ -18,7 +18,7 @@ import com.ostapyrih.voltcraft.block.wiring.LightSwitchBlock;
 import com.ostapyrih.voltcraft.block.wiring.OutletBlockEntity;
 import com.ostapyrih.voltcraft.block.wiring.PanelBlock;
 import com.ostapyrih.voltcraft.block.wiring.PanelBlockEntity;
-import com.ostapyrih.voltcraft.block.wiring.Plugs;
+import com.ostapyrih.voltcraft.gametest.framework.TestCords;
 import com.ostapyrih.voltcraft.block.wiring.WireLaying;
 import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
 import com.ostapyrih.voltcraft.item.VoltcraftItems;
@@ -144,7 +144,7 @@ public class WiringGameTests {
     }
 
     private static void plug(GameTestHelper context, BlockPos socket, int outlet, BlockPos device, String expected) {
-        String result = Plugs.plugIn(context.getLevel(), entity(context, socket, OutletBlockEntity.class), outlet, context.absolutePos(device));
+        String result = TestCords.plugIn(context.getLevel(), entity(context, socket, OutletBlockEntity.class), outlet, context.absolutePos(device));
         context.assertTrue(java.util.Objects.equals(expected, result), "Plugging in " + device + ": expected " + expected + ", got " + result);
     }
 
@@ -346,36 +346,24 @@ public class WiringGameTests {
             context.assertTrue(outlet.plug(1) == null, "The plug of a removed device must be out")).thenSucceed();
     }
 
-    /** With clicks alone: sneak and click the kettle with an empty hand, then click the socket; click it again to pull the plug. */
-    @SuppressWarnings("removal")
-    @GameTest(template = "empty", timeoutTicks = 40)
-    public void testPlugIsMovedByClicks(GameTestHelper context) {
+    /** 2 kW through a cord for 2.5 A: the kettle works for some 2.5 minutes, then the cord burns and nothing is left of it. */
+    @GameTest(template = "empty", timeoutTicks = 3600)
+    public void testThinCordBurnsUnderAKettle(GameTestHelper context) {
         room(context);
-        BlockPos socket = at(3, 1, 6);
-        BlockPos kettle = at(3, 1, 4);
-        fixture(context, VoltcraftBlocks.SOCKET_SINGLE, socket, N);
-        place(context, kettle, Appliance.KETTLE, N);
-        var player = context.makeMockServerPlayerInLevel();
-        player.setGameMode(GameType.SURVIVAL);
-        player.moveTo(Vec3.atBottomCenterOf(context.absolutePos(at(2, 1, 5))));
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        player.setShiftKeyDown(true);
-        click(context, player, kettle);
-        player.setShiftKeyDown(false);
-        var outlet = entity(context, socket, OutletBlockEntity.class);
-        click(context, player, socket);
-        context.assertTrue(context.absolutePos(kettle).equals(outlet.plug(0)), "Clicks must plug the kettle in, got " + outlet.plug(0));
-        click(context, player, socket);
-        context.assertTrue(outlet.plug(0) == null, "A click on the plug must pull it out");
-        player.discard();
-        context.getLevel().getServer().getPlayerList().remove(player);
-        context.succeed();
-    }
-
-    private static void click(GameTestHelper context, net.minecraft.server.level.ServerPlayer player, BlockPos pos) {
-        BlockPos target = context.absolutePos(pos);
-        player.gameMode.useItemOn(player, context.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
-            new BlockHitResult(Vec3.atCenterOf(target), N, target, false));
+        source(context, at(0, 1, 5), 230.0, 50.0);
+        fixture(context, VoltcraftBlocks.SOCKET_SINGLE, at(1, 1, 6), N);
+        line(context, mains(), DOWN, at(0, 1, 6));
+        line(context, mains(), S, at(0, 1, 6));
+        ApplianceBlockEntity kettle = place(context, at(2, 1, 5), Appliance.KETTLE, N);
+        OutletBlockEntity socket = entity(context, at(1, 1, 6), OutletBlockEntity.class);
+        String problem = com.ostapyrih.voltcraft.block.wiring.Plugs.plugIn(context.getLevel(), socket, 0,
+            context.absolutePos(at(2, 1, 5)), com.ostapyrih.voltcraft.api.device.PlugType.EURO);
+        context.assertTrue(problem == null, "a thin cord fits, got " + problem);
+        context.startSequence().thenIdle(20)
+            .thenExecute(() -> context.assertTrue(watts(kettle) > 1800.0, "the kettle heats at first, got " + watts(kettle)))
+            .thenWaitUntil(() -> context.assertTrue(socket.plug(0) == null, "the thin cord must burn"))
+            .thenExecute(() -> context.assertItemEntityNotPresent(com.ostapyrih.voltcraft.item.VoltcraftItems.CORD_EURO, at(1, 1, 6), 4.0))
+            .thenSucceed();
     }
 
     /** An extension lead feeds what fits and burns under three kettles, 26 A. */

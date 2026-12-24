@@ -1,6 +1,6 @@
 package com.ostapyrih.voltcraft.api.device;
 
-/** Plugs of the European mains, each with a cord of matching thickness. Since 1.3. */
+/** Plugs of the European mains, each with a cord of matching thickness that the player crafts. Since 1.3. */
 public enum PlugType {
     /** Flat plug with two pins and a thin cord, for double-insulated devices up to 2.5 A: chargers, lamps, radios. */
     EURO(2.5, 1, false),

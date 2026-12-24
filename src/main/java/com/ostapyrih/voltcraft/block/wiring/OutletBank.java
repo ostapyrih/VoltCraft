@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 import com.ostapyrih.voltcraft.api.device.PlugType;
+import com.ostapyrih.voltcraft.item.CordItem;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
@@ -14,15 +15,19 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 /** Knows which device is plugged into which outlet, so the devices of other mods need to store nothing. */
 public final class OutletBank {
@@ -43,10 +48,13 @@ public final class OutletBank {
 
     private final BlockEntity owner;
     private final BlockPos[] plugs;
+    /** Cord in every outlet; null for an extension lead, which has its own. */
+    private final PlugType[] types;
 
     public OutletBank(BlockEntity owner, int outlets) {
         this.owner = owner;
         this.plugs = new BlockPos[outlets];
+        this.types = new PlugType[outlets];
     }
 
     public int size() {
@@ -59,8 +67,25 @@ public final class OutletBank {
         return plugs[outlet];
     }
 
-    void setPlug(int outlet, @Nullable BlockPos device) {
+    /** Type of the cord in an outlet, or null when it is free or its device is unknown. */
+    @Nullable
+    public PlugType type(int outlet) {
+        // Worlds from before 0.8 did not store it: then the device came with its cord.
+        return plugs[outlet] == null ? null : types[outlet] != null || owner.getLevel() == null ? types[outlet]
+            : plugType(owner.getLevel(), plugs[outlet]);
+    }
+
+    /** The cord in an outlet as an item; empty for an extension lead. */
+    ItemStack cordItem(int outlet) {
+        PlugType type = type(outlet);
+        return type == null || types[outlet] == null && isLead(owner.getLevel(), plugs[outlet])
+            ? ItemStack.EMPTY : new ItemStack(CordItem.of(type));
+    }
+
+    /** @param cord type of a crafted cord; null for an extension lead */
+    void setPlug(int outlet, @Nullable BlockPos device, @Nullable PlugType cord) {
         plugs[outlet] = device == null ? null : device.immutable();
+        types[outlet] = device == null ? null : cord;
         owner.setChanged();
         if (owner.getLevel() instanceof ServerLevel world) {
             GridManager.get(world).markTopologyDirty();
@@ -82,6 +107,16 @@ public final class OutletBank {
         return device != null ? device.plugType() : null;
     }
 
+    /** The crafted cords that fit the inlet at {@code pos}; none for an extension lead. */
+    public static Set<PlugType> cordsFor(BlockGetter level, BlockPos pos) {
+        KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(pos));
+        return device != null ? device.cordTypes() : Set.of();
+    }
+
+    static boolean isLead(BlockGetter level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof OutletBlock lead && lead.isLead();
+    }
+
     private static int cordLength(BlockGetter level, BlockPos device) {
         return level.getBlockState(device).getBlock() instanceof OutletBlock lead && lead.isLead() ? lead.leadLength() : DEVICE_CORD;
     }
@@ -92,17 +127,20 @@ public final class OutletBank {
         return owner.getBlockPos().distSqr(device) <= reach * reach;
     }
 
-    private boolean holds(int outlet, @Nullable PlugType plug) {
-        return plug != null && (!(owner instanceof OutletHost host) || plug.fits(host.outletType(outlet)));
+    /** Whether the device is still there and takes the cord. */
+    private boolean holds(int outlet) {
+        PlugType plug = type(outlet);
+        return plug != null && (types[outlet] == null || cordsFor(owner.getLevel(), plugs[outlet]).contains(plug))
+            && (!(owner instanceof OutletHost host) || plug.fits(host.outletType(outlet)));
     }
 
     public List<Cord> cords() {
         List<Cord> out = new ArrayList<>();
         for (int i = 0; i < plugs.length; i++) {
             if (plugs[i] != null && owner.getLevel() != null) {
-                PlugType type = plugType(owner.getLevel(), plugs[i]);
+                PlugType type = type(i);
                 // Another device may have taken the place of the one that was plugged in.
-                if (type == null || holds(i, type)) {
+                if (!hasPlug(owner.getLevel(), plugs[i]) || holds(i)) {
                     out.add(new Cord(i, plugs[i], cordLength(owner.getLevel(), plugs[i]), type != null ? type : PlugType.SCHUKO));
                 }
             }
@@ -113,10 +151,26 @@ public final class OutletBank {
     /** Pulls out plugs whose device is gone. */
     public void checkCords(ServerLevel world) {
         for (int i = 0; i < plugs.length; i++) {
-            if (plugs[i] != null && world.isLoaded(plugs[i]) && !holds(i, plugType(world, plugs[i]))) {
-                setPlug(i, null);
+            if (plugs[i] != null && world.isLoaded(plugs[i]) && !holds(i)) {
+                Block.popResource(world, owner.getBlockPos(), cordItem(i));
+                setPlug(i, null, null);
             }
         }
+    }
+
+    /** The block with these outlets is being removed. */
+    public static void dropCords(ServerLevel world, BlockPos pos) {
+        OutletHost host = hostAt(world, pos);
+        for (int i = 0; host != null && i < host.outletBank().size(); i++) {
+            Block.popResource(world, pos, host.outletBank().cordItem(i));
+        }
+    }
+
+    @Nullable
+    static OutletHost hostAt(BlockGetter level, BlockPos pos) {
+        BlockEntity entity = level.getBlockEntity(pos);
+        KernelAttachedBlock device = GridDevices.of(entity);
+        return entity instanceof OutletHost host ? host : device != null ? device.outlets() : null;
     }
 
     /** An overloaded cord burns through and takes the extension lead with it. */
@@ -126,7 +180,7 @@ public final class OutletBank {
             return;
         }
         BlockPos device = plugs[outlet];
-        setPlug(outlet, null);
+        setPlug(outlet, null, null);
         WireLaying.smoke(world, owner.getBlockPos());
         if (world.isLoaded(device) && world.getBlockState(device).getBlock() instanceof OutletBlock) {
             WireLaying.smoke(world, device);
@@ -138,6 +192,9 @@ public final class OutletBank {
         for (int i = 0; i < plugs.length; i++) {
             if (plugs[i] != null) {
                 tag.put("plug" + i, NbtUtils.writeBlockPos(plugs[i]));
+                if (types[i] != null) {
+                    tag.putString("cord" + i, types[i].name());
+                }
             }
         }
     }
@@ -145,6 +202,8 @@ public final class OutletBank {
     public void load(CompoundTag tag) {
         for (int i = 0; i < plugs.length; i++) {
             plugs[i] = NbtUtils.readBlockPos(tag, "plug" + i).orElse(null);
+            String cord = tag.getString("cord" + i);
+            types[i] = Arrays.stream(PlugType.values()).filter(type -> type.name().equals(cord)).findFirst().orElse(null);
         }
     }
 
@@ -161,20 +220,32 @@ public final class OutletBank {
      * click to the device.
      */
     public static boolean use(BlockGetter level, BlockPos pos, Player player, BlockHitResult hit) {
-        KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(pos));
-        OutletHost host = device != null ? device.outlets() : null;
-        if (host == null || hit.getDirection() != host.outletSide() || !(player instanceof ServerPlayer serverPlayer)) {
+        int outlet = outletAt(level, pos, hit.getDirection(), hit.getLocation());
+        OutletHost host = outlet >= 0 && player instanceof ServerPlayer ? hostAt(level, pos) : null;
+        if (host == null || host.outletBank().plug(outlet) == null && !Plugs.isHolding(player)) {
             return false;
         }
-        Vec3 at = hit.getLocation().subtract(Vec3.atLowerCornerOf(pos));
+        Plugs.useOutlet((ServerPlayer) player, host, outlet);
+        return true;
+    }
+
+    /** The outlet under the crosshair, or -1. */
+    public static int outletAt(BlockGetter level, BlockPos pos, Direction side, Vec3 hit) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof OutletBlock outlet) {
+            return outlet.outletAt(state, pos, hit);
+        }
+        OutletHost host = hostAt(level, pos);
+        if (host == null || side != host.outletSide()) {
+            return -1;
+        }
+        Vec3 at = hit.subtract(Vec3.atLowerCornerOf(pos));
         for (int i = 0; i < host.outletBank().size(); i++) {
             Vec3 away = at.subtract(host.outletPosition(i));
-            if (Math.max(Math.abs(away.y), Math.max(Math.abs(away.x), Math.abs(away.z))) <= CLICK_RADIUS
-                && (host.outletBank().plug(i) != null || Plugs.isHolding(player))) {
-                Plugs.useOutlet(serverPlayer, host, i);
-                return true;
+            if (Math.max(Math.abs(away.y), Math.max(Math.abs(away.x), Math.abs(away.z))) <= CLICK_RADIUS) {
+                return i;
             }
         }
-        return false;
+        return -1;
     }
 }

@@ -4,6 +4,7 @@ import com.ostapyrih.voltcraft.api.device.ElectricalBlockEntity;
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
 import com.ostapyrih.voltcraft.api.device.InputSpec;
 import com.ostapyrih.voltcraft.api.device.OutputSpec;
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.api.device.PortReading;
 import com.ostapyrih.voltcraft.api.device.RelativeSide;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
@@ -52,7 +53,7 @@ public class MainsChargerBlockEntity extends ElectricalBlockEntity {
 
     @Override
     protected void describe(ElectricalDevice.Builder device) {
-        device.input(InputSpec.constantPower(230.0, this::inputWatts).ac().range(180.0, 253.0).plug().cordAt(8.0, 4.0, 16.0));
+        device.input(InputSpec.constantPower(230.0, this::inputWatts).ac().range(180.0, 253.0).plug(PlugType.SCHUKO).cordAt(8.0, 4.0, 16.0));
         device.output(OutputSpec.dc(() -> volts, () -> amps).internalResistance(OUTPUT_OHMS).ripple(RIPPLE)
             .terminals(RelativeSide.FRONT, RelativeSide.FRONT));
     }

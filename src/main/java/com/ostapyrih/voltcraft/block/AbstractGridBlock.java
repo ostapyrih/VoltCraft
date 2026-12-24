@@ -3,6 +3,7 @@ package com.ostapyrih.voltcraft.block;
 import com.ostapyrih.voltcraft.block.IElectricalConnectable;
 import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
+import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -106,6 +107,7 @@ public abstract class AbstractGridBlock extends Block implements IElectricalConn
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (level instanceof ServerLevel world && !state.is(newState.getBlock())) {
+            OutletBank.dropCords(world, pos);
             if (shouldSeedNode(state)) {
                 GridManager.get(world).onConductorRemoved(world, pos);
             }

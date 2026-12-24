@@ -11,7 +11,7 @@ import com.ostapyrih.voltcraft.block.switchgear.CircuitBreakerBlock;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
 import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
 import com.ostapyrih.voltcraft.block.wiring.OutletBlockEntity;
-import com.ostapyrih.voltcraft.block.wiring.Plugs;
+import com.ostapyrih.voltcraft.gametest.framework.TestCords;
 import com.ostapyrih.voltcraft.block.wiring.WireLaying;
 import com.ostapyrih.voltcraft.simulation.grid.Earthing;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
@@ -228,7 +228,7 @@ public class EarthingGameTests {
         context.assertTrue(WireLaying.lay(context.getLevel(), context.absolutePos(new BlockPos(6, 4, 6)), Direction.SOUTH,
             ConductorType.INSULATED_COPPER, WireColor.EARTH, true), "earth wire beside the panel");
         context.assertTrue(ohms(context, kettle) == Double.POSITIVE_INFINITY, "not plugged in");
-        String problem = Plugs.plugIn(context.getLevel(), (OutletBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(socket)),
+        String problem = TestCords.plugIn(context.getLevel(), (OutletBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(socket)),
             0, context.absolutePos(kettle));
         context.assertTrue(problem == null, "plug: " + problem);
         context.assertTrue(Math.abs(ohms(context, kettle) - 33.5) < 0.5, "earth reaches the kettle, got " + ohms(context, kettle));

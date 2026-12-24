@@ -19,7 +19,7 @@ Take the [[multimeter]] and right-click the device that is dead. Then find its m
 | A breaker, fuse or tripped device interrupts this circuit | a breaker is open or a fuse is burnt | right-click the breaker, change the fuse |
 | No AC grid to feed | a grid-tie inverter is alone | use a pure sine or hybrid inverter |
 | The battery is too cold | LiFePO₄ below 0 °C takes no charge | use an LTO battery there |
-| Its plug is not in a socket | – | Shift + right-click it with an empty hand, then click a socket |
+| No cord joins it to a socket | – | hold a [cord](house.html#cords-and-plugs), click the device, then a socket |
 
 ## The wire does not go on
 
@@ -36,7 +36,9 @@ Take the [[multimeter]] and right-click the device that is dead. Then find its m
 | Message | What to do |
 |---|---|
 | The cord is too short | it reaches 3 blocks. Use an extension lead |
-| This plug does not fit that socket | red plugs need a red socket of the same size |
+| This device needs: … | it accepts only the cord named there |
+| This socket is taken | pull the other cord out with an empty hand |
+| This cord does not fit that socket | red plugs need a red socket of the same size |
 
 ## Other surprises
 

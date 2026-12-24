@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "D": {
+      "item": "minecraft:red_dye"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    },
+    "W": {
+      "item": "voltcraft:cable_copper_insulated"
+    }
+  },
+  "pattern": [
+    "CWC",
+    "WWW",
+    "DWR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:cord_cee_16"
+  }
+}

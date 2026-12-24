@@ -90,11 +90,20 @@ lines were swapped, or `NONE` when one is missing. The neutral may stay unconnec
 device.input(InputSpec.constantPower(230, () -> watts).plug());   // no terminals on the sides
 ```
 
-The device gets a cord with a plug. The player sneaks and clicks it with an empty hand to take the plug, then clicks a wall
-socket or an extension lead up to three blocks away. VoltCraft draws the cord and remembers the socket; you store nothing.
-Without a socket the port reads `NO_POWER`.
+The device gets an inlet. The player crafts a cord, clicks the device and then a wall socket or an extension lead up to three
+blocks away. VoltCraft draws the cord and remembers the socket; you store nothing. Without a cord the port reads `NO_POWER`.
+Before 1.5.0 every device came with its cord; now the player needs one.
 
-`plug()` is the common earthed plug. `plug(PlugType)` picks another one (since 1.3.0); a plug goes only into a socket made for it:
+You decide which cords fit:
+
+```java
+.plug()                                       // any cord for one line: a thin one may burn, and has no earth
+.plug(PlugType.SCHUKO)                        // only this one
+.plug(PlugType.SCHUKO, PlugType.EURO)         // this one, or these as well (since 1.5.0)
+```
+
+A device refuses any other cord and tells the player which it needs. The first type is that of the inlet: with `EURO` the
+device is double insulated. All types of one device must have the same number of lines. A cord goes only into a socket made for it:
 
 | Type | Rated | Cord burns above | For |
 |---|---|---|---|
@@ -103,7 +112,7 @@ Without a socket the port reads `NO_POWER`.
 | `CEE_16` | 3 x 16 A, 400 V | 21 A | machines up to 11 kW |
 | `CEE_32` | 3 x 32 A, 400 V | 40 A | machines up to 22 kW |
 
-A flat plug also fits the common socket. With a red `CEE` plug the device takes three phases, with the demand and readings
+A flat plug also fits the common socket. With a red `CEE` cord the device takes three phases, with the demand and readings
 described above.
 
 ```java

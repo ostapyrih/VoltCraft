@@ -504,6 +504,49 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.CABLE_COPPER_INSULATED), has(VoltcraftItems.CABLE_COPPER_INSULATED))
             .save(output);
 
+        // Mains cords: as many wires as cores, pins of copper
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_EURO, 1)
+            .pattern("CWC")
+            .pattern(" W ")
+            .pattern(" R ")
+            .define('C', Items.COPPER_INGOT)
+            .define('W', VoltcraftItems.CABLE_COPPER_INSULATED)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftItems.CABLE_COPPER_INSULATED), has(VoltcraftItems.CABLE_COPPER_INSULATED))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_SCHUKO, 1)
+            .pattern("CWC")
+            .pattern("RWR")
+            .pattern(" W ")
+            .define('C', Items.COPPER_INGOT)
+            .define('W', VoltcraftItems.CABLE_COPPER_INSULATED)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftItems.CABLE_COPPER_INSULATED), has(VoltcraftItems.CABLE_COPPER_INSULATED))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_CEE_16, 1)
+            .pattern("CWC")
+            .pattern("WWW")
+            .pattern("DWR")
+            .define('C', Items.COPPER_INGOT)
+            .define('W', VoltcraftItems.CABLE_COPPER_INSULATED)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('D', Items.RED_DYE)
+            .unlockedBy(getHasName(VoltcraftItems.CABLE_COPPER_INSULATED), has(VoltcraftItems.CABLE_COPPER_INSULATED))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_CEE_32, 1)
+            .pattern("CWC")
+            .pattern("WWW")
+            .pattern("DWR")
+            .define('C', Items.COPPER_INGOT)
+            .define('W', VoltcraftItems.CABLE_COPPER_HEAVY)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('D', Items.RED_DYE)
+            .unlockedBy(getHasName(VoltcraftItems.CABLE_COPPER_HEAVY), has(VoltcraftItems.CABLE_COPPER_HEAVY))
+            .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.LIGHT_SWITCH, 2)
             .pattern("TLT")
             .pattern(" C ")

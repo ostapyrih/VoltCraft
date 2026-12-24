@@ -8,7 +8,7 @@ VoltCraft works like real electricity. Current needs a way there **and** a way b
 
 | I want to… | Go to |
 |---|---|
-| power something right now | [Generator and a plug](circuits.html#generator-and-a-plug), no wires at all |
+| power something right now | [Generator and a plug](circuits.html#generator-and-a-plug), one cord and no other wires |
 | live off the sun | [Solar panel, battery, inverter](circuits.html#sun-battery-and-230-v) |
 | get power to every room | [Wiring a house](house.html) |
 | find the right screw on a block | [Where the terminals are](terminals.html) |
@@ -28,7 +28,7 @@ VoltCraft works like real electricity. Current needs a way there **and** a way b
 1. Place a [[battery_block_lifepo4]] and an [[inverter_pure_sine]] with a few blocks between them.
 2. Take the [[cable_copper_heavy]] and click the **+** screw of the battery. Lead the wire along the floor click by click, then click the **+** screw on the back of the inverter.
 3. Do the same from **−** to **−**.
-4. The inverter now gives 230 V. Plug a device into the sockets on its front.
+4. The inverter now gives 230 V. Join a device to the sockets on its front with a [cord](house.html#cords-and-plugs).
 
 > Hold a wire or the multimeter and look at a block: the name of the screw under the crosshair appears on the screen.
 
@@ -38,8 +38,8 @@ VoltCraft works like real electricity. Current needs a way there **and** a way b
 |---|---|
 | Lay a wire | click a screw, click along the floor or wall, click the other screw |
 | Change the colour of a wire | Shift + right-click in the air |
-| Take the plug of a device | Shift + right-click it with an empty hand, then right-click a socket |
-| Pull a plug out | right-click the socket |
+| Plug a device in | hold a [cord](house.html#cords-and-plugs), click the device, then a socket |
+| Pull a cord out | right-click the socket with an empty hand |
 | Start a fuel generator | add fuel, then right-click with an empty hand a few times |
 | Stop it | Shift + right-click with an empty hand |
 | Put batteries into an instrument | hold it, Shift + right-click |

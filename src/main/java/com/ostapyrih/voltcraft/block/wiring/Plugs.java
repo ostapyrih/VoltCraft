@@ -1,33 +1,48 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
+import com.ostapyrih.voltcraft.item.CordItem;
 import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
 
-/** Taking the plug of a device and putting it into an outlet. */
+/** Joining devices and outlets with crafted cords, and moving the plug of an extension lead. */
 public final class Plugs {
     private static final String KEY = "voltcraft.plug.";
-    /** Device whose plug a player holds. Forgotten on logout, like a plug that was put down. */
-    private static final Map<Player, GlobalPos> HELD = new WeakHashMap<>();
+
+    /**
+     * What a player clicked first. Forgotten on logout.
+     *
+     * @param outlet of the socket, or -1 for a device
+     * @param cord type of the cord in hand; null for the plug of an extension lead
+     */
+    private record End(GlobalPos at, int outlet, @Nullable PlugType cord) {
+    }
+
+    private static final Map<Player, End> HELD = new WeakHashMap<>();
 
     private Plugs() {
     }
 
-    /** Sneaking with an empty hand takes the plug, even of a device with a window of its own. */
+    /** Sneaking with an empty hand pulls the cord, even of a device with a window of its own. */
     public static void register(IEventBus bus) {
         bus.addListener(PlayerInteractEvent.RightClickBlock.class, event -> {
             Player player = event.getEntity();
@@ -43,34 +58,62 @@ public final class Plugs {
     }
 
     private static void say(Player player, String key) {
-        player.displayClientMessage(Component.translatable(KEY + key), true);
+        player.displayClientMessage(Component.translatable(KEY + key, OutletBank.DEVICE_CORD), true);
     }
 
-    /** Pulls the plug of the device at {@code pos} if it is in, and hands it to the player. */
+    /** "This device needs: ..." */
+    private static void sayNeeds(Player player, BlockPos device) {
+        MutableComponent names = Component.empty();
+        Set<PlugType> cords = OutletBank.cordsFor(player.level(), device);
+        for (PlugType type : PlugType.values()) {
+            if (cords.contains(type)) {
+                names.append(names.getSiblings().isEmpty() ? "" : " / ").append(CordItem.of(type).getDescription());
+            }
+        }
+        player.displayClientMessage(Component.translatable(KEY + (cords.isEmpty() ? "own_cord" : "needs"), names), true);
+    }
+
+    /** Pulls the cord of the device at {@code pos} and gives it to the player, or puts the plug of an extension lead in their hand. */
     public static void take(ServerPlayer player, BlockPos pos) {
         ServerLevel level = player.serverLevel();
-        unplug(level, pos);
-        HELD.put(player, GlobalPos.of(level.dimension(), pos.immutable()));
-        say(player, "taken");
+        ItemStack cord = unplug(level, pos);
+        if (OutletBank.isLead(level, pos)) {
+            HELD.put(player, new End(GlobalPos.of(level.dimension(), pos.immutable()), -1, null));
+            say(player, "taken");
+        } else if (!cord.isEmpty()) {
+            if (!player.hasInfiniteMaterials() || !player.getInventory().contains(cord)) {
+                player.getInventory().placeItemBackInInventory(cord);
+            }
+            say(player, "out");
+        } else {
+            sayNeeds(player, pos);
+        }
     }
 
-    private static void unplug(ServerLevel level, BlockPos device) {
+    /** Returns the cord that was in; empty for an extension lead. */
+    private static ItemStack unplug(ServerLevel level, BlockPos device) {
+        ItemStack cord = ItemStack.EMPTY;
         OutletHost host = GridManager.get(level).outletOf(device);
         if (host != null) {
             OutletBank bank = host.outletBank();
             for (int i = 0; i < bank.size(); i++) {
                 if (device.equals(bank.plug(i))) {
-                    bank.setPlug(i, null);
+                    cord = bank.cordItem(i);
+                    bank.setPlug(i, null, null);
                     VoltcraftSounds.play(level, host.getBlockPos(), VoltcraftSounds.PLUG_OUT);
                 }
             }
         }
+        return cord;
     }
 
+    /** Whether the player holds the plug of an extension lead. */
     static boolean isHolding(Player player) {
-        return HELD.containsKey(player);
+        End held = HELD.get(player);
+        return held != null && held.cord() == null;
     }
 
+    /** A click on an outlet without a cord in hand. */
     static void useOutlet(ServerPlayer player, OutletHost socket, int outlet) {
         ServerLevel level = player.serverLevel();
         BlockPos plugged = socket.outletBank().plug(outlet);
@@ -78,32 +121,85 @@ public final class Plugs {
             take(player, plugged);
             return;
         }
-        GlobalPos held = HELD.get(player);
-        BlockPos device = held != null && held.dimension() == level.dimension() ? held.pos() : null;
-        String problem = plugIn(level, socket, outlet, device);
+        End held = isHolding(player) ? HELD.get(player) : null;
+        BlockPos lead = held != null && held.at().dimension() == level.dimension() ? held.at().pos() : null;
+        String problem = plugIn(level, socket, outlet, lead, null);
         if (problem == null) {
             HELD.remove(player);
         }
         say(player, problem == null ? "in" : problem);
     }
 
-    /** Returns what is in the way, or null when the plug is in. */
+    /** A click with a cord on an outlet, or on a device when {@code outlet} is -1. The second end plugs it in. */
+    public static void useCord(ServerPlayer player, ItemStack stack, PlugType cord, BlockPos pos, int outlet) {
+        ServerLevel level = player.serverLevel();
+        if (outlet >= 0) {
+            OutletHost socket = OutletBank.hostAt(level, pos);
+            String problem = socket.outletBank().plug(outlet) != null ? "occupied"
+                : !cord.fits(socket.outletType(outlet)) ? "wrong_socket" : null;
+            if (problem != null) {
+                say(player, problem);
+                return;
+            }
+        } else if (!OutletBank.cordsFor(level, pos).contains(cord)) {
+            sayNeeds(player, pos);
+            return;
+        } else if (GridManager.get(level).outletOf(pos) != null) {
+            say(player, "has_cord");
+            return;
+        }
+        End first = HELD.get(player);
+        if (first != null && first.cord() == cord && first.outlet() >= 0 != outlet >= 0 && first.at().dimension() == level.dimension()) {
+            BlockPos socketPos = outlet >= 0 ? pos : first.at().pos();
+            OutletHost socket = level.isLoaded(socketPos) ? OutletBank.hostAt(level, socketPos) : null;
+            String problem = socket == null ? "none"
+                : plugIn(level, socket, Math.max(outlet, first.outlet()), outlet >= 0 ? first.at().pos() : pos, cord);
+            if (problem == null) {
+                HELD.remove(player);
+                stack.consume(1, player);
+                say(player, "in");
+                return;
+            }
+            if (!problem.equals("none")) {
+                say(player, problem);
+                return;
+            }
+        }
+        HELD.put(player, new End(GlobalPos.of(level.dimension(), pos.immutable()), outlet, cord));
+        say(player, outlet >= 0 ? "socket_first" : "device_first");
+    }
+
+    /**
+     * Returns what is in the way, or null when the plug is in.
+     *
+     * @param cord type of a crafted cord; null for the plug of an extension lead
+     */
     @Nullable
-    public static String plugIn(ServerLevel level, OutletHost socket, int outlet, @Nullable BlockPos device) {
-        if (device == null || !level.isLoaded(device) || !OutletBank.hasPlug(level, device)) {
+    public static String plugIn(ServerLevel level, OutletHost socket, int outlet, @Nullable BlockPos device, @Nullable PlugType cord) {
+        if (device == null || !level.isLoaded(device)
+            || (cord == null ? !OutletBank.isLead(level, device) : !OutletBank.hasPlug(level, device))) {
             return "none";
+        }
+        if (cord != null && !OutletBank.cordsFor(level, device).contains(cord)) {
+            return "wrong_cord";
         }
         if (device.equals(socket.getBlockPos())) {
             return "itself";
         }
-        if (!OutletBank.plugType(level, device).fits(socket.outletType(outlet))) {
+        if (outlet >= socket.outletBank().size()) {
+            return "none";
+        }
+        if (socket.outletBank().plug(outlet) != null) {
+            return "occupied";
+        }
+        if (!(cord != null ? cord : PlugType.SCHUKO).fits(socket.outletType(outlet))) {
             return "wrong_socket";
         }
         if (!socket.outletBank().isInReach(device)) {
             return "too_far";
         }
-        unplug(level, device);
-        socket.outletBank().setPlug(outlet, device);
+        Block.popResource(level, device, unplug(level, device));
+        socket.outletBank().setPlug(outlet, device, cord);
         VoltcraftSounds.play(level, socket.getBlockPos(), VoltcraftSounds.PLUG_IN);
         return null;
     }

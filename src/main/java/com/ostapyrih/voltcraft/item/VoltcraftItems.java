@@ -7,6 +7,7 @@ import com.ostapyrih.voltcraft.item.tool.ThermalCameraItem;
 import com.ostapyrih.voltcraft.item.tool.OscilloscopeItem;
 import com.ostapyrih.voltcraft.item.tool.ClampMeterItem;
 import com.ostapyrih.voltcraft.item.tool.ElectricianGlovesItem;
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.item.tool.MultimeterItem;
 import com.ostapyrih.voltcraft.Voltcraft;
@@ -52,6 +53,10 @@ public class VoltcraftItems {
     public static final Item CABLE_COPPER_INSULATED = registerItem("cable_copper_insulated", s -> new WireItem(ConductorType.INSULATED_COPPER, s));
     public static final Item CABLE_COPPER_HEAVY = registerItem("cable_copper_heavy", s -> new WireItem(ConductorType.HEAVY_COPPER, s));
     public static final Item CABLE_MAINS = registerItem("cable_mains", s -> new WireItem(ConductorType.MAINS_CABLE, s));
+    public static final Item CORD_EURO = registerItem("cord_euro", s -> new CordItem(PlugType.EURO, s));
+    public static final Item CORD_SCHUKO = registerItem("cord_schuko", s -> new CordItem(PlugType.SCHUKO, s));
+    public static final Item CORD_CEE_16 = registerItem("cord_cee_16", s -> new CordItem(PlugType.CEE_16, s));
+    public static final Item CORD_CEE_32 = registerItem("cord_cee_32", s -> new CordItem(PlugType.CEE_32, s));
     public static final Item CABLE_ALUMINUM_TRANSMISSION = registerBlockItem("cable_aluminum_transmission", VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
     public static final Item CABLE_SILVER_PRECISION = registerItem("cable_silver_precision", s -> new WireItem(ConductorType.SILVER_PRECISION, s));
     public static final Item CABLE_GOLD_BUS = registerItem("cable_gold_bus", s -> new WireItem(ConductorType.GOLD_BUS, s));

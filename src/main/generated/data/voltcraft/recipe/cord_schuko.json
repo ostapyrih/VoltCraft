@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    },
+    "W": {
+      "item": "voltcraft:cable_copper_insulated"
+    }
+  },
+  "pattern": [
+    "CWC",
+    "RWR",
+    " W "
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:cord_schuko"
+  }
+}

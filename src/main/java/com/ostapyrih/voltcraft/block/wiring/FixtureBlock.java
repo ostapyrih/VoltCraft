@@ -129,6 +129,7 @@ public abstract class FixtureBlock extends Block implements EntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (level instanceof ServerLevel world && !state.is(next.getBlock())) {
+            OutletBank.dropCords(world, pos);
             GridManager.get(world).removeWireHost(pos);
             GridManager.get(world).removeAttachedBlock(pos);
         }

@@ -224,6 +224,11 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
         return inputSpec != null ? inputSpec.plugType() : null;
     }
 
+    @Override
+    public java.util.Set<PlugType> cordTypes() {
+        return inputSpec != null ? inputSpec.cords() : java.util.Set.of();
+    }
+
     /** The power inlet in the world's directions, relative to the corner of the block. */
     public record Inlet(Vec3 point, Direction side) {
     }

@@ -104,7 +104,7 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
             if (device == null || socket.getLevel() == null) {
                 continue;
             }
-            PlugType type = OutletBank.plugType(socket.getLevel(), device);
+            PlugType type = socket.outletBank().type(i);
             Look look = Look.of(type != null ? type : socket.outletType(i), socket.outletRadius(i));
             Vec3 outlet = socket.outletPosition(i);
             Vec3 start = outlet.add(out.scale(Look.length(look.plug())));

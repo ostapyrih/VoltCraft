@@ -11,7 +11,7 @@ import com.ostapyrih.voltcraft.block.entity.conversion.AbstractPowerConverterBlo
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeGeneratorBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.generation.PortableGeneratorBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.generation.ThreePhaseGeneratorBlockEntity;
-import com.ostapyrih.voltcraft.block.wiring.Plugs;
+import com.ostapyrih.voltcraft.gametest.framework.TestCords;
 import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.ostapyrih.voltcraft.simulation.grid.DeviceTerminal;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
@@ -55,7 +55,7 @@ public class ScrewsAndSocketsGameTests {
     }
 
     private static void plug(GameTestHelper context, BlockPos host, int outlet, BlockPos device) {
-        String problem = Plugs.plugIn(context.getLevel(), (OutletHost) entity(context, host), outlet, context.absolutePos(device));
+        String problem = TestCords.plugIn(context.getLevel(), (OutletHost) entity(context, host), outlet, context.absolutePos(device));
         context.assertTrue(problem == null, "plug goes in, got " + problem);
     }
 
