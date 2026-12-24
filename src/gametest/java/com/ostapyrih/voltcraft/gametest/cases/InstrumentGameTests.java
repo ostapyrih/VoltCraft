@@ -93,23 +93,29 @@ public class InstrumentGameTests {
         }).thenSucceed();
     }
 
-    /** Both conductors of a mains cable cancel out; the earth wire carries what the wet lamp leaks. */
-    @GameTest(template = "empty", timeoutTicks = 80)
-    public void testClampFindsALeakInTheEarthWire(GameTestHelper context) {
+    /** Both conductors of a mains cable cancel out. */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public void testClampReadsNothingAroundAMainsCable(GameTestHelper context) {
         EarthingGameTests.circuit(context, VoltcraftBlocks.CIRCUIT_BREAKER);
-        EarthingGameTests.rod(context);
-        EarthingGameTests.earthWire(context, EarthingGameTests.EARTH_WIRE);
         Player player = player(context, EarthingGameTests.EARTH_WIRE.above(), new ItemStack(VoltcraftItems.CLAMP_METER));
         context.startSequence().thenIdle(20).thenExecute(() -> {
             context.assertTrue(clamp(context, player, EarthingGameTests.SOURCE.south()), "around the mains cable");
             near(context, 0.0, ClampMeterItem.sample(context.getLevel(), player)[0], "mains cable");
-            context.assertTrue(clamp(context, player, EarthingGameTests.EARTH_WIRE), "around the earth wire");
-            near(context, 0.0, ClampMeterItem.sample(context.getLevel(), player)[0], "earth wire of a dry lamp");
-            EarthingGameTests.wetLamp(context);
-        }).thenIdle(5).thenExecute(() -> {
-            double leak = ShockHazard.caseFault(context.getLevel(), context.absolutePos(EarthingGameTests.LAMP)).leakAmps();
-            context.assertTrue(leak > 0.1, "a wet lamp leaks, got " + leak);
-            near(context, leak, ClampMeterItem.sample(context.getLevel(), player)[0], "earth wire of a wet lamp");
+        }).thenSucceed();
+    }
+
+    /** An earth wire carries what a fault sends into the ground. */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public void testClampFindsAFaultInTheEarthWire(GameTestHelper context) {
+        double ohms = ShockGameTests.faultThroughSoil(context, VoltcraftBlocks.CIRCUIT_BREAKER);
+        Player player = player(context, ShockGameTests.FAULT_WIRE.above(), new ItemStack(VoltcraftItems.CLAMP_METER));
+        context.startSequence().thenIdle(30).thenExecute(() -> {
+            context.assertTrue(clamp(context, player, ShockGameTests.FAULT_WIRE), "around the earth wire");
+            double amps = ClampMeterItem.sample(context.getLevel(), player)[0];
+            context.assertTrue(Math.abs(amps - 230.0 / ohms) < 0.05 * amps, "230 V through " + ohms + " ohm, got " + amps);
+            context.assertTrue(clamp(context, player, ShockGameTests.ROD.north()), "around the source's earth wire");
+            double back = ClampMeterItem.sample(context.getLevel(), player)[0];
+            context.assertTrue(Math.abs(back - amps) < 0.05 * amps, "the same comes back at the source, got " + back);
         }).thenSucceed();
     }
 

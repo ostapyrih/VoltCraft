@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import java.util.Set;
+import java.util.LinkedHashSet;
+import com.ostapyrih.voltcraft.simulation.core.Conductor;
 import com.ostapyrih.voltcraft.item.tool.WireStripperItem;
 import com.ostapyrih.voltcraft.item.tool.InstrumentItem;
 import org.jetbrains.annotations.Nullable;
@@ -34,8 +37,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
- * Electric shocks: a body between a bare conductor and the ground. The minus or neutral of every source counts
- * as earthed, so touching that side does nothing.
+ * Electric shocks: a body between a bare conductor or a live case and the ground, or between two conductors.
+ * A circuit that nothing ties to the ground gives no shock to who touches one side of it only.
  */
 public final class ShockHazard {
     public static final ResourceKey<DamageType> ELECTRIC_SHOCK = ResourceKey.create(Registries.DAMAGE_TYPE,
@@ -48,7 +51,7 @@ public final class ShockHazard {
     /** A residual-current breaker ends the shock within 30 ms: painful, not deadly. */
     private static final float SHORT_SHOCK_DAMAGE = 1.0F;
     /** Insulation bridged by water. */
-    private static final double LEAK_OHMS = 1000.0;
+    static final double LEAK_OHMS = 1000.0;
     private static final double RESIDUAL_TRIP_A = 0.03;
     private static final int LEAK_INTERVAL_TICKS = 20;
     private static final int WATER_REACH = 4;
@@ -98,55 +101,64 @@ public final class ShockHazard {
     /**
      * A wet device leaks from its live parts to its metal case.
      *
-     * @param volts between the case and the ground
+     * @param volts between the case and the ground; NaN where nothing ties the circuit to the ground
      * @param leakAmps what flows off through the protective earth
      * @param node the live terminal it comes from
      */
     public record CaseFault(double volts, double leakAmps, BlockPos node) {
     }
 
-    /** Null while the device at {@code pos} is dry or dead. */
+    /** Null while the device at {@code pos} is dry. */
     @Nullable
     public static CaseFault caseFault(ServerLevel world, BlockPos pos) {
-        KernelAttachedBlock block = GridDevices.of(world.getBlockEntity(pos));
-        if (block == null || !Earthing.touchesWater(world, pos)) {
-            return null;
-        }
         GridManager grid = GridManager.get(world);
-        for (IslandContext island : grid.getIslands()) {
-            Integer index = island.elementIndex().get(block.getBlockPos());
-            if (index == null) {
-                continue;
+        BlockPos shell = WireNodes.enclosure(pos);
+        IslandContext island = grid.earthFacts().leaks().containsKey(pos) ? grid.getIslandAt(shell) : null;
+        for (CableConductorAdapter leak : island != null ? leaks(island) : List.<CableConductorAdapter>of()) {
+            if (leak.posB().equals(shell)) {
+                return new CaseFault(island.voltsToSoil(leak.nodeB()), island.kernel().conductorCurrent(leak).magnitude(), leak.posA());
             }
-            double live = 0.0;
-            BlockPos from = null;
-            for (int node : island.terminalIndices().get(index)) {
-                double volts = voltsToEarth(grid, island.nodePosition(node));
-                if (volts > live) {
-                    live = volts;
-                    from = island.nodePosition(node);
-                }
-            }
-            if (from == null) {
-                return null;
-            }
-            double ohms = Earthing.ohms(grid, world, pos);
-            return ohms == Double.POSITIVE_INFINITY ? new CaseFault(live, 0.0, from)
-                : new CaseFault(live * ohms / (ohms + LEAK_OHMS), live / (ohms + LEAK_OHMS), from);
         }
         return null;
     }
 
-    /** A body touches the case of the device at {@code pos}. True when the current went through it. */
-    public static boolean touchCase(ServerLevel world, BlockPos pos, LivingEntity living) {
-        CaseFault fault = caseFault(world, pos);
-        boolean wet = living.isInWater();
-        return fault != null && fault.volts() >= (wet ? WET_LIMIT_V : DRY_LIMIT_V)
-            && (wet || !glovesHold(world, living, fault.volts()))
-            && shock(world, GridManager.get(world), fault.node(), living, fault.volts());
+    /** Places where current leaves the circuits of an island. */
+    private static List<CableConductorAdapter> leaks(IslandContext island) {
+        List<CableConductorAdapter> out = new ArrayList<>();
+        for (Conductor conductor : island.conductors()) {
+            if (conductor instanceof CableConductorAdapter cable && cable.path() == CableConductorAdapter.Path.LEAK) {
+                out.add(cable);
+            }
+        }
+        return out;
     }
 
-    /** With an earthed case a residual-current breaker opens before anybody touches the device. */
+    /** Voltage on the case of the block at {@code pos}, also one brought there by the earth wire from another device. */
+    private static double caseVolts(GridManager grid, BlockPos pos) {
+        IslandContext island = grid.getIslandAt(WireNodes.enclosure(pos));
+        double volts = island != null ? island.voltsToSoil(island.nodeIndex().get(WireNodes.enclosure(pos))) : 0.0;
+        return Double.isNaN(volts) ? 0.0 : volts;
+    }
+
+    /** A body touches the case of the device at {@code pos}. True when the current went through it. */
+    public static boolean touchCase(ServerLevel world, BlockPos pos, LivingEntity living) {
+        GridManager grid = GridManager.get(world);
+        double volts = caseVolts(grid, pos);
+        boolean wet = living.isInWater();
+        return volts >= (wet ? WET_LIMIT_V : DRY_LIMIT_V) && (wet || !glovesHold(world, living, volts))
+            && shock(world, breakersBehindCase(grid, pos), living, volts);
+    }
+
+    /** Residual-current breakers that feed whatever makes the case at {@code pos} live. */
+    private static List<CircuitBreakerBlockEntity> breakersBehindCase(GridManager grid, BlockPos pos) {
+        Set<CircuitBreakerBlockEntity> out = new LinkedHashSet<>();
+        for (CableConductorAdapter leak : leaks(grid.getIslandAt(WireNodes.enclosure(pos)))) {
+            out.addAll(residualBreakersFeeding(grid, leak.posA()));
+        }
+        return List.copyOf(out);
+    }
+
+    /** With a way to the ground or back to the neutral a residual-current breaker opens before anybody touches the device. */
     private static void senseLeaks(ServerLevel world) {
         GridManager grid = GridManager.get(world);
         for (IslandContext island : List.copyOf(grid.getIslands())) {
@@ -154,10 +166,9 @@ public final class ShockHazard {
                 && breaker.sensesLeakage() && !breaker.isTripped())) {
                 continue;
             }
-            for (KernelAttachedBlock block : island.blocks()) {
-                CaseFault fault = world.isLoaded(block.getBlockPos()) ? caseFault(world, block.getBlockPos()) : null;
-                if (fault != null && fault.leakAmps() >= RESIDUAL_TRIP_A) {
-                    residualBreakersFeeding(grid, fault.node()).forEach(breaker -> breaker.trip(world));
+            for (CableConductorAdapter leak : leaks(island)) {
+                if (island.kernel().conductorCurrent(leak).magnitude() >= RESIDUAL_TRIP_A) {
+                    residualBreakersFeeding(grid, leak.posA()).forEach(breaker -> breaker.trip(world));
                 }
             }
         }
@@ -167,11 +178,25 @@ public final class ShockHazard {
     public static boolean touch(ServerLevel world, BlockPos cable, LivingEntity living) {
         GridManager grid = GridManager.get(world);
         double volts = voltsToEarth(grid, cable);
+        boolean toGround = volts > 0.0;
+        for (BlockPos other : BlockPos.betweenClosed(BlockPos.containing(living.getBoundingBox().inflate(0.05).getMinPosition()),
+            BlockPos.containing(living.getBoundingBox().inflate(0.05).getMaxPosition()))) {
+            if (isBare(world.getBlockState(other))) {
+                double between = voltsBetween(grid, cable, other);
+                toGround &= between <= volts;
+                volts = Math.max(volts, between);
+            }
+        }
         boolean wet = living.isInWater();
         if (volts < (wet ? WET_LIMIT_V : DRY_LIMIT_V) || !wet && glovesHold(world, living, volts)) {
             return false;
         }
-        return shock(world, grid, cable, living, volts);
+        // What goes from one conductor to the other is not missing in the circuit.
+        return shock(world, toGround ? residualBreakersFeeding(grid, cable) : List.of(), living, volts);
+    }
+
+    private static boolean isBare(BlockState state) {
+        return state.getBlock() instanceof CableBlock cable && !cable.getConductorType().isInsulated();
     }
 
     /** Looks through the water around a swimmer for the bare conductor or live case that is felt most. */
@@ -181,27 +206,38 @@ public final class ShockHazard {
             return;
         }
         Map<BlockPos, Integer> distance = new HashMap<>();
+        Map<BlockPos, Integer> bare = new HashMap<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         BlockPos start = living.blockPosition();
         distance.put(start, 0);
         queue.add(start);
-        BlockPos worst = null;
+        List<CircuitBreakerBlockEntity> breakers = List.of();
         double felt = WET_LIMIT_V;
         while (!queue.isEmpty()) {
             BlockPos pos = queue.poll();
             int steps = distance.get(pos);
             BlockState state = world.getBlockState(pos);
-            if (state.getBlock() instanceof CableBlock cable && !cable.getConductorType().isInsulated()) {
+            if (isBare(state)) {
                 double volts = voltsToEarth(grid, pos) / (1 + steps);
                 if (volts >= felt) {
                     felt = volts;
-                    worst = pos;
+                    breakers = residualBreakersFeeding(grid, pos);
                 }
-            }
-            CaseFault fault = state.hasBlockEntity() ? caseFault(world, pos) : null;
-            if (fault != null && fault.volts() / (1 + steps) >= felt) {
-                felt = fault.volts() / (1 + steps);
-                worst = fault.node();
+                for (Map.Entry<BlockPos, Integer> other : bare.entrySet()) {
+                    // Between two conductors the body lies in the field of both.
+                    double between = voltsBetween(grid, pos, other.getKey()) / (1.0 + (steps + other.getValue()) / 2.0);
+                    if (between > felt) {
+                        felt = between;
+                        breakers = List.of();
+                    }
+                }
+                bare.put(pos, steps);
+            } else if (state.hasBlockEntity()) {
+                double volts = caseVolts(grid, pos) / (1 + steps);
+                if (volts >= felt) {
+                    felt = volts;
+                    breakers = breakersBehindCase(grid, pos);
+                }
             }
             // Dry blocks beside the water are looked at, but lead no further.
             if (steps >= WATER_REACH || !state.getFluidState().is(FluidTags.WATER)) {
@@ -214,16 +250,15 @@ public final class ShockHazard {
                 }
             }
         }
-        if (worst != null) {
-            shock(world, grid, worst, living, felt);
+        if (felt > WET_LIMIT_V) {
+            shock(world, breakers, living, felt);
         }
     }
 
-    private static boolean shock(ServerLevel world, GridManager grid, BlockPos cable, LivingEntity living, double volts) {
+    private static boolean shock(ServerLevel world, List<CircuitBreakerBlockEntity> tripping, LivingEntity living, double volts) {
         if (living.isSpectator()) {
             return false;
         }
-        List<CircuitBreakerBlockEntity> tripping = residualBreakersFeeding(grid, cable);
         tripping.forEach(breaker -> breaker.trip(world));
         living.hurt(world.damageSources().source(ELECTRIC_SHOCK),
             tripping.isEmpty() ? (float) Math.max(1.0, volts / VOLTS_PER_DAMAGE) : SHORT_SHOCK_DAMAGE);
@@ -246,33 +281,22 @@ public final class ShockHazard {
         return false;
     }
 
-    /** RMS voltage between {@code pos} and the earthed side of the sources in its circuit; 0 without a source. */
+    /** RMS voltage between {@code pos} and the ground; 0 in a circuit without a source or without a tie to the ground. */
     static double voltsToEarth(GridManager grid, BlockPos pos) {
         IslandContext island = grid.getIslandAt(pos);
-        PointReading here = island != null ? island.reading(pos) : null;
-        if (here == null) {
-            return 0.0;
-        }
-        PointReading earth = null;
-        for (int i = 0; i < island.blocks().size(); i++) {
-            KernelAttachedBlock block = island.blocks().get(i);
-            if (block.isSeriesDevice() || !block.isActiveSource()) {
-                continue;
-            }
-            TerminalRole[] roles = block.getTerminalRoles();
-            int[] nodes = island.terminalIndices().get(i);
-            for (int k = 0; k < Math.min(roles.length, nodes.length); k++) {
-                PointReading at = roles[k].isReturn() ? island.reading(island.nodePosition(nodes[k])) : null;
-                // In a string of batteries only the lowest minus is earthed.
-                if (at != null && at.circuit().equals(here.circuit())
-                    && (earth == null || at.frequencyHz() == 0.0 && at.voltage().re < earth.voltage().re)) {
-                    earth = at;
-                }
-            }
-        }
-        double volts = here.voltsTo(earth);
+        double volts = island != null ? island.voltsToSoil(island.nodeIndex().get(pos)) : 0.0;
         // A piece cut off by an open breaker floats: whatever the solver finds there drives no current.
         return volts >= WET_LIMIT_V && reachesSource(island, island.nodeIndex().get(pos), null) ? volts : 0.0;
+    }
+
+    private static double voltsBetween(GridManager grid, BlockPos a, BlockPos b) {
+        IslandContext island = grid.getIslandAt(a);
+        if (a.equals(b) || island == null || !island.nodeIndex().containsKey(b)) {
+            return 0.0;
+        }
+        double volts = island.voltsBetween(island.nodeIndex().get(a), island.nodeIndex().get(b));
+        return volts >= WET_LIMIT_V && reachesSource(island, island.nodeIndex().get(a), null)
+            && reachesSource(island, island.nodeIndex().get(b), null) ? volts : 0.0;
     }
 
     /** Residual-current breakers that every way from a source to {@code pos} goes through. */
@@ -293,7 +317,7 @@ public final class ShockHazard {
         for (int i = 0; i < island.nodeCount(); i++) {
             links.add(new ArrayList<>());
         }
-        island.conductors().forEach(cable -> CircuitProbe.link(links, cable.nodeA(), cable.nodeB()));
+        island.circuitConductors().forEach(cable -> CircuitProbe.link(links, cable.nodeA(), cable.nodeB()));
         boolean[] fed = new boolean[island.nodeCount()];
         for (int i = 0; i < island.blocks().size(); i++) {
             KernelAttachedBlock block = island.blocks().get(i);

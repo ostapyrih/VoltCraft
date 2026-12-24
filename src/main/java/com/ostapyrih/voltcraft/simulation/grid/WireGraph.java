@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.simulation.grid.CableConductorAdapter.Path;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager.Branch;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
@@ -67,7 +68,7 @@ final class WireGraph {
                     if (end.reach() == WireEnd.Reach.BLOCK) {
                         joinBlock(out, pos, run, end.side(), cables, isOpen, blocks, terminalNodes);
                     } else {
-                        joinWire(out, pos, run, end);
+                        joinWire(out, pos, run, end, run.cores(), Path.CIRCUIT);
                     }
                 }
             }
@@ -105,6 +106,9 @@ final class WireGraph {
             if (!present || !supplied.add(cord.device())) {
                 continue;
             }
+            out.add(new Branch(WireNodes.enclosure(pos), WireNodes.enclosure(cord.device()),
+                ConductorType.CORD.getBaseResistance() * cord.length(), ConductorType.CORD,
+                WireNodes.cord(pos, cord.outlet()), cord.length(), Path.EARTH));
             for (int pin = 0; pin < 2; pin++) {
                 int node = outlets.outletNode(cord.outlet(), pin);
                 BlockPos from = terminals != null ? terminals[node] : WireNodes.host(pos, node);
@@ -117,20 +121,70 @@ final class WireGraph {
         }
     }
 
-    private void joinWire(List<Branch> out, BlockPos pos, WireRun run, WireEnd end) {
+    /** Earth wires, the earth cores of mains cables, leaking devices and the frames of AC sources. */
+    void addEarth(List<Branch> out, Map<BlockPos, ConductorType> cables, BiPredicate<BlockPos, Direction> isOpen,
+                  Map<BlockPos, KernelAttachedBlock> blocks, Map<KernelAttachedBlock, BlockPos[]> terminalNodes, EarthFacts facts) {
+        for (Map.Entry<BlockPos, WireHost> entry : hosts.entrySet()) {
+            BlockPos pos = entry.getKey();
+            for (WireRun run : entry.getValue().runs()) {
+                if (!Earthing.hasEarthCore(run)) {
+                    continue;
+                }
+                for (WireEnd end : run.ends()) {
+                    if (end.reach() == WireEnd.Reach.BLOCK) {
+                        earthBlock(out, pos, run, end.side(), cables, isOpen, blocks, facts);
+                    } else {
+                        joinWire(out, pos, run, end, List.of(WireColor.EARTH), Path.EARTH);
+                    }
+                }
+            }
+        }
+        facts.bonds().forEach((pos, terminal) -> {
+            BlockPos[] nodes = terminalNodes.get(blocks.get(pos));
+            if (nodes != null && nodes[terminal] != null) {
+                out.add(new Branch(WireNodes.enclosure(pos), nodes[terminal], FRAME_OHMS, null, null, 1.0, Path.EARTH));
+            }
+        });
+        facts.leaks().forEach((pos, terminal) -> {
+            BlockPos[] nodes = terminalNodes.get(blocks.get(pos));
+            if (nodes != null && terminal < nodes.length && nodes[terminal] != null) {
+                out.add(new Branch(nodes[terminal], WireNodes.enclosure(pos), ShockHazard.LEAK_OHMS, null, null, 1.0, Path.LEAK));
+            }
+        });
+    }
+
+    /** The screw that joins neutral and frame inside a source. */
+    private static final double FRAME_OHMS = 0.005;
+
+    private void earthBlock(List<Branch> out, BlockPos pos, WireRun run, Direction side, Map<BlockPos, ConductorType> cables,
+                            BiPredicate<BlockPos, Direction> isOpen, Map<BlockPos, KernelAttachedBlock> blocks, EarthFacts facts) {
+        BlockPos target = pos.relative(side);
+        BlockPos here = WireNodes.run(pos, run, WireColor.EARTH);
+        double ohms = run.type().getBaseResistance() / 2.0;
+        WireHost fixture = hosts.get(target);
+        boolean hasCase = fixture != null ? fixture.fixtureFace() == run.face()
+            : blocks.containsKey(target) || facts.switches().contains(target) || facts.rods().containsKey(target) || run.isMains();
+        if (hasCase) {
+            out.add(new Branch(here, WireNodes.enclosure(target), ohms, run.type(), here, 0.5, Path.EARTH));
+        } else if (fixture == null && cables.containsKey(target) && isOpen.test(target, side.getOpposite())) {
+            out.add(new Branch(target.immutable(), here, ohms, run.type(), here, 0.5, Path.LEAK));
+        }
+    }
+
+    private void joinWire(List<Branch> out, BlockPos pos, WireRun run, WireEnd end, List<WireColor> cores, Path path) {
         WireEnd.Partner partner = end.partner(pos, run.face());
         WireHost host = hosts.get(partner.pos());
         WireRun other = host != null ? host.run(partner.face(), run.lane()) : null;
         if (other == null || !other.goesTo(partner.end())) {
             return;
         }
-        for (WireColor core : run.cores()) {
+        for (WireColor core : cores) {
             BlockPos here = WireNodes.run(pos, run, core);
             BlockPos there = WireNodes.run(partner.pos(), other, core);
             if (GridManager.POS_ORDER.compare(here, there) < 0) { // Seen from both sides, laid once.
                 boolean weaker = run.type().getMaxAmpacity() <= other.type().getMaxAmpacity();
                 out.add(new Branch(here, there, (run.type().getBaseResistance() + other.type().getBaseResistance()) / 2.0,
-                    weaker ? run.type() : other.type(), weaker ? here : there, 1.0));
+                    weaker ? run.type() : other.type(), weaker ? here : there, 1.0, path));
             }
         }
     }

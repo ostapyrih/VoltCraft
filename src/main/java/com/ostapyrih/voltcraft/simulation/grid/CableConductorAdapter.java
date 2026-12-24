@@ -41,6 +41,16 @@ public final class CableConductorAdapter implements Conductor {
     private final BlockPos posB;
     private final BlockPos breakCandidate;
     private double ambient;
+    private Path path = Path.CIRCUIT;
+
+    /** What the conductor belongs to. Only {@link #CIRCUIT} carries current while nothing is wrong. */
+    public enum Path {
+        CIRCUIT,
+        /** Earth wires and cores, rods, and the link from a source's neutral to its frame. */
+        EARTH,
+        /** A fault or an earth wire on a conductor: whatever flows from node A here is missing in the circuit. */
+        LEAK
+    }
 
     private CableConductorAdapter(
         int nodeA,
@@ -96,6 +106,24 @@ public final class CableConductorAdapter implements Conductor {
         double melting = typeHint != null ? Math.min(typeHint.getMaxInsulationTemp(), typeHint.getMeltingTemp()) : DEFAULT_MELTING_TEMP_C;
         return new CableConductorAdapter(nodeA, nodeB, resistance, alpha, heatCapacity * length, cooling * length, melting,
             posA, posB, cablePosToBreak != null ? cablePosToBreak.immutable() : posA.immutable(), ambient);
+    }
+
+    /** A resistance that neither heats up nor burns: soil, wet insulation, a frame. */
+    static CableConductorAdapter fixed(int nodeA, int nodeB, double resistance, BlockPos posA, BlockPos posB, double ambient) {
+        return new CableConductorAdapter(nodeA, nodeB, resistance, 0.0, 1e12, 1.0, Double.MAX_VALUE, posA, posB, posA, ambient);
+    }
+
+    CableConductorAdapter on(Path path) {
+        this.path = path;
+        return this;
+    }
+
+    public Path path() {
+        return path;
+    }
+
+    static boolean isCircuit(Conductor conductor) {
+        return !(conductor instanceof CableConductorAdapter cable) || cable.path == Path.CIRCUIT;
     }
 
     @Override

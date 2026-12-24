@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.simulation.core.PointReading;
 import net.minecraft.server.level.ServerLevel;
 import java.util.LinkedHashSet;
 import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
@@ -21,7 +22,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The protective earth: yellow-green wires and the third core of mains cables and cords, from metal cases to
- * ground rods. It carries no current in normal use, so it is no part of the circuit and is only traced when asked.
+ * ground rods. {@link WireGraph#addEarth} makes it part of the network the solver calculates; this class traces
+ * the wires for the resistance a meter shows.
  */
 public final class Earthing {
     /** A wire, or with no face the case of the block at {@code pos}. */
@@ -42,7 +44,7 @@ public final class Earthing {
         return run.color() == WireColor.EARTH;
     }
 
-    private static boolean hasEarthCore(WireRun run) {
+    static boolean hasEarthCore(WireRun run) {
         return run.isMains() || isEarth(run);
     }
 
@@ -69,37 +71,10 @@ public final class Earthing {
         return hasEarthCore(run) ? trace(grid, level, Node.of(pos, run)) : Double.POSITIVE_INFINITY;
     }
 
-    /**
-     * Leakage current in one earth wire. Cut there, the earth net falls into two parts, each with its own rods and
-     * leaking devices; what the wire carries evens out their voltages. 0 in a ring, where the way is not known.
-     */
+    /** Current in one earth wire. */
     public static double leakAmps(ServerLevel world, BlockPos pos, WireRun run) {
-        GridManager grid = GridManager.get(world);
-        Node cut = Node.of(pos, run);
-        Set<Node> ways = new LinkedHashSet<>();
-        fromWire(grid, cut, ways);
-        if (ways.size() != 2) {
-            return 0.0;
-        }
-        double[] amps = new double[2];
-        double[] siemens = new double[2];
-        Set<Node> before = Set.of();
-        int side = 0;
-        for (Node way : ways) {
-            Set<Node> seen = new HashSet<>(Set.of(cut));
-            if (before.contains(way)) {
-                return 0.0;
-            }
-            siemens[side] = 1.0 / trace(grid, world, way, seen);
-            for (Node node : seen) {
-                ShockHazard.CaseFault fault = node.face() == null ? ShockHazard.caseFault(world, node.pos()) : null;
-                amps[side] += fault != null ? fault.leakAmps() : 0.0;
-            }
-            before = seen;
-            side++;
-        }
-        double total = siemens[0] + siemens[1];
-        return total > 0.0 ? Math.abs(amps[0] - (amps[0] + amps[1]) * siemens[0] / total) : 0.0;
+        PointReading reading = GridManager.get(world).readingAt(WireNodes.run(pos, run, WireColor.EARTH));
+        return reading != null ? reading.currentAmps() : 0.0;
     }
 
     private static double trace(GridManager grid, BlockGetter level, Node start) {

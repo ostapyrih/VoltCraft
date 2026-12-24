@@ -61,6 +61,11 @@ public class EarthingGameTests {
             "no room for a cable at " + pos);
     }
 
+    private static void wire(GameTestHelper context, WireColor color, BlockPos pos) {
+        context.assertTrue(WireLaying.lay(context.getLevel(), context.absolutePos(pos), Direction.DOWN,
+            ConductorType.INSULATED_COPPER, color, true), "no room for a wire at " + pos);
+    }
+
     static void earthWire(GameTestHelper context, BlockPos pos) {
         context.assertTrue(WireLaying.lay(context.getLevel(), context.absolutePos(pos), Direction.DOWN,
             ConductorType.INSULATED_COPPER, WireColor.EARTH, true), "no room for a wire at " + pos);
@@ -130,19 +135,45 @@ public class EarthingGameTests {
         context.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 80)
+    /** Two single wires bring no earth to the lamp, and the supply decides what a wet case does. */
+    @GameTest(template = "empty", timeoutTicks = 120)
     public void testWetCaseIsLiveWithoutEarth(GameTestHelper context) {
-        circuit(context, VoltcraftBlocks.CIRCUIT_BREAKER);
+        ground(context);
+        source(context, SOURCE);
+        context.setBlock(LAMP, ExampleMod.APPLIANCES.get(Appliance.LAMP).get().defaultBlockState().setValue(ApplianceBlock.FACING, Direction.SOUTH));
+        for (int z = 2; z <= 4; z++) {
+            wire(context, WireColor.BROWN, new BlockPos(3, 4, z));
+        }
+        // The neutral screws are on the far sides of both.
+        for (int[] at : new int[][]{{3, 0}, {2, 0}, {2, 1}, {2, 2}, {2, 3}, {2, 4}, {2, 5}, {2, 6}, {3, 6}}) {
+            wire(context, WireColor.BLUE, new BlockPos(at[0], 4, at[1]));
+        }
         Husk husk = context.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(1, 4, 6));
-        context.runAfterDelay(20, () -> {
-            context.assertFalse(touch(context, husk), "a dry device is safe");
-            wetLamp(context);
-            context.assertTrue(touch(context, husk) && lost(husk) > 5.0F, "a wet one is not, lost " + lost(husk));
-            context.succeed();
-        });
+        context.startSequence().thenIdle(20).thenExecute(() -> {
+            context.assertTrue(watts(context, LAMP) > 50.0, "the lamp burns");
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                context.setBlock(LAMP.above().relative(side), Blocks.GLASS);
+            }
+            context.setBlock(LAMP.above(), Blocks.WATER);
+        }).thenIdle(20).thenExecute(() -> {
+            context.assertFalse(touch(context, husk), "a supply without earth drives nothing through a body");
+            rod(context);
+            earthWire(context, EARTH_WIRE);
+        }).thenIdle(20).thenExecute(() -> {
+            context.assertTrue(touch(context, husk) && lost(husk) > 5.0F, "an earthed one does, lost " + lost(husk));
+            BlockPos second = new BlockPos(5, 4, 5);
+            context.setBlock(second, VoltcraftBlocks.GROUND_ROD);
+            drive(context, second);
+            drive(context, second);
+            earthWire(context, new BlockPos(4, 4, 5));
+        }).thenIdle(20).thenExecute(() -> {
+            context.assertFalse(touch(context, husk), "the lamp's own rod keeps its case at a few volts");
+            double leak = ShockHazard.caseFault(context.getLevel(), context.absolutePos(LAMP)).leakAmps();
+            context.assertTrue(Math.abs(leak - 230.0 / 1067.0) < 0.005, "the leak flows through both rods, got " + leak);
+        }).thenSucceed();
     }
 
-    /** The rod stands at the source; the mains cable takes the earth through the breaker to the lamp. */
+    /** The mains cable takes the leak back to the source's frame, with or without a rod. */
     @GameTest(template = "empty", timeoutTicks = 80)
     public void testEarthMakesAWetCaseSafe(GameTestHelper context) {
         circuit(context, VoltcraftBlocks.CIRCUIT_BREAKER);
@@ -152,23 +183,21 @@ public class EarthingGameTests {
         Husk husk = context.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(1, 4, 6));
         context.runAfterDelay(30, () -> {
             context.assertTrue(Math.abs(ohms(context, LAMP) - 33.5) < 0.5, "earth reaches the lamp, got " + ohms(context, LAMP));
-            context.assertFalse(touch(context, husk), "the case is at a few volts");
+            context.assertFalse(touch(context, husk), "the case is at earth potential");
             context.assertTrue(watts(context, LAMP) > 50.0, "an ordinary breaker leaves it on");
-            context.setBlock(EARTH_WIRE, Blocks.AIR);
-            context.assertTrue(touch(context, husk), "without the wire it is live again");
+            double leak = ShockHazard.caseFault(context.getLevel(), context.absolutePos(LAMP)).leakAmps();
+            context.assertTrue(Math.abs(leak - 0.23) < 0.005, "230 V through 1 kilohm, got " + leak);
             context.succeed();
         });
     }
 
     @GameTest(template = "empty", timeoutTicks = 100)
-    public void testResidualBreakerSeesTheLeakOnlyWithEarth(GameTestHelper context) {
+    public void testResidualBreakerOpensForAWetLamp(GameTestHelper context) {
         circuit(context, VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER);
-        wetLamp(context);
-        context.runAfterDelay(45, () -> {
-            context.assertFalse(context.getBlockState(BREAKER).getValue(CircuitBreakerBlock.TRIPPED), "no way to earth, nothing to see");
+        context.runAfterDelay(30, () -> {
+            context.assertFalse(context.getBlockState(BREAKER).getValue(CircuitBreakerBlock.TRIPPED), "a dry lamp leaks nothing");
             context.assertTrue(watts(context, LAMP) > 50.0, "the lamp burns");
-            rod(context);
-            earthWire(context, EARTH_WIRE);
+            wetLamp(context);
         });
         context.runAfterDelay(80, () -> {
             context.assertTrue(context.getBlockState(BREAKER).getValue(CircuitBreakerBlock.TRIPPED), "it opens before anybody touches the lamp");

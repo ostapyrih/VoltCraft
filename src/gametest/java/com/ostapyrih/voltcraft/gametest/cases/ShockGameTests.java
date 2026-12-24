@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.simulation.grid.GridManager;
+import com.ostapyrih.voltcraft.simulation.grid.CircuitProbe;
+import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.wiring.WiringBlock;
@@ -33,7 +36,139 @@ public class ShockGameTests {
     private static final BlockPos BREAKER = new BlockPos(1, 1, 3);
     private static final BlockPos SPARE = new BlockPos(1, 1, 0);
 
+    /** The source stands on earthed ground, like any house supply. */
     private static void rig(GameTestHelper context, double volts, Block inLive) {
+        floatingRig(context, volts, inLive);
+        rodAt(context, ROD);
+        earthWire(context, ROD.north());
+    }
+
+    static final BlockPos ROD = new BlockPos(3, 1, 3);
+
+    static double rodAt(GameTestHelper context, BlockPos pos) {
+        for (int depth = 1; depth <= 3; depth++) {
+            context.setBlock(pos.below(depth), Blocks.CLAY);
+        }
+        context.setBlock(pos, VoltcraftBlocks.GROUND_ROD);
+        for (int i = 0; i < 2; i++) {
+            GroundRodBlock.drive(context.getLevel(), context.absolutePos(pos), context.getBlockState(pos));
+        }
+        double ohms = GroundRodBlock.ohms(context.getLevel(), context.absolutePos(pos), context.getBlockState(pos));
+        context.assertTrue(ohms < 100.0, "the rod must reach soil, got " + ohms);
+        return ohms;
+    }
+
+    static void earthWire(GameTestHelper context, BlockPos pos) {
+        context.assertTrue(WireLaying.lay(context.getLevel(), context.absolutePos(pos), Direction.DOWN,
+            ConductorType.INSULATED_COPPER, WireColor.EARTH, true), "no room for a wire at " + pos);
+    }
+
+    /** Leads the loose end of an earth wire onto a bare cable, which a player has to do by hand. */
+    static void ontoCable(GameTestHelper context, BlockPos pos, Direction side) {
+        BlockPos at = context.absolutePos(pos);
+        WireLaying.Turned turned = WireLaying.turnEnd(context.getLevel(), at,
+            WireLaying.at(context.getLevel(), at).runs().stream().filter(run -> run.color() == WireColor.EARTH).findFirst().orElseThrow(), side);
+        context.assertTrue(turned == WireLaying.Turned.JOINED, "earth wire onto the cable: " + turned);
+    }
+
+    /** A second rod whose wire touches the live cable behind the breaker; the resistance of both rods together. */
+    static double faultThroughSoil(GameTestHelper context, Block breaker) {
+        rig(context, 230.0, breaker);
+        double ohms = rodAt(context, new BlockPos(2, 1, 5));
+        earthWire(context, FAULT_WIRE);
+        ontoCable(context, FAULT_WIRE, Direction.WEST);
+        return ohms + GroundRodBlock.ohms(context.getLevel(), context.absolutePos(ROD), context.getBlockState(ROD));
+    }
+
+    static final BlockPos FAULT_WIRE = new BlockPos(2, 1, 4);
+
+    /** One conductor of a supply without earth is safe to touch; both at once are not. */
+    @GameTest(template = "empty", timeoutTicks = 80)
+    public void testFloatingSupplyShocksOnlyBetweenItsWires(GameTestHelper context) {
+        floatingRig(context, 230.0, null);
+        context.runAfterDelay(10, () -> {
+            Husk one = body(context, LIVE);
+            context.runAfterDelay(20, () -> {
+                context.assertTrue(lost(one) == 0.0F, "no way back to the source, lost " + lost(one));
+                one.discard();
+                Husk both = pool(context, 2);
+                context.runAfterDelay(25, () -> {
+                    context.assertTrue(lost(both) > 0.0F, "between both wires in water it hurts");
+                    context.succeed();
+                });
+            });
+        });
+    }
+
+    /** Neutral earthed, live wire onto the same earth: a short circuit for an ordinary breaker. */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public void testLiveOnEarthTripsAnOrdinaryBreaker(GameTestHelper context) {
+        rig(context, 230.0, VoltcraftBlocks.CIRCUIT_BREAKER);
+        context.runAfterDelay(10, () -> {
+            context.assertFalse(tripped(context, BREAKER), "nothing is wrong yet");
+            earthWire(context, ROD.south());
+            earthWire(context, FAULT_WIRE);
+            ontoCable(context, FAULT_WIRE, Direction.WEST);
+        });
+        context.runAfterDelay(35, () -> {
+            context.assertTrue(tripped(context, BREAKER), "live to earth is a short circuit");
+            context.succeed();
+        });
+    }
+
+    /** Two supplies on one ground rod stay two circuits for a meter. */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public void testCommonEarthKeepsCircuitsApart(GameTestHelper context) {
+        rig(context, 230.0, null);
+        context.setBlock(LIVE, Blocks.AIR);
+        context.setBlock(NEUTRAL, Blocks.AIR);
+        BlockPos small = ROD.south(2);
+        context.setBlock(small, VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState()
+            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        CreativeGeneratorBlockEntity source = (CreativeGeneratorBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(small));
+        source.setVoltage(24.0);
+        source.setFrequency(50.0);
+        source.setEnabled(true);
+        context.setBlock(small.west(), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(small.east(), VoltcraftBlocks.CABLE_COPPER_BARE);
+        earthWire(context, ROD.south());
+        context.runAfterDelay(20, () -> {
+            GridManager grid = GridManager.get(context.getLevel());
+            BlockPos low = context.absolutePos(small.west());
+            BlockPos high = context.absolutePos(LIVE.north());
+            context.assertTrue(grid.getIslandAt(low) == grid.getIslandAt(high), "the earth wires join them");
+            double lowVolts = CircuitProbe.wire(grid, low).volts();
+            double highVolts = CircuitProbe.wire(grid, high).volts();
+            context.assertTrue(Math.abs(lowVolts - 24.0) < 0.5, "24 V supply, got " + lowVolts);
+            context.assertTrue(Math.abs(highVolts - 230.0) < 1.0, "230 V supply, got " + highVolts);
+            context.succeed();
+        });
+    }
+
+    /** Without earth at the source the same fault does nothing. */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public void testLiveOnEarthDoesNothingToAFloatingSupply(GameTestHelper context) {
+        floatingRig(context, 230.0, VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER);
+        rodAt(context, new BlockPos(2, 1, 5));
+        earthWire(context, FAULT_WIRE);
+        ontoCable(context, FAULT_WIRE, Direction.WEST);
+        context.runAfterDelay(35, () -> {
+            context.assertFalse(tripped(context, BREAKER), "no current can flow");
+            context.succeed();
+        });
+    }
+
+    /** Two rods and the soil between them pass far too little for an ordinary breaker. */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public void testFaultThroughSoilNeedsAResidualBreaker(GameTestHelper context) {
+        faultThroughSoil(context, VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER);
+        context.runAfterDelay(35, () -> {
+            context.assertTrue(tripped(context, BREAKER), "it sees the missing current");
+            context.succeed();
+        });
+    }
+
+    static void floatingRig(GameTestHelper context, double volts, Block inLive) {
         for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 7, 4, 7)) {
             context.setBlock(pos, pos.getY() == 0 ? Blocks.SMOOTH_STONE : Blocks.AIR);
         }

@@ -219,8 +219,12 @@ public final class WireLaying {
         if (block instanceof KnifeSwitchBlock || block instanceof ContactorRelayBlock) {
             return Contact.MATCH;
         }
-        if (run.isMains() || Earthing.isEarth(run)) {
+        if (run.isMains()) {
             return Contact.NONE;
+        }
+        if (Earthing.isEarth(run)) {
+            // Earths a minus busbar, or shorts a live one: the player has to mean it.
+            return block instanceof CopperBusbarBlock || block instanceof CableBlock ? Contact.BY_HAND : Contact.NONE;
         }
         return block instanceof CopperBusbarBlock ? Contact.MATCH : block instanceof CableBlock ? Contact.BY_HAND : Contact.NONE;
     }

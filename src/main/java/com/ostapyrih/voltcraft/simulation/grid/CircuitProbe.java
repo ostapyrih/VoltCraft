@@ -92,8 +92,11 @@ public final class CircuitProbe {
             return null;
         }
         double volts = 0.0;
-        for (BlockPos other : island.nodeIndex().keySet()) {
-            volts = Math.max(volts, here.voltsTo(island.reading(other)));
+        int node = island.nodeIndex().get(pos);
+        for (var other : island.nodeIndex().entrySet()) {
+            if (island.isSameCircuit(node, other.getValue())) {
+                volts = Math.max(volts, here.voltsTo(island.reading(other.getKey())));
+            }
         }
         DeviceFault fault = loopThroughWire(island, island.nodeIndex().get(pos));
         return new WireReading(volts, here, fault != DeviceFault.NONE || volts >= DEAD_VOLTS ? fault : DeviceFault.NO_VOLTAGE);
@@ -145,7 +148,7 @@ public final class CircuitProbe {
         int[] own = island.terminalIndices().get(index);
         for (int k = first; k < first + 2; k++) {
             int node = own[k];
-            boolean attached = island.conductors().stream().anyMatch(c -> c.nodeA() == node || c.nodeB() == node);
+            boolean attached = island.circuitConductors().stream().anyMatch(c -> c.nodeA() == node || c.nodeB() == node);
             for (int i = 0; i < island.blocks().size(); i++) {
                 for (int terminal : island.terminalIndices().get(i)) {
                     attached |= i != index && terminal == node;
@@ -199,7 +202,7 @@ public final class CircuitProbe {
         for (int i = 0; i < island.nodeCount(); i++) {
             links.add(new ArrayList<>());
         }
-        for (Conductor cable : island.conductors()) {
+        for (Conductor cable : island.circuitConductors()) {
             link(links, cable.nodeA(), cable.nodeB());
         }
         for (int i = 0; throughDevices && i < island.blocks().size(); i++) {

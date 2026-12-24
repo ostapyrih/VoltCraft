@@ -36,6 +36,8 @@ final class ReducedNetwork {
     private final int[] kept;
     /** Reduced index of every full node, or -1. */
     private final int[] reducedIndex;
+    /** Lowest node of the cable net of every full node; always kept. */
+    private final int[] netRoot;
     private final List<Removal> removals = new ArrayList<>();
     /** Link of every conductor, or -1 for one that starts and ends on the same node. */
     private final int[] conductorLink;
@@ -82,8 +84,10 @@ final class ReducedNetwork {
         }
         // The lowest node of a cable net can become the 0 V reference and must stay.
         for (int i = 0; i < nodeCount; i++) {
-            keep[GridManager.find(net, i)] = true;
+            net[i] = GridManager.find(net, i);
+            keep[net[i]] = true;
         }
+        this.netRoot = net;
 
         PriorityQueue<int[]> queue = new PriorityQueue<>((x, y) ->
             x[0] != y[0] ? Integer.compare(x[0], y[0]) : Integer.compare(x[1], y[1]));
@@ -195,6 +199,11 @@ final class ReducedNetwork {
 
     int reducedIndex(int fullNode) {
         return reducedIndex[fullNode];
+    }
+
+    /** Reduced index of a kept node on the same cable net. */
+    int representative(int fullNode) {
+        return reducedIndex[netRoot[fullNode]];
     }
 
     /** Reads the present resistances; call before stamping and expanding. */

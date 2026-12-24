@@ -12,10 +12,12 @@ import net.minecraft.core.Direction;
 public final class WireNodes {
     static final int STEP = 10_000;
     static final int RUN_SLOT = 100;
-    private static final int RUNS_PER_FACE = 8;
+    private static final int RUNS_PER_FACE = 10;
     static final int HOST_SLOT = 200;
     public static final int CORD_SLOT = 230;
     private static final int NEUTRAL_SLOT = 250;
+    private static final int CASE_SLOT = 251;
+    private static final int SOIL_SLOT = 252;
 
     private WireNodes() {
     }
@@ -38,7 +40,7 @@ public final class WireNodes {
     }
 
     public static BlockPos run(BlockPos pos, WireRun run, WireColor core) {
-        int lane = run.isMains() ? WireRun.MAINS_LANE + (core == WireColor.BLUE ? 1 : 0) : run.lane();
+        int lane = run.isMains() ? WireRun.MAINS_LANE + (core == WireColor.BLUE ? 1 : core == WireColor.EARTH ? 2 : 0) : run.lane();
         return key(pos, RUN_SLOT + run.face().get3DDataValue() * RUNS_PER_FACE + lane);
     }
 
@@ -60,6 +62,16 @@ public final class WireNodes {
     /** Names the cord of an outlet when it burns through; not a node. */
     static BlockPos cord(BlockPos pos, int outlet) {
         return key(pos, CORD_SLOT + outlet);
+    }
+
+    /** The metal case of a device or fixture, or the head of a ground rod: what a protective earth wire ends on. */
+    public static BlockPos enclosure(BlockPos pos) {
+        return key(pos, CASE_SLOT);
+    }
+
+    /** The mass of earth, as the network with this rod in it sees it. */
+    static BlockPos soil(BlockPos rod) {
+        return key(rod, SOIL_SLOT);
     }
 
     /** Joins the neutral cores of mains cables at a block that only breaks the live. */

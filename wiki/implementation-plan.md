@@ -41,7 +41,7 @@ is not simulated yet.
 | `cable_copper_bare` | Cheapest good conductor, dangerous to touch | Works: shocks from 50 V |
 | `cable_copper_insulated` | Single wires for batteries, panels and three phases | Works: thin, five colours, up to four in one block |
 | `cable_mains` | Household wiring | Works: live, neutral and earth in one thin cable |
-| `ground_rod` | Earthing | Works: at least 3 blocks deep in soil, makes wet devices safe |
+| `ground_rod` | Earthing | Works: at least 3 blocks deep in soil, ties a supply or a case to the ground |
 | `cable_copper_heavy` | High current, low voltage | Works: 120 A |
 | `cable_aluminum_transmission` | Long lines: light and cheap | Works: 64 A |
 | `cable_steel_fence` | Electric fence, not a power line | Works: shock and knockback |
@@ -139,7 +139,7 @@ Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9
 ## Phase 14: Shock protection, water, remaining instruments, tools and bench
 
 * **Water**: a bare live conductor in or next to water shocks whoever swims near it, weaker with distance. Insulated wires and plain rain do nothing. Checked when an entity is in the water, not per cable per tick (law 1). ✅ Done (`ShockHazard`).
-* **Earth** ✅ done (`Earthing`, `GroundRodBlock`): a ground rod at least 3 blocks deep, a yellow-green wire, and the earth core of mains cables and cords. A wet device leaks to its case; earthed, the case stays at a few volts and a residual-current breaker opens by itself.
+* **Earth** ✅ done (`Earthing`, `GroundRodBlock`): a ground rod at least 3 blocks deep, a yellow-green wire, and the earth core of mains cables and cords. All of it is part of the solved network: live on earth is a short circuit, leaks draw power, and a supply without earth floats.
 * **Instruments** ✅ done: clamp meter (live and highest current, leaks in an earth wire), oscilloscope (waveforms and ripple of Phases 11 and 12), thermal camera.
 * **Tools** ✅ done: gloves, pliers that cut and join the ends of laid wires, fuse cartridges of 10 to 64 A, battery bench (health, resistance, charging cells inside a tool).
 * Details: [[tools/instruments-and-safety|Tools and safety]].
@@ -247,5 +247,5 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * Air temperature ignores rain and season. Cover above a cable is measured when its network is rebuilt. Cells in chests keep their temperature until someone takes them.
 * The number of devices is now what costs time: 50 devices on one network take about 1.5 ms per tick, 100 about 10 ms.
 * A loose end of a wire does not shock anyone yet.
-* A socket has 230 V only by custom: it passes on whatever its cable carries. The earth core matters only for wet devices.
+* A socket has 230 V only by custom: it passes on whatever its cable carries.
 * The supply side of a wall switch is chosen by direction, so with three wires the wrong one may be the common one.

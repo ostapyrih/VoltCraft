@@ -223,6 +223,9 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.multimeter.hint.measure", "Right-click a cable or a device to measure");
         add("item.voltcraft.multimeter.hint.bay", "Sneak + right-click: batteries");
         add("item.voltcraft.multimeter.earth", "Earthed: %s \u03a9");
+        add("item.voltcraft.multimeter.to_earth", "%s to earth");
+        add("item.voltcraft.multimeter.wet_floating", "Wet: it leaks to its case, but the supply is not earthed");
+        add("item.voltcraft.multimeter.floating", "Supply not earthed: lead an earth wire from a ground rod to this case");
         add("item.voltcraft.multimeter.wet_case", "Wet: it leaks to its case, %s to ground");
         add("item.voltcraft.multimeter.nothing", "Not part of a circuit");
         add("item.voltcraft.multimeter.from_last", "%s to last point");

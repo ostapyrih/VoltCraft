@@ -431,3 +431,7 @@
 
 ## [2026-12-24] update | Instruments and tools
 * Second part of phase 14: clamp meter, oscilloscope, thermal camera, wire pliers, fuse cartridges 10-64 A, battery bench. The fuse box is now built empty.
+
+## [2026-12-24] update | Earth is part of the circuit
+* Earth wires, earth cores, rods and leaks are conductors in the solver. Live on earth trips an ordinary breaker, a leak draws power, a supply without earth gives no shock from one wire. AC sources join neutral and case; DC is earthed by hand on the minus. The meter shows the voltage to earth.
+* Cords: `InputSpec.cordAt` sets the power inlet; the cord lies on the floor, is thinner and has a connector (API 1.2.0).

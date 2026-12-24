@@ -31,7 +31,7 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 - **Batteries:** LiFePO₄, lead-acid, LTO, NiMH and NiCd blocks, a rack for 18650 cells, loose AA, AAA, 18650, 21700 and coin cells, and a charger for them. Each chemistry has its own voltage curve, wear and temperature limits.
 - **Generation:** four kinds of solar panels with an MPPT charge controller, a hand crank, a fuel generator.
 - **Conversion:** DC-DC converters, transformers, rectifiers, and inverters from square wave to pure sine. The waveform matters: a rectifier after a square wave gives less voltage, and a transformer runs hotter.
-- **Safety:** short circuits trip or burn what is not protected, bare live wires shock, also through water. Gloves, a residual-current breaker and a ground rod protect you.
+- **Safety:** short circuits trip or burn what is not protected, bare live wires shock, also through water. Gloves, a residual-current breaker and earthing protect you; the earth is part of the simulated circuit.
 - **Multimeter** on two AA cells. It shows volts, amps and watts, and says why a circuit does not work.
 - **Instruments and tools:** a clamp meter that remembers the highest current, an oscilloscope, a thermal camera, pliers to cut and join wires, fuse cartridges from 10 to 64 A, and a bench that tests cells and charges them inside a tool.
 - **Materials:** six ores and the whole way from quartz to solar cells and transistors.

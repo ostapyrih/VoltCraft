@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.item.tool;
 
+import com.ostapyrih.voltcraft.simulation.grid.IslandContext;
 import com.ostapyrih.voltcraft.simulation.grid.ShockHazard;
 import com.ostapyrih.voltcraft.simulation.grid.Earthing;
 import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
@@ -126,6 +127,11 @@ public class MultimeterItem extends InstrumentItem {
             line.append(" | ").append(Component.translatable(KEY + "ripple",
                 String.format(Locale.ROOT, "%.1f", point.waveform().ripple() * 100.0)));
         }
+        IslandContext island = grid.getIslandAt(probe.node());
+        double toEarth = island != null ? island.voltsToSoil(island.nodeIndex().get(probe.node())) : Double.NaN;
+        if (!Double.isNaN(toEarth)) {
+            line.append(" | ").append(Component.translatable(KEY + "to_earth", volts(toEarth)));
+        }
         BlockPos last = meter.get(VoltcraftDataComponents.PROBE_POINT);
         PointReading before = last != null && !last.equals(probe.node()) ? grid.readingAt(last) : null;
         if (before != null && before.circuit().equals(point.circuit())) {
@@ -188,7 +194,12 @@ public class MultimeterItem extends InstrumentItem {
         }
         ShockHazard.CaseFault fault = ShockHazard.caseFault(world, pos);
         if (fault != null) {
-            lines.add(Component.translatable(KEY + "wet_case", volts(fault.volts())).withStyle(ChatFormatting.GOLD));
+            lines.add((Double.isNaN(fault.volts()) ? Component.translatable(KEY + "wet_floating")
+                : Component.translatable(KEY + "wet_case", volts(fault.volts()))).withStyle(ChatFormatting.GOLD));
+        }
+        KernelAttachedBlock device = GridDevices.of(world.getBlockEntity(pos));
+        if (device != null && device.isACSource() && ohms == Double.POSITIVE_INFINITY) {
+            lines.add(Component.translatable(KEY + "floating").withStyle(ChatFormatting.GRAY));
         }
         return lines;
     }

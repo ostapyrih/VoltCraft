@@ -49,7 +49,7 @@ All powered tools produce **Empty Chassis** with spring-loaded battery contacts.
 * **Battery bay:** 2 × AAA, as in a [Fluke 323](https://www.manualslib.com/manual/1541789/Fluke-323.html?page=12). Draw 20 mW, an assumption: no source gives a figure.
 * **Right-click one wire** to put the clamp on. While the player holds it within 6 blocks it shows the current now and the highest since, which catches the surge of a starting motor.
 * **A mains cable reads 0 A**: the currents there and back cancel out. Clamp a single wire.
-* **An earth wire shows the leakage**, so it leads to the wet device. In a ring of earth wires it reads 0.
+* **An earth wire shows the leakage**, so it leads to the wet device.
 * **Recipe:**
   ```
   [ Iron Nugget     ] [ Transformer Core   ] [ Iron Nugget     ]
@@ -124,17 +124,30 @@ All powered tools produce **Empty Chassis** with spring-loaded battery contacts.
 ---
 
 ## 3. Electric shocks (`ShockHazard`)
-* A shock needs a bare cable, a body and the ground. The minus or neutral of every source counts as earthed, so only the voltage to it matters: touching the neutral is harmless.
+* A shock needs a way for the current: from a bare cable through the body to the ground, or between two bare conductors of different voltage.
+* **The ground is a way back only when the supply is earthed** (3.1). One wire of a floating supply does nothing; both at once shock.
+* On an earthed supply the voltage to the ground counts, so its neutral is harmless.
 * **Dry:** from 50 V. **In water:** from 25 V, up to 4 blocks through connected water, divided by 1 + distance. Once per second.
 * Damage is volts / 25: 9 at 230 V.
 * Insulated wires are safe and can be laid under water; water does not wash them away.
-* **`voltcraft:residual_current_breaker`**: a 32 A breaker that also opens when a body is hurt behind it. The body takes 1 damage. Breakers on other branches stay closed. Behind a transformer or inverter it does not see the shock, as in real life: their output is a circuit of its own.
+* **`voltcraft:residual_current_breaker`**: a 32 A breaker that also opens when current leaves the circuit behind it: through a body, a wet device or an earth wire on a live conductor. A shock between two conductors is invisible to it. The body takes 1 damage. Breakers on other branches stay closed. Behind a transformer or inverter it does not see the shock, as in real life: their output is a circuit of its own.
 * Not simulated: shocks from terminals and busbars.
 
 ### 3.1 Wet devices and earthing (`Earthing`, `voltcraft:ground_rod`)
 * **Fault:** a live device with water in or beside its block leaks from its live terminal to its metal case through 1 kΩ. Rain does not count.
-* **Without earth** the case has the full voltage: a click on it with a bare hand, or swimming beside it, is a shock.
-* **With earth** the case has V · R / (R + 1 kΩ): 7.5 V at 230 V and 33.5 Ω, which is harmless. The leak, 0.22 A, opens every residual-current breaker feeding the device within a second (30 mA needed). An ordinary breaker does not see it.
+* **The earth is part of the solved network** (`WireGraph.addEarth`, `EarthFacts`): yellow-green wires, the earth cores of mains cables and cords, and rods are conductors with their real resistance. Earth wires heat up and burn like others.
+* **Earthing a supply:** lead a yellow-green wire from a rod to the case of the source. AC sources (generators, inverters, transformers) have their neutral joined to the case inside. For DC lead the earth wire by hand onto the minus cable or busbar.
+* The soil is one conductor without resistance; only the rods have one. Circuits that share an earth stay separate for meters.
+
+| Supply | Case of a wet device | What happens at 230 V |
+|---|---|---|
+| floating | no earth wire | nothing, there is no way back |
+| earthed | no earth wire (single wires) | full voltage on the case: a shock by touch or in water |
+| earthed | its own rod, 33.5 Ω each | 7 V on the case; 0.22 A flows through both rods |
+| any | mains cable or earth wire from the source | case at the neutral's voltage; 0.23 A returns through the earth core |
+
+* The leak is drawn from the source and opens a residual-current breaker (30 mA) within a second. An ordinary breaker does not see it.
+* **A live conductor on the earth wire** of an earthed supply is a short circuit: an ordinary breaker opens. Through two rods and soil only a few amperes flow, so only a residual-current breaker does.
 * **Rod:** place it on soil and add sections to its head. Below 3 blocks it does not count. R = (ln(8L/d) − 1) / (2π · Σ 1/ρ), d = 16 mm, one metre per block, 8 blocks at most. Several rods work in parallel.
 
 | Soil | ρ, Ω·m | 3 blocks | 8 blocks |
@@ -145,4 +158,4 @@ All powered tools produce **Empty Chassis** with spring-loaded battery contacts.
 | Dry sand, gravel | 1000 | 335 Ω | 145 Ω |
 
 * Stone stops the rod. In dry sand one short rod leaves 58 V on the case, still a shock: drive it deeper or add rods.
-* Simplified: the power lost in the leak is not drawn from the source, and a live wire touching the earth wire is not a short.
+* Simplified: only water breaks down insulation, not wear; a bare cable lying on soil is not joined to it; the power a body takes is not drawn from the source.

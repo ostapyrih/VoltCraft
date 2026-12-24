@@ -73,6 +73,9 @@ public record ScopeReading(List<Complex> volts, Complex amps, double frequencyHz
         }
         Complex best = Complex.ZERO;
         for (BlockPos other : probe.other() != null ? List.of(probe.other()) : island.nodeIndex().keySet()) {
+            if (probe.other() == null && !island.isSameCircuit(island.nodeIndex().get(probe.node()), island.nodeIndex().get(other))) {
+                continue;
+            }
             var point = island.reading(other);
             if (point != null && here.voltsTo(point) > best.magnitude()) {
                 best = here.voltage().sub(point.voltage());

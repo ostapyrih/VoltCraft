@@ -675,6 +675,12 @@ public final class ElectricalKernel {
         }
     }
 
+    /** Whether a voltage between the two nodes means anything: some conductor or device joined them at the last solution. */
+    public boolean isJoined(int nodeA, int nodeB) {
+        return network != null && lastNodeComponents != null
+            && lastNodeComponents[network.representative(nodeA)] == lastNodeComponents[network.representative(nodeB)];
+    }
+
     /** Current through {@code conductor} from its node A to node B at the last solution; zero before the first. */
     public Complex conductorCurrent(Conductor conductor) {
         if (lastSolution == null) {

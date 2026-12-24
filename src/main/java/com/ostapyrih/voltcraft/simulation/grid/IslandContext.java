@@ -40,6 +40,10 @@ public final class IslandContext {
     private final List<ElectricalElement> elements;
     private final List<int[]> terminalIndices;
     private final List<Conductor> conductors;
+    /** Without earth wires and leaks. */
+    private final List<Conductor> circuitConductors;
+    /** Node of the mass of earth, or -1 without a ground rod. */
+    private int soil = -1;
     private double omega;
     /** Galvanic component per node: converters couple an island without joining their two sides. */
     private final int[] galvanicComponents;
@@ -102,9 +106,10 @@ public final class IslandContext {
         }
         this.terminalIndices = Collections.unmodifiableList(terminalCopy);
         this.conductors = Collections.unmodifiableList(conductors);
+        this.circuitConductors = conductors.stream().filter(CableConductorAdapter::isCircuit).toList();
         this.omega = omega;
         this.nodeCount = nodeCount;
-        this.galvanicComponents = galvanicComponents(nodeCount, terminalIndices, conductors);
+        this.galvanicComponents = galvanicComponents(nodeCount, terminalIndices, circuitConductors);
         this.outputTerminals = blocks.stream().mapToInt(KernelAttachedBlock::outputTerminal).toArray();
         this.elementOmega = new double[elements.size()];
         this.elementWaveform = new Waveform[elements.size()];
@@ -156,6 +161,31 @@ public final class IslandContext {
 
     public List<Conductor> conductors() {
         return conductors;
+    }
+
+    /** Cables and wires of the circuits themselves: earth wires and leaks join circuits without being part of one. */
+    public List<Conductor> circuitConductors() {
+        return circuitConductors;
+    }
+
+    void setSoil(int node) {
+        this.soil = node;
+    }
+
+    /** RMS voltage between a node and the ground; NaN where nothing ties the circuit to the ground. */
+    public double voltsToSoil(int node) {
+        return soil < 0 ? Double.NaN : voltsBetween(node, soil);
+    }
+
+    /** Whether cables and devices join the two nodes; circuits that meet only in the earth are separate. */
+    public boolean isSameCircuit(int nodeA, int nodeB) {
+        return galvanicComponents[nodeA] == galvanicComponents[nodeB];
+    }
+
+    /** NaN for two nodes that nothing joins. */
+    double voltsBetween(int nodeA, int nodeB) {
+        Complex[] solution = kernel.getLastSolution();
+        return solution != null && kernel.isJoined(nodeA, nodeB) ? solution[nodeA].sub(solution[nodeB]).magnitude() : Double.NaN;
     }
 
     public double omega() {
@@ -346,7 +376,7 @@ public final class IslandContext {
             }
         }
         if (tightNets == null || !open.equals(tightNetsOpen)) {
-            tightNets = galvanicComponents(nodeCount, closed, conductors);
+            tightNets = galvanicComponents(nodeCount, closed, circuitConductors);
             tightNetsOpen = open;
         }
         return tightNets;
@@ -486,7 +516,7 @@ public final class IslandContext {
 
     /** Indices of the blocks whose terminal pair {@code portOf} is on a loop with the given pair of {@code self}. */
     private List<Integer> circuitOf(int self, int port, IntUnaryOperator portOf) {
-        int[] net = galvanicComponents(nodeCount, List.of(), conductors);
+        int[] net = galvanicComponents(nodeCount, List.of(), circuitConductors);
         Map<Integer, List<Integer>> links = new java.util.HashMap<>();
         for (int[] t : terminalIndices) {
             for (int pair = 0; pair + 1 < t.length; pair += 2) {

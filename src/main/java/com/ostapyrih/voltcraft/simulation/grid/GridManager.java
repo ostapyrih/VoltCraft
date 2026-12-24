@@ -162,6 +162,8 @@ public class GridManager extends SavedData {
     private long gameTime = -1L;
     private final List<IslandContext> islands = new ArrayList<>();
     private final Set<BlockPos> pendingBreaks = new LinkedHashSet<>();
+    private static final int EARTH_INTERVAL_TICKS = 10;
+    private EarthFacts earth = EarthFacts.NONE;
     private volatile boolean topologyDirty = true;
     private boolean seeded = false;
     /** Air by position; 20 C everywhere until a world is known. Looked up when an island is built. */
@@ -269,6 +271,20 @@ public class GridManager extends SavedData {
         });
     }
 
+    /** Rods, water and wet devices change without telling the grid. */
+    private void lookAtEarth(ServerLevel world) {
+        EarthFacts now = EarthFacts.look(world, this, activeBlocks().values(),
+            wireHosts.values().stream().filter(host -> isChunkLoaded(host.getBlockPos())).toList(), earth);
+        if (!now.equals(earth)) {
+            earth = now;
+            markTopologyDirty();
+        }
+    }
+
+    EarthFacts earthFacts() {
+        return earth;
+    }
+
     public void tick(ServerLevel world) {
         // Kernel island path. Tick order: rebuild if dirty -> per-island kernel.tick() ->
         // fallback branch stub -> melted scan (converged solutions only) -> queue break + dirty.
@@ -284,6 +300,9 @@ public class GridManager extends SavedData {
             seeded = true;
         }
         gameTime = world != null ? world.getGameTime() : -1L;
+        if (world != null && (topologyDirty || world.getGameTime() % EARTH_INTERVAL_TICKS == 0)) {
+            lookAtEarth(world);
+        }
         if (topologyDirty) {
             applyPendingBreaks(world);
             if (world != null) {
@@ -775,6 +794,7 @@ public class GridManager extends SavedData {
         cableWear.clear();
         attachedBlocks.clear();
         wireHosts.clear();
+        earth = EarthFacts.NONE;
         islands.clear();
         pendingBreaks.clear();
         topologyDirty = true;
@@ -855,6 +875,7 @@ public class GridManager extends SavedData {
         Map<KernelAttachedBlock, BlockPos[]> terminalNodes = resolveTerminals(blocks, cables, wires);
         List<Branch> wireBranches = new ArrayList<>();
         wires.addBranches(wireBranches, cables, this::isOpen, blocks, terminalNodes);
+        wires.addEarth(wireBranches, cables, this::isOpen, blocks, terminalNodes, earth);
 
         TreeSet<BlockPos> nodeSet = new TreeSet<>(POS_ORDER);
         nodeSet.addAll(cables.keySet());
@@ -1163,7 +1184,15 @@ public class GridManager extends SavedData {
 
     /** @param cableBreak what burns when the branch melts */
     record Branch(BlockPos a, BlockPos b, double resistance, ConductorType hint,
-                          BlockPos cableBreak, double length) {
+                          BlockPos cableBreak, double length, CableConductorAdapter.Path path) {
+        Branch(BlockPos a, BlockPos b, double resistance, ConductorType hint, BlockPos cableBreak, double length) {
+            this(a, b, resistance, hint, cableBreak, length, CableConductorAdapter.Path.CIRCUIT);
+        }
+
+        /** No cable at all, so nothing that could burn. */
+        boolean isFixed() {
+            return cableBreak == null;
+        }
     }
 
     private List<Branch> buildBranches(
@@ -1217,14 +1246,31 @@ public class GridManager extends SavedData {
         return branches;
     }
 
+    /** The soil under the first rod of the group; null without a rod. */
+    @Nullable
+    private BlockPos soilOf(List<BlockPos> group) {
+        for (BlockPos node : group) {
+            BlockPos pos = WireNodes.real(node);
+            if (earth.rods().containsKey(pos) && node.equals(WireNodes.enclosure(pos))) {
+                return WireNodes.soil(pos);
+            }
+        }
+        return null;
+    }
+
     private IslandContext buildIsland(
-        List<BlockPos> groupNodes,
+        List<BlockPos> connectedNodes,
         List<Branch> branches,
         Map<BlockPos, KernelAttachedBlock> blocks,
         Map<KernelAttachedBlock, BlockPos[]> terminalNodes,
         Map<Link, Double> temperatures,
         boolean hostsZeroTerminalElements
     ) {
+        BlockPos soil = soilOf(connectedNodes);
+        List<BlockPos> groupNodes = new ArrayList<>(connectedNodes);
+        if (soil != null) {
+            groupNodes.add(soil);
+        }
         Set<BlockPos> groupSet = new HashSet<>(groupNodes);
         Map<BlockPos, Integer> localNodeIndex = new HashMap<>();
         for (int i = 0; i < groupNodes.size(); i++) {
@@ -1288,6 +1334,11 @@ public class GridManager extends SavedData {
             }
             int nodeA = localNodeIndex.get(branch.a());
             int nodeB = localNodeIndex.get(branch.b());
+            if (branch.isFixed()) {
+                conductors.add(CableConductorAdapter.fixed(nodeA, nodeB, branch.resistance(), branch.a(), branch.b(),
+                    air.apply(branch.a()).at(dayWave)).on(branch.path()));
+                continue;
+            }
             CableConductorAdapter cable = CableConductorAdapter.cableLink(nodeA, nodeB, branch.resistance(),
                 branch.hint(), branch.a(), branch.b(), branch.cableBreak(), branch.length(),
                 air.apply(branch.cableBreak()).at(dayWave));
@@ -1295,7 +1346,18 @@ public class GridManager extends SavedData {
             if (temperature != null) {
                 cable.setTemperature(temperature);
             }
-            conductors.add(cable);
+            conductors.add(cable.on(branch.path()));
+        }
+        // Soil is one conductor without resistance, so networks that meet only there do not influence
+        // each other: every island can have an earth of its own.
+        if (soil != null) {
+            earth.rods().forEach((rod, ohms) -> {
+                BlockPos head = WireNodes.enclosure(rod);
+                if (groupSet.contains(head)) {
+                    conductors.add(CableConductorAdapter.fixed(localNodeIndex.get(head), localNodeIndex.get(soil), ohms,
+                        head, soil, air.apply(head).at(dayWave)).on(CableConductorAdapter.Path.EARTH));
+                }
+            });
         }
 
         double omega = resolveOmega(islandBlocks);
@@ -1313,6 +1375,7 @@ public class GridManager extends SavedData {
 
         IslandContext island = new IslandContext(kernel, elementIndex, localNodeIndex, islandBlocks,
             elements, terminalIndices, conductors, omega, groupNodes.size(), false);
+        island.setSoil(soil != null ? localNodeIndex.get(soil) : -1);
         island.setAir(air, dayWave);
         island.setRunningPhases(gameTime >= 0L ? runningPhases : null, gameTime);
         island.refreshOmega();
