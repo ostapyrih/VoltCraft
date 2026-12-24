@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.electrical;
 
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.util.NbtAccess;
 import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.simulation.core.Complex;
@@ -82,7 +83,7 @@ public final class BatteryElement implements ElectricalElement {
         double soc = clamp01(state[STATE_SOC]);
         double r = bmsOpen.getAsBoolean() ? BMS_OPEN_RESISTANCE_OHM
             : packResistance(chemistry, seriesCount, parallelCount, soc, state[STATE_TEMP], state[STATE_HEALTH]);
-        stampPack(y, in, terminals, v, chemistry, seriesCount, state[STATE_SOC], r, alternating);
+        stampPack(y, in, terminals, v, chemistry, seriesCount, state[STATE_SOC], state[STATE_TEMP], r, alternating);
     }
 
     /**
@@ -90,11 +91,12 @@ public final class BatteryElement implements ElectricalElement {
      * so It[0] > 0 on discharge.
      *
      * <p>Current flows out below the resting voltage and in above the charging voltage; between
-     * the two the pack idles. The BMS stops charge into a full pack and into primary cells, and
-     * discharge of an empty one. On AC the EMF averages out and only the resistance is left.</p>
+     * the two the pack idles. The BMS stops charge into a full or freezing pack and into primary
+     * cells, and discharge of an empty or frozen one. On AC the EMF averages out and only the resistance is left.</p>
      */
     static void stampPack(Complex[][] y, Complex[] in, int[] terminals, Complex[] v,
-                          BatteryChemistry chemistry, int series, double soc, double r, boolean alternating) {
+                          BatteryChemistry chemistry, int series, double soc, double tempC, double r,
+                          boolean alternating) {
         double ohms = Math.max(MIN_PACK_RESISTANCE_OHM, r);
         if (alternating) {
             Stamps.admittance(y, terminals[1], terminals[0], new Complex(1.0 / ohms, 0.0));
@@ -103,18 +105,28 @@ public final class BatteryElement implements ElectricalElement {
         double emf = packEmf(chemistry, series, soc);
         double across = v[terminals[1]].re - v[terminals[0]].re;
         double chargeEmf = series * chemistry.chargeVoltageAt(soc);
-        if (across > chargeEmf && acceptsCharge(chemistry, soc)) {
+        if (across > chargeEmf && acceptsCharge(chemistry, soc, tempC)) {
             emf = chargeEmf;
-        } else if (across > emf || soc <= 0.0) {
+        } else if (across > emf || soc <= 0.0 || chemistry.isFrozenAt(tempC)) {
             ohms = BMS_OPEN_RESISTANCE_OHM;
         }
         Stamps.thevenin(y, in, terminals[1], terminals[0],
             new Complex(1.0 / ohms, 0.0), new Complex(emf, 0.0));
     }
 
+    /** Why a pack gives or takes nothing at this terminal voltage. */
+    public static DeviceFault fault(BatteryChemistry chemistry, int series, double soc, double tempC, double volts) {
+        if (soc <= 0.0) {
+            return DeviceFault.EMPTY;
+        }
+        boolean refusesCharge = chemistry.isRechargeable() && soc < 1.0 && tempC < chemistry.getMinChargeTempCelsius()
+            && volts > series * chemistry.chargeVoltageAt(soc);
+        return refusesCharge || chemistry.isFrozenAt(tempC) ? DeviceFault.TOO_COLD : DeviceFault.NONE;
+    }
+
     /** Whether the BMS keeps the charge switch closed. */
-    public static boolean acceptsCharge(BatteryChemistry chemistry, double soc) {
-        return chemistry.isRechargeable() && soc < 1.0;
+    public static boolean acceptsCharge(BatteryChemistry chemistry, double soc, double tempC) {
+        return chemistry.isRechargeable() && soc < 1.0 && tempC >= chemistry.getMinChargeTempCelsius();
     }
 
     @Override

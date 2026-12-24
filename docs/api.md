@@ -4,7 +4,7 @@ For mods that use, make or measure VoltCraft's electricity. You describe a devic
 VoltCraft wires it, calculates the circuit and tells you every tick what arrived.
 
 * Everything is in `com.ostapyrih.voltcraft.api`. Classes outside it may change in any version.
-* API version 1.0.0. Within one major version, code compiled against it keeps working.
+* API version 1.1.0. Within one major version, code compiled against it keeps working.
 * A complete example mod is in [`src/example`](../src/example/java/com/example/appliances): lamp, heater, computer,
   phone with a dock, generators, a power supply and a flashlight. It is compiled against the API alone.
 
@@ -14,7 +14,7 @@ Take both jars from a release, or build them with `./gradlew assemble`, and put 
 
 ```groovy
 dependencies {
-    compileOnly files('libs/voltcraft-api-1.0.0.jar')                 // compile against the API only
+    compileOnly files('libs/voltcraft-api-1.1.0.jar')                 // compile against the API only
     runtimeOnly files('libs/voltcraft-neoforge-1.21.1-0.3.jar')       // the mod itself, for runClient and tests
 }
 ```

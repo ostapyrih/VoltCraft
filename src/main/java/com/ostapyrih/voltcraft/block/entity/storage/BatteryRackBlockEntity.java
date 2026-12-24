@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.storage;
 
+import com.ostapyrih.voltcraft.item.battery.CellCare;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import net.minecraft.core.HolderLookup;
@@ -188,16 +189,17 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         return maxT;
     }
 
-    /** A cell leaving the rack carries the time its charge was right, so that it can age on the shelf. */
-    private void stampCheckTime(ItemStack stack) {
-        if (level != null && stack.getItem() instanceof BatteryCellItem) {
-            stack.set(VoltcraftDataComponents.BATTERY_CHECKED_AT, level.getGameTime());
-        }
-    }
-
     public void tick(ServerLevel world) {
         if (world.getGameTime() % CELL_WRITEBACK_TICKS == 0) {
             writePackStateToCells();
+            boolean aged = false;
+            for (ItemStack stack : inventory) {
+                aged |= CellCare.settle(stack, world.getGameTime());
+            }
+            if (aged) {
+                readPackStateFromCells();
+                setChanged();
+            }
         }
     }
 
@@ -280,7 +282,8 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
 
     @Override
     public DeviceFault fault(double volts, double frequencyHz) {
-        return getSlottedCellCount() == 0 || getStateOfCharge() <= 0.0 ? DeviceFault.EMPTY : DeviceFault.NONE;
+        return getSlottedCellCount() == 0 ? DeviceFault.EMPTY : BatteryElement.fault(getChemistry(),
+            ((RackElement) element).stagedSeries(), getStateOfCharge(), stateArray[BatteryElement.STATE_TEMP], volts);
     }
 
     @Override
@@ -354,7 +357,6 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         writePackStateToCells();
         ItemStack result = ContainerHelper.removeItem(inventory, slot, amount);
         readPackStateFromCells();
-        stampCheckTime(result);
         if (!result.isEmpty()) setChanged();
         return result;
     }
@@ -364,7 +366,6 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         writePackStateToCells();
         ItemStack result = ContainerHelper.takeItem(inventory, slot);
         readPackStateFromCells();
-        stampCheckTime(result);
         if (!result.isEmpty()) setChanged();
         return result;
     }
@@ -392,7 +393,6 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     /** Drops the cells with their charge up to date; call while the block is being removed. */
     public void dropCells(Level world) {
         writePackStateToCells();
-        inventory.forEach(this::stampCheckTime);
         Containers.dropContents(world, worldPosition, this);
     }
 

@@ -390,3 +390,7 @@
 * One coal runs the portable generator for 39 s (1.4 kWh at 18%).
 * In-game tests no longer rebuild every circuit in the middle of a tick, which made neighbouring tests read zero now and then.
 * The README is rewritten and the repository renamed to VoltCraft.
+
+## [2026-12-24] update | Phase 10: cells in time and cold
+* Self-discharge by chemistry, for loose cells, tools, packs of other mods, racks and battery blocks.
+* Lowest charging and working temperatures by chemistry; new faults `TOO_COLD` and `FROZEN` in the API (1.1).

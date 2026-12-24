@@ -20,5 +20,7 @@ public enum DeviceFault {
     /** Plus and minus are swapped. */
     REVERSED,
     UNDERVOLTAGE,
-    OVERVOLTAGE
+    OVERVOLTAGE,
+    /** A battery too cold to charge, or frozen. Since 1.1. */
+    TOO_COLD
 }

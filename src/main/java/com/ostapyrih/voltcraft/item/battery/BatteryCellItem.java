@@ -1,6 +1,5 @@
 package com.ostapyrih.voltcraft.item.battery;
 
-import com.ostapyrih.voltcraft.simulation.grid.AmbientTemperature;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatterySimulation;
@@ -20,10 +19,6 @@ import net.minecraft.world.level.Level;
  * Stores SoC, SOH, temperature, and chemistry via Minecraft 1.21 DataComponentTypes.
  */
 public class BatteryCellItem extends Item {
-    /** A bare 18650 takes about 15 minutes to follow the air: 12.5 s at 72 game seconds per second. */
-    private static final double AIR_TIME_CONSTANT_S = 12.5;
-
-
     private final BatteryChemistry chemistry;
 
     public BatteryCellItem(Properties settings, BatteryChemistry chemistry) {
@@ -109,17 +104,6 @@ public class BatteryCellItem extends Item {
 
         double temp = getTemperature(stack);
 
-        if (world.getGameTime() % 20 == 0) {
-            double air = AmbientTemperature.now(world, entity.blockPosition());
-            double next = temp + (air - temp) / AIR_TIME_CONSTANT_S;
-            // Whole degrees at rest, so that cells lying in one place stay stackable.
-            next = Math.abs(next - air) < 1.0 ? Math.round(air) : next;
-            if (next != temp) {
-                temp = next;
-                setTemperature(stack, temp);
-            }
-        }
-
         // Thermal runaway safety check
         if (temp >= chemistry.getThermalRunawayTempCelsius()) {
             if (entity instanceof LivingEntity living) {
@@ -154,6 +138,11 @@ public class BatteryCellItem extends Item {
         ChatFormatting tempFormat = temp > 60.0 ? ChatFormatting.RED : (temp > 40.0 ? ChatFormatting.GOLD : ChatFormatting.DARK_AQUA);
         tooltip.add(Component.literal(String.format("Temperature: %.1f°C", temp)).withStyle(tempFormat));
 
+        if (chemistry.isFrozenAt(temp)) {
+            tooltip.add(Component.translatable("tooltip.voltcraft.cell.frozen").withStyle(ChatFormatting.BLUE));
+        } else if (chemistry.isRechargeable() && temp < chemistry.getMinChargeTempCelsius()) {
+            tooltip.add(Component.translatable("tooltip.voltcraft.cell.too_cold_to_charge").withStyle(ChatFormatting.BLUE));
+        }
         if (!chemistry.isRechargeable()) {
             tooltip.add(Component.literal("Primary Cell (Single-Use)").withStyle(ChatFormatting.ITALIC, ChatFormatting.DARK_GRAY));
         }

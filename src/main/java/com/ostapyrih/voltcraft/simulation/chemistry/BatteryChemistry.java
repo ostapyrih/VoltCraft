@@ -136,6 +136,52 @@ public enum BatteryChemistry {
         return rechargeable && this != LEAD_ACID ? 0.3 : 1.0;
     }
 
+    /**
+     * Share of the charge lost in 30 days on the shelf at room temperature. Datasheet and handbook figures:
+     * ordinary NiMH is the worst, primary lithium the best.
+     */
+    public double getMonthlySelfDischarge() {
+        return switch (this) {
+            case NIMH, NIMH_AAA -> 0.30;
+            case NICD -> 0.17;
+            case LEAD_ACID -> 0.04;
+            case LI_ION_18650, LI_ION_21700, LIFEPO4, LTO -> 0.02;
+            case ZINC_CARBON -> 0.008;
+            case ALKALINE, ALKALINE_AAA -> 0.0025;
+            case COIN_CR2032, LITHIUM_THIONYL -> 0.0008;
+        };
+    }
+
+    /** What is left of a charge after {@code days} on the shelf, as a factor. */
+    public double keptAfterDays(double days) {
+        return Math.pow(1.0 - getMonthlySelfDischarge(), Math.max(0.0, days) / 30.0);
+    }
+
+    /** Below this a charger must not touch the cell: lithium plates out as metal, NiMH builds up gas. */
+    public double getMinChargeTempCelsius() {
+        return switch (this) {
+            case LTO -> -30.0;
+            case NICD -> -20.0;
+            case LEAD_ACID -> -15.0;
+            default -> 0.0;
+        };
+    }
+
+    /** Below this the electrolyte is too stiff or frozen and the cell gives nothing useful. */
+    public double getMinDischargeTempCelsius() {
+        return switch (this) {
+            case LITHIUM_THIONYL -> -55.0;
+            case LTO, COIN_CR2032 -> -30.0;
+            case ZINC_CARBON -> -10.0;
+            case ALKALINE, ALKALINE_AAA -> -18.0;
+            default -> -20.0;
+        };
+    }
+
+    public boolean isFrozenAt(double celsius) {
+        return celsius < getMinDischargeTempCelsius();
+    }
+
     /** Resting voltage of a full cell; its charger has to go higher, see {@link #getFullChargeVoltage()}. */
     public double getFullRestVoltage() {
         return restVoltage[restVoltage.length - 1];

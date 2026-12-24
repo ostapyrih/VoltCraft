@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.storage;
 
+import com.ostapyrih.voltcraft.item.battery.CellCare;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
 import com.ostapyrih.voltcraft.simulation.core.GridConstants;
@@ -106,7 +107,7 @@ public class BatteryChargerBlockEntity extends BlockEntity implements KernelAtta
         double volts = volts();
         inputJoules += Math.max(0.0, volts * telemetry[CreativeLoadElement.TELE_I]) * GridConstants.DT;
         if (++stepTicks >= STEP_TICKS) {
-            stepCells(island != null ? island.ambientC(worldPosition) : GridConstants.AMBIENT_C);
+            stepCells(island != null ? island.ambientC(worldPosition) : GridConstants.AMBIENT_C, world.getGameTime());
         }
         if (alternating || volts < COLLAPSED_VOLTS || volts > MAX_VOLTS) {
             supplyShare = 0.0;
@@ -119,7 +120,7 @@ public class BatteryChargerBlockEntity extends BlockEntity implements KernelAtta
     }
 
     /** Hands the energy that arrived since the last step to the cells, in the proportion they ask for it. */
-    private void stepCells(double airC) {
+    private void stepCells(double airC, long now) {
         double seconds = stepTicks * GridConstants.DT;
         double available = inputJoules * EFFICIENCY / seconds;
         double wanted = wantedCellWatts();
@@ -128,6 +129,7 @@ public class BatteryChargerBlockEntity extends BlockEntity implements KernelAtta
             ItemStack stack = cells.get(i);
             bayAmps[i] = 0.0;
             if (stack.getItem() instanceof BatteryCellItem item) {
+                CellCare.settle(stack, now);
                 CellCharger.Cell cell = cellOf(stack);
                 double amps = share * CellCharger.wantedAmps(item.getChemistry(), cell);
                 CellCharger.Cell next = CellCharger.charge(item.getChemistry(), cell, amps, seconds, airC);
@@ -174,7 +176,16 @@ public class BatteryChargerBlockEntity extends BlockEntity implements KernelAtta
         if (volts() < -1.0) {
             return DeviceFault.REVERSED;
         }
-        return volts > MAX_VOLTS ? DeviceFault.OVERVOLTAGE : volts < MIN_VOLTS ? DeviceFault.UNDERVOLTAGE : DeviceFault.NONE;
+        if (volts > MAX_VOLTS) {
+            return DeviceFault.OVERVOLTAGE;
+        }
+        return volts < MIN_VOLTS ? DeviceFault.UNDERVOLTAGE : anyCellTooCold() ? DeviceFault.TOO_COLD : DeviceFault.NONE;
+    }
+
+    private boolean anyCellTooCold() {
+        return cells.stream().anyMatch(stack -> stack.getItem() instanceof BatteryCellItem item
+            && item.getChemistry().isRechargeable() && BatteryCellItem.getCharge(stack) < 1.0
+            && BatteryCellItem.getTemperature(stack) < item.getChemistry().getMinChargeTempCelsius());
     }
 
     @Override

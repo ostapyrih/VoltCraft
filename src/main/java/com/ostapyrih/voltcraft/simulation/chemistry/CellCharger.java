@@ -20,9 +20,10 @@ public final class CellCharger {
     private CellCharger() {
     }
 
-    /** Current a cell would take with enough supply; 0 when it is full or must not be charged. */
+    /** Current a cell would take with enough supply; 0 when it is full, too cold or must not be charged. */
     public static double wantedAmps(BatteryChemistry chemistry, Cell cell) {
-        if (!chemistry.isRechargeable() || cell.charge() >= 1.0) {
+        if (!chemistry.isRechargeable() || cell.charge() >= 1.0
+            || cell.temperatureC() < chemistry.getMinChargeTempCelsius()) {
             return 0.0;
         }
         double bulk = Math.min(MAX_BAY_AMPS, CHARGE_C_RATE * chemistry.getCapacityAmpHours());
@@ -44,7 +45,7 @@ public final class CellCharger {
         Cell next = new Cell(Math.min(1.0, cell.charge() + moved),
             Math.max(0.0, cell.health() - moved * BatterySimulation.getWearPerCharge(chemistry)), temperature);
         // The last thousandth is below what the charger can tell from full.
-        return amps > 0.0 && wantedAmps(chemistry, next) == 0.0 ? new Cell(1.0, next.health(), temperature) : next;
+        return amps > 0.0 && next.temperatureC() >= chemistry.getMinChargeTempCelsius() && wantedAmps(chemistry, next) == 0.0 ? new Cell(1.0, next.health(), temperature) : next;
     }
 
     private static double resistance(BatteryChemistry chemistry, Cell cell) {

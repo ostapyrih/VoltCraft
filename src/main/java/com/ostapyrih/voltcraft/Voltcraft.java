@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft;
 
+import com.ostapyrih.voltcraft.item.battery.CellCare;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.command.VoltcraftCreativeCommands;
@@ -33,6 +34,7 @@ public class Voltcraft {
         modBus.addListener(VoltcraftNetworking::register);
 
         GridManager.register(NeoForge.EVENT_BUS);
+        CellCare.register(NeoForge.EVENT_BUS);
         VoltcraftCreativeCommands.register(NeoForge.EVENT_BUS);
     }
 

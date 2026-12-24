@@ -110,6 +110,9 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.multimeter.bay.no_cells", "No batteries: sneak + right-click to insert");
         add("item.voltcraft.multimeter.bay.incomplete", "Not enough cells");
         add("item.voltcraft.multimeter.bay.flat", "Batteries are flat");
+        add("item.voltcraft.multimeter.bay.frozen", "Batteries are too cold to work");
+        add("tooltip.voltcraft.cell.frozen", "Frozen: gives no current until it warms up");
+        add("tooltip.voltcraft.cell.too_cold_to_charge", "Too cold to charge");
         add("item.voltcraft.multimeter.bay.sizes", "%sx %s");
         add("voltcraft.cell_size.aa", "AA: alkaline, Zn-C, NiMH, NiCd");
         add("voltcraft.cell_size.aaa", "AAA: alkaline, NiMH");
@@ -146,6 +149,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.multimeter.fault.tripped", "Its protection has tripped: reset it");
         add("item.voltcraft.multimeter.fault.not_running", "It is not running: switched off, out of fuel or without sun");
         add("item.voltcraft.multimeter.fault.empty", "The battery is empty");
+        add("item.voltcraft.multimeter.fault.too_cold", "The battery is too cold");
         add("item.voltcraft.multimeter.fault.no_return_path", "No return path: a wire is missing or a switch is open");
         add("item.voltcraft.multimeter.fault.protection_open", "A breaker, fuse or tripped device interrupts this circuit");
         add("item.voltcraft.multimeter.fault.no_voltage", "No voltage: no source in this circuit is working");

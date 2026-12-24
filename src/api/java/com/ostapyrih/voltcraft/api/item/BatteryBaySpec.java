@@ -12,7 +12,11 @@ import java.util.Objects;
 public record BatteryBaySpec(CellSize size, int cells, double watts, double minVolts) {
     public static final int MAX_CELLS = 4;
 
-    public enum Status { READY, NO_CELLS, INCOMPLETE, FLAT }
+    public enum Status {
+        READY, NO_CELLS, INCOMPLETE, FLAT,
+        /** Too cold for these cells; they work again once warm. Since 1.1. */
+        FROZEN
+    }
 
     public BatteryBaySpec {
         Objects.requireNonNull(size, "size");

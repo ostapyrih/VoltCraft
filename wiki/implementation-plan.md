@@ -19,7 +19,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 7 | Multimeter | Seeing volts and amps | ✅ Done |
 | 8 | Performance of large grids | — | ✅ Done with 6.8 |
 | 9 | API for consumer mods | Other mods can use the power | ✅ Done |
-| 10 | Cells in time and cold | Self-discharge, temperature | ⏭ Next |
+| 10 | Cells in time and cold | Self-discharge, temperature | ✅ Done |
 | 11 | A real AC grid | Synchronisation, inrush current | Queued |
 | 11b | Three-phase supply | Three wires instead of six | Queued |
 | 12 | Power quality | Ripple | Queued |
@@ -75,8 +75,8 @@ is not simulated yet.
 | `converter_eu` | Bridge to machines of other mods (FE) | Works |
 | `battery_block_lead_acid` | Cheap, heavy, short-lived | Works: 85% charge efficiency, 500 cycles |
 | `battery_block_lifepo4` | Daily storage | Works: 99%, 4000 cycles |
-| `battery_block_lto` | Fast charging, cold, extreme life | Works: 10C, 15000 cycles; cold in Phase 10 |
-| `battery_block_nicd`, `battery_block_nimh` | Cold and abuse; more capacity but faster self-discharge | Phase 10 |
+| `battery_block_lto` | Fast charging, cold, extreme life | Works: 10C, 15000 cycles, charges down to -30 °C |
+| `battery_block_nicd`, `battery_block_nimh` | Cold and abuse; more capacity but faster self-discharge | Works: NiCd charges down to -20 °C, NiMH loses 30% a month |
 | `battery_rack_modular` | Bank built from loose cells | Works |
 | `battery_charger` | Charges loose cells from USB or a car socket | Works: 4 bays, 5 V or 12 V DC |
 | `creative_generator`, `creative_load` | Test bench | Works |
@@ -86,12 +86,12 @@ is not simulated yet.
 | Component | Job in real life | In the game |
 | --- | --- | --- |
 | `battery_18650_li_ion`, `battery_21700_high_drain` | Rechargeable tools; high current | Works in the rack and the charger |
-| `battery_cell_nimh`, `battery_cell_nimh_aaa` | Rechargeable replacement for alkaline AA and AAA | AA runs the multimeter, both charge in the charger; self-discharge in Phase 10 |
-| `battery_cell_nicd` | The same for frost | AA runs the multimeter; frost in Phase 10 |
-| `battery_cell_alkaline`, `battery_cell_alkaline_aaa` | Ready at once, keeps for years; AAA for small meters and remotes | AA runs the multimeter; AAA for the clamp meter (Phase 14) and tools of other mods; shelf life in Phase 10 |
-| `battery_cell_zinc_carbon` | Cheapest cell for small loads | Runs the multimeter; short shelf life in Phase 10 |
-| `battery_coin_cr2032` | Years in a clock or sensor, microamps | Phase 10; used by devices of consumer mods |
-| `battery_cell_lisocl2` | Ten years and hard frost in a remote sensor | Phase 10; used by devices of consumer mods |
+| `battery_cell_nimh`, `battery_cell_nimh_aaa` | Rechargeable replacement for alkaline AA and AAA | AA runs the multimeter, both charge in the charger; lose 30% a month |
+| `battery_cell_nicd` | The same for frost | AA runs the multimeter; charges down to -20 °C |
+| `battery_cell_alkaline`, `battery_cell_alkaline_aaa` | Ready at once, keeps for years; AAA for small meters and remotes | AA runs the multimeter; AAA for the clamp meter (Phase 14) and tools of other mods; keeps 97% a year |
+| `battery_cell_zinc_carbon` | Cheapest cell for small loads | Runs the multimeter; loses 9% a year |
+| `battery_coin_cr2032` | Years in a clock or sensor, microamps | Works: keeps 99% a year, 10 Ω inside; used by devices of consumer mods |
+| `battery_cell_lisocl2` | Ten years and hard frost in a remote sensor | Works down to -55 °C; used by devices of consumer mods |
 
 Materials (ingots, wafers, MOSFETs, cores, BMS board and so on) exist to craft the components above.
 `SurvivalObtainabilityTest` proves that every item except the two creative blocks can be made from ores and vanilla items.
@@ -128,18 +128,6 @@ Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9
 | One mono panel, one day | 1.3 kWh | 2 | 12 |
 | One full LiFePO₄ block | 4.8 kWh | 8 | 44 |
 | One coal in the generator | 1.4 kWh | 2.3 | 13 |
-
-## Phase 10: Cells in time and cold
-
-* **Self-discharge** per Minecraft day, by chemistry. Orders of magnitude: NiMH about 30% a month, NiCd 15–20%, lead-acid 3–5%, Li-ion 1–4%, alkaline 2–3% a year, Li-SOCl₂ about 1% a year. Exact values to be set from datasheets.
-* **Frost.** Biome temperature already reaches battery blocks, cables, panels and converters (6.8), and resistance rises with cold. Loose cells follow the air around the player who carries them. Missing: the refusal to charge: lithium-ion and LiFePO₄ refuse to charge below 0 °C, LTO, NiCd and Li-SOCl₂ keep working.
-* Computed when a cell is looked at (time passed since `voltcraft:battery_checked_at`), not every tick.
-
-**Done when**
-* after 30 days in a chest a NiMH cell has lost about 30% and an alkaline cell under 1%;
-* in a snowy biome LiFePO₄ takes no charge while LTO does;
-* a CR2032 feeding 15 µA has used about a sixth of its charge after 100 days, and collapses under the load of a tool;
-* a Li-SOCl₂ cell feeds a small load in frost where an alkaline cell fails.
 
 ## Phase 11: A real AC grid
 
@@ -238,6 +226,13 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 ### Cell charger
 * `voltcraft:battery_charger`: four independent bays for any rechargeable loose cell. 4.5–16 V DC, at most 3 A from the supply (15 W from 5 V), 90% efficient. Get 5 V from the buck converter or the linear regulator.
 * Constant current (0.5 C, 2 A at most), then a falling one, then off. Draws less when the supply sags. Window, multimeter and hoppers know when a cell is done. Tests: `BatteryChargerGameTests`.
+
+### Phase 10: Cells in time and cold
+
+* **Self-discharge** per 30 Minecraft days: NiMH 30%, NiCd 17%, lead-acid 4%, lithium 2%, zinc-carbon 0.8%, alkaline 0.25%, CR2032 and Li-SOCl₂ 0.08%. A loose cell remembers when its charge was last right and the loss is taken when somebody carries, charges or racks it (`CellCare`); battery blocks catch up also for the time their chunk was unloaded.
+* The time mark moves in steps of about 0.5% loss, so cells made in the same period still stack.
+* **Frost.** Lithium-ion, LiFePO₄ and NiMH refuse to charge below 0 °C, lead-acid below -15, NiCd below -20, LTO below -30. Below -10 to -55 °C, by chemistry, a cell gives nothing until it warms up. The meter reports `TOO_COLD`, a tool `FROZEN`.
+* Cells inside a tool follow the air around the player too.
 
 ## Known gaps outside the phases
 * The meter's reasons know breakers, fuses and tripped devices, but an open knife switch or contactor only shows as "no return path".

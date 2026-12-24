@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.storage;
 
+import com.ostapyrih.voltcraft.item.battery.CellCare;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import net.minecraft.core.component.DataComponentMap;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
@@ -30,6 +31,9 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
 
 
 
+    private static final String KEY_AGED_AT = "aged_at";
+    private static final int AGING_INTERVAL_TICKS = 100;
+
     private final BatteryChemistry chemistry;
     private final int seriesCount;
     private final int parallelCount;
@@ -37,6 +41,8 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
     private final double[] stateArray = BatteryElement.newStateArray();
     private final double[] telemetryCell = new double[]{Double.NaN, Double.NaN};
     private boolean bmsOpen;
+    /** Game time up to which self-discharge is taken off; -1 before the first tick. */
+    private long agedAt = -1L;
 
     private final ElectricalElement element;
 
@@ -161,7 +167,7 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
 
     @Override
     public DeviceFault fault(double volts, double frequencyHz) {
-        return getStateOfCharge() <= 0.0 ? DeviceFault.EMPTY : DeviceFault.NONE;
+        return BatteryElement.fault(chemistry, seriesCount, getStateOfCharge(), getTemperatureCelsius(), volts);
     }
 
     @Override
@@ -183,6 +189,9 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
     public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;
+        }
+        if (world != null) {
+            age(world.getGameTime());
         }
         // No solve has run yet; telemetry is not a measurement.
         if (!Double.isFinite(telemetryCell[BatteryElement.TELE_V])) {
@@ -214,6 +223,16 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
         }
     }
 
+    /** Catches up with the time since the last call, also when the chunk was not loaded. */
+    private void age(long now) {
+        if (agedAt < 0L || agedAt > now) {
+            agedAt = now;
+        } else if (now - agedAt >= AGING_INTERVAL_TICKS) {
+            stateArray[BatteryElement.STATE_SOC] *= CellCare.kept(chemistry, now - agedAt);
+            agedAt = now;
+        }
+    }
+
     public void writeStateData(CompoundTag view) {
         BatteryElement.writeNbt(view, stateArray[BatteryElement.STATE_SOC], stateArray[BatteryElement.STATE_TEMP],
             stateArray[BatteryElement.STATE_HEALTH], bmsOpen);
@@ -228,12 +247,14 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
     protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.saveAdditional(view, registries);
         writeStateData(view);
+        view.putLong(KEY_AGED_AT, agedAt);
     }
 
     @Override
     protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.loadAdditional(view, registries);
         readStateData(view);
+        agedAt = view.contains(KEY_AGED_AT) ? view.getLong(KEY_AGED_AT) : -1L;
     }
 
     /** A mined pack keeps its charge and wear, so taking it up and putting it down yields no energy. */
@@ -242,6 +263,9 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
         super.collectImplicitComponents(components);
         components.set(VoltcraftDataComponents.BATTERY_CHARGE, stateArray[BatteryElement.STATE_SOC]);
         components.set(VoltcraftDataComponents.BATTERY_HEALTH, stateArray[BatteryElement.STATE_HEALTH]);
+        if (agedAt >= 0L) {
+            components.set(VoltcraftDataComponents.BATTERY_CHECKED_AT, agedAt);
+        }
     }
 
     @Override
@@ -250,5 +274,6 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
         stateArray[BatteryElement.STATE_SOC] = input.getOrDefault(
             VoltcraftDataComponents.BATTERY_CHARGE, chemistry.getFactoryCharge());
         stateArray[BatteryElement.STATE_HEALTH] = input.getOrDefault(VoltcraftDataComponents.BATTERY_HEALTH, 1.0);
+        agedAt = input.getOrDefault(VoltcraftDataComponents.BATTERY_CHECKED_AT, -1L);
     }
 }

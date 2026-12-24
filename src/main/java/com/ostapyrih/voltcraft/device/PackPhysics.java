@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.device;
 
+import com.ostapyrih.voltcraft.item.battery.BatteryCellItem;
 import com.ostapyrih.voltcraft.api.item.BuiltInBattery;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
@@ -12,11 +13,11 @@ import net.minecraft.world.item.ItemStack;
  * Battery of an item from another mod. A pack of {@code n} cells with {@code k} times the capacity of the
  * loose cell of its chemistry behaves as {@code n * k} such cells sharing the power equally.
  */
-final class PackPhysics {
+public final class PackPhysics {
     private PackPhysics() {
     }
 
-    private static BatteryChemistry cell(BuiltInBattery pack) {
+    public static BatteryChemistry cell(BuiltInBattery pack) {
         return switch (pack.chemistry()) {
             case NICD -> BatteryChemistry.NICD;
             case NIMH -> BatteryChemistry.NIMH;
@@ -38,7 +39,7 @@ final class PackPhysics {
     }
 
     private static double ohms(BatteryChemistry cell, ItemStack stack) {
-        return BatterySimulation.getInternalResistance(cell, charge(stack), GridConstants.AMBIENT_C, health(stack));
+        return BatterySimulation.getInternalResistance(cell, charge(stack), BatteryCellItem.getTemperature(stack), health(stack));
     }
 
     /** Current of one cell at this pack power, or NaN when the cells cannot give it. */
@@ -49,14 +50,21 @@ final class PackPhysics {
         return (open - Math.sqrt(open * open - 4.0 * ohms * watts / cells(pack))) / (2.0 * ohms);
     }
 
+    private static boolean isFrozen(ItemStack stack, BuiltInBattery pack) {
+        return cell(pack).isFrozenAt(BatteryCellItem.getTemperature(stack));
+    }
+
     static double volts(ItemStack stack, BuiltInBattery pack, double watts) {
         double amps = amps(stack, pack, Math.max(0.0, watts));
         BatteryChemistry cell = cell(pack);
-        return charge(stack) <= 0.0 || Double.isNaN(amps) ? 0.0 : pack.cellsInSeries()
+        return charge(stack) <= 0.0 || Double.isNaN(amps) || isFrozen(stack, pack) ? 0.0 : pack.cellsInSeries()
             * (BatterySimulation.getOpenCircuitVoltage(cell, charge(stack)) - amps * ohms(cell, stack));
     }
 
     static boolean drain(ItemStack stack, BuiltInBattery pack, double watts, double seconds) {
+        if (isFrozen(stack, pack)) {
+            return false;
+        }
         if (!(watts > 0.0)) {
             return charge(stack) > 0.0;
         }
@@ -74,7 +82,7 @@ final class PackPhysics {
     }
 
     private static CellCharger.Cell state(ItemStack stack) {
-        return new CellCharger.Cell(charge(stack), health(stack), GridConstants.AMBIENT_C);
+        return new CellCharger.Cell(charge(stack), health(stack), BatteryCellItem.getTemperature(stack));
     }
 
     static double chargingWatts(ItemStack stack, BuiltInBattery pack) {
@@ -90,7 +98,7 @@ final class PackPhysics {
         BatteryChemistry cell = cell(pack);
         double share = Math.min(1.0, watts / wanted);
         CellCharger.Cell next = CellCharger.charge(cell, state(stack), share * CellCharger.wantedAmps(cell, state(stack)),
-            seconds / GridConstants.STORAGE_TIME_SCALE, GridConstants.AMBIENT_C);
+            seconds / GridConstants.STORAGE_TIME_SCALE, BatteryCellItem.getTemperature(stack));
         stack.set(VoltcraftDataComponents.BATTERY_CHARGE, next.charge());
         stack.set(VoltcraftDataComponents.BATTERY_HEALTH, next.health());
         return share * wanted;

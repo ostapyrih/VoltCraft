@@ -68,6 +68,9 @@ public final class BatteryBay {
 
     /** Voltage of the bay while the tool draws {@code watts}. */
     public static double volts(List<ItemStack> cells, double watts) {
+        if (frozen(cells)) {
+            return 0.0;
+        }
         double amps = amps(cells, watts);
         double volts = 0.0;
         for (ItemStack cell : cells) {
@@ -79,6 +82,11 @@ public final class BatteryBay {
             }
         }
         return Math.max(0.0, volts);
+    }
+
+    private static boolean frozen(List<ItemStack> cells) {
+        return cells.stream().anyMatch(cell -> cell.getItem() instanceof BatteryCellItem item
+            && item.getChemistry().isFrozenAt(BatteryCellItem.getTemperature(cell)));
     }
 
     /** Current at the open-circuit voltage; it grows as the cells run down. */
@@ -108,6 +116,9 @@ public final class BatteryBay {
         }
         if (present < spec.cells()) {
             return BatteryBaySpec.Status.INCOMPLETE;
+        }
+        if (frozen(cells)) {
+            return BatteryBaySpec.Status.FROZEN;
         }
         return flat || volts(cells, watts) < spec.minVolts() ? BatteryBaySpec.Status.FLAT : BatteryBaySpec.Status.READY;
     }

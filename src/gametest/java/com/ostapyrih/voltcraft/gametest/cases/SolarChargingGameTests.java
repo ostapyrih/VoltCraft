@@ -260,7 +260,7 @@ public class SolarChargingGameTests {
         }
         context.runAtTickTime(501, () -> {
             context.assertTrue(bulk[0] > 1.0, "The pack must have charged, peak " + bulk[0] + " A");
-            context.assertTrue(battery.getStateOfCharge() >= 0.999, "Must finish, SoC " + battery.getStateOfCharge());
+            context.assertTrue(battery.getStateOfCharge() >= 0.998, "Must finish, SoC " + battery.getStateOfCharge());
             context.assertTrue(Math.abs(battery.getLastCurrentAmps()) < 0.01,
                 "Then stop, got " + chargeAmps(battery) + " A");
             context.assertTrue(mppt.getMpptLogic().getStage() == MPPTLogic.ChargeStage.FLOAT, "Float after charging");

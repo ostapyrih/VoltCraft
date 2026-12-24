@@ -79,7 +79,7 @@ public final class RackElement implements ElectricalElement {
             return;
         }
         BatteryElement.stampPack(y, in, terminals, v, chemistry.get(), stagedSeries(),
-            state[BatteryElement.STATE_SOC],
+            state[BatteryElement.STATE_SOC], state[BatteryElement.STATE_TEMP],
             BatteryElement.packResistance(chemistry.get(), stagedSeries(), stagedParallel(),
                 state[BatteryElement.STATE_SOC], state[BatteryElement.STATE_TEMP],
                 state[BatteryElement.STATE_HEALTH]), alternating);

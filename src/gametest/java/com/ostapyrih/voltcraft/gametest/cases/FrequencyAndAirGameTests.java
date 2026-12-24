@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.item.battery.CellCare;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeGeneratorBlockEntity;
@@ -104,8 +105,11 @@ public class FrequencyAndAirGameTests {
         BatteryCellItem.setTemperature(hot, air + 6.0);
         BatteryCellItem.setTemperature(cold, air - 20.0);
         context.onEachTick(() -> {
-            hot.getItem().inventoryTick(hot, context.getLevel(), player, 0, false);
-            cold.getItem().inventoryTick(cold, context.getLevel(), player, 1, false);
+            if (context.getLevel().getGameTime() % 20 == 0) {
+                double now = AmbientTemperature.now(context.getLevel(), player.blockPosition());
+                CellCare.carry(hot, context.getLevel(), now);
+                CellCare.carry(cold, context.getLevel(), now);
+            }
         });
         context.runAfterDelay(45, () -> {
             double h = BatteryCellItem.getTemperature(hot);
