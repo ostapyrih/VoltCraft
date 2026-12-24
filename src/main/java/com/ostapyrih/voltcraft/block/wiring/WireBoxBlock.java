@@ -2,6 +2,7 @@ package com.ostapyrih.voltcraft.block.wiring;
 
 
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +17,11 @@ import org.jetbrains.annotations.Nullable;
 public class WireBoxBlock extends FixtureBlock {
     public WireBoxBlock(Properties settings) {
         super(settings, 10.0, 10.0, 4.0);
+    }
+
+    @Override
+    protected List<WireColor> clamps() {
+        return List.of(WireColor.BROWN, WireColor.BLACK, WireColor.GREY, WireColor.BLUE);
     }
 
     @Override

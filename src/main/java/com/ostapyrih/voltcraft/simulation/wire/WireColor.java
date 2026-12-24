@@ -5,7 +5,8 @@ import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Colour of a wire's insulation. A wire only joins a wire of its own colour.
+ * Colour of a wire's insulation. It only helps the player to tell wires apart: a wire goes where it was led. The one
+ * exception is {@link #EARTH}, which goes to cases and ground rods. Wires laid without a player still go by colour.
  * The ordinal is the number of the colour's node in a junction box.
  */
 public enum WireColor implements StringRepresentable {

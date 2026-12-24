@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
+import com.ostapyrih.voltcraft.simulation.wire.WireEnd;
 import com.ostapyrih.voltcraft.simulation.wire.WireRun;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,7 +14,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Terminals that share a face of a device. Each is a screw of its own: a thin wire takes the one of its colour,
+ * Terminals that share a face of a device. Each is a screw of its own: a thin wire takes the one it was led to,
  * and a whole-block conductor touches all of them at once, which is a short circuit.
  */
 public final class Terminals {
@@ -79,8 +80,19 @@ public final class Terminals {
         return screws.size() == 1 ? screws.getFirst() : -1;
     }
 
+    /** Terminal a single wire at {@code outside} is on: the one it was led to, or else the one of its colour; -1 for none. */
+    public static int forRun(KernelAttachedBlock device, BlockPos outside, WireRun run) {
+        for (WireEnd end : run.ends()) {
+            if (end.reach() == WireEnd.Reach.BLOCK && end.to() >= 0 && outside.relative(end.side()).equals(device.getBlockPos())) {
+                BlockPos[] terminals = device.getTerminalPositions();
+                return end.to() < terminals.length && outside.equals(terminals[end.to()]) ? end.to() : -1;
+            }
+        }
+        return forWire(device, outside, run.color());
+    }
+
     /** The terminal nearest to {@code hit} on {@code side}; -1 when that side has none. */
-    static int nearest(KernelAttachedBlock device, Direction side, Vec3 hit) {
+    public static int nearest(KernelAttachedBlock device, Direction side, Vec3 hit) {
         List<Integer> screws = screws(device, device.getBlockPos().relative(side));
         double best = Double.MAX_VALUE;
         int found = -1;

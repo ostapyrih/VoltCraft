@@ -4,15 +4,17 @@
 > Materials and ratings: [[cables|Cables & Conductor Metallurgy]]. Breakers: [[switchgear|Switchgear]].
 
 ## 1. Thin wires
-* One item, five insulation colours, chosen by sneaking and clicking into the air: red (plus), black (minus or L2), brown (live or L1), blue (neutral), grey (L3).
-* A wire lies on one face of a block space. A face takes one wire of each colour; they never touch electrically.
-* **A player leads a wire** (`WireLeading`). A click on a terminal fixes the start there, on the screw under the crosshair, and the wire takes its colour. A click on the floor or wall next to the end goes on from it; anywhere else it begins a separate wire. A click on another terminal, fixture or loose end next to the end fixes it there. Nothing is filled in and nothing joins that was not clicked.
-* **Where it lies** (`WireRun.Spot`): straight off the screw, straight on in the same line, and at a turn in the line the player clicked (3, 5, 8, 11 or 13 pixels, clear of other colours). Two wires that meet on different lines are bridged at the edge of the block.
+* One item, five insulation colours, chosen by sneaking and clicking into the air. **The colour is only for looks**: a wire goes where it was led, so a whole circuit may be black. The custom is red plus, black minus or L2, brown live or L1, blue neutral, grey L3. Yellow-green is the exception: it is the protective earth and goes to cases and ground rods.
+* Colour and size may change along one wire. The joint between two sizes counts as the thinner one, so that one heats and burns first.
+* A wire lies on one face of a block space. A face takes six wires of any colours; they do not touch electrically unless the player joins them. Each has a lane number of its own, and each end stores the screw, clamp or lane it was joined to (`WireEnd.to`).
+* **A player leads a wire** (`WireLeading`). A click on a terminal fixes the start there, on the screw under the crosshair, and names that screw. A click on the floor or wall next to the end goes on from it; anywhere else it begins a separate wire. A click on another terminal, fixture or wire next to the end fixes it there. Nothing is filled in and nothing joins that was not clicked.
+* **Where it lies** (`WireRun.Spot`): straight off the screw, straight on in the same line, and at a turn in the line the player clicked (3, 5, 8, 11 or 13 pixels, clear of other wires). Two wires that meet on different lines are bridged at the edge of the block.
 * Without a player (a dispenser, a test) a new wire joins loose ends of its colour, then terminals its colour belongs to.
-* On a face with several screws a wire takes the screw of its colour and is drawn right up to it. Laid on a face with a single screw it takes that one whatever its colour.
+* On a face with several screws a wire is drawn right up to the one it was led to. When that device goes, the wire keeps a loose end and does not take the next device by itself.
+* A click on a wall socket, switch or panel chooses the clamp for a single wire: left half L, right half N. A junction box and three-phase sockets have four from the left: L1, L2, L3, N.
 * A whole-block cable on a face with several screws touches all of them: a short circuit, see section 6.
 * A wire falls when the wall behind it goes; its neighbours keep a loose end.
-* Branches need a junction box, a busbar or a bare cable.
+* **Branches:** a single wire branches anywhere, up to one way per side of its block: click the wire, or click a terminal that already has one. So a battery that feeds an inverter also takes the wires of a charge controller. A mains cable branches only in a junction box or panel.
 
 ## 2. Mains cable
 * Live, neutral and earth in one sheath; it takes a whole face of a block space.
@@ -24,10 +26,10 @@ Thin blocks. Wires reach them on the same wall only.
 
 | Block | What it does |
 | --- | --- |
-| `junction_box` | Joins all wires of one colour; a mains cable splits into brown and blue |
-| `light_switch` | Breaks every colour but blue. The supply is the first connected side in the order down, up, north, south, west, east; for one supply and one lamp it makes no difference |
+| `junction_box` | Joins all wires on the same clamp; a mains cable uses L1 and N |
+| `light_switch` | Breaks every wire but those on the neutral clamp. The supply is the first connected side in the order down, up, north, south, west, east; for one supply and one lamp it makes no difference |
 | `socket_single`, `socket_double` | 230 V outlets |
-| `socket_cee_16`, `socket_cee_32` | Red three-phase outlets, 16 and 32 A. Brown L1, black L2, grey L3, blue neutral, yellow-green earth |
+| `socket_cee_16`, `socket_cee_32` | Red three-phase outlets, 16 and 32 A. Clamps from the left: L1, L2, L3, N |
 | `extension_lead_5`, `extension_lead_10` | Four outlets on a cord of 5 or 10 blocks |
 | `distribution_panel` | Supply on top, main breaker 32 A; group 1 left, group 2 below, group 3 right, 16 A each. Click a lever. Same trip curve as the circuit breaker |
 

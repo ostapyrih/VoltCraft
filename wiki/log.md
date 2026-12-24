@@ -446,3 +446,7 @@
 ## [2026-12-24] update | Wires are led by hand: click a terminal, lead the wire, click the other terminal; no more joining by itself
 
 ## [2026-12-24] update | Wires lie where they are clicked, straight off the screws; no lanes by colour, no filling of gaps, no sneaking
+
+## [2026-12-24] update | Colour of a wire is only for looks; single wires branch
+- Every end stores its screw, clamp or neighbour. Colours and sizes mix along a wire; a terminal takes several wires.
+- Measured: a 170 W load at 230 V takes 180 W from a LiFePO4 block, so 30% of its charge lasts 6.7 minutes of play (8 hours of game time).

@@ -55,6 +55,11 @@ public abstract class FixtureBlock extends Block implements EntityBlock {
     /** See {@link WireHost#contact}. */
     protected abstract int contact(BlockState state, Direction side, Set<Direction> sides, WireColor core);
 
+    /** Clamps for single wires, from the viewer's left. */
+    protected List<WireColor> clamps() {
+        return List.of(WireColor.BROWN, WireColor.BLUE);
+    }
+
     protected List<WireHost.Joint> joints(BlockState state) {
         return List.of();
     }

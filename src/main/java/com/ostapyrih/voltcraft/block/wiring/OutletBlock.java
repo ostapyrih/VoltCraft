@@ -63,6 +63,11 @@ public class OutletBlock extends FixtureBlock {
     }
 
     @Override
+    protected List<WireColor> clamps() {
+        return type.lines() == 3 ? List.of(WireColor.BROWN, WireColor.BLACK, WireColor.GREY, WireColor.BLUE) : super.clamps();
+    }
+
+    @Override
     protected int contact(BlockState state, Direction side, Set<Direction> sides, WireColor core) {
         if (isLead()) {
             return -1;

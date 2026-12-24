@@ -7,8 +7,28 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 
-/** Where one end of a wire goes: over {@code side} of its block, and what it meets there. */
-public record WireEnd(Direction side, Reach reach) {
+/**
+ * Where one end of a wire goes: over {@code side} of its block, and what it meets there.
+ *
+ * @param to what exactly the player joined it to: the terminal of a device, the ordinal of the core a clamp of a
+ *           fixture is meant for, or the lane of the next wire; {@link #BY_COLOR} where the colour decides
+ */
+public record WireEnd(Direction side, Reach reach, int to) {
+    public static final int BY_COLOR = -1;
+
+    public WireEnd(Direction side, Reach reach) {
+        this(side, reach, BY_COLOR);
+    }
+
+    public WireEnd to(int target) {
+        return new WireEnd(side, reach, target);
+    }
+
+    /** Whether both leave their block the same way. */
+    public boolean sameWay(WireEnd other) {
+        return side == other.side && reach == other.reach;
+    }
+
     public enum Reach implements StringRepresentable {
         /** Straight on, to the same face of the next block space. */
         FLAT,
@@ -27,7 +47,8 @@ public record WireEnd(Direction side, Reach reach) {
 
     public static final Codec<WireEnd> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Direction.CODEC.fieldOf("side").forGetter(WireEnd::side),
-        StringRepresentable.fromEnum(Reach::values).fieldOf("reach").forGetter(WireEnd::reach)
+        StringRepresentable.fromEnum(Reach::values).fieldOf("reach").forGetter(WireEnd::reach),
+        Codec.INT.optionalFieldOf("to", BY_COLOR).forGetter(WireEnd::to)
     ).apply(instance, WireEnd::new));
 
     /** Place of the wire this end meets, and the end that must point back. */

@@ -43,6 +43,11 @@ public class FixtureBlockEntity extends BlockEntity implements WireHost {
     }
 
     @Override
+    public List<WireColor> clamps() {
+        return block().clamps();
+    }
+
+    @Override
     public List<Joint> joints() {
         return block().joints(getBlockState());
     }

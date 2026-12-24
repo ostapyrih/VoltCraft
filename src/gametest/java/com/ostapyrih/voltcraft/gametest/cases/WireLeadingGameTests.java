@@ -118,9 +118,8 @@ public class WireLeadingGameTests {
         context.assertTrue(run(context, at(3, 1, 4), DOWN, WireColor.RED).ends().size() == 2, "The wire goes past the second device");
         context.assertTrue(device(context, player, at(5, 1, 3), S, 0.0), "The wire must end at the load");
         context.assertTrue(player.getMainHandItem().getCount() == 59, "Five blocks of wire, left " + player.getMainHandItem().getCount());
-        // The held red wire turns black at the minus.
         context.assertTrue(device(context, player, at(1, 1, 3), N, 0.0), "The wire must start at the minus");
-        context.assertTrue(((WireItem) player.getMainHandItem().getItem()).color(player.getMainHandItem()) == WireColor.BLACK, "Black for the minus");
+        context.assertTrue(((WireItem) player.getMainHandItem().getItem()).color(player.getMainHandItem()) == WireColor.RED, "The wire keeps its colour at the minus");
         for (int x = 2; x <= 4; x++) {
             lead(context, player, at(x, 1, 2), DOWN);
         }
@@ -180,8 +179,9 @@ public class WireLeadingGameTests {
         context.assertTrue(device(context, dc, inverter, S, -3.0), "One screw of the battery side");
         dc = player(context, wire(WireColor.RED));
         context.assertTrue(device(context, dc, inverter, S, 3.0), "The other one");
-        context.assertTrue(run(context, at(2, 1, 4), DOWN, WireColor.RED) != null && run(context, at(2, 1, 4), DOWN, WireColor.BLACK) != null,
-            "Red and black, each on its screw");
+        var wires = ((WiringBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(at(2, 1, 4)))).runs();
+        context.assertTrue(wires.size() == 2 && wires.stream().allMatch(run -> run.color() == WireColor.RED)
+            && wires.get(0).endOnBlock(N).to() != wires.get(1).endOnBlock(N).to(), "Two red wires, each on its screw: " + wires);
         context.succeed();
     }
 
@@ -209,6 +209,119 @@ public class WireLeadingGameTests {
         context.assertTrue(player.getMainHandItem().getCount() == left - 1 && run(context, at(4, 1, 5), DOWN, color) == null, "Nothing is filled in");
         context.assertTrue(run(context, at(6, 1, 5), DOWN, color).ends().isEmpty(), "A piece laid apart stays apart");
         context.succeed();
+    }
+
+    /** A working battery takes a second pair of wires: one from its pole, one led up to it. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public void testSecondWireOnTheSameTerminal(GameTestHelper context) {
+        room(context);
+        source(context, at(3, 1, 3), 48.0, 0.0);
+        CreativeLoadBlockEntity first = load(context, at(5, 1, 3));
+        CreativeLoadBlockEntity second = load(context, at(1, 1, 3));
+        for (Direction side : new Direction[]{S, N}) {
+            int z = side == S ? 4 : 2;
+            Player player = player(context, wire(WireColor.RED));
+            device(context, player, at(3, 1, 3), side, 0.0);
+            lead(context, player, at(4, 1, z), DOWN);
+            context.assertTrue(device(context, player, at(5, 1, 3), side, 0.0), "First load");
+            if (side == S) {
+                context.assertTrue(device(context, player, at(3, 1, 3), side, 0.0), "A second wire starts at the taken terminal");
+                lead(context, player, at(2, 1, z), DOWN);
+                context.assertTrue(device(context, player, at(1, 1, 3), side, 0.0), "Second load");
+            } else {
+                context.assertTrue(device(context, player, at(1, 1, 3), side, 0.0), "From the load");
+                lead(context, player, at(2, 1, z), DOWN);
+                context.assertTrue(device(context, player, at(3, 1, 3), side, 0.0), "A second wire ends at the taken terminal");
+            }
+            WireRun shared = run(context, at(3, 1, z), DOWN, WireColor.RED);
+            context.assertTrue(shared.ends().size() == 3, "Three ends at the terminal, not " + shared.ends());
+            context.assertTrue(WireRun.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, shared).result()
+                .flatMap(tag -> WireRun.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).result()).orElseThrow().equals(shared), "The branch is saved");
+        }
+        context.startSequence().thenIdle(20).thenExecute(() -> {
+            context.assertTrue(Math.abs(first.getLastDeliveredCurrent() - 4.8) < 0.1, "amps in the first load: " + first.getLastDeliveredCurrent());
+            context.assertTrue(Math.abs(second.getLastDeliveredCurrent() - 4.8) < 0.1, "amps in the second load: " + second.getLastDeliveredCurrent());
+        }).thenSucceed();
+    }
+
+    /** Everything in one colour, side by side on the screws of one face, half of it in thick wire: no short, full current. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public void testColourAndSizeAreTheChoiceOfThePlayer(GameTestHelper context) {
+        room(context);
+        BlockPos inverter = at(2, 1, 2);
+        context.setBlock(inverter, VoltcraftBlocks.INVERTER_PURE_SINE.defaultBlockState().setValue(InverterBlock.FACING, N));
+        source(context, at(5, 1, 5), 48.0, 0.0);
+        ItemStack thin = wire(WireColor.BLACK);
+        ItemStack thick = ((WireItem) VoltcraftItems.CABLE_COPPER_HEAVY).of(WireColor.GREY);
+        for (double column : new double[]{-3.0, 3.0}) {
+            Player player = player(context, thin.copy());
+            context.assertTrue(device(context, player, inverter, S, column), "A black wire on either screw");
+            context.assertTrue(lead(context, player, at(2, 1, 4), DOWN), "Side by side");
+            thick.setCount(64);
+            player.setItemInHand(InteractionHand.MAIN_HAND, thick.copy());
+            var way = column < 0.0 ? new BlockPos[]{at(2, 1, 5), at(2, 1, 6), at(3, 1, 6), at(4, 1, 6)} : new BlockPos[]{at(3, 1, 4), at(4, 1, 4)};
+            for (BlockPos pos : way) {
+                context.assertTrue(lead(context, player, pos, DOWN), "On in thick grey at " + pos);
+            }
+            context.assertTrue(device(context, player, at(5, 1, 5), column < 0.0 ? S : N, 0.0), "Onto the source");
+        }
+        var beside = ((WiringBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(at(2, 1, 4)))).runs();
+        context.assertTrue(beside.size() == 2 && beside.stream().allMatch(run -> run.ends().size() == 2), "Two wires that do not touch: " + beside);
+        var source = (CreativeGeneratorBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(at(5, 1, 5)));
+        BlockPos middle = com.ostapyrih.voltcraft.simulation.grid.WireNodes.run(context.absolutePos(at(2, 1, 4)), beside.getFirst(), WireColor.BLACK);
+        context.startSequence().thenIdle(30).thenExecute(() -> {
+            var grid = com.ostapyrih.voltcraft.simulation.grid.GridManager.get(context.getLevel());
+            var device = (com.ostapyrih.voltcraft.block.entity.conversion.InverterBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(inverter));
+            var reading = grid.readingAt(middle);
+            context.assertTrue(source.isEnabled() && reading != null && reading.currentAmps() < 5.0, "No short circuit: " + reading);
+            context.assertTrue(grid.getIslandOf(device) != null && grid.getIslandOf(device) == grid.getIslandOf(source), "One circuit over both sizes");
+            context.assertTrue(reading.currentAmps() > 0.01, "The inverter draws its idle current through them: " + reading);
+        }).thenSucceed();
+    }
+
+    /** A wall socket with two red wires: the left half of the plate is the live clamp, the right half the neutral. */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public void testClampsOfASocketAreChosenByTheClick(GameTestHelper context) {
+        room(context);
+        BlockPos socket = at(4, 2, 6);
+        context.setBlock(socket, VoltcraftBlocks.SOCKET_SINGLE.defaultBlockState().setValue(FixtureBlock.FACING, N));
+        for (double column : new double[]{-3.0, 3.0}) {
+            Player player = player(context, wire(WireColor.RED));
+            context.assertTrue(lead(context, player, at(4, 1, 6), S), "Below the socket");
+            context.assertTrue(device(context, player, socket, N, column), "Into the socket");
+        }
+        var wires = ((WiringBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(at(4, 1, 6)))).runs();
+        context.assertTrue(wires.size() == 2 && wires.get(0).endOnBlock(Direction.UP).to() == WireColor.BROWN.ordinal()
+            && wires.get(1).endOnBlock(Direction.UP).to() == WireColor.BLUE.ordinal(), "Live and neutral: " + wires);
+        context.succeed();
+    }
+
+    /** 170 W at 230 V from a 4.8 kWh pack: what leaves the battery is the load, the losses of the inverter and no more. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public void testBatteryLosesWhatTheLoadTakes(GameTestHelper context) {
+        room(context);
+        BlockPos inverter = at(3, 1, 3);
+        context.setBlock(inverter, VoltcraftBlocks.INVERTER_PURE_SINE.defaultBlockState().setValue(InverterBlock.FACING, N));
+        context.setBlock(at(3, 1, 5), VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4);
+        var battery = (com.ostapyrih.voltcraft.block.entity.storage.BatteryBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(at(3, 1, 5)));
+        CreativeLoadBlockEntity load = load(context, at(5, 1, 3));
+        load.setTargetValue(230.0 * 230.0 / 170.0);
+        var type = com.ostapyrih.voltcraft.block.cable.ConductorType.HEAVY_COPPER;
+        var level = context.getLevel();
+        BlockPos inv = context.absolutePos(inverter);
+        com.ostapyrih.voltcraft.gametest.framework.TestWires.lead(level, type, inv, 0, context.absolutePos(at(3, 1, 4)), context.absolutePos(at(2, 1, 4)),
+            context.absolutePos(at(2, 1, 5)), context.absolutePos(at(2, 1, 6)), context.absolutePos(at(3, 1, 6)), context.absolutePos(at(3, 1, 5)));
+        com.ostapyrih.voltcraft.gametest.framework.TestWires.lead(level, type, inv, 1, context.absolutePos(at(3, 1, 4)), context.absolutePos(at(3, 1, 5)));
+        com.ostapyrih.voltcraft.gametest.framework.TestWires.lead(level, type, inv, 2, context.absolutePos(at(4, 1, 3)), context.absolutePos(at(4, 1, 4)),
+            context.absolutePos(at(5, 1, 4)), context.absolutePos(at(5, 1, 3)));
+        com.ostapyrih.voltcraft.gametest.framework.TestWires.lead(level, type, inv, 3, context.absolutePos(at(4, 1, 3)), context.absolutePos(at(4, 1, 2)),
+            context.absolutePos(at(5, 1, 2)), context.absolutePos(at(5, 1, 3)));
+        double[] start = new double[1];
+        context.startSequence().thenIdle(60).thenExecute(() -> start[0] = battery.getStateOfCharge()).thenIdle(200).thenExecute(() -> {
+            double wattHours = (start[0] - battery.getStateOfCharge()) * 4900.0;
+            double expected = 170.0 * 200 * 0.05 * 72.0 / 3600.0;
+            context.assertTrue(wattHours > expected && wattHours < 1.2 * expected, "Took " + wattHours + " Wh for " + expected + " Wh of load");
+        }).thenSucceed();
     }
 
     /** The lid of a battery: a click near a pole starts there. */

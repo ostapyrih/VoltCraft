@@ -49,6 +49,11 @@ public interface WireHost {
         return -1;
     }
 
+    /** Clamps of a fixture from the viewer's left, by the core each is meant for. */
+    default List<WireColor> clamps() {
+        return List.of();
+    }
+
     default List<Joint> joints() {
         return List.of();
     }

@@ -166,7 +166,7 @@ demand is what the output gave, divided by the efficiency. The input and the out
 
 Both screws of one port may sit on the same side, side by side: `.terminals(RelativeSide.BACK, RelativeSide.BACK)`.
 Plus or live is on the left of someone looking at it. Players join such a face with thin wires, which go to the screw
-of their colour, or with a mains cable; a whole-block cable there shorts them.
+they were led to, or with a mains cable; a whole-block cable there shorts them.
 
 An output that feeds a short circuit for two ticks trips: its status is `TRIPPED` and it stays off until `output().reset()`.
 

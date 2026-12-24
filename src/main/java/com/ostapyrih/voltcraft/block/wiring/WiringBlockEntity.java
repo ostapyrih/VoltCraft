@@ -38,6 +38,21 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
     private static final Codec<List<WireRun>> CODEC = WireRun.CODEC.listOf();
     private static final String KEY = "wires";
 
+    private static final int MAX_WIRES = 6;
+
+    /** Lane for one more wire of {@code color} on {@code face}; -1 when there is no room. */
+    int freeLane(Direction face, @Nullable WireColor color) {
+        if (hasRoom(face, WireRun.laneOf(color))) {
+            return WireRun.laneOf(color);
+        }
+        for (int lane = WireRun.FIRST_SPARE_LANE; color != null && lane < WireRun.LANES; lane++) {
+            if (hasRoom(face, lane)) {
+                return lane;
+            }
+        }
+        return -1;
+    }
+
     private static final String CUT_KEY = "cut";
     private List<WireRun> runs = List.of();
     /** Ends a player cut off a terminal; they must not join it again by themselves. */
@@ -54,9 +69,9 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
         return runs;
     }
 
-    /** One wire of each colour to a face, or one mains cable. */
+    /** A few single wires to a face, or one mains cable. */
     public boolean hasRoom(Direction face, int lane) {
-        return runs.stream().noneMatch(run -> run.face() == face
+        return runs.stream().filter(run -> run.face() == face).count() < MAX_WIRES && runs.stream().noneMatch(run -> run.face() == face
             && (run.lane() == lane || run.isMains() || lane == WireRun.MAINS_LANE));
     }
 

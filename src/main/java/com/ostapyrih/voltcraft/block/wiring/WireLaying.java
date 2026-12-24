@@ -93,7 +93,7 @@ public final class WireLaying {
             run = run.joined(new WireEnd(face, Reach.BLOCK));
         }
         if (automatic) {
-            run = joinTerminals(level, pos, joinWires(level, pos, run, List.of(Direction.values())), EnumSet.allOf(Direction.class));
+            run = joinTerminals(level, pos, joinWires(level, pos, run, List.of(Direction.values()), false), EnumSet.allOf(Direction.class));
         }
         wiring.put(run);
         return true;
@@ -135,9 +135,11 @@ public final class WireLaying {
         if (!run.hasLooseEnd()) {
             return Turned.NO_FREE_END;
         }
-        WireRun joined = joinWires(level, pos, run, List.of(side));
-        if (joined.equals(run) && contact(level, pos, run, side) != Contact.NONE) {
-            joined = run.joined(new WireEnd(side, Reach.BLOCK));
+        WireRun joined = joinWires(level, pos, run, List.of(side), true);
+        if (joined.equals(run)) {
+            Vec3 middle = Vec3.atLowerCornerOf(pos).add(run.at(Direction.Axis.X) / 16.0, run.at(Direction.Axis.Y) / 16.0, run.at(Direction.Axis.Z) / 16.0);
+            WireEnd end = endAt(level, pos, run, side, middle);
+            joined = end != null ? run.joined(end) : run;
         }
         if (joined.equals(run)) {
             return Turned.NOTHING_THERE;
@@ -147,7 +149,8 @@ public final class WireLaying {
         return Turned.JOINED;
     }
 
-    private static WireRun joinWires(ServerLevel level, BlockPos pos, WireRun run, List<Direction> sides) {
+    /** @param any whether colour and size do not matter */
+    private static WireRun joinWires(ServerLevel level, BlockPos pos, WireRun run, List<Direction> sides, boolean any) {
         for (Direction side : sides) {
             if (side.getAxis() == run.face().getAxis()) {
                 continue;
@@ -157,12 +160,17 @@ public final class WireLaying {
                 WireEnd.Partner partner = end.partner(pos, run.face());
                 WiringBlockEntity host = level.isLoaded(partner.pos()) ? at(level, partner.pos()) : null;
                 WireRun other = host != null ? host.run(partner.face(), run.lane()) : null;
+                if (any && host != null && (other == null || !other.hasLooseEnd())) {
+                    WireRun from = run;
+                    other = host.runs().stream().filter(next -> next.face() == partner.face() && next.hasLooseEnd() && canJoin(from, next))
+                        .findFirst().orElse(null);
+                }
                 if (!run.hasLooseEnd() || other == null || !other.hasLooseEnd()
                     || reach == Reach.OUTER && level.getBlockState(pos.relative(side)).isCollisionShapeFullBlock(level, pos.relative(side))) {
                     continue;
                 }
-                host.put(other.joined(partner.end()));
-                run = run.joined(end);
+                host.put(other.joined(partner.end().to(run.lane())));
+                run = run.joined(end.to(other.lane()));
                 break;
             }
         }
@@ -189,9 +197,40 @@ public final class WireLaying {
         return out;
     }
 
-    /** Whether a player can lead this wire onto the block over {@code side}. */
-    static boolean reaches(BlockGetter level, BlockPos pos, WireRun run, Direction side) {
-        return contact(level, pos, run, side) != Contact.NONE;
+    /** Mains cables, earth wires and other single wires each keep to their own kind. */
+    static boolean canJoin(WireRun a, WireRun b) {
+        return a.isMains() == b.isMains() && Earthing.isEarth(a) == Earthing.isEarth(b);
+    }
+
+    /**
+     * The end of {@code run} on the block over {@code side}, on the screw or clamp nearest to {@code hit}; null when
+     * that block takes no such wire there. The colour of a single wire does not matter.
+     */
+    @Nullable
+    static WireEnd endAt(BlockGetter level, BlockPos pos, WireRun run, Direction side, Vec3 hit) {
+        WireEnd end = new WireEnd(side, Reach.BLOCK);
+        BlockPos target = pos.relative(side);
+        BlockEntity entity = level.getBlockEntity(target);
+        if (!run.isMains() && !Earthing.isEarth(run) && side != run.face().getOpposite()) {
+            if (entity instanceof WireHost fixture && fixture.fixtureFace() != null) {
+                List<WireColor> clamps = fixture.clamps();
+                Direction right = FixtureBlock.right(fixture.fixtureFace().getOpposite());
+                double across = hit.subtract(Vec3.atCenterOf(target)).dot(Vec3.atLowerCornerOf(right.getNormal()));
+                // The plates are about ten pixels wide.
+                int clamp = Math.clamp((int) Math.floor((across / 0.6 + 0.5) * clamps.size()), 0, clamps.size() - 1);
+                end = end.to(clamps.get(clamp).ordinal());
+            } else {
+                KernelAttachedBlock device = entity instanceof WireHost ? null : GridDevices.of(entity);
+                if (device != null) {
+                    int terminal = Terminals.nearest(device, side.getOpposite(), hit);
+                    if (terminal < 0) {
+                        return null;
+                    }
+                    end = end.to(terminal);
+                }
+            }
+        }
+        return contact(level, pos, run.loosened(end).joined(end), side) != Contact.NONE ? end : null;
     }
 
     /** Blocks without a block entity that wires lead to. */
@@ -207,7 +246,7 @@ public final class WireLaying {
         WireRun run = wiring != null ? wiring.run(laid.face(), laid.lane()) : null;
         if (run != null) {
             for (Direction side : Direction.values()) {
-                wiring.setCut(run, side, !run.goesTo(new WireEnd(side, Reach.BLOCK)) && reaches(level, pos, run, side));
+                wiring.setCut(run, side, run.endOnBlock(side) == null);
             }
         }
     }
@@ -224,13 +263,15 @@ public final class WireLaying {
         }
         if (entity instanceof WireHost fixture) {
             Direction from = side.getOpposite();
+            WireEnd end = run.endOnBlock(side);
+            WireColor core = end != null && end.to() >= 0 && !run.isMains() ? WireColor.values()[end.to()] : run.cores().getFirst();
             return fixture.fixtureFace() == run.face()
-                && fixture.contact(from, EnumSet.of(from), run.cores().getFirst()) >= 0 ? Contact.MATCH : Contact.NONE;
+                && fixture.contact(from, EnumSet.of(from), core) >= 0 ? Contact.MATCH : Contact.NONE;
         }
         KernelAttachedBlock device = GridDevices.of(entity);
         if (device != null) {
             int terminal = run.isMains() ? Arrays.asList(device.getTerminalPositions()).indexOf(pos)
-                : Terminals.forWire(device, pos, run.color());
+                : Terminals.forRun(device, pos, run);
             TerminalRole role = terminal >= 0 ? device.getTerminalRoles()[terminal] : TerminalRole.ENERGY;
             if (role == TerminalRole.ENERGY || run.isMains() && !role.isAc()) {
                 return Contact.NONE;
@@ -277,7 +318,7 @@ public final class WireLaying {
         }
         WireEnd.Partner partner = end.partner(pos, run.face());
         WiringBlockEntity host = level.isLoaded(partner.pos()) ? at(level, partner.pos()) : null;
-        WireRun other = host != null ? host.run(partner.face(), run.lane()) : null;
+        WireRun other = host != null ? host.run(partner.face(), run.laneAt(end)) : null;
         if (other != null && other.goesTo(partner.end())) {
             host.put(other.loosened(partner.end()));
         }
@@ -304,6 +345,9 @@ public final class WireLaying {
             for (WireEnd end : run.ends()) {
                 if (end.reach() == Reach.BLOCK && changed.contains(end.side()) && contact(level, pos, run, end.side()) == Contact.NONE) {
                     next = next.loosened(end);
+                    if (end.to() >= 0) {
+                        wiring.setCut(run, end.side(), true); // The player chose that screw; the next device may have others.
+                    }
                 }
             }
             EnumSet<Direction> open = changed.clone();

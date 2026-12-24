@@ -86,7 +86,7 @@ public final class WireShapes {
     @Nullable
     private static Integer neighbour(BlockGetter level, BlockPos pos, WireRun run, WireEnd end) {
         WireEnd.Partner partner = end.partner(pos, run.face());
-        WireRun other = level.getBlockEntity(partner.pos()) instanceof WireHost host ? host.run(partner.face(), run.lane()) : null;
+        WireRun other = level.getBlockEntity(partner.pos()) instanceof WireHost host ? host.run(partner.face(), run.laneAt(end)) : null;
         if (other == null) {
             return null;
         }
@@ -117,7 +117,7 @@ public final class WireShapes {
         }
         if (!run.isMains()) {
             // Slightly different thickness, so crossing wires do not flicker.
-            path(out, null, side, 2.0 * w + 0.04 * run.color().ordinal(), w, start, first, screws.getFirst().at());
+            path(out, null, side, 2.0 * w + 0.04 * run.lane(), w, start, first, screws.getFirst().at());
             return;
         }
         Vec3 middle = Vec3.ZERO;

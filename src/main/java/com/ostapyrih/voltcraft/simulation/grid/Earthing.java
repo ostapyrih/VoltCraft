@@ -124,7 +124,7 @@ public final class Earthing {
             }
             WireEnd.Partner partner = end.partner(node.pos(), run.face());
             WireHost other = grid.wireHost(partner.pos());
-            WireRun joined = other != null ? other.run(partner.face(), run.lane()) : null;
+            WireRun joined = other != null ? other.run(partner.face(), run.laneAt(end)) : null;
             if (joined != null && joined.goesTo(partner.end())) {
                 out.add(Node.of(partner.pos(), joined));
             }

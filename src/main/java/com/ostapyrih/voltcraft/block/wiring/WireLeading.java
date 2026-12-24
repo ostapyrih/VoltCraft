@@ -40,7 +40,8 @@ import java.util.WeakHashMap;
 /**
  * A player leads one wire by hand: a click on a terminal fixes its start there, a click on the floor or wall next to
  * its end goes on from it, and a click on another terminal fixes it there. It lies where the player clicked, comes
- * straight off the screw, and joins nothing that was not clicked.
+ * straight off the screw, and joins nothing that was not clicked. Colour and size may change on the way: neither
+ * decides what a wire joins.
  */
 public final class WireLeading {
     /** Places across a block a wire is laid at: those of the screws. */
@@ -49,15 +50,13 @@ public final class WireLeading {
     private static final int APART = 2;
     private static final String KEY = "voltcraft.lead.";
     private static final List<Reach> REACHES = List.of(Reach.INNER, Reach.FLAT, Reach.OUTER);
-    private static final List<WireColor> COLORS =
-        List.of(WireColor.RED, WireColor.BLACK, WireColor.BROWN, WireColor.BLUE, WireColor.GREY);
     private static final Map<Player, Lead> LEADS = new WeakHashMap<>();
 
     private WireLeading() {
     }
 
     /** The end of the wire a player is leading. @param from the device it starts at, if any */
-    private record Lead(GlobalPos at, Direction face, WireItem wire, @Nullable WireColor color, @Nullable BlockPos from) {
+    private record Lead(GlobalPos at, Direction face, int lane, @Nullable BlockPos from) {
     }
 
     /** Comes before the windows of the devices. */
@@ -71,7 +70,7 @@ public final class WireLeading {
             BlockPos pos = event.getPos().immutable();
             Direction side = event.getHitVec().getDirection();
             Vec3 hit = event.getHitVec().getLocation();
-            if (!isEndpoint(event.getLevel(), pos, hit, wire.color(stack))) {
+            if (!isEndpoint(event.getLevel(), pos, hit, wire, wire.color(stack))) {
                 return;
             }
             if (event.getLevel() instanceof ServerLevel level) {
@@ -82,50 +81,82 @@ public final class WireLeading {
         });
     }
 
-    private static boolean isEndpoint(Level level, BlockPos pos, Vec3 hit, @Nullable WireColor color) {
+    private static boolean isEndpoint(Level level, BlockPos pos, Vec3 hit, WireItem wire, @Nullable WireColor color) {
         BlockEntity entity = level.getBlockEntity(pos);
         if (entity instanceof WiringBlockEntity) {
-            return looseWire(level, pos, hit, color) != null;
+            return wireAt(level, pos, hit, wire, color) != null;
         }
         return entity instanceof WireHost || GridDevices.of(entity) != null || WireLaying.takesWires(level.getBlockState(pos));
     }
 
+    /** The wire under the crosshair, if the one in hand can be joined to it. */
     @Nullable
-    private static WireRun looseWire(Level level, BlockPos pos, Vec3 hit, @Nullable WireColor color) {
+    private static WireRun wireAt(Level level, BlockPos pos, Vec3 hit, WireItem wire, @Nullable WireColor color) {
         WiringBlockEntity wiring = WireLaying.at(level, pos);
         WireRun run = wiring != null ? wiring.runAt(hit) : null;
-        return run != null && run.color() == color && run.hasLooseEnd() ? run : null;
+        return run != null && WireLaying.canJoin(run, new WireRun(wire.type(), color, run.face(), null, null)) ? run : null;
     }
 
-    private static WireRun fresh(WireItem wire, @Nullable WireColor color, Direction face) {
-        return new WireRun(wire.type(), color, face, null, null);
+    /** A new piece of the wire in hand in the middle of {@code face}; null where it cannot lie. */
+    @Nullable
+    private static WireRun fresh(Level level, BlockPos pos, Direction face, WireItem wire, @Nullable WireColor color) {
+        if (!level.isLoaded(pos) || level.isOutsideBuildHeight(pos) || !WireLaying.isHeld(level, pos, face)) {
+            return null;
+        }
+        WiringBlockEntity wiring = WireLaying.at(level, pos);
+        int lane = wiring != null ? wiring.freeLane(face, color) : level.getBlockState(pos).canBeReplaced() ? WireRun.laneOf(color) : -1;
+        return lane < 0 ? null : new WireRun(wire.type(), color, face, null, null, List.of(), lane, new WireRun.Spot(8, 8, 8));
     }
 
-    /** The wire the player leads with what is in hand; null once its end is joined or gone. */
+    /** The wire the player leads, if the one in hand can go on from it; null once its end is joined or gone. */
     @Nullable
     private static Lead current(ServerLevel level, Player player, WireItem wire, @Nullable WireColor color) {
         Lead lead = LEADS.get(player);
-        if (lead == null || lead.wire() != wire || lead.color() != color || lead.at().dimension() != level.dimension()
-            || !level.isLoaded(lead.at().pos())) {
+        if (lead == null || lead.at().dimension() != level.dimension() || !level.isLoaded(lead.at().pos())) {
             return null;
         }
         WireRun end = endOf(level, lead);
-        return end != null && end.hasLooseEnd() ? lead : null;
+        return end != null && canGrow(end) && WireLaying.canJoin(end, new WireRun(wire.type(), color, end.face(), null, null)) ? lead : null;
+    }
+
+    /** A single wire can branch anywhere, a mains cable only in a box. */
+    private static boolean canGrow(WireRun run) {
+        return run.hasLooseEnd() || !run.isMains();
+    }
+
+    /** A wire on {@code face} that is on the same screw already, so that another one can branch off it. */
+    @Nullable
+    private static WireRun onSame(ServerLevel level, BlockPos pos, Direction face, WireEnd screw, WireRun like) {
+        WiringBlockEntity wiring = level.isLoaded(pos) ? WireLaying.at(level, pos) : null;
+        return wiring == null ? null : wiring.runs().stream().filter(run -> run.face() == face && WireLaying.canJoin(run, like)
+            && screw.equals(run.endOnBlock(screw.side()))).findFirst().orElse(null);
     }
 
     @Nullable
     private static WireRun endOf(ServerLevel level, Lead lead) {
         WiringBlockEntity wiring = WireLaying.at(level, lead.at().pos());
-        return wiring != null ? wiring.run(lead.face(), fresh(lead.wire(), lead.color(), lead.face()).lane()) : null;
+        return wiring != null ? wiring.run(lead.face(), lead.lane()) : null;
     }
 
-    private static void remember(ServerLevel level, Player player, BlockPos pos, Direction face, WireItem wire,
-                                 @Nullable WireColor color, @Nullable BlockPos from) {
-        LEADS.put(player, new Lead(GlobalPos.of(level.dimension(), pos.immutable()), face, wire, color, from));
+    private static void remember(ServerLevel level, Player player, BlockPos pos, WireRun run, @Nullable BlockPos from) {
+        LEADS.put(player, new Lead(GlobalPos.of(level.dimension(), pos.immutable()), run.face(), run.lane(), from));
     }
 
     private static boolean say(Player player, String key, ChatFormatting style) {
         player.displayClientMessage(Component.translatable(KEY + key).withStyle(style), true);
+        return true;
+    }
+
+    /** Names the screw, for the colour of the wire says nothing about it. */
+    private static boolean say(ServerLevel level, Player player, String key, ChatFormatting style, BlockPos pos, WireEnd screw) {
+        BlockEntity entity = level.getBlockEntity(pos.relative(screw.side()));
+        KernelAttachedBlock device = entity instanceof WireHost ? null : GridDevices.of(entity);
+        Component name = screw.to() < 0 ? null : device != null ? device.getTerminalRoles()[screw.to()].text()
+            : Component.translatable("voltcraft.clamp." + WireColor.values()[screw.to()].getSerializedName());
+        if (name == null) {
+            return say(player, key, style);
+        }
+        player.displayClientMessage(Component.translatable(KEY + key + "_at", name).withStyle(style), true);
         return true;
     }
 
@@ -134,7 +165,7 @@ public final class WireLeading {
     }
 
     /**
-     * A click on a device, fixture, switch, busbar, bare cable, ground rod or the loose end of a wire.
+     * A click on a device, fixture, switch, busbar, bare cable, ground rod or a wire.
      *
      * @return whether a wire now starts or ends there
      */
@@ -142,13 +173,19 @@ public final class WireLeading {
         WireItem wire = (WireItem) stack.getItem();
         WireColor held = wire.color(stack);
         Lead lead = current(level, player, wire, held);
-        WireRun loose = looseWire(level, target, hit, held);
-        if (loose != null) {
-            // Holding the button down clicks the block just laid as well.
-            if (lead != null && (lead.at().pos().equals(target) && lead.face() == loose.face() || joinWire(level, player, lead, target, loose))) {
-                return !lead.at().pos().equals(target);
+        WireRun there = wireAt(level, target, hit, wire, held);
+        if (there != null) {
+            if (!canGrow(there)) {
+                return refuse(player, "branch_mains");
             }
-            remember(level, player, target, loose.face(), wire, held, null);
+            // Holding the button down clicks the block just laid as well.
+            if (lead != null && (lead.at().pos().equals(target) && lead.face() == there.face() && lead.lane() == there.lane() || joinWire(level, player, lead, target, there))) {
+                return !(lead.at().pos().equals(target) && lead.face() == there.face());
+            }
+            if (lead != null && touches(level, lead, target, there)) {
+                return false;
+            }
+            remember(level, player, target, there, null);
             return say(player, "start", ChatFormatting.AQUA);
         }
         return lead != null && !target.equals(lead.from()) && end(level, player, stack, lead, target, side, hit)
@@ -177,16 +214,6 @@ public final class WireLeading {
         return offset.dot(Vec3.atLowerCornerOf(direction.getNormal()));
     }
 
-    /** A click on a screw takes the colour an electrician would use there. */
-    @Nullable
-    private static WireColor colorFor(ServerLevel level, BlockPos target, Direction side, Vec3 hit, @Nullable WireColor held) {
-        DeviceTerminal terminal = DeviceTerminal.at(GridDevices.of(level.getBlockEntity(target)), side, hit);
-        if (held == null || held == WireColor.EARTH || terminal == null || held.fits(terminal.role())) {
-            return held;
-        }
-        return COLORS.stream().filter(color -> color.fits(terminal.role())).findFirst().orElse(held);
-    }
-
     /** On the floor if there is one, or else on the device itself, or on whatever is near. */
     private static List<Direction> facesBeside(Direction side) {
         List<Direction> faces = new ArrayList<>(List.of(Direction.DOWN, side.getOpposite()));
@@ -201,49 +228,44 @@ public final class WireLeading {
 
     private static boolean start(ServerLevel level, Player player, ItemStack stack, BlockPos target, Direction side, Vec3 hit) {
         WireItem wire = (WireItem) stack.getItem();
-        WireColor color = colorFor(level, target, side, hit, wire.color(stack));
+        WireColor color = wire.color(stack);
         boolean terminal = false;
         for (Direction out : sides(level, target, side, hit)) {
             BlockPos pos = target.relative(out);
             for (Direction face : facesBeside(out)) {
-                WireRun run = fresh(wire, color, face);
-                if (!WireLaying.reaches(level, pos, run, out.getOpposite())) {
+                WireRun like = new WireRun(wire.type(), color, face, null, null);
+                WireEnd screw = WireLaying.endAt(level, pos, like, out.getOpposite(), hit);
+                if (screw == null) {
                     continue;
                 }
                 terminal = true;
-                WireEnd in = new WireEnd(out.getOpposite(), Reach.BLOCK);
-                WiringBlockEntity wiring = WireLaying.at(level, pos);
-                WireRun there = wiring != null ? wiring.run(face, run.lane()) : null;
-                if (there != null && there.goesTo(in) && there.hasLooseEnd()) {
-                    remember(level, player, pos, face, wire, color, target);
-                    dye(stack, color);
-                    return say(player, "start", ChatFormatting.AQUA);
+                WireRun there = onSame(level, pos, face, screw, like);
+                if (there != null) {
+                    if (!canGrow(there)) {
+                        return refuse(player, "branch_mains");
+                    }
+                    remember(level, player, pos, there, target);
+                    return say(level, player, "start", ChatFormatting.AQUA, pos, screw);
                 }
-                if (!isFree(level, pos, face, run.lane())) {
+                WireRun run = fresh(level, pos, face, wire, color);
+                if (run == null) {
                     continue;
                 }
-                dye(stack, color);
-                put(level, pos, onto(level, pos, run.moved(Direction.Axis.X, 8).moved(Direction.Axis.Y, 8).moved(Direction.Axis.Z, 8), in));
-                remember(level, player, pos, face, wire, color, target);
+                put(level, pos, onto(level, pos, run, screw));
+                remember(level, player, pos, run, target);
                 pay(player, stack, 1);
                 VoltcraftSounds.play(level, pos, VoltcraftSounds.WIRE_LAY);
-                return say(player, "start", ChatFormatting.AQUA);
+                return say(level, player, "start", ChatFormatting.AQUA, pos, screw);
             }
         }
         return refuse(player, terminal ? "no_room" : wire.isMains() ? "no_mains_terminal" : "no_terminal");
-    }
-
-    private static void dye(ItemStack stack, @Nullable WireColor color) {
-        if (color != null) {
-            stack.set(VoltcraftDataComponents.WIRE_COLOR, color);
-        }
     }
 
     /** Leads the end of {@code run} to the block over {@code in}: straight to its screw where the wire can still be moved. */
     private static WireRun onto(ServerLevel level, BlockPos pos, WireRun run, WireEnd in) {
         KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(pos.relative(in.side())));
         List<Terminals.Screw> screws = device == null || run.isMains() || run.color() == WireColor.EARTH ? List.of()
-            : Terminals.screwsFor(level, device, pos, in.side(), run);
+            : Terminals.screwsFor(level, device, pos, in.side(), run.joined(in));
         WireRun out = run;
         if (!screws.isEmpty()) {
             for (Direction.Axis axis : Direction.Axis.values()) {
@@ -255,28 +277,20 @@ public final class WireLeading {
         return out.joined(in);
     }
 
-    /** Whether the player points at the screw this wire goes to, not at the one beside it. */
-    private static boolean isMeant(ServerLevel level, BlockPos target, BlockPos outside, Direction side, Vec3 hit, @Nullable WireColor color) {
-        KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(target));
-        DeviceTerminal clicked = DeviceTerminal.at(device, side, hit);
-        if (clicked == null || color == null || color == WireColor.EARTH) {
-            return true;
-        }
-        int taken = Terminals.forWire(device, outside, color);
-        return taken >= 0 && device.getTerminalRoles()[taken] == clicked.role();
-    }
-
-    /** Fixes the wire to the clicked block if its end is right there, or one block before. */
+    /** Fixes the wire to the clicked screw if its end is right there, or one block before. */
     private static boolean end(ServerLevel level, Player player, ItemStack stack, Lead lead, BlockPos target, Direction side, Vec3 hit) {
+        WireItem wire = (WireItem) stack.getItem();
+        WireColor color = wire.color(stack);
         WireRun tail = endOf(level, lead);
         BlockPos at = lead.at().pos();
         List<Direction> sides = sides(level, target, side, hit);
-        sides = sides.stream().filter(out -> isMeant(level, target, target.relative(out), side, hit, lead.color())).toList();
         for (Direction out : sides) {
             Direction in = out.getOpposite();
-            if (target.relative(out).equals(at) && isFreeEnd(tail, in) && WireLaying.reaches(level, at, tail, in)) {
-                put(level, at, onto(level, at, tail, new WireEnd(in, Reach.BLOCK)));
-                return done(level, player, at);
+            WireEnd screw = target.relative(out).equals(at) && isFreeEnd(tail, in) ? WireLaying.endAt(level, at, tail, in, hit) : null;
+            if (screw != null) {
+                put(level, at, onto(level, at, tail, screw));
+                done(level, player, at);
+                return say(level, player, "done", ChatFormatting.GREEN, at, screw);
             }
         }
         for (Direction out : sides) {
@@ -284,18 +298,26 @@ public final class WireLeading {
             BlockPos pos = target.relative(out);
             for (Direction face : facesBeside(out)) {
                 WireEnd way = wayTo(level, at, tail, pos, face);
-                if (way == null || way.partner(at, tail.face()).end().side() == in || !isFree(level, pos, face, tail.lane())
-                    || !WireLaying.reaches(level, pos, fresh(lead.wire(), lead.color(), face), in)) {
+                WireRun like = new WireRun(wire.type(), color, face, null, null);
+                WireEnd screw = way == null || way.partner(at, tail.face()).end().side() == in ? null : WireLaying.endAt(level, pos, like, in, hit);
+                if (screw == null) {
                     continue;
                 }
-                WireEnd screw = new WireEnd(in, Reach.BLOCK);
+                WireRun there = onSame(level, pos, face, screw, like);
+                if (there != null && canGrow(there) && joinWire(level, player, lead, pos, there)) {
+                    return say(level, player, "done", ChatFormatting.GREEN, pos, screw);
+                }
+                WireRun run = fresh(level, pos, face, wire, color);
+                if (run == null) {
+                    continue;
+                }
                 // A turn towards the device is made in line with the screw.
-                WireRun aim = onto(level, pos, fresh(lead.wire(), lead.color(), face).moved(Direction.Axis.X, 8)
-                    .moved(Direction.Axis.Y, 8).moved(Direction.Axis.Z, 8), screw);
-                WireRun last = goOn(level, at, tail, way, new Vec3(aim.at(Direction.Axis.X), aim.at(Direction.Axis.Y), aim.at(Direction.Axis.Z)));
+                WireRun aim = onto(level, pos, run, screw);
+                WireRun last = goOn(level, at, tail, way, run, new Vec3(aim.at(Direction.Axis.X), aim.at(Direction.Axis.Y), aim.at(Direction.Axis.Z)));
                 put(level, pos, onto(level, pos, last, screw));
                 pay(player, stack, 1);
-                return done(level, player, pos);
+                done(level, player, pos);
+                return say(level, player, "done", ChatFormatting.GREEN, pos, screw);
             }
         }
         return false;
@@ -319,18 +341,19 @@ public final class WireLeading {
      * Joins the wire at {@code pos} to a new block of it over {@code way}. Straight on it keeps its line,
      * at a turn it takes the line the player clicked.
      *
+     * @param next the new block of wire, not laid yet
      * @param click pixels from the corner of the new block space
      */
-    private static WireRun goOn(ServerLevel level, BlockPos pos, WireRun tail, WireEnd way, Vec3 click) {
-        WireEnd.Partner next = way.partner(pos, tail.face());
+    private static WireRun goOn(ServerLevel level, BlockPos pos, WireRun tail, WireEnd way, WireRun next, Vec3 click) {
+        WireEnd.Partner place = way.partner(pos, tail.face());
         Direction.Axis across = across(tail, way);
         int line = tail.at(across);
         if (!tail.isMains() && !tail.ends().isEmpty() && tail.isFreeAlong(across)) {
-            line = freeLine(level, next.pos(), next.face(), pos, tail, across, click.get(across));
+            line = freeLine(level, place.pos(), place.face(), pos, tail, across, click.get(across));
             tail = tail.moved(across, line);
         }
-        put(level, pos, tail.joined(way));
-        return new WireRun(tail.type(), tail.color(), next.face(), next.end(), null, new WireRun.Spot(8, 8, 8)).moved(across, line);
+        put(level, pos, tail.joined(way.to(next.lane())));
+        return next.joined(place.end().to(tail.lane())).moved(across, line);
     }
 
     private static Direction.Axis across(WireRun run, WireEnd end) {
@@ -343,7 +366,8 @@ public final class WireLeading {
         for (var place : List.of(Map.entry(pos, run.face()), Map.entry(next, nextFace))) {
             WiringBlockEntity wiring = WireLaying.at(level, place.getKey());
             if (wiring != null) {
-                wiring.runs().stream().filter(other -> other.face() == place.getValue() && other.lane() != run.lane()).forEach(others::add);
+                wiring.runs().stream().filter(other -> other.face() == place.getValue()
+                    && !(place.getKey().equals(pos) && other.face() == run.face() && other.lane() == run.lane())).forEach(others::add);
             }
         }
         int best = -1;
@@ -363,7 +387,14 @@ public final class WireLeading {
         return true;
     }
 
-    /** Joins the end of the wire to another loose end right next to it. */
+    /** Whether the end of the wire is already joined to the one at {@code pos}. */
+    private static boolean touches(ServerLevel level, Lead lead, BlockPos pos, WireRun run) {
+        WireRun tail = endOf(level, lead);
+        return tail.ends().stream().filter(end -> end.reach() != Reach.BLOCK && tail.laneAt(end) == run.lane())
+            .map(end -> end.partner(lead.at().pos(), tail.face())).anyMatch(next -> next.pos().equals(pos) && next.face() == run.face());
+    }
+
+    /** Joins the end of the wire to another wire right next to it. */
     private static boolean joinWire(ServerLevel level, Player player, Lead lead, BlockPos target, WireRun other) {
         WireRun tail = endOf(level, lead);
         BlockPos at = lead.at().pos();
@@ -378,8 +409,8 @@ public final class WireLeading {
         } else if (other.isFreeAlong(across)) {
             other = other.moved(across, tail.at(across));
         }
-        put(level, at, tail.joined(way));
-        put(level, target, other.joined(back));
+        put(level, at, tail.joined(way.to(other.lane())));
+        put(level, target, other.joined(back.to(tail.lane())));
         return done(level, player, target);
     }
 
@@ -395,15 +426,15 @@ public final class WireLeading {
         if (lead != null && lead.at().pos().equals(pos) && lead.face() == face) {
             return false;
         }
-        WireRun run = fresh(wire, color, face);
-        if (!isFree(level, pos, face, run.lane())) {
+        WireRun run = fresh(level, pos, face, wire, color);
+        if (run == null) {
             return refuse(player, "no_room");
         }
         Vec3 click = hit.subtract(Vec3.atLowerCornerOf(pos)).scale(16.0);
         WireRun tail = lead != null ? endOf(level, lead) : null;
         WireEnd way = lead != null ? wayTo(level, lead.at().pos(), tail, pos, face) : null;
         if (way != null) {
-            put(level, pos, goOn(level, lead.at().pos(), tail, way, click));
+            put(level, pos, goOn(level, lead.at().pos(), tail, way, run, click));
         } else {
             for (Direction.Axis axis : Direction.Axis.values()) {
                 if (color != null && axis != face.getAxis()) {
@@ -413,7 +444,7 @@ public final class WireLeading {
             put(level, pos, run);
             say(player, "separate", ChatFormatting.GRAY);
         }
-        remember(level, player, pos, face, wire, color, way != null ? lead.from() : null);
+        remember(level, player, pos, run, way != null ? lead.from() : null);
         pay(player, stack, 1);
         VoltcraftSounds.play(level, pos, VoltcraftSounds.WIRE_LAY);
         return true;
@@ -441,15 +472,6 @@ public final class WireLeading {
             wiring.put(run);
             WireLaying.leaveAlone(level, pos, run);
         }
-    }
-
-    /** Whether a wire can lie on {@code face} of the block space. */
-    private static boolean isFree(Level level, BlockPos pos, Direction face, int lane) {
-        if (!level.isLoaded(pos) || level.isOutsideBuildHeight(pos)) {
-            return false;
-        }
-        WiringBlockEntity wiring = WireLaying.at(level, pos);
-        return (wiring != null ? wiring.hasRoom(face, lane) : level.getBlockState(pos).canBeReplaced()) && WireLaying.isHeld(level, pos, face);
     }
 
     /** Place a loose end of {@code run} comes to over {@code side}; null when it cannot go that way. */

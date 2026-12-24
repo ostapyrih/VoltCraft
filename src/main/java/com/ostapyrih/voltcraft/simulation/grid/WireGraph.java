@@ -66,7 +66,7 @@ final class WireGraph {
                 }
                 for (WireEnd end : run.ends()) {
                     if (end.reach() == WireEnd.Reach.BLOCK) {
-                        joinBlock(out, pos, run, end.side(), cables, isOpen, blocks, terminalNodes);
+                        joinBlock(out, pos, run, end, cables, isOpen, blocks, terminalNodes);
                     } else {
                         joinWire(out, pos, run, end, run.cores(), Path.CIRCUIT);
                     }
@@ -176,7 +176,7 @@ final class WireGraph {
     private void joinWire(List<Branch> out, BlockPos pos, WireRun run, WireEnd end, List<WireColor> cores, Path path) {
         WireEnd.Partner partner = end.partner(pos, run.face());
         WireHost host = hosts.get(partner.pos());
-        WireRun other = host != null ? host.run(partner.face(), run.lane()) : null;
+        WireRun other = host != null ? host.run(partner.face(), run.laneAt(end)) : null;
         if (other == null || !other.goesTo(partner.end())) {
             return;
         }
@@ -191,9 +191,10 @@ final class WireGraph {
         }
     }
 
-    private void joinBlock(List<Branch> out, BlockPos pos, WireRun run, Direction side, Map<BlockPos, ConductorType> cables,
+    private void joinBlock(List<Branch> out, BlockPos pos, WireRun run, WireEnd end, Map<BlockPos, ConductorType> cables,
                            BiPredicate<BlockPos, Direction> isOpen, Map<BlockPos, KernelAttachedBlock> blocks,
                            Map<KernelAttachedBlock, BlockPos[]> terminalNodes) {
+        Direction side = end.side();
         BlockPos target = pos.relative(side);
         Direction from = side.getOpposite();
         WireHost fixture = hosts.get(target);
@@ -201,7 +202,7 @@ final class WireGraph {
         for (WireColor core : run.cores()) {
             BlockPos node = null;
             if (fixture != null) {
-                int contact = fixture.fixtureFace() == run.face() ? fixture.contact(from, incoming.get(target), core) : -1;
+                int contact = fixture.fixtureFace() == run.face() ? fixture.contact(from, incoming.get(target), clampOf(run, end, core)) : -1;
                 node = contact >= 0 ? WireNodes.host(target, contact) : null;
             } else if (device != null) {
                 BlockPos[] nodes = terminalNodes.get(device);
@@ -219,12 +220,17 @@ final class WireGraph {
         }
     }
 
+    /** The core a clamp is meant for, whatever the colour of the wire in it. */
+    static WireColor clampOf(WireRun run, WireEnd end, WireColor core) {
+        return end.to() >= 0 && !run.isMains() ? WireColor.values()[end.to()] : core;
+    }
+
     private static final int THROUGH = -2;
 
     /** Terminal of the device for a core of the wire at {@code pos}: -1 for none, {@link #THROUGH} past a breaker. */
     static int terminalFor(KernelAttachedBlock device, BlockPos pos, WireRun run, WireColor core) {
         if (!run.isMains()) {
-            return Terminals.forWire(device, pos, core);
+            return Terminals.forRun(device, pos, run);
         }
         int touched = Arrays.asList(device.getTerminalPositions()).indexOf(pos);
         if (touched < 0) {

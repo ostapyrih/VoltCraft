@@ -12,7 +12,7 @@ import net.minecraft.core.Direction;
 public final class WireNodes {
     static final int STEP = 10_000;
     static final int RUN_SLOT = 100;
-    private static final int RUNS_PER_FACE = 10;
+    private static final int RUNS_PER_FACE = WireRun.LANES;
     static final int HOST_SLOT = 200;
     public static final int CORD_SLOT = 230;
     private static final int NEUTRAL_SLOT = 250;
@@ -51,7 +51,8 @@ public final class WireNodes {
 
     /** Lane of the wire whose key has this slot. */
     public static int runLane(int slot) {
-        return Math.min(WireRun.MAINS_LANE, (slot - RUN_SLOT) % RUNS_PER_FACE);
+        int lane = (slot - RUN_SLOT) % RUNS_PER_FACE;
+        return lane > WireRun.MAINS_LANE && lane < WireRun.FIRST_SPARE_LANE ? WireRun.MAINS_LANE : lane;
     }
 
     /** Node of a fixture. Nodes 0 and 1 of a device with a plug are the live and neutral pin. */

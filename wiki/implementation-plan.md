@@ -39,7 +39,7 @@ is not simulated yet.
 | Component | Job in real life | In the game |
 | --- | --- | --- |
 | `cable_copper_bare` | Cheapest good conductor, dangerous to touch | Works: shocks from 50 V |
-| `cable_copper_insulated` | Single wires for batteries, panels and three phases | Works: thin, five colours, up to four in one block |
+| `cable_copper_insulated` | Single wires for batteries, panels and three phases | Works: thin, any colour anywhere, up to six on one face |
 | `cable_mains` | Household wiring | Works: live, neutral and earth in one thin cable |
 | `ground_rod` | Earthing | Works: at least 3 blocks deep in soil, ties a supply or a case to the ground |
 | `cable_copper_heavy` | High current, low voltage | Works: 120 A |
@@ -49,7 +49,7 @@ is not simulated yet.
 | `cable_silver_precision` | Least resistance; power contacts | Works: 7% less resistance than copper |
 | `cable_gold_bus` | Contacts and connectors, not power lines | Works as a part: BMS board, LTO battery, energy bridge. As a wire it is worse than copper |
 | `conduit_superconductor` | No losses at all | Works: end-game, no cooling needed yet |
-| `copper_busbar`, `junction_box` | Joining many circuits | Works; the box joins thin wires by colour |
+| `copper_busbar`, `junction_box` | Joining many circuits | Works; the box has a clamp each for L1, L2, L3 and N |
 | `light_switch`, `socket_single`, `socket_double`, `extension_lead_5`, `extension_lead_10` | Light and plugs in a house | Works: flat on the wall |
 | `distribution_panel` | Splits a house into groups | Works: 32 A main breaker, three 16 A groups |
 | `knife_switch`, `contactor_relay` | Manual and remote (redstone) switching | Works |
