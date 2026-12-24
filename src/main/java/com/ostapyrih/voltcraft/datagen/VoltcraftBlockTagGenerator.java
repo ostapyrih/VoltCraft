@@ -36,6 +36,7 @@ public class VoltcraftBlockTagGenerator extends BlockTagsProvider {
             .add(VoltcraftBlocks.ORE_HIGH_PURITY_QUARTZ)
             .add(VoltcraftBlocks.DEEPSLATE_ORE_QUARTZ)
             .add(VoltcraftBlocks.COPPER_BUSBAR)
+            .add(VoltcraftBlocks.GROUND_ROD)
             .add(VoltcraftBlocks.KNIFE_SWITCH)
             .add(VoltcraftBlocks.CIRCUIT_BREAKER)
             .add(VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER)

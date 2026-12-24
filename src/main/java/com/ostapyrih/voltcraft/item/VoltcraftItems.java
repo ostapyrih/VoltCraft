@@ -62,6 +62,7 @@ public class VoltcraftItems {
     public static final Item EXTENSION_LEAD_5 = registerBlockItem("extension_lead_5", VoltcraftBlocks.EXTENSION_LEAD_5);
     public static final Item EXTENSION_LEAD_10 = registerBlockItem("extension_lead_10", VoltcraftBlocks.EXTENSION_LEAD_10);
     public static final Item DISTRIBUTION_PANEL = registerBlockItem("distribution_panel", VoltcraftBlocks.DISTRIBUTION_PANEL);
+    public static final Item GROUND_ROD = registerBlockItem("ground_rod", VoltcraftBlocks.GROUND_ROD);
     public static final Item KNIFE_SWITCH = registerBlockItem("knife_switch", VoltcraftBlocks.KNIFE_SWITCH);
     public static final Item CIRCUIT_BREAKER = registerBlockItem("circuit_breaker", VoltcraftBlocks.CIRCUIT_BREAKER);
     public static final Item RESIDUAL_CURRENT_BREAKER = registerBlockItem("residual_current_breaker", VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER);

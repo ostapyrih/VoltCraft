@@ -425,3 +425,6 @@
 ## [2026-12-24] update | Shock protection
 * First part of phase 14: shocks count from the earthed side of the source, live wires in water, gloves, residual-current breaker. Thin wires stay in water.
 * Fixed: a piece of a circuit behind an open breaker could still give a shock.
+
+## [2026-12-24] update | Earthing
+* Ground rod (at least 3 blocks deep, resistance from depth and soil), yellow-green wire, working earth core in mains cables, sockets and cords. Wet devices put voltage on their case; earth makes them safe and trips the residual-current breaker.

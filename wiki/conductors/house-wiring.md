@@ -15,7 +15,7 @@
 ## 2. Mains cable
 * Live, neutral and earth in one sheath; it takes a whole face of a block space.
 * Led to an AC device it connects live and neutral at once, whichever of the two screws it touches. A knife switch, breaker, fuse or contactor opens the live; the neutral goes past.
-* The earth has no function until shock protection (phase 14).
+* **Earth:** a yellow-green wire leads from a `ground_rod` to a device, panel or junction box. From there the earth core follows every mains cable, breaker, socket, plug and extension lead; switches and breakers do not cut it. It is traced apart from the circuit and carries no load current. See [[tools/instruments-and-safety|Tools and safety]].
 
 ## 3. Fixtures on the wall
 Thin blocks. Wires reach them on the same wall only.

@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import com.ostapyrih.voltcraft.simulation.grid.Earthing;
 import com.mojang.serialization.Codec;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
@@ -109,7 +110,7 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
     @Override
     public BlockPos[] probeNodes(@Nullable Vec3 hit) {
         WireRun run = runAt(hit);
-        return run == null ? null : run.cores().stream().map(core -> WireNodes.run(worldPosition, run, core)).toArray(BlockPos[]::new);
+        return run == null || Earthing.isEarth(run) ? null : run.cores().stream().map(core -> WireNodes.run(worldPosition, run, core)).toArray(BlockPos[]::new);
     }
 
     @Override

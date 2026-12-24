@@ -500,6 +500,16 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftBlocks.CIRCUIT_BREAKER), has(VoltcraftBlocks.CIRCUIT_BREAKER))
             .save(output);
 
+        // Copper-bonded ground rod, one section each
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.GROUND_ROD, 3)
+            .pattern("C")
+            .pattern("I")
+            .pattern("I")
+            .define('C', Items.COPPER_INGOT)
+            .define('I', Items.IRON_INGOT)
+            .unlockedBy(getHasName(Items.COPPER_INGOT), has(Items.COPPER_INGOT))
+            .save(output);
+
         // Contactor Relay
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.CONTACTOR_RELAY, 1)
             .pattern("ICI")

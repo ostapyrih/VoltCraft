@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import com.ostapyrih.voltcraft.simulation.grid.Earthing;
 import java.util.Map;
 import java.util.EnumMap;
 import org.jetbrains.annotations.Nullable;
@@ -32,6 +33,8 @@ public final class WireShapes {
     private static final double STRIPPED = 2.2;
     private static final double CORE = 0.6;
     private static final double LOOSE = 4.0;
+    /** Where a wire meets the head of a ground rod. */
+    private static final Vec3 ROD = new Vec3(8.0, 1.0, 8.0);
 
     private WireShapes() {
     }
@@ -55,6 +58,12 @@ public final class WireShapes {
     public static Laid laid(BlockGetter level, BlockPos pos, WireRun run) {
         Map<Direction, List<Terminals.Screw>> out = new EnumMap<>(Direction.class);
         for (WireEnd end : run.ends()) {
+            if (Earthing.isEarth(run)) {
+                if (end.reach() == Reach.BLOCK && level.getBlockState(pos.relative(end.side())).getBlock() instanceof GroundRodBlock) {
+                    out.put(end.side(), List.of(new Terminals.Screw(WireColor.EARTH, ROD.add(Vec3.atLowerCornerOf(end.side().getNormal()).scale(16.0)))));
+                }
+                continue;
+            }
             BlockEntity entity = end.reach() == Reach.BLOCK ? level.getBlockEntity(pos.relative(end.side())) : null;
             KernelAttachedBlock device = entity instanceof WireHost ? null : GridDevices.of(entity);
             List<Terminals.Screw> screws = device != null ? Terminals.screwsFor(level, device, pos, end.side(), run) : List.of();

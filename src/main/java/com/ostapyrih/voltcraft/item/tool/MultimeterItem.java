@@ -1,5 +1,9 @@
 package com.ostapyrih.voltcraft.item.tool;
 
+import com.ostapyrih.voltcraft.simulation.grid.ShockHazard;
+import com.ostapyrih.voltcraft.simulation.grid.Earthing;
+import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
+import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.phys.Vec3;
 import com.ostapyrih.voltcraft.simulation.wire.WireHost;
@@ -74,7 +78,7 @@ public class MultimeterItem extends Item implements BatteryPowered {
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
         BlockPos pos = context.getClickedPos();
-        if (!(level.getBlockState(pos).getBlock() instanceof AbstractGridBlock)
+        if (!(level.getBlockState(pos).getBlock() instanceof AbstractGridBlock || level.getBlockState(pos).getBlock() instanceof GroundRodBlock)
             && GridDevices.of(level.getBlockEntity(pos)) == null && !(level.getBlockEntity(pos) instanceof WireHost)) {
             return InteractionResult.PASS;
         }
@@ -113,7 +117,22 @@ public class MultimeterItem extends Item implements BatteryPowered {
         }
         GridManager grid = GridManager.get(world);
         KernelAttachedBlock device = world.getBlockEntity(pos) instanceof WireHost ? null : GridDevices.of(world.getBlockEntity(pos));
-        return device != null ? device(grid, device) : wire(grid, meter, CircuitProbe.probe(grid, world, pos, hit));
+        if (device != null) {
+            List<Component> lines = device(grid, device);
+            lines.addAll(caseLines(world, pos));
+            return lines;
+        }
+        CircuitProbe.Probe probe = CircuitProbe.probe(grid, world, pos, hit);
+        List<Component> lines = new ArrayList<>(wire(grid, meter, probe));
+        double ohms = world.getBlockEntity(pos) instanceof WiringBlockEntity wiring && wiring.runAt(hit) != null
+            ? Earthing.ohms(grid, world, pos, wiring.runAt(hit)) : Earthing.ohms(grid, world, pos);
+        if (ohms < Double.POSITIVE_INFINITY) {
+            if (CircuitProbe.wire(grid, probe) == null) {
+                lines.clear();
+            }
+            lines.add(earth(ohms));
+        }
+        return lines;
     }
 
     private static List<Component> wire(GridManager grid, ItemStack meter, @Nullable CircuitProbe.Probe probe) {
@@ -175,6 +194,23 @@ public class MultimeterItem extends Item implements BatteryPowered {
         List<Component> lines = new ArrayList<>();
         lines.add(line.withStyle(ChatFormatting.AQUA));
         lines.addAll(faults);
+        return lines;
+    }
+
+    private static Component earth(double ohms) {
+        return Component.translatable(KEY + "earth", String.format(Locale.ROOT, "%.0f", ohms)).withStyle(ChatFormatting.GREEN);
+    }
+
+    private static List<Component> caseLines(ServerLevel world, BlockPos pos) {
+        List<Component> lines = new ArrayList<>();
+        double ohms = Earthing.ohms(GridManager.get(world), world, pos);
+        if (ohms < Double.POSITIVE_INFINITY) {
+            lines.add(earth(ohms));
+        }
+        ShockHazard.CaseFault fault = ShockHazard.caseFault(world, pos);
+        if (fault != null) {
+            lines.add(Component.translatable(KEY + "wet_case", volts(fault.volts())).withStyle(ChatFormatting.GOLD));
+        }
         return lines;
     }
 

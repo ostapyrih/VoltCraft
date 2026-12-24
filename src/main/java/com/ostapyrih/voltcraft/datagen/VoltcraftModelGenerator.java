@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.datagen;
 
+import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.ostapyrih.voltcraft.item.WireItem;
@@ -70,6 +71,11 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         if (block instanceof WiringBlock) {
             // Drawn by the client from the wires it holds.
             simpleBlock(block, models().getBuilder(name).texture("particle", modLoc("block/wire")));
+        } else if (block instanceof GroundRodBlock) {
+            simpleBlockWithItem(block, models().withExistingParent(name, mcLoc("block/block")).texture("rod", modLoc("block/" + name))
+                .texture("particle", modLoc("block/" + name))
+                .element().from(7, 0, 7).to(9, 7, 9).allFaces((side, face) -> face.texture("#rod")).end()
+                .element().from(6, 0, 6).to(10, 2, 10).allFaces((side, face) -> face.texture("#rod")).end());
         } else if (block instanceof PanelBlock) {
             panel(name, block);
         } else if (block instanceof LightSwitchBlock) {

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block;
 
+import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
 import com.ostapyrih.voltcraft.block.storage.CapacitorBankBlock;
 import com.ostapyrih.voltcraft.block.generation.ThreePhaseGeneratorBlock;
 import com.ostapyrih.voltcraft.block.conversion.ThreePhaseRectifierBlock;
@@ -193,6 +194,8 @@ public class VoltcraftBlocks {
     public static final Block EXTENSION_LEAD_5 = register("extension_lead_5", s -> new OutletBlock(s, 4, 5), fixtureSettings());
     public static final Block EXTENSION_LEAD_10 = register("extension_lead_10", s -> new OutletBlock(s, 4, 10), fixtureSettings());
     public static final Block DISTRIBUTION_PANEL = register("distribution_panel", PanelBlock::new, fixtureSettings());
+    public static final Block GROUND_ROD = register("ground_rod", GroundRodBlock::new, BlockBehaviour.Properties.of()
+        .mapColor(MapColor.METAL).strength(1.5f, 6.0f).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK).sound(SoundType.COPPER));
     public static final Block KNIFE_SWITCH = register(
         "knife_switch", KnifeSwitchBlock::new, switchgearSettings()
     );

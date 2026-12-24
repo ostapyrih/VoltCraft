@@ -1,5 +1,11 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import org.jetbrains.annotations.Nullable;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.cable.CableBlock;
 import com.ostapyrih.voltcraft.block.entity.switchgear.CircuitBreakerBlockEntity;
@@ -39,6 +45,10 @@ public final class ShockHazard {
     private static final double VOLTS_PER_DAMAGE = 25.0;
     /** A residual-current breaker ends the shock within 30 ms: painful, not deadly. */
     private static final float SHORT_SHOCK_DAMAGE = 1.0F;
+    /** Insulation bridged by water. */
+    private static final double LEAK_OHMS = 1000.0;
+    private static final double RESIDUAL_TRIP_A = 0.03;
+    private static final int LEAK_INTERVAL_TICKS = 20;
     private static final int WATER_REACH = 4;
     private static final int WATER_INTERVAL_TICKS = 20;
     /** One charge of the gloves per half second of contact, the time between two hits. */
@@ -54,6 +64,97 @@ public final class ShockHazard {
                 swim(world, living);
             }
         });
+        bus.addListener(PlayerInteractEvent.RightClickBlock.class, event -> {
+            if (event.getHand() == InteractionHand.MAIN_HAND) {
+                handle(event.getEntity(), event.getPos());
+            }
+        });
+        bus.addListener(PlayerInteractEvent.LeftClickBlock.class, event -> {
+            if (event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) {
+                handle(event.getEntity(), event.getPos());
+            }
+        });
+        bus.addListener(LevelTickEvent.Post.class, event -> {
+            if (event.getLevel() instanceof ServerLevel world && world.getGameTime() % LEAK_INTERVAL_TICKS == 0) {
+                senseLeaks(world);
+            }
+        });
+    }
+
+    /** The probes of a multimeter are insulated. */
+    private static void handle(Player player, BlockPos pos) {
+        if (player.level() instanceof ServerLevel world && !player.getMainHandItem().is(VoltcraftItems.MULTIMETER)
+            && touchCase(world, pos, player)) {
+            player.displayClientMessage(Component.translatable("voltcraft.shock.case").withStyle(ChatFormatting.RED), true);
+        }
+    }
+
+    /**
+     * A wet device leaks from its live parts to its metal case.
+     *
+     * @param volts between the case and the ground
+     * @param leakAmps what flows off through the protective earth
+     * @param node the live terminal it comes from
+     */
+    public record CaseFault(double volts, double leakAmps, BlockPos node) {
+    }
+
+    /** Null while the device at {@code pos} is dry or dead. */
+    @Nullable
+    public static CaseFault caseFault(ServerLevel world, BlockPos pos) {
+        KernelAttachedBlock block = GridDevices.of(world.getBlockEntity(pos));
+        if (block == null || !Earthing.touchesWater(world, pos)) {
+            return null;
+        }
+        GridManager grid = GridManager.get(world);
+        for (IslandContext island : grid.getIslands()) {
+            Integer index = island.elementIndex().get(block.getBlockPos());
+            if (index == null) {
+                continue;
+            }
+            double live = 0.0;
+            BlockPos from = null;
+            for (int node : island.terminalIndices().get(index)) {
+                double volts = voltsToEarth(grid, island.nodePosition(node));
+                if (volts > live) {
+                    live = volts;
+                    from = island.nodePosition(node);
+                }
+            }
+            if (from == null) {
+                return null;
+            }
+            double ohms = Earthing.ohms(grid, world, pos);
+            return ohms == Double.POSITIVE_INFINITY ? new CaseFault(live, 0.0, from)
+                : new CaseFault(live * ohms / (ohms + LEAK_OHMS), live / (ohms + LEAK_OHMS), from);
+        }
+        return null;
+    }
+
+    /** A body touches the case of the device at {@code pos}. True when the current went through it. */
+    public static boolean touchCase(ServerLevel world, BlockPos pos, LivingEntity living) {
+        CaseFault fault = caseFault(world, pos);
+        boolean wet = living.isInWater();
+        return fault != null && fault.volts() >= (wet ? WET_LIMIT_V : DRY_LIMIT_V)
+            && (wet || !glovesHold(world, living, fault.volts()))
+            && shock(world, GridManager.get(world), fault.node(), living, fault.volts());
+    }
+
+    /** With an earthed case a residual-current breaker opens before anybody touches the device. */
+    private static void senseLeaks(ServerLevel world) {
+        GridManager grid = GridManager.get(world);
+        for (IslandContext island : List.copyOf(grid.getIslands())) {
+            if (island.blocks().stream().noneMatch(block -> block instanceof CircuitBreakerBlockEntity breaker
+                && breaker.sensesLeakage() && !breaker.isTripped())) {
+                continue;
+            }
+            for (KernelAttachedBlock block : island.blocks()) {
+                CaseFault fault = world.isLoaded(block.getBlockPos()) ? caseFault(world, block.getBlockPos()) : null;
+                if (fault != null && fault.leakAmps() >= RESIDUAL_TRIP_A) {
+                    residualBreakersFeeding(grid, fault.node()).forEach(breaker -> breaker.trip(world));
+                }
+            }
+        }
     }
 
     /** A body touches the conductor at {@code cable}. True when the current went through it. */
@@ -67,7 +168,7 @@ public final class ShockHazard {
         return shock(world, grid, cable, living, volts);
     }
 
-    /** Looks through the water around a swimmer for the bare conductor that is felt most. */
+    /** Looks through the water around a swimmer for the bare conductor or live case that is felt most. */
     private static void swim(ServerLevel world, LivingEntity living) {
         GridManager grid = GridManager.get(world);
         if (grid.getIslands().isEmpty()) {
@@ -90,6 +191,11 @@ public final class ShockHazard {
                     felt = volts;
                     worst = pos;
                 }
+            }
+            CaseFault fault = state.hasBlockEntity() ? caseFault(world, pos) : null;
+            if (fault != null && fault.volts() / (1 + steps) >= felt) {
+                felt = fault.volts() / (1 + steps);
+                worst = fault.node();
             }
             // Dry blocks beside the water are looked at, but lead no further.
             if (steps >= WATER_REACH || !state.getFluidState().is(FluidTags.WATER)) {

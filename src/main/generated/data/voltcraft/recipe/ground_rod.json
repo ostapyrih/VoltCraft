@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "C",
+    "I",
+    "I"
+  ],
+  "result": {
+    "count": 3,
+    "id": "voltcraft:ground_rod"
+  }
+}

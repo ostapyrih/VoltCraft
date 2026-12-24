@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import org.jetbrains.annotations.Nullable;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import com.ostapyrih.voltcraft.simulation.wire.WireHost;
 import java.util.function.Function;
@@ -484,6 +485,11 @@ public class GridManager extends SavedData {
         wireHosts.put(pos, host);
         loadedChunks.add(ChunkKey.of(pos));
         markTopologyDirty();
+    }
+
+    @Nullable
+    WireHost wireHost(BlockPos pos) {
+        return wireHosts.get(pos);
     }
 
     public void removeWireHost(BlockPos pos) {

@@ -67,6 +67,14 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("voltcraft.wire.brown", "brown");
         add("voltcraft.wire.blue", "blue");
         add("voltcraft.wire.grey", "grey");
+        add("voltcraft.wire.earth", "yellow-green");
+        add("voltcraft.wire.earth.use", "For the earth: from a ground rod to cases, boxes and panels");
+        registerBlock("ground_rod", "Ground Rod");
+        add("block.voltcraft.ground_rod.hint", "Place on soil, then add sections: at least %s blocks deep");
+        add("block.voltcraft.ground_rod.ohms", "Ground rod: %s blocks deep, %s \u03a9");
+        add("block.voltcraft.ground_rod.shallow", "Ground rod: %s blocks deep, needs %s to work");
+        add("block.voltcraft.ground_rod.stuck", "It does not go any deeper");
+        add("voltcraft.shock.case", "The case of this wet device is live: earth it or keep it dry");
         add("voltcraft.wire.red.use", "For + (plus)");
         add("voltcraft.wire.black.use", "For \u2212 (minus) or L2");
         add("voltcraft.wire.brown.use", "For L (live) or L1");
@@ -177,6 +185,8 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.multimeter.supply", "Supply: %s");
         add("item.voltcraft.multimeter.hint.measure", "Right-click a cable or a device to measure");
         add("item.voltcraft.multimeter.hint.bay", "Sneak + right-click: batteries");
+        add("item.voltcraft.multimeter.earth", "Earthed: %s \u03a9");
+        add("item.voltcraft.multimeter.wet_case", "Wet: it leaks to its case, %s to ground");
         add("item.voltcraft.multimeter.nothing", "Not part of a circuit");
         add("item.voltcraft.multimeter.from_last", "%s to last point");
         add("item.voltcraft.multimeter.ripple", "ripple %s%%");

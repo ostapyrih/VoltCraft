@@ -132,6 +132,7 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.EXTENSION_LEAD_5);
                 entries.accept(VoltcraftBlocks.EXTENSION_LEAD_10);
                 entries.accept(VoltcraftBlocks.DISTRIBUTION_PANEL);
+                entries.accept(VoltcraftBlocks.GROUND_ROD);
                 entries.accept(VoltcraftBlocks.KNIFE_SWITCH);
                 entries.accept(VoltcraftBlocks.CIRCUIT_BREAKER);
                 entries.accept(VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER);

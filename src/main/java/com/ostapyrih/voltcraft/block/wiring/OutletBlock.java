@@ -49,7 +49,7 @@ public class OutletBlock extends FixtureBlock {
 
     @Override
     protected int contact(BlockState state, Direction side, Set<Direction> sides, WireColor core) {
-        return isLead() ? -1 : core == WireColor.BROWN ? 0 : core == WireColor.BLUE ? 1 : -1;
+        return isLead() ? -1 : core == WireColor.BROWN ? 0 : core == WireColor.BLUE || core == WireColor.EARTH ? 1 : -1;
     }
 
     /** Offset of an outlet from the middle of the fixture, in blocks to the viewer's right. */

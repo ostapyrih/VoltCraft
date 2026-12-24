@@ -58,7 +58,7 @@ public class PanelBlock extends FixtureBlock {
 
     @Override
     protected int contact(BlockState state, Direction side, Set<Direction> sides, WireColor core) {
-        if (core == WireColor.BLUE) {
+        if (core == WireColor.BLUE || core == WireColor.EARTH) {
             return NEUTRAL;
         }
         if (core != WireColor.BROWN) {

@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import com.ostapyrih.voltcraft.simulation.grid.Earthing;
 import net.minecraft.world.level.material.Fluids;
 import java.util.Comparator;
 import java.util.ArrayList;
@@ -146,6 +147,10 @@ public final class WireLaying {
             return Contact.NONE;
         }
         BlockEntity entity = level.getBlockEntity(target);
+        if (Earthing.isEarth(run) && (GridDevices.of(entity) != null && !(entity instanceof WireHost)
+            || level.getBlockState(target).getBlock() instanceof GroundRodBlock)) {
+            return Contact.MATCH;
+        }
         if (entity instanceof WireHost fixture) {
             Direction from = side.getOpposite();
             return fixture.fixtureFace() == run.face()
@@ -165,7 +170,7 @@ public final class WireLaying {
         if (block instanceof KnifeSwitchBlock || block instanceof ContactorRelayBlock) {
             return Contact.MATCH;
         }
-        if (run.isMains()) {
+        if (run.isMains() || Earthing.isEarth(run)) {
             return Contact.NONE;
         }
         return block instanceof CopperBusbarBlock ? Contact.MATCH : block instanceof CableBlock ? Contact.BY_HAND : Contact.NONE;

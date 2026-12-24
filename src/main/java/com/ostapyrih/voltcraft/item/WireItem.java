@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.item;
 
+import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
 import com.ostapyrih.voltcraft.block.wiring.WireLaying;
@@ -29,11 +30,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** Thin wire that is laid along walls and floors. A single wire comes in five colours, chosen by sneaking and clicking into the air. */
+/** Thin wire that is laid along walls and floors. A single wire comes in six colours, chosen by sneaking and clicking into the air. */
 public class WireItem extends Item {
     private static final Map<ConductorType, WireItem> BY_TYPE = new EnumMap<>(ConductorType.class);
     /** Order in which the colours are offered: battery wires first. */
-    private static final List<WireColor> COLORS = List.of(WireColor.RED, WireColor.BLACK, WireColor.BROWN, WireColor.BLUE, WireColor.GREY);
+    private static final List<WireColor> COLORS = List.of(WireColor.RED, WireColor.BLACK, WireColor.BROWN, WireColor.BLUE, WireColor.GREY, WireColor.EARTH);
     private final ConductorType type;
 
     public WireItem(ConductorType type, Properties settings) {
@@ -87,6 +88,9 @@ public class WireItem extends Item {
         } else if (state.getBlock() instanceof FixtureBlock) {
             face = state.getValue(FixtureBlock.FACING).getOpposite();
             pos = clicked.relative(side.getAxis() == face.getAxis() ? edge(clicked, context.getClickLocation(), face) : side);
+        } else if (state.getBlock() instanceof GroundRodBlock) {
+            pos = clicked.relative(side.getAxis().isVertical() ? context.getHorizontalDirection().getOpposite() : side);
+            face = Direction.DOWN;
         } else if (state.canBeReplaced()) {
             pos = clicked;
             face = Direction.DOWN;

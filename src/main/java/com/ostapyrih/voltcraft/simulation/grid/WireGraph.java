@@ -32,6 +32,9 @@ final class WireGraph {
         this.hosts = hosts;
         for (Map.Entry<BlockPos, WireHost> entry : hosts.entrySet()) {
             for (WireRun run : entry.getValue().runs()) {
+                if (Earthing.isEarth(run)) {
+                    continue;
+                }
                 for (WireEnd end : run.ends()) {
                     if (end.reach() == WireEnd.Reach.BLOCK) {
                         incoming.computeIfAbsent(entry.getKey().relative(end.side()), key -> EnumSet.noneOf(Direction.class))
@@ -57,6 +60,9 @@ final class WireGraph {
         for (Map.Entry<BlockPos, WireHost> entry : hosts.entrySet()) {
             BlockPos pos = entry.getKey();
             for (WireRun run : entry.getValue().runs()) {
+                if (Earthing.isEarth(run)) {
+                    continue;
+                }
                 for (WireEnd end : run.ends()) {
                     if (end.reach() == WireEnd.Reach.BLOCK) {
                         joinBlock(out, pos, run, end.side(), cables, isOpen, blocks, terminalNodes);

@@ -138,4 +138,20 @@ All powered tools produce **Empty Chassis** with spring-loaded battery contacts.
 * Damage is volts / 25: 9 at 230 V.
 * Insulated wires are safe and can be laid under water; water does not wash them away.
 * **`voltcraft:residual_current_breaker`**: a 32 A breaker that also opens when a body is hurt behind it. The body takes 1 damage. Breakers on other branches stay closed. Behind a transformer or inverter it does not see the shock, as in real life: their output is a circuit of its own.
-* Not simulated: earth faults, leakage through water without anyone in it, shocks from terminals and busbars.
+* Not simulated: shocks from terminals and busbars.
+
+### 3.1 Wet devices and earthing (`Earthing`, `voltcraft:ground_rod`)
+* **Fault:** a live device with water in or beside its block leaks from its live terminal to its metal case through 1 kΩ. Rain does not count.
+* **Without earth** the case has the full voltage: a click on it with a bare hand, or swimming beside it, is a shock.
+* **With earth** the case has V · R / (R + 1 kΩ): 7.5 V at 230 V and 33.5 Ω, which is harmless. The leak, 0.22 A, opens every residual-current breaker feeding the device within a second (30 mA needed). An ordinary breaker does not see it.
+* **Rod:** place it on soil and add sections to its head. Below 3 blocks it does not count. R = (ln(8L/d) − 1) / (2π · Σ 1/ρ), d = 16 mm, one metre per block, 8 blocks at most. Several rods work in parallel.
+
+| Soil | ρ, Ω·m | 3 blocks | 8 blocks |
+|---|---|---|---|
+| Clay, mud | 40 | 13 Ω | 6 Ω |
+| Dirt, grass | 100 | 34 Ω | 15 Ω |
+| Sand, gravel in water | 100 | 34 Ω | 15 Ω |
+| Dry sand, gravel | 1000 | 335 Ω | 145 Ω |
+
+* Stone stops the rod. In dry sand one short rod leaves 58 V on the case, still a shock: drive it deeper or add rods.
+* Simplified: the power lost in the leak is not drawn from the source, and a live wire touching the earth wire is not a short.

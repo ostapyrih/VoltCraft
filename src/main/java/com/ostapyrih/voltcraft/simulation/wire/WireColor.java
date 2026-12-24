@@ -13,7 +13,9 @@ public enum WireColor implements StringRepresentable {
     BLUE("blue", 12, 0x2F62C9),
     RED("red", 4, 0xC8322B),
     BLACK("black", 6, 0x2A2A30),
-    GREY("grey", 10, 0x8B949E);
+    GREY("grey", 10, 0x8B949E),
+    /** Protective earth, yellow-green. No part of the circuit, see {@code Earthing}. */
+    EARTH("earth", 14, 0x9BC31C);
 
     @SuppressWarnings("deprecation")
     public static final StringRepresentable.EnumCodec<WireColor> CODEC = StringRepresentable.fromEnum(WireColor::values);
@@ -48,7 +50,7 @@ public enum WireColor implements StringRepresentable {
             case NEUTRAL -> this == BLUE;
             case POSITIVE_OR_LIVE -> this == RED || this == BROWN;
             case NEGATIVE_OR_NEUTRAL -> this == BLACK || this == BLUE;
-            case CONTACT -> this != BLUE;
+            case CONTACT -> this != BLUE && this != EARTH;
             case ENERGY -> false;
         };
     }
