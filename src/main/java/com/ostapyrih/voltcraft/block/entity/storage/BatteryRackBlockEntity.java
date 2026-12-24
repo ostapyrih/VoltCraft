@@ -113,7 +113,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
                 count++;
             }
         }
-        cellSoc = getStateOfCharge();
+        cellSoc = averageCellCharge();
         stateArray[BatteryElement.STATE_SOC] = cellSoc;
         stateArray[BatteryElement.STATE_TEMP] = getAverageTemperatureCelsius();
         cellHealth = count > 0 ? health / count : 1.0;
@@ -201,8 +201,17 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         }
     }
 
+    /** Charge right now: what the cells show plus what has flowed since they were last updated. */
     @Override
     public double getStateOfCharge() {
+        if (getSlottedCellCount() == 0) {
+            return 0.0;
+        }
+        double moved = stateArray[BatteryElement.STATE_SOC] - cellSoc;
+        return Math.max(0.0, Math.min(1.0, averageCellCharge() + moved));
+    }
+
+    private double averageCellCharge() {
         int count = getSlottedCellCount();
         if (count == 0) return 0.0;
         double totalSoc = 0.0;

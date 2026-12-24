@@ -377,3 +377,5 @@
 * Fixed the battery rack: its average cell temperature was always 20 °C.
 * Updated [[storage/battery-items|Battery items]], [[tools/instruments-and-safety|Tools and safety]], [[implementation-plan|the plan]], `AGENTS.md` and `docs/assets.md`.
 * Fixed the frequency relay: any block placed or broken in the world restarted its countdown, so it could never trip while someone was building.
+* The rack shows its charge as of now; it lagged by up to a second, 2% at the storage time scale.
+* Merged the textures redrawn by Astra.
