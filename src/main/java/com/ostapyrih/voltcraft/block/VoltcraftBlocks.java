@@ -199,6 +199,10 @@ public class VoltcraftBlocks {
     public static final Block CIRCUIT_BREAKER = register(
         "circuit_breaker", CircuitBreakerBlock::new, switchgearSettings()
     );
+    /** The same breaker that also opens on a shock. */
+    public static final Block RESIDUAL_CURRENT_BREAKER = register(
+        "residual_current_breaker", CircuitBreakerBlock::new, switchgearSettings()
+    );
     public static final Block FUSE_BOX = register(
         "fuse_box", FuseBoxBlock::new, switchgearSettings()
     );

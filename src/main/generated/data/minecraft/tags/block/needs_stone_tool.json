@@ -7,6 +7,7 @@
     "voltcraft:copper_busbar",
     "voltcraft:knife_switch",
     "voltcraft:circuit_breaker",
+    "voltcraft:residual_current_breaker",
     "voltcraft:fuse_box",
     "voltcraft:contactor_relay",
     "voltcraft:solar_panel_monocrystalline",

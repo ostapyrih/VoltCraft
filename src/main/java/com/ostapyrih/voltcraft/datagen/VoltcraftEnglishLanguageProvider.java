@@ -83,6 +83,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("voltcraft.panel.off", "off");
         registerBlock("knife_switch", "Manual Knife Switch");
         registerBlock("circuit_breaker", "Resettable Circuit Breaker");
+        registerBlock("residual_current_breaker", "Residual-Current Breaker");
         registerBlock("fuse_box", "Cartridge Fuse Box");
         registerBlock("contactor_relay", "Electromagnetic Contactor Relay");
 
@@ -143,6 +144,10 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
 
         // Instruments
         add(VoltcraftItems.MULTIMETER, "Digital Multimeter");
+        add(VoltcraftItems.ELECTRICIAN_GLOVES, "Insulated Electrician's Gloves");
+        add("item.voltcraft.electrician_gloves.hint", "Hold in either hand: no shock up to 1000 V. Useless in water");
+        add("death.attack.voltcraft.electric_shock", "%1$s was electrocuted");
+        add("death.attack.voltcraft.electric_shock.player", "%1$s was electrocuted whilst fighting %2$s");
         add("item.voltcraft.multimeter.bay.no_cells", "No batteries: sneak + right-click to insert");
         add("item.voltcraft.multimeter.bay.incomplete", "Not enough cells");
         add("item.voltcraft.multimeter.bay.flat", "Batteries are flat");

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.item;
 
+import com.ostapyrih.voltcraft.item.tool.ElectricianGlovesItem;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.item.tool.MultimeterItem;
 import com.ostapyrih.voltcraft.Voltcraft;
@@ -63,6 +64,7 @@ public class VoltcraftItems {
     public static final Item DISTRIBUTION_PANEL = registerBlockItem("distribution_panel", VoltcraftBlocks.DISTRIBUTION_PANEL);
     public static final Item KNIFE_SWITCH = registerBlockItem("knife_switch", VoltcraftBlocks.KNIFE_SWITCH);
     public static final Item CIRCUIT_BREAKER = registerBlockItem("circuit_breaker", VoltcraftBlocks.CIRCUIT_BREAKER);
+    public static final Item RESIDUAL_CURRENT_BREAKER = registerBlockItem("residual_current_breaker", VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER);
     public static final Item FUSE_BOX = registerBlockItem("fuse_box", VoltcraftBlocks.FUSE_BOX);
     public static final Item CONTACTOR_RELAY = registerBlockItem("contactor_relay", VoltcraftBlocks.CONTACTOR_RELAY);
 
@@ -162,6 +164,7 @@ public class VoltcraftItems {
 
     // --- Instruments ---
     public static final Item MULTIMETER = registerItem("multimeter", MultimeterItem::new);
+    public static final Item ELECTRICIAN_GLOVES = registerItem("electrician_gloves", ElectricianGlovesItem::new);
 
     private static Item registerItem(String name, Function<Item.Properties, Item> itemFactory) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, name);

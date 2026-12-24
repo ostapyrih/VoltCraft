@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.switchgear;
 
+import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import net.minecraft.core.HolderLookup;
@@ -131,11 +132,20 @@ public class CircuitBreakerBlockEntity extends BlockEntity implements KernelAtta
         double current = telemetryCell[0];
         thermalLoad = BreakerElement.nextThermalLoad(thermalLoad, current, GridConstants.DT);
         if (BreakerElement.shouldTrip(thermalLoad, current)) {
-            setTripped(true);
-            if (getBlockState().getBlock() instanceof CircuitBreakerBlock block) {
-                block.showTrip(world, worldPosition, getBlockState());
-            }
+            trip(world);
         }
+    }
+
+    public void trip(ServerLevel world) {
+        setTripped(true);
+        if (getBlockState().getBlock() instanceof CircuitBreakerBlock block) {
+            block.showTrip(world, worldPosition, getBlockState());
+        }
+    }
+
+    /** Whether it also opens on current that comes back past it, through a body and the ground. */
+    public boolean sensesLeakage() {
+        return getBlockState().is(VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER);
     }
 
     public void writeStateData(CompoundTag view) {

@@ -194,6 +194,15 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
             .save(output);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, VoltcraftItems.ELECTRICIAN_GLOVES)
+            .pattern("R R")
+            .pattern("RLR")
+            .pattern("RLR")
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('L', Items.LEATHER)
+            .unlockedBy(getHasName(VoltcraftItems.RUBBER_SHEET), has(VoltcraftItems.RUBBER_SHEET))
+            .save(output);
+
         // Power MOSFET Transistor
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, VoltcraftItems.MOSFET_POWER_TRANSISTOR, 4)
             .pattern("RIR")
@@ -481,6 +490,14 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('T', Items.TERRACOTTA)
             .define('R', Items.REDSTONE)
             .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
+            .save(output);
+
+        // Residual-current breaker: both wires go through one transformer core, whose coil sees only the difference
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER)
+            .requires(VoltcraftBlocks.CIRCUIT_BREAKER)
+            .requires(VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
+            .requires(VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftBlocks.CIRCUIT_BREAKER), has(VoltcraftBlocks.CIRCUIT_BREAKER))
             .save(output);
 
         // Contactor Relay

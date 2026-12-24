@@ -80,6 +80,7 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         dropSelf(VoltcraftBlocks.DISTRIBUTION_PANEL);
         dropSelf(VoltcraftBlocks.KNIFE_SWITCH);
         dropSelf(VoltcraftBlocks.CIRCUIT_BREAKER);
+        dropSelf(VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER);
         dropSelf(VoltcraftBlocks.FUSE_BOX);
         dropSelf(VoltcraftBlocks.CONTACTOR_RELAY);
 

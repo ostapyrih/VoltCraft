@@ -167,7 +167,8 @@ public class VoltcraftBlockEntityTypes {
     public static final BlockEntityType<CircuitBreakerBlockEntity> CIRCUIT_BREAKER_BLOCK_ENTITY = register(
         "circuit_breaker_block_entity",
         CircuitBreakerBlockEntity::new,
-        VoltcraftBlocks.CIRCUIT_BREAKER
+        VoltcraftBlocks.CIRCUIT_BREAKER,
+        VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER
     );
 
     public static final BlockEntityType<FuseBoxBlockEntity> FUSE_BOX_BLOCK_ENTITY = register(

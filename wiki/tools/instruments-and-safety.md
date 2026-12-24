@@ -1,8 +1,8 @@
 # Tools, Diagnostic Instruments & Safety Equipment
 
 > [!NOTE]
-> **Status:** the multimeter (`voltcraft:multimeter`) and its battery bay work (Phase 7).
-> All other tools, protective gear and the charging bench below are design notes for Phase 14.
+> **Status:** the multimeter (`voltcraft:multimeter`) and its battery bay work (Phase 7), and so do the gloves (`voltcraft:electrician_gloves`).
+> All other tools and the charging bench below are design notes for Phase 14.
 
 Part of the [[../core-idea|VoltCraft Core Idea & Architecture]] specification.
 
@@ -93,8 +93,9 @@ All powered tools produce **Empty Chassis** with spring-loaded battery contacts.
   ==> Yields: 1x Wire Stripper Pliers
   ```
 
-### 2.6 Insulated Electrician's Gloves (`voltcraft:electrician_gloves`)
-* Non-powered PPE glove armor slot ($250$ shock absorptions). Absorbs shocks up to $1000\text{ V}$.
+### 2.6 Insulated Electrician's Gloves (`voltcraft:electrician_gloves`) — implemented
+* Held in either hand they stop shocks up to $1000\text{ V}$ from bare cables. 250 uses, one per half second of contact; repaired with rubber sheets.
+* Useless in water, where the current goes through the whole body.
 * Crafting Table:
   ```
   [ Rubber Sheet ] [    None    ] [ Rubber Sheet ]
@@ -128,3 +129,13 @@ All powered tools produce **Empty Chassis** with spring-loaded battery contacts.
   [ Insulated Copper Cable ] [ BMS Logic Board    ] [ Insulated Copper Cable ]
   ==> Yields: 1x Battery Charger Station
   ```
+
+---
+
+## 3. Electric shocks (`ShockHazard`)
+* A shock needs a bare cable, a body and the ground. The minus or neutral of every source counts as earthed, so only the voltage to it matters: touching the neutral is harmless.
+* **Dry:** from 50 V. **In water:** from 25 V, up to 4 blocks through connected water, divided by 1 + distance. Once per second.
+* Damage is volts / 25: 9 at 230 V.
+* Insulated wires are safe and can be laid under water; water does not wash them away.
+* **`voltcraft:residual_current_breaker`**: a 32 A breaker that also opens when a body is hurt behind it. The body takes 1 damage. Breakers on other branches stay closed. Behind a transformer or inverter it does not see the shock, as in real life: their output is a circuit of its own.
+* Not simulated: earth faults, leakage through water without anyone in it, shocks from terminals and busbars.

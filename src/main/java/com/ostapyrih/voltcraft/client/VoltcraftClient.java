@@ -30,8 +30,9 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 public class VoltcraftClient {
 
     public VoltcraftClient(IEventBus modBus) {
-        modBus.addListener(ModelEvent.ModifyBakingResult.class, event -> event.getModels().computeIfPresent(
-            BlockModelShaper.stateToModelLocation(VoltcraftBlocks.WIRING.defaultBlockState()), (id, model) -> new WiringModel(model)));
+        modBus.addListener(ModelEvent.ModifyBakingResult.class, event ->
+            VoltcraftBlocks.WIRING.getStateDefinition().getPossibleStates().forEach(state -> event.getModels().computeIfPresent(
+                BlockModelShaper.stateToModelLocation(state), (id, model) -> new WiringModel(model))));
         modBus.addListener(RegisterColorHandlersEvent.Block.class, event -> event.register(
             (state, level, pos, tint) -> tint >= 0 && tint < WireColor.values().length ? WireColor.values()[tint].rgb() : -1,
             VoltcraftBlocks.WIRING));

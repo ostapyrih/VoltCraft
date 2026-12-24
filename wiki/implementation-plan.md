@@ -24,7 +24,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 11b | Three-phase supply | Three wires instead of six | ✅ Done |
 | 12 | Power quality | Ripple | ✅ Done |
 | 12b | House wiring: thin wires, mains cable, sockets, panel, plugs | — | ✅ Done |
-| 14 | Shock protection, water, remaining instruments, tools, bench | Earth, live wires in water | Queued |
+| 14 | Shock protection, water, remaining instruments, tools, bench | Live wires in water, gloves, residual-current breaker | 🔨 Protection done, instruments and tools open |
 | — | Ideas, not committed: insulation fire, flow batteries, graphite blocks | — | — |
 
 Phase 13 (corrosion) was dropped on 2026-12-24: slow upkeep without a decision for the player, and insulated wires would not corrode anyway. Its water moved to phase 14.
@@ -53,6 +53,7 @@ is not simulated yet.
 | `distribution_panel` | Splits a house into groups | Works: 32 A main breaker, three 16 A groups |
 | `knife_switch`, `contactor_relay` | Manual and remote (redstone) switching | Works |
 | `circuit_breaker` | Resettable protection, tolerates inrush | Works; inrush in Phase 11 |
+| `residual_current_breaker` | Saves lives: opens on 30 mA through a body | Works: one weak hit, then the circuit is dead |
 | `fuse_box` | Cheap one-shot protection | Works |
 
 ### Sources, conversion and storage blocks
@@ -136,16 +137,18 @@ Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9
 
 ## Phase 14: Shock protection, water, remaining instruments, tools and bench
 
-* **Water**: a bare live conductor in or next to water shocks whoever swims near it, weaker with distance. Insulated wires and plain rain do nothing. Checked when an entity is in the water, not per cable per tick (law 1).
-* **Earth** in the mains cable gets its function: a residual-current breaker opens on a shock.
+* **Water**: a bare live conductor in or next to water shocks whoever swims near it, weaker with distance. Insulated wires and plain rain do nothing. Checked when an entity is in the water, not per cable per tick (law 1). ✅ Done (`ShockHazard`).
+* **Earth** in the mains cable has no function yet: faults to a metal case are not simulated. The residual-current breaker, which opens on a shock, is ✅ done without it.
 * Clamp meter, oscilloscope (shows the waveform and ripple of Phases 11 and 12), thermal camera.
-* Insulated gloves, wire strippers (turn the ends of an insulated cable already laid), battery test bench (health, resistance, charging cells inside a tool), spare fuses. Loose cells already charge in `battery_charger`.
+* Insulated gloves ✅ done. Open: wire strippers (turn the ends of an insulated cable already laid), battery test bench (health, resistance, charging cells inside a tool), spare fuses. Loose cells already charge in `battery_charger`.
 * Details: [[tools/instruments-and-safety|Tools and safety]].
 
 **Done when**
 * a swimmer next to a bare 230 V cable is hurt, next to an insulated wire or a dead cable not;
 * gloves stop the shock, a residual-current breaker cuts it off;
 * a bare line in the rain works as before.
+
+Covered by `ShockGameTests`, except the rain: nothing in the code depends on it.
 
 ---
 

@@ -225,7 +225,7 @@ public final class CircuitProbe {
         return reached;
     }
 
-    private static void link(List<List<Integer>> links, int a, int b) {
+    static void link(List<List<Integer>> links, int a, int b) {
         links.get(a).add(b);
         links.get(b).add(a);
     }

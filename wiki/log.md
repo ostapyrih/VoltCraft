@@ -421,3 +421,7 @@
 
 ## [2026-12-24] decision | Corrosion dropped
 * Phase 13 is gone; bare live conductors in water moved to phase 14, next to gloves and shock protection.
+
+## [2026-12-24] update | Shock protection
+* First part of phase 14: shocks count from the earthed side of the source, live wires in water, gloves, residual-current breaker. Thin wires stay in water.
+* Fixed: a piece of a circuit behind an open breaker could still give a shock.

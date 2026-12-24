@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    }
+  },
+  "pattern": [
+    "R R",
+    "RLR",
+    "RLR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:electrician_gloves"
+  }
+}

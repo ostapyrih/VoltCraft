@@ -85,6 +85,7 @@ public class VoltcraftItemGroups {
 
                 // Instruments
                 entries.accept(VoltcraftItems.MULTIMETER);
+                entries.accept(VoltcraftItems.ELECTRICIAN_GLOVES);
 
                 // Portable Battery Cells (Item Form)
                 entries.accept(VoltcraftItems.BATTERY_CELL_ALKALINE);
@@ -133,6 +134,7 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.DISTRIBUTION_PANEL);
                 entries.accept(VoltcraftBlocks.KNIFE_SWITCH);
                 entries.accept(VoltcraftBlocks.CIRCUIT_BREAKER);
+                entries.accept(VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER);
                 entries.accept(VoltcraftBlocks.FUSE_BOX);
                 entries.accept(VoltcraftBlocks.CONTACTOR_RELAY);
 

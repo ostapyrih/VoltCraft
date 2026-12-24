@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.cable;
 
+import com.ostapyrih.voltcraft.simulation.grid.ShockHazard;
 import com.ostapyrih.voltcraft.simulation.core.PointReading;
 import com.ostapyrih.voltcraft.block.IElectricalConnectable;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
@@ -208,11 +209,7 @@ public class CableBlock extends AbstractGridBlock implements SimpleWaterloggedBl
         if (conductorType.isInsulated()) {
             return;
         }
-        double voltage = reading.voltage().magnitude();
-        if (voltage >= 50.0) {
-            float damage = (float) Math.max(1.0, voltage / 25.0);
-            living.hurt(serverWorld.damageSources().lightningBolt(), damage);
-
+        if (ShockHazard.touch(serverWorld, pos, living)) {
             if (conductorType == ConductorType.STEEL_FENCE) {
                 double dx = living.getX() - (pos.getX() + 0.5);
                 double dz = living.getZ() - (pos.getZ() + 0.5);

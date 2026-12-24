@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import net.minecraft.world.level.material.Fluids;
 import java.util.Comparator;
 import java.util.ArrayList;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
@@ -80,7 +81,8 @@ public final class WireLaying {
             return false;
         }
         if (wiring == null) {
-            level.setBlock(pos, VoltcraftBlocks.WIRING.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(pos, VoltcraftBlocks.WIRING.defaultBlockState()
+                .setValue(WiringBlock.WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER), Block.UPDATE_ALL);
             wiring = at(level, pos);
             if (wiring == null) {
                 return false;

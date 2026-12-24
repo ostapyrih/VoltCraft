@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft;
 
+import com.ostapyrih.voltcraft.simulation.grid.ShockHazard;
 import com.ostapyrih.voltcraft.block.wiring.Plugs;
 import com.ostapyrih.voltcraft.item.battery.CellCare;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
@@ -37,6 +38,7 @@ public class Voltcraft {
         GridManager.register(NeoForge.EVENT_BUS);
         CellCare.register(NeoForge.EVENT_BUS);
         Plugs.register(NeoForge.EVENT_BUS);
+        ShockHazard.register(NeoForge.EVENT_BUS);
         VoltcraftCreativeCommands.register(NeoForge.EVENT_BUS);
     }
 
