@@ -6,9 +6,9 @@
 * **96 граней:** оновлено клеми та прибрано старі дублікати на кришках; інший малюнок збережено.
 * **8 нових файлів** із розділу 3.3: батарейки AAA й зарядка готові.
 
-**Нове:**
-* 18 файлів у розділі 3.4: трифазні пристрої й блок конденсаторів.
-* 18 файлів у розділі 3.5: проводка в хаті.
+**✅ Нова ревізія проводки:**
+* ✅ 18 файлів у розділі 3.4: трифазні пристрої й блок конденсаторів.
+* ✅ 18 файлів у розділі 3.5: проводка в хаті.
 
 Усе з позначкою ✅ готове, його не чіпати. Коли файл готовий, постав ✅ біля нього.
 
@@ -114,94 +114,94 @@
 
 | Файл | Що намалювати |
 |---|---|
-| ⬜ `block/charge_controller_mppt_front.png` | сонячний контролер заряду: екран із сонцем і батареєю; внизу вихід, пара `+` `−` |
-| ⬜ `block/charge_controller_mppt_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ⬜ `block/charge_controller_mppt_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/charge_controller_mppt_right.png` | бік із решіткою, **без клем** |
+| ✅ `block/charge_controller_mppt_front.png` | сонячний контролер заряду: екран із сонцем і батареєю; внизу вихід, пара `+` `−` |
+| ✅ `block/charge_controller_mppt_back.png` | задня стінка; внизу вхід, пара `+` `−` |
+| ✅ `block/charge_controller_mppt_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/charge_controller_mppt_right.png` | бік із решіткою, **без клем** |
 | ✅ `block/charge_controller_mppt_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/charge_controller_mppt_bottom.png` | основа |
-| ⬜ `block/converter_dc_buck_front.png` | понижувач напруги: стрілка вниз, котушка; внизу вихід, пара `+` `−` |
-| ⬜ `block/converter_dc_buck_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ⬜ `block/converter_dc_buck_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/converter_dc_buck_right.png` | бік із решіткою, **без клем** |
+| ✅ `block/converter_dc_buck_front.png` | понижувач напруги: стрілка вниз, котушка; внизу вихід, пара `+` `−` |
+| ✅ `block/converter_dc_buck_back.png` | задня стінка; внизу вхід, пара `+` `−` |
+| ✅ `block/converter_dc_buck_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/converter_dc_buck_right.png` | бік із решіткою, **без клем** |
 | ✅ `block/converter_dc_buck_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/converter_dc_buck_bottom.png` | основа |
-| ⬜ `block/converter_dc_boost_front.png` | підвищувач напруги: стрілка вгору, котушка; внизу вихід, пара `+` `−` |
-| ⬜ `block/converter_dc_boost_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ⬜ `block/converter_dc_boost_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/converter_dc_boost_right.png` | бік із решіткою, **без клем** |
+| ✅ `block/converter_dc_boost_front.png` | підвищувач напруги: стрілка вгору, котушка; внизу вихід, пара `+` `−` |
+| ✅ `block/converter_dc_boost_back.png` | задня стінка; внизу вхід, пара `+` `−` |
+| ✅ `block/converter_dc_boost_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/converter_dc_boost_right.png` | бік із решіткою, **без клем** |
 | ✅ `block/converter_dc_boost_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/converter_dc_boost_bottom.png` | основа |
-| ⬜ `block/converter_dc_buck_boost_front.png` | понижувач і підвищувач: стрілка в обидва боки, дві котушки; внизу вихід, пара `+` `−` |
-| ⬜ `block/converter_dc_buck_boost_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ⬜ `block/converter_dc_buck_boost_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/converter_dc_buck_boost_right.png` | бік із решіткою, **без клем** |
+| ✅ `block/converter_dc_buck_boost_front.png` | понижувач і підвищувач: стрілка в обидва боки, дві котушки; внизу вихід, пара `+` `−` |
+| ✅ `block/converter_dc_buck_boost_back.png` | задня стінка; внизу вхід, пара `+` `−` |
+| ✅ `block/converter_dc_buck_boost_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/converter_dc_buck_boost_right.png` | бік із решіткою, **без клем** |
 | ✅ `block/converter_dc_buck_boost_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/converter_dc_buck_boost_bottom.png` | основа |
-| ⬜ `block/regulator_linear_ldo_front.png` | лінійний стабілізатор: великий алюмінієвий радіатор, один транзистор; внизу вихід, пара `+` `−` |
-| ⬜ `block/regulator_linear_ldo_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ⬜ `block/regulator_linear_ldo_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/regulator_linear_ldo_right.png` | бік із решіткою, **без клем** |
+| ✅ `block/regulator_linear_ldo_front.png` | лінійний стабілізатор: великий алюмінієвий радіатор, один транзистор; внизу вихід, пара `+` `−` |
+| ✅ `block/regulator_linear_ldo_back.png` | задня стінка; внизу вхід, пара `+` `−` |
+| ✅ `block/regulator_linear_ldo_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/regulator_linear_ldo_right.png` | бік із решіткою, **без клем** |
 | ✅ `block/regulator_linear_ldo_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/regulator_linear_ldo_bottom.png` | основа |
 | ✅ `block/converter_eu_front.png` | міст енергії в FE: обертовий двигун, червоне сяйво на виході; внизу вихід, порт FE |
-| ⬜ `block/converter_eu_back.png` | задня стінка; внизу вхід, пара `L` `N` |
-| ⬜ `block/converter_eu_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/converter_eu_back.png` | задня стінка; внизу вхід, пара `L` `N` |
+| ✅ `block/converter_eu_left.png` | бік із решіткою, **без клем** |
 | ✅ `block/converter_eu_right.png` | бік із решіткою; внизу вихід, порт FE |
 | ✅ `block/converter_eu_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/converter_eu_bottom.png` | основа |
-| ⬜ `block/rectifier_bridge_front.png` | мостовий випрямляч: ромб із чотирьох діодів; внизу вихід, пара `+` `−` |
-| ⬜ `block/rectifier_bridge_back.png` | задня стінка; внизу вхід, пара `L` `N` |
-| ⬜ `block/rectifier_bridge_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/rectifier_bridge_right.png` | бік із решіткою, **без клем** |
+| ✅ `block/rectifier_bridge_front.png` | мостовий випрямляч: ромб із чотирьох діодів; внизу вихід, пара `+` `−` |
+| ✅ `block/rectifier_bridge_back.png` | задня стінка; внизу вхід, пара `L` `N` |
+| ✅ `block/rectifier_bridge_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/rectifier_bridge_right.png` | бік із решіткою, **без клем** |
 | ✅ `block/rectifier_bridge_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/rectifier_bridge_bottom.png` | основа |
-| ⬜ `block/rectifier_active_synchronous_front.png` | активний випрямляч: ромб із чотирьох транзисторів, зелена плата; внизу вихід, пара `+` `−` |
-| ⬜ `block/rectifier_active_synchronous_back.png` | задня стінка; внизу вхід, пара `L` `N` |
-| ⬜ `block/rectifier_active_synchronous_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/rectifier_active_synchronous_right.png` | бік із решіткою, **без клем** |
+| ✅ `block/rectifier_active_synchronous_front.png` | активний випрямляч: ромб із чотирьох транзисторів, зелена плата; внизу вихід, пара `+` `−` |
+| ✅ `block/rectifier_active_synchronous_back.png` | задня стінка; внизу вхід, пара `L` `N` |
+| ✅ `block/rectifier_active_synchronous_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/rectifier_active_synchronous_right.png` | бік із решіткою, **без клем** |
 | ✅ `block/rectifier_active_synchronous_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/rectifier_active_synchronous_bottom.png` | основа |
-| ⬜ `block/inverter_square_wave_front.png` | дешевий інвертор: екран із прямокутною хвилею; **одна розетка**, без клем |
-| ⬜ `block/inverter_square_wave_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ⬜ `block/inverter_square_wave_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/inverter_square_wave_right.png` | бік із решіткою; внизу вихід, пара `L` `N` |
+| ✅ `block/inverter_square_wave_front.png` | дешевий інвертор: екран із прямокутною хвилею; **одна розетка**, без клем |
+| ✅ `block/inverter_square_wave_back.png` | задня стінка; внизу вхід, пара `+` `−` |
+| ✅ `block/inverter_square_wave_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/inverter_square_wave_right.png` | бік із решіткою; внизу вихід, пара `L` `N` |
 | ✅ `block/inverter_square_wave_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/inverter_square_wave_bottom.png` | основа |
-| ⬜ `block/inverter_modified_sine_front.png` | інвертор: екран зі східчастою хвилею; **дві розетки**, без клем |
-| ⬜ `block/inverter_modified_sine_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ⬜ `block/inverter_modified_sine_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/inverter_modified_sine_right.png` | бік із решіткою; внизу вихід, пара `L` `N` |
+| ✅ `block/inverter_modified_sine_front.png` | інвертор: екран зі східчастою хвилею; **дві розетки**, без клем |
+| ✅ `block/inverter_modified_sine_back.png` | задня стінка; внизу вхід, пара `+` `−` |
+| ✅ `block/inverter_modified_sine_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/inverter_modified_sine_right.png` | бік із решіткою; внизу вихід, пара `L` `N` |
 | ✅ `block/inverter_modified_sine_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/inverter_modified_sine_bottom.png` | основа |
-| ⬜ `block/inverter_pure_sine_front.png` | якісний інвертор: екран із плавною синусоїдою; **дві розетки**, без клем |
-| ⬜ `block/inverter_pure_sine_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ⬜ `block/inverter_pure_sine_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/inverter_pure_sine_right.png` | бік із решіткою; внизу вихід, пара `L` `N` |
+| ✅ `block/inverter_pure_sine_front.png` | якісний інвертор: екран із плавною синусоїдою; **дві розетки**, без клем |
+| ✅ `block/inverter_pure_sine_back.png` | задня стінка; внизу вхід, пара `+` `−` |
+| ✅ `block/inverter_pure_sine_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/inverter_pure_sine_right.png` | бік із решіткою; внизу вихід, пара `L` `N` |
 | ✅ `block/inverter_pure_sine_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/inverter_pure_sine_bottom.png` | основа |
-| ⬜ `block/inverter_grid_tie_front.png` | мережевий інвертор: синусоїда й значок опори лінії; **без розеток**, без клем |
-| ⬜ `block/inverter_grid_tie_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ⬜ `block/inverter_grid_tie_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/inverter_grid_tie_right.png` | бік із решіткою; внизу вихід, пара `L` `N` |
+| ✅ `block/inverter_grid_tie_front.png` | мережевий інвертор: синусоїда й значок опори лінії; **без розеток**, без клем |
+| ✅ `block/inverter_grid_tie_back.png` | задня стінка; внизу вхід, пара `+` `−` |
+| ✅ `block/inverter_grid_tie_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/inverter_grid_tie_right.png` | бік із решіткою; внизу вихід, пара `L` `N` |
 | ✅ `block/inverter_grid_tie_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/inverter_grid_tie_bottom.png` | основа |
-| ⬜ `block/inverter_hybrid_ess_front.png` | гібридний інвертор: синусоїда, батарея й сонце; **три розетки**, без клем |
-| ⬜ `block/inverter_hybrid_ess_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ⬜ `block/inverter_hybrid_ess_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/inverter_hybrid_ess_right.png` | бік із решіткою; внизу вихід, пара `L` `N` |
+| ✅ `block/inverter_hybrid_ess_front.png` | гібридний інвертор: синусоїда, батарея й сонце; **три розетки**, без клем |
+| ✅ `block/inverter_hybrid_ess_back.png` | задня стінка; внизу вхід, пара `+` `−` |
+| ✅ `block/inverter_hybrid_ess_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/inverter_hybrid_ess_right.png` | бік із решіткою; внизу вихід, пара `L` `N` |
 | ✅ `block/inverter_hybrid_ess_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/inverter_hybrid_ess_bottom.png` | основа |
-| ⬜ `block/transformer_ac_step_down_front.png` | понижувальний трансформатор: осердя, велика й мала котушки, стрілка вниз; внизу вихід, пара `L` `N` |
-| ⬜ `block/transformer_ac_step_down_back.png` | задня стінка; внизу вхід, пара `L` `N` |
-| ⬜ `block/transformer_ac_step_down_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/transformer_ac_step_down_right.png` | бік із решіткою, **без клем** |
+| ✅ `block/transformer_ac_step_down_front.png` | понижувальний трансформатор: осердя, велика й мала котушки, стрілка вниз; внизу вихід, пара `L` `N` |
+| ✅ `block/transformer_ac_step_down_back.png` | задня стінка; внизу вхід, пара `L` `N` |
+| ✅ `block/transformer_ac_step_down_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/transformer_ac_step_down_right.png` | бік із решіткою, **без клем** |
 | ✅ `block/transformer_ac_step_down_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/transformer_ac_step_down_bottom.png` | основа |
-| ⬜ `block/transformer_ac_step_up_front.png` | підвищувальний трансформатор: осердя, мала й велика котушки, стрілка вгору; внизу вихід, пара `L` `N` |
-| ⬜ `block/transformer_ac_step_up_back.png` | задня стінка; внизу вхід, пара `L` `N` |
-| ⬜ `block/transformer_ac_step_up_left.png` | бік із решіткою, **без клем** |
-| ⬜ `block/transformer_ac_step_up_right.png` | бік із решіткою, **без клем** |
+| ✅ `block/transformer_ac_step_up_front.png` | підвищувальний трансформатор: осердя, мала й велика котушки, стрілка вгору; внизу вихід, пара `L` `N` |
+| ✅ `block/transformer_ac_step_up_back.png` | задня стінка; внизу вхід, пара `L` `N` |
+| ✅ `block/transformer_ac_step_up_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/transformer_ac_step_up_right.png` | бік із решіткою, **без клем** |
 | ✅ `block/transformer_ac_step_up_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/transformer_ac_step_up_bottom.png` | основа |
 
@@ -211,13 +211,13 @@
 
 | Файл | Що намалювати |
 |---|---|
-| ⬜ `block/generator_hand_crank_front.png` | ручна динамо-машина: стрілковий прилад, **без клем** |
-| ⬜ `block/generator_hand_crank_back.png` | задня стінка, пара `+` `−` |
+| ✅ `block/generator_hand_crank_front.png` | ручна динамо-машина: стрілковий прилад, **без клем** |
+| ✅ `block/generator_hand_crank_back.png` | задня стінка, пара `+` `−` |
 | ✅ `block/generator_hand_crank_side.png` | бік із ручкою |
 | ✅ `block/generator_hand_crank_top.png` | вал і ручка зверху, без дубльованих клем |
 | ✅ `block/generator_hand_crank_bottom.png` | основа |
-| ⬜ `block/generator_portable_inverter_front.png` | паливний генератор 1,8 кВт, червоний корпус: панель приладів, лампочки не горять, **дві розетки**, без клем |
-| ⬜ `block/generator_portable_inverter_back.png` | задня стінка, стартер зі шнуром, пара `L` `N` |
+| ✅ `block/generator_portable_inverter_front.png` | паливний генератор 1,8 кВт, червоний корпус: панель приладів, лампочки не горять, **дві розетки**, без клем |
+| ✅ `block/generator_portable_inverter_back.png` | задня стінка, стартер зі шнуром, пара `L` `N` |
 | ✅ `block/generator_portable_inverter_side.png` | решітка й вихлопна труба |
 | ✅ `block/generator_portable_inverter_top.png` | кришка бака й ручка, без дубльованих клем |
 | ✅ `block/generator_portable_inverter_bottom.png` | основа з ніжками |
@@ -279,7 +279,7 @@
 | Файл | Що намалювати |
 |---|---|
 | ✅ `block/copper_busbar.png` | товста мідна шина з болтами |
-| `block/junction_box.png` (новий опис у 3.5) | сіра розподільна коробка з вводами з усіх боків |
+| ✅ `block/junction_box.png` (новий опис у 3.5) | сіра розподільна коробка з вводами з усіх боків |
 | ✅ `block/knife_switch.png` | рубильник **увімкнений**: мідне лезо зʼєднує обидва контакти |
 | ✅ `block/contactor_relay.png` | контактор **розімкнений**: котушка, між контактами щілина |
 | ✅ `block/circuit_breaker.png` | автомат **увімкнений**: важіль угорі, зелена мітка |
@@ -372,7 +372,7 @@
 | ✅ `block/contactor_relay_closed.png` | контактор **замкнений**: контакти зведені, горить зелена лампочка |
 | ✅ `block/circuit_breaker_tripped.png` | автомат **вибитий**: важіль унизу, червона мітка |
 | ✅ `block/fuse_box_blown.png` | запобіжник **згорілий**: дротинка розірвана, скло закопчене |
-| ⬜ `block/generator_portable_inverter_front_running.png` | той самий перед, лампочки світяться, **дві розетки** |
+| ✅ `block/generator_portable_inverter_front_running.png` | той самий перед, лампочки світяться, **дві розетки** |
 
 ### 3.2. Наступні пристрої
 
@@ -405,9 +405,9 @@
 | ✅ `item/battery_cell_nimh_aaa.png` | та сама зелена NiMH, що й AA, але тонша й коротша |
 | ✅ `block/battery_charger_top.png` | зарядка: чотири гнізда з пальчиковими батарейками, видно згори |
 | ✅ `block/battery_charger_front.png` | темний корпус, маленький екран із чотирма індикаторами, гніздо USB |
-| ⬜ `block/battery_charger_back.png` | задня стінка з решіткою, пара `+` `−` |
-| ⬜ `block/battery_charger_minus.png` | бік, **без клем** |
-| ⬜ `block/battery_charger_plus.png` | бік, **без клем** |
+| ✅ `block/battery_charger_back.png` | задня стінка з решіткою, пара `+` `−` |
+| ✅ `block/battery_charger_minus.png` | бік, **без клем** |
+| ✅ `block/battery_charger_plus.png` | бік, **без клем** |
 | ✅ `block/battery_charger_bottom.png` | основа |
 
 ### 3.4. Треба намалювати: трифазні пристрої й блок конденсаторів
@@ -416,24 +416,24 @@
 
 | Файл | Що намалювати |
 |---|---|
-| ⬜ `block/generator_three_phase_front.png` | паливний генератор 6 кВт: панель із трьома індикаторами фаз, вимкнений, **три розетки**, без клем |
-| ⬜ `block/generator_three_phase_front_running.png` | той самий перед, індикатори світяться |
-| ⬜ `block/generator_three_phase_back.png` | решітка вентиляції, чотири клеми `L1` `L2` `L3` `N` |
-| ⬜ `block/generator_three_phase_left.png` | решітка, без клем |
-| ⬜ `block/generator_three_phase_right.png` | решітка, без клем |
-| `block/generator_three_phase_top.png` | кришка бака й вихлоп, без клем |
-| `block/generator_three_phase_bottom.png` | основа, без клем |
-| ⬜ `block/rectifier_three_phase_front.png` | трифазний випрямляч 540 В: вихід, пара `+` `−` |
-| ⬜ `block/rectifier_three_phase_back.png` | вхід, чотири клеми `L1` `L2` `L3` `N` |
-| ⬜ `block/rectifier_three_phase_left.png` | корпус, без клем |
-| ⬜ `block/rectifier_three_phase_right.png` | корпус, без клем |
-| ⬜ `block/rectifier_three_phase_bottom.png` | корпус, без клем |
-| ⬜ `block/rectifier_three_phase_top.png` | корпус, без клем |
-| `block/capacitor_bank_front.png` | блок конденсаторів: ряд синіх циліндрів, клема `−` |
-| `block/capacitor_bank_back.png` | ті самі циліндри, клема `+` |
-| `block/capacitor_bank_side.png` | циліндри на всю висоту, без клем |
-| `block/capacitor_bank_top.png` | девʼять круглих кришок із насічкою хрестом |
-| `block/capacitor_bank_bottom.png` | основа |
+| ✅ `block/generator_three_phase_front.png` | паливний генератор 6 кВт: панель із трьома індикаторами фаз, вимкнений, **три розетки**, без клем |
+| ✅ `block/generator_three_phase_front_running.png` | той самий перед, індикатори світяться |
+| ✅ `block/generator_three_phase_back.png` | решітка вентиляції, чотири клеми `L1` `L2` `L3` `N` |
+| ✅ `block/generator_three_phase_left.png` | решітка, без клем |
+| ✅ `block/generator_three_phase_right.png` | решітка, без клем |
+| ✅ `block/generator_three_phase_top.png` | кришка бака й вихлоп, без клем |
+| ✅ `block/generator_three_phase_bottom.png` | основа, без клем |
+| ✅ `block/rectifier_three_phase_front.png` | трифазний випрямляч 540 В: вихід, пара `+` `−` |
+| ✅ `block/rectifier_three_phase_back.png` | вхід, чотири клеми `L1` `L2` `L3` `N` |
+| ✅ `block/rectifier_three_phase_left.png` | корпус, без клем |
+| ✅ `block/rectifier_three_phase_right.png` | корпус, без клем |
+| ✅ `block/rectifier_three_phase_bottom.png` | корпус, без клем |
+| ✅ `block/rectifier_three_phase_top.png` | корпус, без клем |
+| ✅ `block/capacitor_bank_front.png` | блок конденсаторів: ряд синіх циліндрів, клема `−` |
+| ✅ `block/capacitor_bank_back.png` | ті самі циліндри, клема `+` |
+| ✅ `block/capacitor_bank_side.png` | циліндри на всю висоту, без клем |
+| ✅ `block/capacitor_bank_top.png` | девʼять круглих кришок із насічкою хрестом |
+| ✅ `block/capacitor_bank_bottom.png` | основа |
 
 ### 3.5. Треба намалювати: проводка в хаті
 
@@ -445,35 +445,35 @@
 
 | Файл | Видима частина | Що намалювати |
 |---|---|---|
-| `block/junction_box.png` | 10×10 посередині | **перемалювати:** сіра кругла або квадратна коробка з кришкою на гвинтах |
-| `block/light_switch.png` | 10×10 | білий вимикач, клавіша натиснута знизу, вимкнено |
-| `block/light_switch_on.png` | 10×10 | той самий, клавіша натиснута зверху |
-| `block/socket_single.png` | 10×10 | біла розетка: кругле заглиблення, два отвори |
-| `block/socket_double.png` | 14 завширшки, 10 заввишки | дві такі розетки поруч, центри на 3,5 пікселя від середини |
-| `block/extension_lead.png` | 14 завширшки, 6 заввишки | темний подовжувач із чотирма гніздами в ряд |
-| `block/distribution_panel.png` | 14×14 | щиток: сірий ящик, темне вікно для головного автомата вгорі посередині й ряд для трьох автоматів унизу. Самі важелі гра малює окремо |
-| `block/panel_lever_on.png` | уся | важіль автомата увімкнений, зелений |
-| `block/panel_lever_off.png` | уся | важіль вимкнений, червоний |
-| `block/fixture_side.png` | уся | білий пластик, боки розеток і коробок |
-| `block/wire.png` | верхні 2 рядки | **світло-сіра** ізоляція дроту: гра сама фарбує її в червоний, чорний, коричневий, синій чи сірий. Верхній рядок світліший |
-| `block/cable_mains.png` | верхні 2 рядки | біла оболонка силового кабелю, гра її не фарбує |
-| `item/wire_coil.png` | уся | моток дроту, **світло-сірий**, гра його фарбує. Кінець дроту внизу справа лишити прозорим |
-| `item/cable_copper_insulated.png` | уся | лише мідний кінчик дроту поверх мотка, решта прозора |
-| `item/cable_copper_heavy.png` | уся | такий самий кінчик, товщий |
-| `item/cable_silver_precision.png` | уся | срібний кінчик |
-| `item/cable_gold_bus.png` | уся | золотий кінчик |
-| `item/cable_mains.png` | уся | моток білого кабелю, з кінця видно коричневу, синю й жовто-зелену жили |
+| ✅ `block/junction_box.png` | 10×10 посередині | **перемалювати:** сіра кругла або квадратна коробка з кришкою на гвинтах |
+| ✅ `block/light_switch.png` | 10×10 | білий вимикач, клавіша натиснута знизу, вимкнено |
+| ✅ `block/light_switch_on.png` | 10×10 | той самий, клавіша натиснута зверху |
+| ✅ `block/socket_single.png` | 10×10 | біла розетка: кругле заглиблення, два отвори |
+| ✅ `block/socket_double.png` | 14 завширшки, 10 заввишки | дві такі розетки поруч, центри на 3,5 пікселя від середини |
+| ✅ `block/extension_lead.png` | 14 завширшки, 6 заввишки | темний подовжувач із чотирма гніздами в ряд |
+| ✅ `block/distribution_panel.png` | 14×14 | щиток: сірий ящик, темне вікно для головного автомата вгорі посередині й ряд для трьох автоматів унизу. Самі важелі гра малює окремо |
+| ✅ `block/panel_lever_on.png` | уся | важіль автомата увімкнений, зелений |
+| ✅ `block/panel_lever_off.png` | уся | важіль вимкнений, червоний |
+| ✅ `block/fixture_side.png` | уся | білий пластик, боки розеток і коробок |
+| ✅ `block/wire.png` | верхні 2 рядки | **світло-сіра** ізоляція дроту: гра сама фарбує її в червоний, чорний, коричневий, синій чи сірий. Верхній рядок світліший |
+| ✅ `block/cable_mains.png` | верхні 2 рядки | біла оболонка силового кабелю, гра її не фарбує |
+| ✅ `item/wire_coil.png` | уся | моток дроту, **світло-сірий**, гра його фарбує. Кінець дроту внизу справа лишити прозорим |
+| ✅ `item/cable_copper_insulated.png` | уся | лише мідний кінчик дроту поверх мотка, решта прозора |
+| ✅ `item/cable_copper_heavy.png` | уся | такий самий кінчик, товщий |
+| ✅ `item/cable_silver_precision.png` | уся | срібний кінчик |
+| ✅ `item/cable_gold_bus.png` | уся | золотий кінчик |
+| ✅ `item/cable_mains.png` | уся | моток білого кабелю, з кінця видно коричневу, синю й жовто-зелену жили |
 
 Після зміни кабелів гра більше не використовує ці файли, їх видалити:
 
-- `block/cable_copper_heavy.png`
-- `block/cable_copper_heavy_end.png`
-- `block/cable_copper_insulated.png`
-- `block/cable_copper_insulated_end.png`
-- `block/cable_gold_bus.png`
-- `block/cable_gold_bus_end.png`
-- `block/cable_silver_precision.png`
-- `block/cable_silver_precision_end.png`
+- ✅ `block/cable_copper_heavy.png`
+- ✅ `block/cable_copper_heavy_end.png`
+- ✅ `block/cable_copper_insulated.png`
+- ✅ `block/cable_copper_insulated_end.png`
+- ✅ `block/cable_gold_bus.png`
+- ✅ `block/cable_gold_bus_end.png`
+- ✅ `block/cable_silver_precision.png`
+- ✅ `block/cable_silver_precision_end.png`
 
 ## 4. ✅ Видалено зайві (25 файлів)
 
@@ -519,3 +519,5 @@
 **Результат першого проходу:** 221 PNG (220 текстур 16×16 RGBA та іконка 128×128), 25 зайвих текстур видалено. `runData` — BUILD SUCCESSFUL, JDK 21; вміст `src/main/generated` не змінився (Windows показує лише різницю налаштувань кінців рядків). Перевірка вигляду безпосередньо у грі ще не проводилася.
 
 **Результат ревізії:** 104 PNG (96 змінених граней і 8 нових текстур). Поза ділянками старих позначок та нових клем/полярності пікселі на 96 гранях залишено без змін. Перевірено затверджений зразок інвертора. `runData` після ревізії — BUILD SUCCESSFUL, JDK 21; `src/main/generated` без змін. Вигляд у грі ще не тестувався.
+
+**Результат нової ревізії:** 102 текстури перевірено (74 перемальовано; 28 граней уже мали правильний вигляд), 8 застарілих кабельних PNG видалено. Перевірка 16×16 RGBA та передбачених прозорих областей пройдена. runData — BUILD SUCCESSFUL, JDK 21; src/main/generated без змін. Вигляд у грі ще не перевірено.
