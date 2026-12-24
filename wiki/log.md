@@ -357,3 +357,8 @@
 * Added `GridManager.readingAt`, per-source frequency and phase, biome air temperature, cable wear and cell check time in saves, factory charge of new batteries.
 * A mined battery block now keeps its charge; before, mining and placing it refilled it.
 * Updated [[implementation-plan|the plan]] and `docs/kernel.md`.
+
+## [2026-12-24] update | Frequency relays, daily temperature, cable fields, texture list
+* AC sources of different frequency in one circuit now disconnect; air temperature follows height, hour and cover, and loose cells follow the air.
+* The solver eliminates every cable node, so solid fields of cable are fast too; the matrix solve skips zeros.
+* Added `docs/textures.md`, the list of all textures in use. Concentrator panel name corrected to 320 W.

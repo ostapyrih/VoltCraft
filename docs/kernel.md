@@ -93,9 +93,10 @@ Mechanism notes:
 
 ## Reduced network (`ReducedNetwork`)
 
-- The matrix holds only nodes with a device terminal, joints of three or more conductors
-  and the lowest node of every cable net. A node joining exactly two conductors is part of
-  a run, stamped as one resistor with the sum of its segments; dead ends carry nothing.
+- `ReducedNetwork` eliminates every node without a device before the solve (star-mesh
+  transform, fewest neighbours first): `gi*gj/sum(g)` between each pair of neighbours. Runs
+  become one resistor, dead ends vanish, fields of cable become their exact equivalent.
+  `expand()` restores the voltage of every removed node.
 - After the solve the voltages of all other nodes are filled in exactly, so
   `getLastSolution()` and `KernelSolveResult.voltage` always cover every node, and heating
   and melting work per conductor as before.
@@ -379,6 +380,8 @@ their tests): the kernel islands are now the single subsystem.
 
 - Each source states `outputFrequencyHz()` and `outputPhaseRadians()`; `refreshOmega` passes them
   on before every solve. The first source by position sets the frequency of its network.
+  Sources more than 0.5 Hz apart on one loop get `onFrequencyClash()` after 5 ticks and must
+  disconnect; sources that share a single wire form no loop and are left alone.
 - Sources measure along their own phase, passive devices by magnitude, so telemetry does not
   depend on the angle. A transformer takes frequency and phase from its input.
 

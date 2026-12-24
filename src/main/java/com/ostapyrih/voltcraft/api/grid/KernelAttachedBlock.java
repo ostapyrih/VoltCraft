@@ -45,6 +45,10 @@ public interface KernelAttachedBlock {
         return GridConstants.AC_FREQUENCY_HZ;
     }
 
+    /** Called on an AC source whose circuit holds a source of another frequency; it must disconnect. */
+    default void onFrequencyClash() {
+    }
+
     /** Phase angle of an AC source in radians, against the common zero of the grid. */
     default double outputPhaseRadians() {
         return 0.0;

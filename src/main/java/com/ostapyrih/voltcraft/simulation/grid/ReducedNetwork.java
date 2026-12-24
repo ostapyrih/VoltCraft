@@ -3,27 +3,31 @@ package com.ostapyrih.voltcraft.simulation.grid;
 import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.Conductor;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Deque;
 import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
+import java.util.TreeMap;
 
 /**
- * The part of a cable network that decides its voltages: device terminals and joints.
+ * The cable network as its devices see it.
  *
- * <p>A node where exactly two conductors meet and no device is connected only passes current
- * on, so a run of such nodes is one resistor for the solver, and a dead-end branch carries
- * nothing at all. Both are left out of the matrix and their voltages are filled in afterwards
- * with {@link #expand}, exactly, because the current through a run is the same everywhere.
- * Every conductor keeps its own resistance, temperature and melting point.</p>
+ * <p>Cables are plain resistors, so every node without a device can be removed from the
+ * equations before the solver starts: its star of conductances {@code g1..gn} is replaced by
+ * {@code gi * gj / (g1 + .. + gn)} between each pair of neighbours (star-mesh transform). For
+ * a straight run that is resistors in series, for a dead end it is nothing, and for a field of
+ * cables it leaves the exact equivalent between the terminals. {@link #expand} walks back and
+ * gives each removed node the average of its neighbours weighted by conductance. Everything is
+ * added and divided, never subtracted, so no accuracy is lost.</p>
  *
- * <p>The shape depends on topology only; {@link #runResistances} is read again for every
- * solve, since resistance follows temperature.</p>
+ * <p>The order of removal (fewest neighbours first) depends on topology only and is worked out
+ * once; {@link #refresh} repeats the arithmetic for every solve, since resistance follows
+ * temperature. Every conductor keeps its own resistance, temperature and melting point.</p>
  */
 final class ReducedNetwork {
-    /** Conductors in series from reduced node {@code a} to {@code b}, passing full nodes {@code inner}. */
-    private record Run(int a, int b, int[] conductors, int[] inner) {
+    /** Removal of {@code node}: its neighbours, the links to them, and the link each pair of them adds to. */
+    private record Removal(int node, int[] neighbours, int[] links, int[] pairLinks) {
     }
 
     private final List<Conductor> conductors;
@@ -32,24 +36,43 @@ final class ReducedNetwork {
     private final int[] kept;
     /** Reduced index of every full node, or -1. */
     private final int[] reducedIndex;
-    private final List<Run> runs = new ArrayList<>();
-    /** Dead-end nodes as {@code {node, neighbour}}; the neighbour is resolved before the node. */
-    private final List<int[]> deadEnds = new ArrayList<>();
+    private final List<Removal> removals = new ArrayList<>();
+    /** Link of every conductor, or -1 for one that starts and ends on the same node. */
+    private final int[] conductorLink;
+    /** Links that survive between reduced nodes. */
+    private final int[] remaining;
+    private final int[] remainingA;
+    private final int[] remainingB;
+    /** Conductance per link. */
+    private final double[] conductance;
 
     ReducedNetwork(int nodeCount, List<Conductor> conductors, List<int[]> terminals) {
         this.fullCount = nodeCount;
         this.conductors = conductors;
-        List<List<Integer>> touching = new ArrayList<>(nodeCount);
+        this.conductorLink = new int[conductors.size()];
         int[] net = new int[nodeCount];
+        // Neighbour to link, sorted so that the result never depends on hashing.
+        List<Map<Integer, Integer>> links = new ArrayList<>(nodeCount);
         for (int i = 0; i < nodeCount; i++) {
-            touching.add(new ArrayList<>());
             net[i] = i;
+            links.add(new TreeMap<>());
         }
-        for (int c = 0; c < conductors.size(); c++) {
-            Conductor conductor = conductors.get(c);
-            touching.get(conductor.nodeA()).add(c);
-            touching.get(conductor.nodeB()).add(c);
-            GridManager.union(net, conductor.nodeA(), conductor.nodeB());
+        int linkCount = 0;
+        for (int c = 0; c < conductorLink.length; c++) {
+            int a = conductors.get(c).nodeA();
+            int b = conductors.get(c).nodeB();
+            if (a == b) {
+                conductorLink[c] = -1;
+                continue;
+            }
+            GridManager.union(net, a, b);
+            Integer link = links.get(a).get(b);
+            if (link == null) {
+                link = linkCount++;
+                links.get(a).put(b, link);
+                links.get(b).put(a, link);
+            }
+            conductorLink[c] = link;
         }
         boolean[] keep = new boolean[nodeCount];
         for (int[] t : terminals) {
@@ -62,83 +85,78 @@ final class ReducedNetwork {
             keep[GridManager.find(net, i)] = true;
         }
 
-        boolean[] used = new boolean[conductors.size()];
-        int[] degree = new int[nodeCount];
-        Deque<Integer> leaves = new ArrayDeque<>();
+        PriorityQueue<int[]> queue = new PriorityQueue<>((x, y) ->
+            x[0] != y[0] ? Integer.compare(x[0], y[0]) : Integer.compare(x[1], y[1]));
         for (int i = 0; i < nodeCount; i++) {
-            degree[i] = touching.get(i).size();
-            if (degree[i] == 1 && !keep[i]) {
-                leaves.add(i);
+            if (!keep[i]) {
+                queue.add(new int[]{links.get(i).size(), i});
             }
         }
-        while (!leaves.isEmpty()) {
-            int leaf = leaves.poll();
-            int c = nextUnused(touching.get(leaf), used);
-            if (c < 0) {
-                continue;
+        while (!queue.isEmpty()) {
+            int[] next = queue.poll();
+            int node = next[1];
+            Map<Integer, Integer> star = links.get(node);
+            if (star == null || star.size() != next[0]) {
+                continue; // Removed already, or queued again with its new neighbour count.
             }
-            used[c] = true;
-            int other = otherEnd(c, leaf);
-            deadEnds.add(new int[]{leaf, other});
-            degree[leaf] = 0;
-            if (--degree[other] == 1 && !keep[other]) {
-                leaves.add(other);
+            int n = star.size();
+            int[] neighbours = new int[n];
+            int[] starLinks = new int[n];
+            int k = 0;
+            for (Map.Entry<Integer, Integer> entry : star.entrySet()) {
+                neighbours[k] = entry.getKey();
+                starLinks[k++] = entry.getValue();
             }
-        }
-        for (int i = 0; i < nodeCount; i++) {
-            keep[i] |= degree[i] > 2;
+            links.set(node, null);
+            int[] pairLinks = new int[n * (n - 1) / 2];
+            int p = 0;
+            for (int i = 0; i < n; i++) {
+                Map<Integer, Integer> own = links.get(neighbours[i]);
+                own.remove(node);
+                for (int j = 0; j < i; j++) {
+                    Integer link = own.get(neighbours[j]);
+                    if (link == null) {
+                        link = linkCount++;
+                        own.put(neighbours[j], link);
+                        links.get(neighbours[j]).put(neighbours[i], link);
+                    }
+                    pairLinks[p++] = link;
+                }
+            }
+            for (int neighbour : neighbours) {
+                if (!keep[neighbour]) {
+                    queue.add(new int[]{links.get(neighbour).size(), neighbour});
+                }
+            }
+            removals.add(new Removal(node, neighbours, starLinks, pairLinks));
         }
 
         this.reducedIndex = new int[nodeCount];
         Arrays.fill(reducedIndex, -1);
-        int count = 0;
+        List<Integer> keptNodes = new ArrayList<>();
         for (int i = 0; i < nodeCount; i++) {
             if (keep[i]) {
-                reducedIndex[i] = count++;
+                reducedIndex[i] = keptNodes.size();
+                keptNodes.add(i);
             }
         }
-        this.kept = new int[count];
-        for (int i = 0; i < nodeCount; i++) {
-            if (reducedIndex[i] >= 0) {
-                kept[reducedIndex[i]] = i;
-            }
-        }
-        for (int start : kept) {
-            for (int first : touching.get(start)) {
-                if (used[first]) {
-                    continue;
+        this.kept = toArray(keptNodes);
+        List<Integer> left = new ArrayList<>();
+        List<Integer> leftA = new ArrayList<>();
+        List<Integer> leftB = new ArrayList<>();
+        for (int a : kept) {
+            for (Map.Entry<Integer, Integer> entry : links.get(a).entrySet()) {
+                if (entry.getKey() > a) {
+                    left.add(entry.getValue());
+                    leftA.add(reducedIndex[a]);
+                    leftB.add(reducedIndex[entry.getKey()]);
                 }
-                List<Integer> path = new ArrayList<>();
-                List<Integer> inner = new ArrayList<>();
-                int c = first;
-                int node = start;
-                while (true) {
-                    used[c] = true;
-                    path.add(c);
-                    node = otherEnd(c, node);
-                    if (keep[node]) {
-                        break;
-                    }
-                    inner.add(node);
-                    c = nextUnused(touching.get(node), used);
-                }
-                runs.add(new Run(reducedIndex[start], reducedIndex[node], toArray(path), toArray(inner)));
             }
         }
-    }
-
-    private int otherEnd(int conductor, int node) {
-        Conductor c = conductors.get(conductor);
-        return c.nodeA() == node ? c.nodeB() : c.nodeA();
-    }
-
-    private static int nextUnused(List<Integer> candidates, boolean[] used) {
-        for (int c : candidates) {
-            if (!used[c]) {
-                return c;
-            }
-        }
-        return -1;
+        this.remaining = toArray(left);
+        this.remainingA = toArray(leftA);
+        this.remainingB = toArray(leftB);
+        this.conductance = new double[linkCount];
     }
 
     private static int[] toArray(List<Integer> list) {
@@ -149,16 +167,21 @@ final class ReducedNetwork {
         return kept.length;
     }
 
-    int runCount() {
-        return runs.size();
+    /** Resistors between reduced nodes. */
+    int linkCount() {
+        return remaining.length;
     }
 
-    int runStart(int run) {
-        return runs.get(run).a();
+    int linkStart(int link) {
+        return remainingA[link];
     }
 
-    int runEnd(int run) {
-        return runs.get(run).b();
+    int linkEnd(int link) {
+        return remainingB[link];
+    }
+
+    double linkConductance(int link) {
+        return conductance[remaining[link]];
     }
 
     /** Reduced indices of the given full nodes, all of which must have been kept. */
@@ -174,18 +197,29 @@ final class ReducedNetwork {
         return reducedIndex[fullNode];
     }
 
-    double[] runResistances() {
-        double[] out = new double[runs.size()];
-        for (int k = 0; k < out.length; k++) {
-            for (int c : runs.get(k).conductors()) {
-                out[k] += resistance(c);
+    /** Reads the present resistances; call before stamping and expanding. */
+    void refresh() {
+        Arrays.fill(conductance, 0.0);
+        for (int c = 0; c < conductorLink.length; c++) {
+            if (conductorLink[c] >= 0) {
+                conductance[conductorLink[c]] +=
+                    1.0 / Math.max(conductors.get(c).resistance(), ElectricalKernel.MIN_CONDUCTOR_R_OHM);
             }
         }
-        return out;
-    }
-
-    private double resistance(int conductor) {
-        return Math.max(conductors.get(conductor).resistance(), ElectricalKernel.MIN_CONDUCTOR_R_OHM);
+        for (Removal removal : removals) {
+            int[] star = removal.links();
+            double total = 0.0;
+            for (int link : star) {
+                total += conductance[link];
+            }
+            int p = 0;
+            for (int i = 1; i < star.length; i++) {
+                double share = conductance[star[i]] / total;
+                for (int j = 0; j < i; j++) {
+                    conductance[removal.pairLinks()[p++]] += share * conductance[star[j]];
+                }
+            }
+        }
     }
 
     Complex[] reduce(Complex[] full) {
@@ -202,19 +236,19 @@ final class ReducedNetwork {
         for (int k = 0; k < kept.length; k++) {
             full[kept[k]] = reduced[k];
         }
-        double[] totals = runResistances();
-        for (int k = 0; k < runs.size(); k++) {
-            Run run = runs.get(k);
-            Complex start = reduced[run.a()];
-            Complex drop = reduced[run.b()].sub(start);
-            double passed = 0.0;
-            for (int s = 0; s < run.inner().length; s++) {
-                passed += resistance(run.conductors()[s]);
-                full[run.inner()[s]] = start.add(drop.mul(new Complex(passed / totals[k], 0.0)));
+        for (int r = removals.size() - 1; r >= 0; r--) {
+            Removal removal = removals.get(r);
+            double total = 0.0;
+            double re = 0.0;
+            double im = 0.0;
+            for (int k = 0; k < removal.links().length; k++) {
+                double g = conductance[removal.links()[k]];
+                Complex v = full[removal.neighbours()[k]];
+                total += g;
+                re += g * v.re;
+                im += g * v.im;
             }
-        }
-        for (int k = deadEnds.size() - 1; k >= 0; k--) {
-            full[deadEnds.get(k)[0]] = full[deadEnds.get(k)[1]];
+            full[removal.node()] = new Complex(re / total, im / total);
         }
         return full;
     }

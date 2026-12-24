@@ -311,10 +311,133 @@ class ReducedNetworkTest {
 
     @Test
     void biomesMapToRealTemperatures() {
-        assertEquals(20.0, AmbientTemperature.fromBiome(0.8), 1e-9);
-        assertEquals(0.0, AmbientTemperature.fromBiome(0.15), 1e-9);
-        assertEquals(40.0, AmbientTemperature.fromBiome(2.0), 1e-9);
-        assertEquals(-26.0, AmbientTemperature.fromBiome(-0.7), 0.5);
+        assertEquals(20.0, AmbientTemperature.fromBiome(0.8, 64), 1e-9);
+        assertEquals(0.0, AmbientTemperature.fromBiome(0.15, 64), 1e-9);
+        assertEquals(40.0, AmbientTemperature.fromBiome(2.0, 64), 1e-9);
+        assertEquals(-26.0, AmbientTemperature.fromBiome(-0.7, 64), 0.5);
+    }
+
+    @Test
+    void heightHourAndCoverMoveTheTemperature() {
+        assertEquals(0.0, AmbientTemperature.fromBiome(0.25, 160), 1e-9, "taiga snow line of the game");
+        assertEquals(1.0, AmbientTemperature.dayWave(9000), 1e-9);
+        assertEquals(-1.0, AmbientTemperature.dayWave(24000L * 7 + 21000), 1e-9);
+        assertEquals(1.0, AmbientTemperature.swingShare(-3), 1e-9);
+        assertEquals(0.5, AmbientTemperature.swingShare(4), 1e-9);
+        assertEquals(0.0, AmbientTemperature.swingShare(40), 1e-9);
+    }
+
+    @Test
+    void theHourReachesCablesWithoutARebuild() {
+        GridManager m = new GridManager();
+        m.putCable(BlockPos.ZERO, ConductorType.BARE_COPPER);
+        m.putCable(BlockPos.ZERO.east(), ConductorType.BARE_COPPER);
+        m.tick(null);
+        IslandContext island = m.getIslandAt(BlockPos.ZERO);
+        island.setAir(pos -> new AmbientTemperature.Air(40.0, 10.0), 0.0);
+        island.updateAir(-1.0);
+        assertEquals(30.0, island.conductors().get(0).ambient(), 1e-9);
+        island.updateAir(1.0);
+        assertEquals(50.0, island.conductors().get(0).ambient(), 1e-9);
+    }
+
+    /** AC source with a frequency relay that stays open once tripped. */
+    private static final class RelaySource implements com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock {
+        private final BlockPos pos;
+        private final BlockPos[] terminals;
+        private final double hz;
+        private boolean open;
+        private final ElectricalElement element =
+            new CreativeGeneratorElement(() -> !this.open, () -> 230.0, () -> 1.0, new double[2]);
+
+        RelaySource(BlockPos pos, double hz, BlockPos minus, BlockPos plus) {
+            this.pos = pos;
+            this.hz = hz;
+            this.terminals = new BlockPos[]{minus, plus};
+        }
+
+        @Override
+        public ElectricalElement getElement() {
+            return element;
+        }
+
+        @Override
+        public BlockPos[] getTerminalPositions() {
+            return terminals;
+        }
+
+        @Override
+        public double[] getStateArray() {
+            return new double[0];
+        }
+
+        @Override
+        public void setStateArray(double[] state) {
+        }
+
+        @Override
+        public BlockPos getBlockPos() {
+            return pos;
+        }
+
+        @Override
+        public void tickElectrical(net.minecraft.server.level.ServerLevel world) {
+        }
+
+        @Override
+        public boolean isActiveSource() {
+            return !open;
+        }
+
+        @Override
+        public boolean isACSource() {
+            return true;
+        }
+
+        @Override
+        public double outputFrequencyHz() {
+            return hz;
+        }
+
+        @Override
+        public void onFrequencyClash() {
+            open = true;
+        }
+    }
+
+    /** Sources at x = 0 and 10 between a shared neutral and either one live wire or one each. */
+    private static RelaySource[] twoSources(double hzA, double hzB, boolean sharedLive) {
+        GridManager m = new GridManager();
+        for (int x = 0; x <= 12; x++) {
+            m.putCable(new BlockPos(x, 0, 0), ConductorType.HEAVY_COPPER);
+            if (sharedLive || x != 6) {
+                m.putCable(new BlockPos(x, 0, 2), ConductorType.HEAVY_COPPER);
+            }
+        }
+        RelaySource a = new RelaySource(new BlockPos(0, 0, 1), hzA, new BlockPos(0, 0, 0), new BlockPos(0, 0, 2));
+        RelaySource b = new RelaySource(new BlockPos(10, 0, 1), hzB, new BlockPos(10, 0, 0), new BlockPos(10, 0, 2));
+        m.putAttachedBlock(a);
+        m.putAttachedBlock(b);
+        m.putAttachedBlock(load(new BlockPos(2, 0, 1), 46.0, new BlockPos(2, 0, 0), new BlockPos(2, 0, 2)));
+        m.putAttachedBlock(load(new BlockPos(12, 0, 1), 46.0, new BlockPos(12, 0, 0), new BlockPos(12, 0, 2)));
+        for (int i = 0; i < 3; i++) {
+            m.tick(null);
+        }
+        assertTrue(!a.open && !b.open, "a relay does not react to a passing disturbance");
+        for (int i = 0; i < 10; i++) {
+            m.tick(null);
+        }
+        return new RelaySource[]{a, b};
+    }
+
+    @Test
+    void sourcesOfDifferentFrequencyDisconnect() {
+        RelaySource[] clash = twoSources(50.0, 60.0, true);
+        assertTrue(clash[0].open && clash[1].open);
+        RelaySource[] equal = twoSources(50.0, 50.0, true);
+        assertTrue(!equal[0].open && !equal[1].open);
+        RelaySource[] neutralOnly = twoSources(50.0, 60.0, false);
+        assertTrue(!neutralOnly[0].open && !neutralOnly[1].open, "one common wire is no loop");
     }
 
     @Test

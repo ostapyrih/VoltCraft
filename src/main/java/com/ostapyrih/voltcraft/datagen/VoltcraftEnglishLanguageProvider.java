@@ -89,7 +89,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("solar_panel_monocrystalline", "Monocrystalline PERC Solar Panel (215W)");
         registerBlock("solar_panel_polycrystalline", "Polycrystalline Solar Panel (170W)");
         registerBlock("solar_panel_thin_film", "Thin-Film CdTe Solar Panel (150W)");
-        registerBlock("solar_panel_concentrator", "Concentrated Photovoltaic Panel (380W CPV)");
+        registerBlock("solar_panel_concentrator", "Concentrated Photovoltaic Panel (320W CPV)");
         registerBlock("charge_controller_mppt", "MPPT Solar Charge Controller (60A)");
         registerBlock("generator_hand_crank", "Hand-Crank DC Dynamo (100W)");
         registerBlock("generator_portable_inverter", "Portable Inverter Generator (1.8kW 230V AC)");

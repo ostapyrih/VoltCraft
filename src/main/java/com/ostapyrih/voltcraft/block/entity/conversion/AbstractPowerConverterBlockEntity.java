@@ -520,6 +520,12 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         return tripped;
     }
 
+    @Override
+    public void onFrequencyClash() {
+        this.tripped = true;
+        setChanged();
+    }
+
     public void resetTrip() {
         this.tripped = false;
         this.antiIslandingTicks = 0;

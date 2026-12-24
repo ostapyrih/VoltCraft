@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.item.battery;
 
+import com.ostapyrih.voltcraft.simulation.grid.AmbientTemperature;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatterySimulation;
@@ -19,6 +20,9 @@ import net.minecraft.world.level.Level;
  * Stores SoC, SOH, temperature, and chemistry via Minecraft 1.21 DataComponentTypes.
  */
 public class BatteryCellItem extends Item {
+    /** A bare 18650 takes about 15 minutes to follow the air: 12.5 s at 72 game seconds per second. */
+    private static final double AIR_TIME_CONSTANT_S = 12.5;
+
 
     private final BatteryChemistry chemistry;
 
@@ -90,6 +94,12 @@ public class BatteryCellItem extends Item {
         }
     }
 
+    /** A new temperature reading is no reason to raise the hand again. */
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
+    }
+
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
@@ -99,10 +109,15 @@ public class BatteryCellItem extends Item {
 
         double temp = getTemperature(stack);
 
-        // Passive cooling towards ambient 20°C
-        if (temp > 20.0) {
-            temp = Math.max(20.0, temp - 0.25);
-            setTemperature(stack, temp);
+        if (world.getGameTime() % 20 == 0) {
+            double air = AmbientTemperature.now(world, entity.blockPosition());
+            double next = temp + (air - temp) / AIR_TIME_CONSTANT_S;
+            // Whole degrees at rest, so that cells lying in one place stay stackable.
+            next = Math.abs(next - air) < 1.0 ? Math.round(air) : next;
+            if (next != temp) {
+                temp = next;
+                setTemperature(stack, temp);
+            }
         }
 
         // Thermal runaway safety check

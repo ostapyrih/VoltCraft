@@ -81,7 +81,6 @@ public final class ElectricalKernel {
     /** What the matrix is built from; null until the first solve after a topology change. */
     private ReducedNetwork network;
     private List<int[]> networkTerminals = List.of();
-    private double[] runResistances = {};
     /** Cached {@link #findReturnPath} answers per element port; topology alone decides them. */
     private Boolean[][] returnPaths;
 
@@ -248,7 +247,7 @@ public final class ElectricalKernel {
             networkTerminals = elementTerminals.stream().map(network::map).toList();
         }
         // Temperatures, and with them resistances, hold still during a solve.
-        runResistances = network.runResistances();
+        network.refresh();
         Complex[] start = warmStart(n);
         KernelSolveResult result = newtonSolve(start.clone());
         if (!result.converged() && !result.singular()) {
@@ -352,16 +351,16 @@ public final class ElectricalKernel {
                 fallbackActive);
     }
 
-    private void stampRuns(Complex[][] y) {
-        for (int k = 0; k < runResistances.length; k++) {
-            Stamps.admittance(y, network.runStart(k), network.runEnd(k), new Complex(1.0 / runResistances[k], 0.0));
+    private void stampCables(Complex[][] y) {
+        for (int k = 0; k < network.linkCount(); k++) {
+            Stamps.admittance(y, network.linkStart(k), network.linkEnd(k), new Complex(network.linkConductance(k), 0.0));
         }
     }
 
     /** Builds the nodal system of the reduced network for voltage iterate {@code v}. */
     private void buildSystem(Complex[][] y, Complex[] inj, Complex[] v) {
         int nodeCount = network.nodeCount();
-        stampRuns(y);
+        stampCables(y);
         for (int idx = 0; idx < elements.size(); idx++) {
             int[] t = networkTerminals.get(idx);
             int[] active = t;
@@ -848,7 +847,7 @@ public final class ElectricalKernel {
         }
         Complex[][] y = ComplexNodalSolver.zeroMatrix(n);
         Complex[] inj = ComplexNodalSolver.zeroVector(n);
-        stampRuns(y);
+        stampCables(y);
         boolean hasSource = false;
         for (int idx = 0; idx < elements.size(); idx++) {
             ElectricalElement elem = elements.get(idx);

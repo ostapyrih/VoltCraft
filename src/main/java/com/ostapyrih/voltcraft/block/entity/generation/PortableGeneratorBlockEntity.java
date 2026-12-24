@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import com.ostapyrih.voltcraft.util.NbtAccess;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
@@ -38,11 +39,14 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     /** Staged output EMF in volts (prime-mover current limit), read by the stamp. */
     private double stagedEmf = OUTPUT_VOLTAGE_RMS;
 
+    /** Output breaker, opened by the frequency relay; the engine runs on without load. */
+    private boolean breakerOpen;
+
     private final ElectricalElement element;
 
     public PortableGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.PORTABLE_GENERATOR_BLOCK_ENTITY, pos, state);
-        this.element = new GeneratorElement(this::isRunning, () -> stagedEmf, telemetryCell);
+        this.element = new GeneratorElement(this::isActiveSource, () -> stagedEmf, telemetryCell);
     }
 
     public void addFuel(int ticks) {
@@ -121,12 +125,27 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
 
     @Override
     public boolean isActiveSource() {
-        return GeneratorElement.isActiveSource(isRunning());
+        return GeneratorElement.isActiveSource(isRunning() && !breakerOpen);
     }
 
     @Override
     public boolean isACSource() {
         return true;
+    }
+
+    @Override
+    public void onFrequencyClash() {
+        breakerOpen = true;
+        setChanged();
+    }
+
+    public boolean isBreakerOpen() {
+        return breakerOpen;
+    }
+
+    public void closeBreaker() {
+        breakerOpen = false;
+        setChanged();
     }
 
     @Override
@@ -145,8 +164,8 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
         double teleP = telemetryCell[GeneratorElement.TELE_P];
         double teleV = teleI > 1e-6 ? teleP / teleI : 0.0;
         boolean running = isRunning();
-        stagedEmf = GeneratorElement.stageEmf(running, teleV, teleI);
-        if (!running) {
+        stagedEmf = GeneratorElement.stageEmf(isActiveSource(), teleV, teleI);
+        if (!isActiveSource()) {
             telemetryCell[GeneratorElement.TELE_I] = 0.0;
             telemetryCell[GeneratorElement.TELE_P] = 0.0;
         } else {
@@ -166,12 +185,14 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     }
 
     public void writeStateData(CompoundTag view) {
+        view.putBoolean("breaker_open", breakerOpen);
         GeneratorElement.writeNbt(view, stateArray[GeneratorElement.STATE_TEMP], stateArray[GeneratorElement.STATE_FUEL],
             totalEnergyJoules);
     }
 
     public void readStateData(CompoundTag view) {
         GeneratorElement.assignState(stateArray, GeneratorElement.readNbtState(view));
+        this.breakerOpen = NbtAccess.getBoolean(view, "breaker_open", false);
         this.totalEnergyJoules = GeneratorElement.readNbtTotalEnergy(view);
     }
 

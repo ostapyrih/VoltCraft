@@ -49,7 +49,7 @@
   "block.voltcraft.rectifier_active_synchronous": "Active Synchronous Rectifier",
   "block.voltcraft.rectifier_bridge": "Full-Wave Bridge Rectifier",
   "block.voltcraft.regulator_linear_ldo": "Linear LDO Voltage Regulator",
-  "block.voltcraft.solar_panel_concentrator": "Concentrated Photovoltaic Panel (380W CPV)",
+  "block.voltcraft.solar_panel_concentrator": "Concentrated Photovoltaic Panel (320W CPV)",
   "block.voltcraft.solar_panel_monocrystalline": "Monocrystalline PERC Solar Panel (215W)",
   "block.voltcraft.solar_panel_polycrystalline": "Polycrystalline Solar Panel (170W)",
   "block.voltcraft.solar_panel_thin_film": "Thin-Film CdTe Solar Panel (150W)",

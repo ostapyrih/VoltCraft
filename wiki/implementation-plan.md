@@ -163,7 +163,7 @@ What these figures lead to (one night is 12 hours of game time):
 ## Phase 10: Cells in time and cold, small devices
 
 * **Self-discharge** per Minecraft day, by chemistry. Orders of magnitude: NiMH about 30% a month, NiCd 15–20%, lead-acid 3–5%, Li-ion 1–4%, alkaline 2–3% a year, Li-SOCl₂ about 1% a year. Exact values to be set from datasheets.
-* **Frost.** Biome temperature already reaches battery blocks, cables, panels and converters (6.8), and resistance rises with cold. Missing: loose cells in a chest or pocket, and the refusal to charge: lithium-ion and LiFePO₄ refuse to charge below 0 °C, LTO, NiCd and Li-SOCl₂ keep working.
+* **Frost.** Biome temperature already reaches battery blocks, cables, panels and converters (6.8), and resistance rises with cold. Loose cells follow the air around the player who carries them. Missing: the refusal to charge: lithium-ion and LiFePO₄ refuse to charge below 0 °C, LTO, NiCd and Li-SOCl₂ keep working.
 * **Small devices**: a clock with a display on a CR2032 (15 µA, about 600 days); a remote sensor with redstone output on a Li-SOCl₂ cell.
 * Computed when a cell is looked at (time passed since `voltcraft:battery_checked_at`), not every tick.
 
@@ -175,7 +175,7 @@ What these figures lead to (one night is 12 hours of game time):
 
 ## Phase 11: A real AC grid and the motor
 
-* **Frequency and phase** belong to the running grid. Every source already has its own (6.8), but where two frequencies meet, the first source by position simply wins. Joining two unsynchronised AC sources trips their protection.
+* **Frequency and phase** belong to the running grid. Every source already has its own (6.8), and sources of different frequency in one circuit disconnect. Missing: joining two sources of one frequency but different phase.
 * **Grid-tie inverter**: follows a running AC grid and feeds current into it; stops within 2 ticks when the grid is gone (law 6). Its real use here is beside the portable generator, which then burns less fuel. The generator keeps a minimum load of about 30%.
 * **Hybrid inverter**: carries its loads from the battery when the grid fails, returns when it is back.
 * **Motor**: 0.75 kW, 230 V, 4.3 A running and 26 A starting (6 times). What it drives (pump, grinder) is to be agreed. Heats up on square and modified sine.
@@ -256,9 +256,10 @@ What these figures lead to (one night is 12 hours of game time):
 ### Phase 6.8: Foundations (with Phase 8)
 Laid before the multimeter and the consumers so that neither has to be rewritten.
 * **One way to read a point**: `GridManager.readingAt(pos)`. Shocks and burns use it.
-* **Merged cable runs** (`ReducedNetwork`): the solver sees device terminals and joints only. With 10 devices a tick takes about 0.15 ms for 400 cables (13 ms before) and 0.18 ms for 1000. Every cable keeps its own temperature and burns alone; voltages and currents match the full solution (`ReducedNetworkTest`).
+* **Cables removed before solving** (`ReducedNetwork`): every node without a device is eliminated exactly, so straight runs, dead ends and solid fields of cable all cost the solver nothing. With 10 devices a tick takes about 0.15 ms for 400 cables in runs (13 ms before) and 0.67 ms for a field of 2048. Every cable keeps its own temperature and burns alone; voltages and currents match the full solution (`ReducedNetworkTest`).
 * **Frequency and phase per source**. A transformer passes both on; meters read the same at any phase angle.
-* **Air temperature of the biome**: plains 20 °C, snow line 0 °C, desert 40 °C, Nether 50 °C.
+* **Air temperature**: plains 20 °C, snow line 0 °C, desert 40 °C, Nether 50 °C as daily means; about 4 °C colder per 100 blocks above y 80; ±5 °C over the day (±10 °C in dry biomes), warmest at tick 9000, fading out 8 blocks under the surface. Loose cells in an inventory follow it.
+* **Frequency relays**: AC sources more than 0.5 Hz apart in one circuit all disconnect after 5 ticks. Converters latch a trip, the fuel generator opens a breaker (empty hand closes it), the creative generator switches off.
 * **Save format**: wear per cable, last check time per cell, factory charge of new cells and blocks. A mined battery block keeps its charge and wear.
 
 ## Known gaps outside the phases
@@ -267,7 +268,7 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * Overheated cables do not set fire to blocks (`Blocks.FIRE` deferred).
 * The superconductor needs no cooling.
 * Cables have resistance but no inductance. At 50 Hz that is negligible for thin wires and an error of a few percent for heavy copper.
-* All devices still start at phase 0, and different frequencies on one network do not trip anything; Phases 11 and 11b change that.
-* Air temperature depends on the biome only, not on height, season or time of day. Loose cells in an inventory stay at 20 °C.
-* A solid field of bare cables or busbars has a joint in every block and gains nothing from merging.
+* All devices still start at phase 0; Phases 11 and 11b change that.
+* Air temperature ignores rain and season. Cover above a cable is measured when its network is rebuilt. Cells in chests keep their temperature until someone takes them.
+* The number of devices is now what costs time: 50 devices on one network take about 1.5 ms per tick, 100 about 10 ms.
 * A free bare end of an insulated cable does not shock anyone yet.

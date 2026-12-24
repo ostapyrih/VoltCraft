@@ -126,6 +126,12 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
         if (!world.isClientSide()) {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof PortableGeneratorBlockEntity gen) {
+                if (gen.isBreakerOpen()) {
+                    gen.closeBreaker();
+                    player.displayClientMessage(Component.literal("Output breaker closed. It had tripped on another "
+                        + "source with a different frequency in the same circuit.").withStyle(ChatFormatting.GOLD), false);
+                    return InteractionResult.SUCCESS;
+                }
                 int fuelSec = (int) Math.round(gen.getRemainingFuelTicks() / 20.0);
                 double loadW = gen.getLastDeliveredPowerWatts();
                 boolean running = gen.isRunning();

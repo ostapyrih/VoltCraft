@@ -848,7 +848,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.PURE_SILICA_DUST), has(VoltcraftItems.PURE_SILICA_DUST))
             .save(output);
 
-        // 4. Concentrated Photovoltaic Panel (380W CPV)
+        // 4. Concentrated Photovoltaic Panel (320W CPV)
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOLAR_PANEL_CONCENTRATOR, 1)
             .pattern("QGQ")
             .pattern("PPP")

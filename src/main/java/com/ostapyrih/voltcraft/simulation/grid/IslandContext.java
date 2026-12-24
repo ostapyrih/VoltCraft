@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
-import java.util.function.ToDoubleFunction;
+import java.util.function.Function;
+import java.util.function.IntUnaryOperator;
 import com.ostapyrih.voltcraft.api.electrical.PointReading;
 import com.ostapyrih.voltcraft.api.electrical.Complex;
 import com.ostapyrih.voltcraft.api.electrical.Conductor;
@@ -26,6 +27,11 @@ import net.minecraft.core.BlockPos;
  * after each tick.</p>
  */
 public final class IslandContext {
+    /** Under- and over-frequency relays of small sources are set around half a hertz. */
+    private static final double MAX_FREQUENCY_DIFFERENCE_HZ = 0.5;
+    /** A quarter of a second, long enough for a changed frequency to pass through a chain of transformers. */
+    private static final int CLASH_TRIP_TICKS = 5;
+
     private final ElectricalKernel kernel;
     private final Map<BlockPos, Integer> elementIndex;
     private final Map<BlockPos, Integer> nodeIndex;
@@ -39,6 +45,8 @@ public final class IslandContext {
     private final double[] elementOmega;
     private final Waveform[] elementWaveform;
     private final double[] elementAmbient;
+    private AmbientTemperature.Air[] elementAir = {};
+    private AmbientTemperature.Air[] conductorAir = {};
     private final BlockPos[] nodePositions;
     /** AC networks by galvanic component; a component that is absent is DC. */
     private final Map<Integer, AcFeed> acFeeds = new java.util.HashMap<>();
@@ -46,6 +54,8 @@ public final class IslandContext {
     private final Map<BlockPos, List<KernelAttachedBlock>> outputCircuits = new java.util.HashMap<>();
     private final int nodeCount;
     private boolean fallbackActive;
+    /** Ticks for which two AC sources of different frequency have shared a circuit. */
+    private int clashTicks;
     private ElectricalKernel.KernelSolveResult lastSolveResult;
 
     private record AcFeed(double frequencyHz, Waveform waveform) {
@@ -133,15 +143,21 @@ public final class IslandContext {
         this.omega = GridManager.resolveOmega(blocks);
         this.kernel.setOmega(omega);
         acFeeds.clear();
+        boolean mixed = false;
         for (int i = 0; i < blocks.size(); i++) {
             KernelAttachedBlock block = blocks.get(i);
             int[] terminals = terminalIndices.get(i);
             if (terminals.length > 0 && block.isActiveSource() && block.isACSource()) {
                 elements.get(i).setOutputPhase(block.outputPhaseRadians());
-                // Four-terminal converters source on their output pair [2..3].
-                acFeeds.merge(galvanicComponents[terminals[terminals.length >= 4 ? 2 : 0]],
-                    new AcFeed(block.outputFrequencyHz(), block.outputWaveform()), AcFeed::joinedBy);
+                AcFeed feed = new AcFeed(block.outputFrequencyHz(), block.outputWaveform());
+                AcFeed joined = acFeeds.merge(galvanicComponents[terminals[sourcePort(i)]], feed, AcFeed::joinedBy);
+                mixed |= clashes(joined.frequencyHz(), feed.frequencyHz());
             }
+        }
+        clashTicks = mixed ? clashTicks + 1 : 0;
+        if (clashTicks >= CLASH_TRIP_TICKS) {
+            clashTicks = 0;
+            tripClashingSources();
         }
         for (int i = 0; i < elementOmega.length; i++) {
             int[] terminals = terminalIndices.get(i);
@@ -150,6 +166,39 @@ public final class IslandContext {
             elementWaveform[i] = ac != null ? ac.waveform() : Waveform.DC;
         }
         this.kernel.setElementOmega(elementOmega);
+    }
+
+    /** First terminal of the pair a block sources on; four-terminal converters use their output pair [2..3]. */
+    private int sourcePort(int block) {
+        return terminalIndices.get(block).length >= 4 ? 2 : 0;
+    }
+
+    private static boolean clashes(double hzA, double hzB) {
+        return Math.abs(hzA - hzB) > MAX_FREQUENCY_DIFFERENCE_HZ;
+    }
+
+    /**
+     * Between sources of different frequency the phase angle never stops turning, so they
+     * short each other many times a second. The frequency relay of every one of them opens.
+     * Sources that share only one wire form no loop and are left alone.
+     */
+    private void tripClashingSources() {
+        List<KernelAttachedBlock> clashing = new java.util.ArrayList<>();
+        for (int i = 0; i < blocks.size(); i++) {
+            KernelAttachedBlock source = blocks.get(i);
+            if (terminalIndices.get(i).length == 0 || !source.isActiveSource() || !source.isACSource()) {
+                continue;
+            }
+            for (int other : circuitOf(i, sourcePort(i), this::sourcePort)) {
+                KernelAttachedBlock peer = blocks.get(other);
+                if (peer.isActiveSource() && peer.isACSource()
+                    && clashes(source.outputFrequencyHz(), peer.outputFrequencyHz())) {
+                    clashing.add(source);
+                    break;
+                }
+            }
+        }
+        clashing.forEach(KernelAttachedBlock::onFrequencyClash);
     }
 
     /** Input frequency in Hz seen by the block at {@code pos}; 0 for DC or an unknown block. */
@@ -188,6 +237,11 @@ public final class IslandContext {
         if (self == null || terminalIndices.get(self).length < port + 2) {
             return List.of();
         }
+        return circuitOf(self, port, i -> 0).stream().map(blocks::get).toList();
+    }
+
+    /** Indices of the blocks whose terminal pair {@code portOf} is on a loop with the given pair of {@code self}. */
+    private List<Integer> circuitOf(int self, int port, IntUnaryOperator portOf) {
         int[] net = galvanicComponents(nodeCount, List.of(), conductors);
         Map<Integer, List<Integer>> links = new java.util.HashMap<>();
         for (int[] t : terminalIndices) {
@@ -217,17 +271,18 @@ public final class IslandContext {
             }
             for (int i = 0; i < connected.length; i++) {
                 int[] t = terminalIndices.get(i);
-                connected[i] &= t.length >= 2 && net[t[0]] != net[t[1]]
-                    && (reached.contains(net[t[0]]) || reached.contains(net[t[1]]));
+                int p = portOf.applyAsInt(i);
+                connected[i] &= t.length >= p + 2 && net[t[p]] != net[t[p + 1]]
+                    && (reached.contains(net[t[p]]) || reached.contains(net[t[p + 1]]));
             }
         }
-        List<KernelAttachedBlock> out = new java.util.ArrayList<>();
+        List<Integer> out = new java.util.ArrayList<>();
         for (int i = 0; i < connected.length; i++) {
             if (connected[i] || i == self) {
-                out.add(blocks.get(i));
+                out.add(i);
             }
         }
-        return List.copyOf(out);
+        return out;
     }
 
     private static int[] galvanicComponents(int nodeCount, List<int[]> terminals, List<Conductor> conductors) {
@@ -249,10 +304,23 @@ public final class IslandContext {
         return parent;
     }
 
-    void setAmbient(ToDoubleFunction<BlockPos> ambient) {
-        for (int i = 0; i < elementAmbient.length; i++) {
-            elementAmbient[i] = ambient.applyAsDouble(blocks.get(i).getBlockPos());
+    void setAir(Function<BlockPos, AmbientTemperature.Air> air, double dayWave) {
+        elementAir = blocks.stream().map(block -> air.apply(block.getBlockPos())).toArray(AmbientTemperature.Air[]::new);
+        conductorAir = conductors.stream().map(c -> c instanceof CableConductorAdapter cable
+            ? air.apply(cable.breakCandidate()) : null).toArray(AmbientTemperature.Air[]::new);
+        updateAir(dayWave);
+    }
+
+    /** Moves the air around every device and cable to the present hour. */
+    void updateAir(double dayWave) {
+        for (int i = 0; i < elementAir.length; i++) {
+            elementAmbient[i] = elementAir[i].at(dayWave);
             elements.get(i).setAmbientC(elementAmbient[i]);
+        }
+        for (int i = 0; i < conductorAir.length; i++) {
+            if (conductors.get(i) instanceof CableConductorAdapter cable) {
+                cable.setAmbient(conductorAir[i].at(dayWave));
+            }
         }
     }
 

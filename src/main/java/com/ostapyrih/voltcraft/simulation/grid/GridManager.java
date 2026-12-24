@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 import com.ostapyrih.voltcraft.api.electrical.PointReading;
 import com.ostapyrih.voltcraft.Voltcraft;
@@ -90,6 +91,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class GridManager extends SavedData {
     private static final int MELT_INTERVAL_TICKS = 20;
+    private static final int AIR_INTERVAL_TICKS = 20;
     private static final double MELT_TEMP_C = 100.0;
 
     /** Deterministic position order used for every index map and island ordering.
@@ -153,8 +155,10 @@ public class GridManager extends SavedData {
     private final Set<BlockPos> pendingBreaks = new LinkedHashSet<>();
     private volatile boolean topologyDirty = true;
     private boolean seeded = false;
-    /** Air temperature by position; 20 C everywhere until a world is known. */
-    private ToDoubleFunction<BlockPos> ambient = pos -> GridConstants.AMBIENT_C;
+    /** Air by position; 20 C everywhere until a world is known. Looked up when an island is built. */
+    private Function<BlockPos, AmbientTemperature.Air> air = pos -> new AmbientTemperature.Air(GridConstants.AMBIENT_C, 0.0);
+    /** Where the day stands between its coldest (-1) and warmest (1) hour. */
+    private double dayWave;
     private CableScanner cableScanner = GridManager::defaultScan;
 
     /** World-scan hook, replaceable in tests (mockable seed source). */
@@ -273,12 +277,20 @@ public class GridManager extends SavedData {
         if (topologyDirty) {
             applyPendingBreaks(world);
             if (world != null) {
-                ambient = pos -> AmbientTemperature.at(world, pos);
+                air = pos -> AmbientTemperature.air(world, pos);
+                dayWave = AmbientTemperature.dayWave(world.getDayTime());
             }
             rebuildIslands();
             topologyDirty = false;
         }
+        boolean airMoves = world != null && world.getGameTime() % AIR_INTERVAL_TICKS == 0;
+        if (airMoves) {
+            dayWave = AmbientTemperature.dayWave(world.getDayTime());
+        }
         for (IslandContext island : islands) {
+            if (airMoves) {
+                island.updateAir(dayWave);
+            }
             tickIsland(island, world);
             if (world != null && world.getGameTime() % MELT_INTERVAL_TICKS == 0) {
                 meltAroundHotCables(island, world);
@@ -566,7 +578,7 @@ public class GridManager extends SavedData {
 
     /** Replaces the air temperature lookup, for tests without a world. */
     void setAmbient(ToDoubleFunction<BlockPos> ambient) {
-        this.ambient = ambient;
+        this.air = pos -> new AmbientTemperature.Air(ambient.applyAsDouble(pos), 0.0);
         markTopologyDirty();
     }
 
@@ -1169,7 +1181,7 @@ public class GridManager extends SavedData {
             int nodeB = localNodeIndex.get(branch.b());
             CableConductorAdapter cable = CableConductorAdapter.cableLink(nodeA, nodeB, branch.resistance(),
                 branch.hint(), branch.a(), branch.b(), branch.cableBreak(), branch.length(),
-                ambient.applyAsDouble(branch.cableBreak()));
+                air.apply(branch.cableBreak()).at(dayWave));
             Double temperature = temperatures.get(new Link(branch.a(), branch.b()));
             if (temperature != null) {
                 cable.setTemperature(temperature);
@@ -1192,7 +1204,7 @@ public class GridManager extends SavedData {
 
         IslandContext island = new IslandContext(kernel, elementIndex, localNodeIndex, islandBlocks,
             elements, terminalIndices, conductors, omega, groupNodes.size(), false);
-        island.setAmbient(ambient);
+        island.setAir(air, dayWave);
         island.refreshOmega();
         return island;
     }

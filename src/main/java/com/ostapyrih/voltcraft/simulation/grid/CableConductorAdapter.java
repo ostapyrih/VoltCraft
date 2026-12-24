@@ -40,7 +40,7 @@ public final class CableConductorAdapter implements Conductor {
     private final BlockPos posA;
     private final BlockPos posB;
     private final BlockPos breakCandidate;
-    private final double ambient;
+    private double ambient;
 
     private CableConductorAdapter(
         int nodeA,
@@ -127,6 +127,10 @@ public final class CableConductorAdapter implements Conductor {
     @Override
     public double ambient() {
         return ambient;
+    }
+
+    void setAmbient(double celsius) {
+        this.ambient = celsius;
     }
 
     @Override

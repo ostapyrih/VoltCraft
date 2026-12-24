@@ -238,6 +238,11 @@ public class CreativeGeneratorBlockEntity extends BlockEntity implements KernelA
     }
 
     @Override
+    public void onFrequencyClash() {
+        setEnabled(false);
+    }
+
+    @Override
     public void tickElectrical(ServerLevel world) {
         if (!ElectricalTickDedupe.claim(this, world)) {
             return;

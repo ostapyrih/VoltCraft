@@ -59,10 +59,16 @@ public final class ComplexNodalSolver {
         }
 
         // Defensive copies: never mutate caller arrays.
-        Complex[][] a = new Complex[n][n];
+        double[][] re = new double[n][n];
+        double[][] im = new double[n][n];
         for (int r = 0; r < n; r++) {
             for (int c = 0; c < n; c++) {
-                a[r][c] = Objects.requireNonNull(y[r][c], "y[" + r + "][" + c + "]");
+                Complex entry = y[r][c];
+                if (entry == null) {
+                    throw new NullPointerException("y[" + r + "][" + c + "]");
+                }
+                re[r][c] = entry.re;
+                im[r][c] = entry.im;
             }
         }
         Complex[] b = new Complex[n];
@@ -72,20 +78,22 @@ public final class ComplexNodalSolver {
 
         boolean singular = false;
         int linearEliminationSteps = 0;
+        // Columns of the pivot row that hold anything: a circuit matrix is mostly zeros.
+        int[] filled = new int[n];
 
         // Forward elimination with max-magnitude partial pivoting.
         for (int col = 0; col < n; col++) {
             // Pivot search (does NOT count toward linearEliminationSteps).
             int pivotRow = col;
-            double pivotMag = a[col][col].magnitude();
+            double pivotMag = Math.hypot(re[col][col], im[col][col]);
             for (int r = col + 1; r < n; r++) {
-                double mag = a[r][col].magnitude();
+                double mag = re[r][col] == 0.0 && im[r][col] == 0.0 ? 0.0 : Math.hypot(re[r][col], im[r][col]);
                 if (mag > pivotMag) {
                     pivotMag = mag;
                     pivotRow = r;
                 }
             }
-            double pivotMagnitude = a[pivotRow][col].magnitude();
+            double pivotMagnitude = Math.hypot(re[pivotRow][col], im[pivotRow][col]);
             if (pivotMagnitude == 0.0 || !Double.isFinite(pivotMagnitude)) {
                 singular = true;
                 // Zero elimination row updates for this column; do not divide by pivot.
@@ -93,21 +101,39 @@ public final class ComplexNodalSolver {
             }
             // Swap pivot row into position (does NOT count).
             if (pivotRow != col) {
-                Complex[] tmpRow = a[col];
-                a[col] = a[pivotRow];
-                a[pivotRow] = tmpRow;
+                double[] tmpRow = re[col];
+                re[col] = re[pivotRow];
+                re[pivotRow] = tmpRow;
+                tmpRow = im[col];
+                im[col] = im[pivotRow];
+                im[pivotRow] = tmpRow;
                 Complex tmpB = b[col];
                 b[col] = b[pivotRow];
                 b[pivotRow] = tmpB;
             }
-            Complex pivot = a[col][col];
+            double[] pivotRe = re[col];
+            double[] pivotIm = im[col];
+            Complex pivot = new Complex(pivotRe[col], pivotIm[col]);
+            int filledCount = 0;
+            for (int c = col; c < n; c++) {
+                if (pivotRe[c] != 0.0 || pivotIm[c] != 0.0) {
+                    filled[filledCount++] = c;
+                }
+            }
             for (int r = col + 1; r < n; r++) {
-                Complex f = a[r][col].div(pivot);
+                double[] rowRe = re[r];
+                double[] rowIm = im[r];
+                if (rowRe[col] == 0.0 && rowIm[col] == 0.0) {
+                    continue;
+                }
+                Complex f = new Complex(rowRe[col], rowIm[col]).div(pivot);
                 if (f.re == 0.0 && f.im == 0.0) {
                     continue;
                 }
-                for (int c = col; c < n; c++) {
-                    a[r][c] = a[r][c].sub(f.mul(a[col][c]));
+                for (int k = 0; k < filledCount; k++) {
+                    int c = filled[k];
+                    rowRe[c] -= f.re * pivotRe[c] - f.im * pivotIm[c];
+                    rowIm[c] -= f.re * pivotIm[c] + f.im * pivotRe[c];
                 }
                 b[r] = b[r].sub(f.mul(b[col]));
                 linearEliminationSteps++;
@@ -120,14 +146,16 @@ public final class ComplexNodalSolver {
         for (int i = n - 1; i >= 0; i--) {
             Complex sum = b[i];
             for (int j = i + 1; j < n; j++) {
-                sum = sum.sub(a[i][j].mul(x[j]));
+                if (re[i][j] != 0.0 || im[i][j] != 0.0) {
+                    sum = sum.sub(new Complex(re[i][j], im[i][j]).mul(x[j]));
+                }
             }
-            double diagMag = a[i][i].magnitude();
+            double diagMag = Math.hypot(re[i][i], im[i][i]);
             if (diagMag == 0.0 || !Double.isFinite(diagMag)) {
                 x[i] = Complex.ZERO;
                 continue;
             }
-            x[i] = sum.div(a[i][i]);
+            x[i] = sum.div(new Complex(re[i][i], im[i][i]));
         }
 
         double residual = normalizedResidual(y, injections, x);
@@ -155,7 +183,9 @@ public final class ComplexNodalSolver {
         for (int r = 0; r < n; r++) {
             Complex yv = Complex.ZERO;
             for (int c = 0; c < n; c++) {
-                yv = yv.add(y[r][c].mul(v[c]));
+                if (y[r][c].re != 0.0 || y[r][c].im != 0.0) {
+                    yv = yv.add(y[r][c].mul(v[c]));
+                }
             }
             Complex mismatch = yv.sub(injections[r]);
             double m = mismatch.magnitude();
