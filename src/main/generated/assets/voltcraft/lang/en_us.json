@@ -110,6 +110,7 @@
   "item.voltcraft.multimeter.fault.overvoltage": "Voltage is too high for this device",
   "item.voltcraft.multimeter.fault.protection_open": "A breaker, fuse or tripped device interrupts this circuit",
   "item.voltcraft.multimeter.fault.reversed": "Plus and minus are swapped",
+  "item.voltcraft.multimeter.fault.short_circuit": "Short circuit: the two sides are joined by a bare conductor",
   "item.voltcraft.multimeter.fault.too_cold": "The battery is too cold",
   "item.voltcraft.multimeter.fault.tripped": "Its protection has tripped: reset it",
   "item.voltcraft.multimeter.fault.undervoltage": "Voltage is too low for this device",

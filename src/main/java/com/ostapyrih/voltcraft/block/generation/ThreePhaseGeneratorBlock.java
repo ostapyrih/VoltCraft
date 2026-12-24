@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.generation;
 
+import com.ostapyrih.voltcraft.device.DeviceAdapter;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.block.DeviceBlock;
 import com.ostapyrih.voltcraft.block.entity.generation.ThreePhaseGeneratorBlockEntity;
@@ -75,9 +76,10 @@ public class ThreePhaseGeneratorBlock extends DeviceBlock {
         }
         if (world.getBlockEntity(pos) instanceof ThreePhaseGeneratorBlockEntity generator && !world.isClientSide()) {
             if (generator.getElectricalDevice().output().isLatched()) {
+                String cause = generator.getElectricalDevice() instanceof DeviceAdapter adapter && adapter.isShorted()
+                    ? "a short circuit." : "another source out of step with this one.";
                 generator.getElectricalDevice().output().reset();
-                player.displayClientMessage(Component.literal("Output breaker closed. It had tripped on another "
-                    + "source out of step with this one.").withStyle(ChatFormatting.GOLD), false);
+                player.displayClientMessage(Component.literal("Output breaker closed. It had tripped on " + cause).withStyle(ChatFormatting.GOLD), false);
             } else {
                 player.displayClientMessage(Component.literal(generator.describeState())
                     .withStyle(generator.isRunning() ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);

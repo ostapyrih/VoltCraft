@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import com.ostapyrih.voltcraft.simulation.electrical.ShortCircuit;
+import com.ostapyrih.voltcraft.block.ShortCircuitEffects;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -50,6 +52,9 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
 
     /** Output breaker, opened by the frequency relay; the engine runs on without load. */
     private boolean breakerOpen;
+    /** The breaker opened on a short circuit, not on another source. */
+    private boolean shorted;
+    private int shortTicks;
 
     private final ElectricalElement element;
 
@@ -138,7 +143,7 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     @Override
     public DeviceFault fault(double volts, double frequencyHz) {
         if (breakerOpen) {
-            return DeviceFault.TRIPPED;
+            return shorted ? DeviceFault.SHORT_CIRCUIT : DeviceFault.TRIPPED;
         }
         return isRunning() ? DeviceFault.NONE : DeviceFault.NOT_RUNNING;
     }
@@ -168,8 +173,13 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
         return breakerOpen;
     }
 
+    public boolean isShorted() {
+        return shorted;
+    }
+
     public void closeBreaker() {
         breakerOpen = false;
+        shorted = false;
         setChanged();
     }
 
@@ -195,6 +205,16 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
         double teleP = telemetryCell[GeneratorElement.TELE_P];
         double teleV = teleI > 1e-6 ? teleP / teleI : 0.0;
         boolean running = isRunning();
+        if (!breakerOpen && ShortCircuit.across(teleV, teleI, OUTPUT_VOLTAGE_RMS, SURGE_POWER_WATTS / OUTPUT_VOLTAGE_RMS)) {
+            if (++shortTicks >= ShortCircuit.CONFIRM_TICKS) {
+                breakerOpen = true;
+                shorted = true;
+                ShortCircuitEffects.spark(world, worldPosition);
+                setChanged();
+            }
+        } else {
+            shortTicks = 0;
+        }
         stagedEmf = GeneratorElement.stageEmf(isActiveSource(), teleV, teleI);
         if (!isActiveSource()) {
             telemetryCell[GeneratorElement.TELE_I] = 0.0;
@@ -217,6 +237,7 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
 
     public void writeStateData(CompoundTag view) {
         view.putBoolean("breaker_open", breakerOpen);
+        view.putBoolean("shorted", shorted);
         GeneratorElement.writeNbt(view, stateArray[GeneratorElement.STATE_TEMP], stateArray[GeneratorElement.STATE_FUEL],
             totalEnergyJoules);
     }
@@ -224,6 +245,7 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     public void readStateData(CompoundTag view) {
         GeneratorElement.assignState(stateArray, GeneratorElement.readNbtState(view));
         this.breakerOpen = NbtAccess.getBoolean(view, "breaker_open", false);
+        this.shorted = NbtAccess.getBoolean(view, "shorted", false);
         this.totalEnergyJoules = GeneratorElement.readNbtTotalEnergy(view);
     }
 

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.simulation.electrical.ShortCircuit;
 import com.ostapyrih.voltcraft.simulation.grid.Terminals;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -250,6 +251,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
             } else {
                 inverterTripped = false;
                 overloadTicks = 0;
+                shorted = false;
             }
             return;
         }
@@ -275,6 +277,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
         double sag = Math.max(0.0, 1.0 - voltageRatio);
 
         if (sag > SEVERE_SAG_FRACTION) {
+            shorted = ShortCircuit.across(actualOutputVoltage, outputCurrentAmps, targetOutputVoltage, ratedCurrent);
             inverterTripped = true;
             cooldownTicks = TRIP_COOLDOWN_TICKS;
             overloadTicks = 0;

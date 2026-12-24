@@ -89,17 +89,16 @@ public class ScrewsAndSocketsGameTests {
         TestWires.lead(context, DEVICE, 0, new BlockPos(3, 1, 2), new BlockPos(4, 1, 2));
     }
 
-    /** A whole cable would touch both screws at once, so it takes neither; thin wires take one each. */
+    /** A whole cable touches both screws at once and shorts the input; thin wires take one each. */
     @GameTest(template = "empty", timeoutTicks = 80)
-    public void testWholeCableDoesNotBridgeTwoScrews(GameTestHelper context) {
+    public void testWholeCableShortsAnInput(GameTestHelper context) {
         clear(context);
         place(context, DEVICE, VoltcraftBlocks.CONVERTER_DC_BUCK, Direction.SOUTH);
         feed(context);
         context.setBlock(new BlockPos(3, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
         AbstractPowerConverterBlockEntity buck = entity(context, DEVICE);
-        context.setBlock(new BlockPos(2, 1, 2), Blocks.AIR);
-        context.runAfterDelay(15, () -> {
-            near(context, 0.0, 0.01, buck.getInputVoltage(), "volts through a whole cable");
+        context.runAfterDelay(4, () -> {
+            context.assertTrue(buck.getInputVoltage() < 5.0, "a short leaves no voltage, got " + buck.getInputVoltage());
             context.setBlock(new BlockPos(2, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
             context.setBlock(new BlockPos(3, 1, 2), Blocks.AIR);
             feed(context);

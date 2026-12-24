@@ -1116,13 +1116,14 @@ public class GridManager extends SavedData {
                     Direction side = Direction.fromDelta(terminal.getX() - pos.getX(),
                         terminal.getY() - pos.getY(), terminal.getZ() - pos.getZ());
                     nodes[i] = side != null && wires.leadsTo(pos, side) ? leadNode(pos, i) : stubNode(pos, i);
-                } else if (Terminals.isShared(terminals, roles, i)) {
-                    nodes[i] = stubNode(pos, i); // A block here would touch both screws at once.
                 } else if (cables.containsKey(terminal)) {
+                    // A whole block touches every screw of the face: two of them are shorted.
                     // Insulation facing the device leaves the terminal open.
                     Direction toDevice = Direction.fromDelta(pos.getX() - terminal.getX(),
                         pos.getY() - terminal.getY(), pos.getZ() - terminal.getZ());
                     nodes[i] = toDevice == null || isOpen(terminal, toDevice) ? leadNode(pos, i) : stubNode(pos, i);
+                } else if (Terminals.isShared(terminals, roles, i)) {
+                    nodes[i] = stubNode(pos, i); // Screws of two devices do not reach each other.
                 } else if (blocks.containsKey(terminal) && pos.distManhattan(terminal) == 1) {
                     BlockPos[] facing = declared.get(terminal);
                     boolean pointsBack = facing != null && Arrays.asList(facing).contains(pos);

@@ -8,7 +8,7 @@
 * A wire lies on one face of a block space. Each colour has its own lane, so four wires share a block without touching.
 * A wire has two ends. When laid it joins loose ends of its colour (flat, round an inner corner, round an outer corner), then terminals its colour belongs to; among several terminals it goes straight through first. Sneaking lays it unconnected.
 * On a face with several screws a wire takes the screw of its colour and is drawn right up to it. Laid on a face with a single screw it takes that one whatever its colour.
-* Whole-block cables do not join a face with several screws: they would short them.
+* A whole-block cable on a face with several screws touches all of them: a short circuit, see section 6.
 * A wire falls when the wall behind it goes; its neighbours keep a loose end.
 * Branches need a junction box, a busbar or a bare cable.
 
@@ -36,3 +36,18 @@ Thin blocks. Wires reach them on the same wall only.
 
 ## 5. In the simulation
 Every wire, contact and cord is a branch of the same network as whole-block cables, with half a block of resistance from its middle to each end. Nodes of one block space differ by a Y offset (`WireNodes`). The block entity of `wiring` only stores its wires; it never ticks.
+
+## 6. Short circuits
+A short is a load below a tenth of the rated load resistance (`ShortCircuit`). It has to last two ticks, so a breaker in the wire can open first.
+
+| Source | What happens |
+| --- | --- |
+| Portable and three-phase generator, three-phase rectifier | The output breaker opens; click with an empty hand to close it. The engine keeps running |
+| DC-DC converters, MPPT controller, active rectifier | At most twice the rated current, then off; tries again every 2 s |
+| Inverters | Trip, try again after 10 s |
+| Transformers, bridge rectifier | No protection: up to 15 times the rated current, drawn from the supply too. They burn out and are lost unless a breaker or fuse on the input opens first |
+| Lithium packs | The BMS cuts off above three times the rated current and tries again after 10 s |
+| Lead-acid, NiMH, NiCd, alkaline | Give all they have; the cable glows or melts |
+| Solar panel | Harmless: its short-circuit current is little above the normal one |
+
+The multimeter says "Short circuit". Fire is not simulated.

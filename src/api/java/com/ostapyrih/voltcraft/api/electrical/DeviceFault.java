@@ -24,5 +24,7 @@ public enum DeviceFault {
     /** A battery too cold to charge, or frozen. Since 1.1. */
     TOO_COLD,
     /** A grid-tie inverter without another AC source on its line. Since 1.1. */
-    NO_GRID
+    NO_GRID,
+    /** Its output terminals are joined by next to no resistance. Since 1.1. */
+    SHORT_CIRCUIT
 }

@@ -59,6 +59,10 @@ public final class ConverterElement implements ElectricalElement {
     private double outputMagnitude;
     /** Series resistance while the output pushes a set current into a live line; NaN while it holds the voltage itself. */
     private double followOhms = Double.NaN;
+    private double ratedAmps;
+    private double shortAmps = Double.POSITIVE_INFINITY;
+    /** Lowered output voltage for the rest of this tick; NaN without a short. */
+    private double shortEmf = Double.NaN;
 
     public ConverterElement(BooleanSupplier tripped, DoubleSupplier inputDemandWatts,
                             DoubleSupplier outputEmf, DoubleSupplier nominalInputVoltage,
@@ -158,7 +162,7 @@ public final class ConverterElement implements ElectricalElement {
                 }
             }
         }
-        double emf = outputEmf.getAsDouble();
+        double emf = Double.isNaN(shortEmf) ? outputEmf.getAsDouble() : shortEmf;
         if (Double.isFinite(emf) && emf > 0.0) {
             boolean blocked = outputDiode && v[terminals[2]].re - v[terminals[3]].re > emf;
             Stamps.thevenin(y, in, terminals[2], terminals[3],
@@ -218,6 +222,32 @@ public final class ConverterElement implements ElectricalElement {
 
     public void setFollowOhms(double ohms) {
         this.followOhms = ohms;
+    }
+
+    /** @param multiple of {@code ratedAmps} the output can push into a short */
+    public void setShortLimit(double ratedAmps, double multiple) {
+        this.ratedAmps = ratedAmps;
+        this.shortAmps = ratedAmps * multiple;
+    }
+
+    public void clearShortEmf() {
+        shortEmf = Double.NaN;
+    }
+
+    /**
+     * Lowers the output for this tick when it feeds a short beyond its limit. A short is a plain
+     * resistance, so current follows voltage and one more solve is enough.
+     *
+     * @return whether the network has to be solved again
+     */
+    public boolean limitShort(Complex across, double amps) {
+        double emf = Double.isNaN(shortEmf) ? outputEmf.getAsDouble() : shortEmf;
+        if (!(amps > 1.001 * shortAmps) || !Double.isNaN(followOhms)
+                || !ShortCircuit.across(across.magnitude(), amps, outputEmf.getAsDouble(), ratedAmps)) {
+            return false;
+        }
+        shortEmf = emf * shortAmps / amps;
+        return true;
     }
 
     public static boolean isActiveSource(boolean tripped, double stagedEmf) {

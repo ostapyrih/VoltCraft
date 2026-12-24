@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * Terminals that share a face of a device. Each is a screw of its own: a thin wire takes the one of its colour,
- * and a whole-block conductor, which would touch all of them at once, takes none.
+ * and a whole-block conductor touches all of them at once, which is a short circuit.
  */
 public final class Terminals {
     /** Columns of the screw middles, in pixels from the viewer's left, by the number of screws on the face. */

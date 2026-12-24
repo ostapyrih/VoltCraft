@@ -414,3 +414,7 @@
 ## [2026-12-24] update | Terminals and built-in sockets
 * Input pair at the back, output pair at the front, AC pair of an inverter at the side; wires are drawn to the screw of their colour.
 * Sockets in the front of inverters (1 to 3, none on grid-tie), the portable generator (2) and the three-phase generator (3, one per line).
+
+## [2026-12-24] update | Short circuits
+* A whole cable across two screws shorts them. Generators and lithium packs cut off, electronic converters retry, transformers and diode bridges burn out without a breaker.
+* Fixed: a source alone on a network with fewer nodes than terminals crashed the server.

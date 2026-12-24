@@ -188,6 +188,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.multimeter.side.up", "upper");
         add("item.voltcraft.multimeter.side.down", "lower");
         add("item.voltcraft.multimeter.fault.tripped", "Its protection has tripped: reset it");
+        add("item.voltcraft.multimeter.fault.short_circuit", "Short circuit: the two sides are joined by a bare conductor");
         add("item.voltcraft.multimeter.fault.not_running", "It is not running: switched off, out of fuel or without sun");
         add("item.voltcraft.multimeter.fault.empty", "The battery is empty");
         add("item.voltcraft.multimeter.fault.too_cold", "The battery is too cold");

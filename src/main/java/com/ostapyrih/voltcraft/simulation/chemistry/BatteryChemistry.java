@@ -75,6 +75,11 @@ public enum BatteryChemistry {
         this.restVoltage = restVoltage;
     }
 
+    /** Lithium packs have electronics that cut a short circuit; the others give all they have. */
+    public boolean cutsShortCircuit() {
+        return this == LI_ION_18650 || this == LI_ION_21700 || this == LIFEPO4 || this == LTO;
+    }
+
     public String getDisplayName() {
         return displayName;
     }

@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.entity.storage;
 
+import com.ostapyrih.voltcraft.simulation.electrical.PackShortGuard;
+import com.ostapyrih.voltcraft.block.ShortCircuitEffects;
 import com.ostapyrih.voltcraft.item.battery.CellCare;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
@@ -52,6 +54,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     private final double[] stateArray = RackElement.newStateArray();
     private final double[] telemetryCell = new double[]{Double.NaN, Double.NaN};
     private boolean bmsOpen;
+    private final PackShortGuard shortGuard = new PackShortGuard();
     /** Pack charge the cell items currently account for; the kernel state runs ahead of it. */
     private double cellSoc;
     private double cellHealth = 1.0;
@@ -287,6 +290,9 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
 
     @Override
     public DeviceFault fault(double volts, double frequencyHz) {
+        if (shortGuard.isOpen()) {
+            return DeviceFault.SHORT_CIRCUIT;
+        }
         return getSlottedCellCount() == 0 ? DeviceFault.EMPTY : BatteryElement.fault(getChemistry(),
             ((RackElement) element).stagedSeries(), getStateOfCharge(), stateArray[BatteryElement.STATE_TEMP], volts);
     }
@@ -322,7 +328,13 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         double emf = self.stagedEmf(stateArray[BatteryElement.STATE_SOC]);
         double tempC = stateArray[BatteryElement.STATE_TEMP];
         boolean next;
-        if (tempC > BatteryElement.BMS_OVERTEMP_OPEN_C) {
+        boolean wasCut = shortGuard.isOpen();
+        if (shortGuard.update(getChemistry(), self.stagedParallel(), telemetryCell[BatteryElement.TELE_I])) {
+            next = true;
+            if (!wasCut) {
+                ShortCircuitEffects.spark(world, worldPosition);
+            }
+        } else if (tempC > BatteryElement.BMS_OVERTEMP_OPEN_C) {
             next = true;
         } else if (emf > recoverV && tempC < BatteryElement.BMS_OVERTEMP_CLOSE_C) {
             // Healthy charge: terminal sag is load-induced, not depletion.

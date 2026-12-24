@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
 import java.util.Arrays;
 import com.ostapyrih.voltcraft.simulation.core.Complex;
 import com.ostapyrih.voltcraft.simulation.core.Conductor;
@@ -533,6 +534,8 @@ public final class ElectricalKernel {
         for (ElectricalElement element : elements) {
             if (element instanceof GeneratorElement gen) {
                 gen.clearFastLimitEmf();
+            } else if (element instanceof ConverterElement converter) {
+                converter.clearShortEmf();
             }
         }
         KernelSolveResult result = solve();
@@ -569,6 +572,11 @@ public final class ElectricalKernel {
     private boolean applyGeneratorFastLimits(Complex[] v) {
         boolean limited = false;
         for (int idx = 0; idx < elements.size(); idx++) {
+            if (elements.get(idx) instanceof ConverterElement converter) {
+                int[] out = elementTerminals.get(idx);
+                limited |= converter.limitShort(v[out[2]].sub(v[out[3]]), terminalCurrents(idx, v)[2].magnitude());
+                continue;
+            }
             if (!(elements.get(idx) instanceof GeneratorElement gen)) {
                 continue;
             }
@@ -889,7 +897,7 @@ public final class ElectricalKernel {
             Complex[] iLocal = ComplexNodalSolver.zeroVector(k);
             int[] local = new int[k];
             for (int j = 0; j < k; j++) local[j] = j;
-            elem.stamp(yLocal, iLocal, local, zero, elementStates.get(idx), omegaOf(idx));
+            elem.stamp(yLocal, iLocal, local, ComplexNodalSolver.zeroVector(k), elementStates.get(idx), omegaOf(idx));
             boolean isSource = false;
             for (Complex c : iLocal) {
                 if (c != null && (Math.abs(c.re) > 1e-9 || Math.abs(c.im) > 1e-9)) {

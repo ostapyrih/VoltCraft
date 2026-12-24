@@ -30,14 +30,12 @@ public final class GridDevices {
         return device instanceof KernelAttachedBlock foreign ? foreign : null;
     }
 
-    /** Whether a whole-block conductor on {@code side} of the device at {@code pos} meets one terminal, and one only. */
+    /** Whether a whole-block conductor on {@code side} of the device at {@code pos} meets a terminal; on a face with several it shorts them. */
     public static boolean hasTerminal(BlockGetter world, BlockPos pos, Direction side) {
         KernelAttachedBlock device = of(world.getBlockEntity(pos));
         if (device == null) {
             return false;
         }
-        BlockPos[] terminals = device.getTerminalPositions();
-        int first = Arrays.asList(terminals).indexOf(pos.relative(side));
-        return first >= 0 && !Terminals.isShared(terminals, device.getTerminalRoles(), first);
+        return Arrays.asList(device.getTerminalPositions()).contains(pos.relative(side));
     }
 }

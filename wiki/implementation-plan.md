@@ -234,6 +234,7 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * `InputSpec.plug()` in the API.
 * Tested in the game: plus and minus in one block, corners and climbing over a block, a house with panel, socket and switch, selective tripping, an extension lead that burns under 26 A, plugs moved by clicks, saving (`WiringGameTests`).
 * Screws of a pair sit on one face and wires run right to them; inverters and generators have 0 to 3 sockets of their own (`ScrewsAndSocketsGameTests`).
+* A bare cable across two screws is a short circuit with consequences per device (`ShortCircuitGameTests`).
 
 ## Known gaps outside the phases
 * The meter's reasons know breakers, fuses and tripped devices, but an open knife switch or contactor only shows as "no return path".

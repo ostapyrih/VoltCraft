@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.device;
 
+import com.ostapyrih.voltcraft.simulation.electrical.ShortCircuit;
+import com.ostapyrih.voltcraft.block.ShortCircuitEffects;
 import java.util.Collections;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import com.ostapyrih.voltcraft.simulation.grid.WireNodes;
@@ -51,6 +53,9 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
     private final Port output = new Port();
     /** The output met another frequency or phase. */
     private boolean tripped;
+    /** The output tripped on a short circuit, not on another source. */
+    private boolean shorted;
+    private int shortTicks;
     @Nullable
     private ServerLevel attachedTo;
     private BlockPos[] knownTerminals = {};
@@ -101,6 +106,7 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
                 element.setSurged(false);
             } else {
                 tripped = false;
+                shorted = false;
             }
             owner.setChanged();
         }
@@ -150,6 +156,7 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
             CompoundTag own = new CompoundTag();
             own.putBoolean("surged", element.isSurged());
             own.putBoolean("tripped", tripped);
+            own.putBoolean("shorted", shorted);
             tag.put(KEY, own);
         }
     }
@@ -159,6 +166,7 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
         CompoundTag own = tag.getCompound(KEY);
         element.setSurged(own.getBoolean("surged"));
         tripped = own.getBoolean("tripped");
+        shorted = own.getBoolean("shorted");
     }
 
     // ==================== KernelAttachedBlock ====================
@@ -272,6 +280,7 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
             input.phaseOrder = element.in.phaseOrder();
         }
         if (outputSpec != null) {
+            tripOnShort(world);
             PortStatus status = tripped ? PortStatus.TRIPPED : element.emf() <= 0.0 ? PortStatus.NO_POWER
                 : element.overloaded() ? PortStatus.OVERLOAD : PortStatus.NOMINAL;
             output.reading = new PortReading(element.out.volts(), element.out.amps(), element.out.watts(),
@@ -287,6 +296,27 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
         if (outputSpec != null) {
             element.stageOutput(!tripped);
         }
+    }
+
+    private void tripOnShort(ServerLevel world) {
+        if (tripped) {
+            return;
+        }
+        double rated = outputSpec.maxAmps().getAsDouble();
+        boolean now = ShortCircuit.across(element.out.volts(), element.out.amps(), element.emf(), rated)
+            || element.out.lines().stream().anyMatch(line -> ShortCircuit.across(line.volts(), line.amps(), element.emf(), rated));
+        shortTicks = now ? shortTicks + 1 : 0;
+        if (shortTicks >= ShortCircuit.CONFIRM_TICKS) {
+            shortTicks = 0;
+            tripped = true;
+            shorted = true;
+            ShortCircuitEffects.spark(world, getBlockPos());
+            owner.setChanged();
+        }
+    }
+
+    public boolean isShorted() {
+        return shorted;
     }
 
     @Override
@@ -333,6 +363,9 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
 
     @Override
     public DeviceFault fault(double volts, double frequencyHz) {
+        if (shorted) {
+            return DeviceFault.SHORT_CIRCUIT;
+        }
         if (inputSpec == null) {
             return tripped ? DeviceFault.TRIPPED : element.emf() > 0.0 ? DeviceFault.NONE : DeviceFault.NOT_RUNNING;
         }

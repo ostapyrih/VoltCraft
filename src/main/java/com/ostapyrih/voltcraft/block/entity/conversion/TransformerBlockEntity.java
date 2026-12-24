@@ -35,6 +35,11 @@ public class TransformerBlockEntity extends AbstractPowerConverterBlockEntity {
     }
 
     @Override
+    protected boolean isPassive() {
+        return true;
+    }
+
+    @Override
     public boolean acceptsInputFrequency(double frequencyHz) {
         return frequencyHz > 0.001; // Magnetic induction requires alternating current (AC)
     }

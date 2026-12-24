@@ -29,6 +29,12 @@ public class ThreePhaseRectifierBlock extends DeviceBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
         if (world.getBlockEntity(pos) instanceof ThreePhaseRectifierBlockEntity rectifier && !world.isClientSide()) {
+            if (rectifier.getElectricalDevice().output().isLatched()) {
+                rectifier.getElectricalDevice().output().reset();
+                player.displayClientMessage(Component.literal("Output breaker closed. It had tripped on a short circuit.")
+                    .withStyle(ChatFormatting.GOLD), false);
+                return InteractionResult.SUCCESS;
+            }
             PortReading in = rectifier.getElectricalDevice().input().reading();
             PortReading out = rectifier.getElectricalDevice().output().reading();
             player.displayClientMessage(Component.literal(String.format(Locale.ROOT,

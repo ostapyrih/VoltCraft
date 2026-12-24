@@ -198,7 +198,7 @@ Both screws of a pair sit side by side on one face; plus or live is on the left 
 | Inverters | battery + and − | sockets | output L and N, on the viewer's left when looking at the front |
 | Energy bridge | input L and N | FE | FE |
 
-Colours: red +, black −, brown L, blue N, grey L3. A blue stripe marks an input, a green one an output. A face with several screws takes thin wires or a mains cable; a whole-block cable would touch both screws, so it stays unconnected. Code: `simulation/grid/Terminals.java`.
+Colours: red +, black −, brown L, blue N, grey L3. A blue stripe marks an input, a green one an output. A face with several screws takes thin wires or a mains cable; a whole-block cable touches both screws and shorts them ([[../conductors/house-wiring|House Wiring]], section 6). Code: `simulation/grid/Terminals.java`.
 
 ---
 

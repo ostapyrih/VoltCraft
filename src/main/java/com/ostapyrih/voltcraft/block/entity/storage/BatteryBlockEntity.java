@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.entity.storage;
 
+import com.ostapyrih.voltcraft.simulation.electrical.PackShortGuard;
+import com.ostapyrih.voltcraft.block.ShortCircuitEffects;
 import com.ostapyrih.voltcraft.item.battery.CellCare;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import net.minecraft.core.component.DataComponentMap;
@@ -41,6 +43,7 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
     private final double[] stateArray = BatteryElement.newStateArray();
     private final double[] telemetryCell = new double[]{Double.NaN, Double.NaN};
     private boolean bmsOpen;
+    private final PackShortGuard shortGuard = new PackShortGuard();
     /** Game time up to which self-discharge is taken off; -1 before the first tick. */
     private long agedAt = -1L;
 
@@ -178,6 +181,9 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
 
     @Override
     public DeviceFault fault(double volts, double frequencyHz) {
+        if (shortGuard.isOpen()) {
+            return DeviceFault.SHORT_CIRCUIT;
+        }
         return BatteryElement.fault(chemistry, seriesCount, getStateOfCharge(), getTemperatureCelsius(), volts);
     }
 
@@ -214,7 +220,13 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
             stateArray[BatteryElement.STATE_SOC]);
         double tempC = stateArray[BatteryElement.STATE_TEMP];
         boolean next;
-        if (tempC > BatteryElement.BMS_OVERTEMP_OPEN_C) {
+        boolean wasCut = shortGuard.isOpen();
+        if (shortGuard.update(chemistry, parallelCount, telemetryCell[BatteryElement.TELE_I])) {
+            next = true;
+            if (!wasCut) {
+                ShortCircuitEffects.spark(world, worldPosition);
+            }
+        } else if (tempC > BatteryElement.BMS_OVERTEMP_OPEN_C) {
             // Overtemperature always forces protection, regardless of charge.
             next = true;
         } else if (emf > recoverV && tempC < BatteryElement.BMS_OVERTEMP_CLOSE_C) {
@@ -222,7 +234,6 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
             // or a pre-bootstrap artifact, not depletion. Forcing closed keeps
             // the bus former online and lets the bus recover instead of
             // latching open on a transient and dying unrecoverably.
-            // Overcurrent remains the fuse/breaker domain, not the BMS latch.
             next = false;
         } else {
             next = BatteryElement.bmsNext(bmsOpen, telemetryCell[BatteryElement.TELE_V],

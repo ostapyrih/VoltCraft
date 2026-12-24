@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.simulation.electrical.ShortCircuit;
+import com.ostapyrih.voltcraft.block.ShortCircuitEffects;
 import com.ostapyrih.voltcraft.simulation.grid.Terminals;
 import com.ostapyrih.voltcraft.simulation.grid.RippleFilter;
 import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
@@ -84,6 +86,13 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     protected double temperatureCelsius = DEFAULT_TEMPERATURE_C;
     protected boolean tripped = false;
     protected int tripGraceTicks = 0;
+    /** An electronic output stops, waits and tries again for as long as the short lasts. */
+    private static final int SHORT_PAUSE_TICKS = 40;
+    private static final double ELECTRONIC_SHORT_MULTIPLE = 2.0;
+    private static final double PASSIVE_SHORT_MULTIPLE = 15.0;
+    protected boolean shorted;
+    private int shortTicks;
+    private int shortPause;
 
     protected double lastDemandWatts = UNINITIALIZED_DEMAND_WATTS;
 
@@ -282,6 +291,9 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
 
     @Override
     public DeviceFault fault(double volts, double frequencyHz) {
+        if (shorted) {
+            return DeviceFault.SHORT_CIRCUIT;
+        }
         if (isTripped()) {
             return DeviceFault.TRIPPED;
         }
@@ -409,6 +421,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         double eff = getEfficiency();
         this.stagedInputDemandWatts = ConverterElement.stageDemandWatts(
             telePOut, eff, tripped, usableVIn);
+        updateShortCircuit(world);
 
         updateKernelThermal(prevDemandWatts, telePOut, getRatedEfficiency(),
             island != null ? island.ambientC(worldPosition) : AMBIENT_TEMPERATURE_C);
@@ -417,6 +430,9 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
             tripGraceTicks--;
         }
         double maxOut = Math.max(0.0, getMaxOutputCurrent());
+        if (shorted && isPassive()) {
+            maxOut *= PASSIVE_SHORT_MULTIPLE; // Nothing inside holds the current back.
+        }
         // Output current foldback (hiccup, non-latching): when the previous-tick
         // output current exceeds the rating, sag the staged EMF so the next solve
         // is current-limited instead of latching a permanent trip. Recovers
@@ -441,8 +457,50 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
         if (next != tripped) {
             tripped = next;
             setChanged();
+            if (shorted && isPassive()) {
+                ShortCircuitEffects.burnOut(world, this);
+            }
         }
         updateKernelReportedState(usableVIn, minVin, maxVin);
+    }
+
+    /** Copper or diodes only: a short passes through to the supply and burns the device. */
+    protected boolean isPassive() {
+        return false;
+    }
+
+    private void updateShortCircuit(ServerLevel world) {
+        double rated = Math.max(0.0, getMaxOutputCurrent());
+        ((ConverterElement) getElement()).setShortLimit(rated, isPassive() ? PASSIVE_SHORT_MULTIPLE : ELECTRONIC_SHORT_MULTIPLE);
+        if (shortPause > 0) {
+            shortPause--;
+            stagedOutputEmf = 0.0;
+            outputVoltageEmf = 0.0;
+            return;
+        }
+        if (tripped || !ShortCircuit.across(actualOutputVoltage, outputCurrentAmps, getNominalOutputVoltage(), rated)) {
+            shortTicks = 0;
+            // The first solve after a pause tells whether the short is gone.
+            shorted &= tripped || !(actualOutputVoltage > DEAD_RAIL_VOLTAGE);
+            return;
+        }
+        if (shortTicks++ == 0 && !shorted) {
+            ShortCircuitEffects.spark(world, worldPosition);
+        }
+        if (isPassive()) {
+            shorted = true;
+            stagedInputDemandWatts = stagedOutputEmf * outputCurrentAmps + ConverterElement.IDLE_DRAW_WATTS;
+        } else if (shortTicks >= ShortCircuit.CONFIRM_TICKS) {
+            shorted = true;
+            shortTicks = 0;
+            shortPause = SHORT_PAUSE_TICKS;
+            stagedOutputEmf = 0.0;
+            outputVoltageEmf = 0.0;
+        }
+    }
+
+    public boolean isShorted() {
+        return shorted;
     }
 
     private void updateKernelThermal(double prevDemandWatts, double telePOutWatts, double efficiency,

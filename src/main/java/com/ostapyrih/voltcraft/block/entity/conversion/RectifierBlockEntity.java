@@ -38,6 +38,11 @@ public class RectifierBlockEntity extends AbstractPowerConverterBlockEntity {
     }
 
     @Override
+    protected boolean isPassive() {
+        return rectifierType == RectifierType.BRIDGE;
+    }
+
+    @Override
     public boolean acceptsInputFrequency(double frequencyHz) {
         return true; // Rectifiers accept both AC and DC input
     }

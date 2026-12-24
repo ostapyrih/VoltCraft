@@ -127,7 +127,8 @@ public final class CircuitProbe {
         double hz = island.reading(island.nodePosition(t[first])).frequencyHz();
         DeviceFault own = first == 0 ? block.fault(volts, hz) : DeviceFault.NONE;
         DeviceFault fault = own;
-        if (own != DeviceFault.TRIPPED && own != DeviceFault.NOT_RUNNING && own != DeviceFault.EMPTY) {
+        if (own != DeviceFault.TRIPPED && own != DeviceFault.NOT_RUNNING && own != DeviceFault.EMPTY
+            && own != DeviceFault.SHORT_CIRCUIT) {
             fault = loop(island, index, first);
             if (fault == DeviceFault.NONE) {
                 boolean fed = block.isSeriesDevice() || block.isActiveSource()
@@ -164,6 +165,9 @@ public final class CircuitProbe {
         for (int i = 0; i < island.blocks().size(); i++) {
             int[] t = island.terminalIndices().get(i);
             for (int first = 0; first + 1 < t.length; first += 2) {
+                if (net[t[first]] && net[t[first + 1]] && !island.blocks().get(i).isSeriesDevice()) {
+                    return DeviceFault.SHORT_CIRCUIT;
+                }
                 if (net[t[first]] == net[t[first + 1]]) {
                     continue;
                 }

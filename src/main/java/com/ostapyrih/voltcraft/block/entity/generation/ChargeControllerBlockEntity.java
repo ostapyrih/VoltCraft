@@ -322,13 +322,6 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
                 + sustainableCurrent(getUpstreamAvailableSolarWatts(), actualOutputVoltage) * getOutputSourceResistance());
         }
 
-        if (actualOutputVoltage <= DEAD_RAIL_VOLTAGE && outputCurrentAmps > getMaxOutputCurrent()) {
-            // Bolted fault signature (dead bus, rail current above rating):
-            // open the output instead of feeding a dead short. Clears by
-            // itself once the fault does (current falls, bootstrap resumes).
-            targetV = 0.0;
-        }
-
         return targetV;
     }
 
