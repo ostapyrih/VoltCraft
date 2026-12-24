@@ -155,6 +155,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("battery_block_lead_acid", "Heavy Lead-Acid Battery Bank (12V 120Ah)");
         registerBlock("battery_block_lto", "Lithium-Titanate (LTO) Block (24V 60Ah)");
         registerBlock("battery_rack_modular", "Modular 18650 Battery Rack");
+        registerBlock("battery_charger_mains", "Battery Block Charger (230V AC, 1500W)");
         registerBlock("battery_bench", "Battery Test Bench (230V AC)");
         add("block.voltcraft.battery_bench.no_supply", "No supply: plug it into a 230 V socket");
         add("block.voltcraft.battery_bench.empty", "Put in a cell or a tool");

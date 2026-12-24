@@ -461,3 +461,7 @@
 ## [2026-12-24] docs | Player guide on GitHub Pages
 
 `site/` holds the player guide (https://ostapyrih.github.io/VoltCraft/): pages in `site/pages`, built by `site/build.py`, published by `.github/workflows/pages.yml`. Names, pictures and recipes come from the generated data; terminal layouts are the `DEVICES` table in `build.py` and must follow `getTerminalPositions`. This wiki stays the design knowledge base.
+
+## [2026-12-24] feature | Mains charger for battery blocks (0.8)
+
+`battery_charger_mains`: 230 V plug at the back, plus and minus at the front, 1500 W, 50 A, up to 60 V, 92 %. Constant current, constant voltage, float. Pack type and charge come from `StorageBank`, the number of packs in series from the voltage found. See [[storage/battery-blocks|Battery blocks]].

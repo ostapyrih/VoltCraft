@@ -151,6 +151,7 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID);
                 entries.accept(VoltcraftBlocks.BATTERY_BLOCK_LTO);
                 entries.accept(VoltcraftBlocks.BATTERY_RACK_MODULAR);
+                entries.accept(VoltcraftBlocks.BATTERY_CHARGER_MAINS);
                 entries.accept(VoltcraftBlocks.BATTERY_CHARGER);
                 entries.accept(VoltcraftBlocks.BATTERY_BENCH);
                 entries.accept(VoltcraftBlocks.CAPACITOR_BANK);

@@ -124,3 +124,19 @@ To charge any battery or battery rack from an AC source (such as 230V 50Hz mains
 [ 230V AC Source ] ──> [IN] Rectifier [OUT] ──> [ 48V DC Battery Pack ]
 ```
 The rectifier converts the AC waveform into smooth DC ($0\text{ Hz}$), allowing nominal CC/CV electrochemical charging.
+
+## Mains charger (`voltcraft:battery_charger_mains`)
+
+Built on the public API (`MainsChargerBlockEntity`). Ratings are those of a 1.5 kW smart charger.
+
+| Quantity | Value |
+|---|---|
+| Input | 180-253 V AC, Schuko plug, about 1640 W at full output |
+| Output | up to 1500 W, 50 A, 60 V, ripple 2 % |
+| Efficiency | 92 %, 5 W idle |
+| Soft start | 1 A per tick, so a generator can follow |
+
+* **Stages:** current limit, then the full pack voltage until 99.9 % charge, then float; a new cycle starts below 95 %.
+* **Packs in series** are counted from the voltage across the output divided by that of one pack, because two empty LTO blocks (30 V) stand above one full block (28 V).
+* **Refuses** without a closed circuit through a battery, with swapped wires, and above 60 V. A short circuit pauses it for 2 s.
+* **A cold LiFePO₄ pack** takes no current: its BMS decides, not the charger.

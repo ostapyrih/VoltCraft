@@ -39,6 +39,6 @@ The [[charge_controller_mppt]] finds the best working point of the panels and ch
 - Panels on the **back**, battery on the **front**.
 - Right-click it and choose the bank: **12V**, **24V** or **48V**. It starts at 24 V.
 - Up to 150 V in and 60 A out.
-- Only panels count as input. It does not charge from a generator.
+- Only panels count as input. To charge from a generator take the [[battery_charger_mains]].
 
 @recipe solar_panel_monocrystalline solar_panel_polycrystalline charge_controller_mppt

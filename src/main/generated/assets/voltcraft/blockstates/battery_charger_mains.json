@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "voltcraft:block/battery_charger_mains",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "voltcraft:block/battery_charger_mains"
+    },
+    "facing=south": {
+      "model": "voltcraft:block/battery_charger_mains",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "voltcraft:block/battery_charger_mains",
+      "y": 270
+    }
+  }
+}

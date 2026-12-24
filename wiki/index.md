@@ -41,7 +41,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 ## 🔋 Energy Storage (`wiki/storage/`) ✅
 * [[storage/electrochemistry|Electrochemistry & Battery Fundamentals]] ✅ — Exact `BatteryChemistry` enum table (nominal/cutoff/full V, mAh, C-rate, $R_{\text{int}}$, runaway $T$, cycles). Na-S / VRFB / Ag₂O / Mercury rows are design-only (no enum entries). Exact `DataComponentTypes` (5, incl. `battery_bay`).
 * [[storage/battery-items|Battery Items: Portable Cells]] ✅ — All 8 implemented cells with exact chemistry stats and `ACA/LSK/AIA`-style recipe patterns; `maxCount = 16`, per-chemistry runaway explosion.
-* [[storage/battery-blocks|Battery Blocks: Stationary BESS]] ✅ — Exact series/parallel configs (LFP 15S1P 48 V/100 Ah, Lead 6S1P 12 V/120 Ah, LTO 10S1P 24 V/60 Ah, NiMH 20S20P 24 V/50 Ah, NiCd 20S25P 24 V/30 Ah), 16-bay rack modes, AC-abuse thresholds marked spec-only. No flow/molten-salt blocks exist.
+* [[storage/battery-blocks|Battery Blocks: Stationary BESS]] ✅ — 230 V mains charger, Exact series/parallel configs (LFP 15S1P 48 V/100 Ah, Lead 6S1P 12 V/120 Ah, LTO 10S1P 24 V/60 Ah, NiMH 20S20P 24 V/50 Ah, NiCd 20S25P 24 V/30 Ah), 16-bay rack modes, AC-abuse thresholds marked spec-only. No flow/molten-salt blocks exist.
 
 ---
 

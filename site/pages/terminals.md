@@ -20,6 +20,12 @@ In at the back, out at the front.
 
 @device charge_controller_mppt converter_dc_buck converter_dc_boost converter_dc_buck_boost regulator_linear_ldo
 
+## Battery block charger
+
+The plug is at the back, plus and minus for the battery are at the front.
+
+@device battery_charger_mains
+
 ## Inverters
 
 The battery goes to the back. 230 V comes out on the **left** side on screws, and on the front in sockets.

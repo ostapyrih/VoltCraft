@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "voltcraft:cable_copper_insulated"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "voltcraft:bms_logic_board"
+    },
+    "M": {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    "R": {
+      "item": "voltcraft:rectifier_bridge"
+    },
+    "T": {
+      "item": "voltcraft:transformer_core_laminated"
+    }
+  },
+  "pattern": [
+    "IRI",
+    "MTM",
+    "CLC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:battery_charger_mains"
+  }
+}

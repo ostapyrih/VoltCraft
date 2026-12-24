@@ -28,13 +28,18 @@ One monocrystalline panel fills an empty LiFePO₄ block in about 11 Minecraft d
 
 ## Charging a battery block
 
-Use solar panels with the [[charge_controller_mppt]].
+**From a socket or a generator:** the [[battery_charger_mains]]. Plug it into 230 V and wire **+** and **−** on its front to the battery. It finds the kind of battery by itself, gives up to 1500 W and stops when the battery is full. An empty LiFePO₄ block takes about 10 minutes. [See the circuit](circuits.html#a-generator-charges-a-battery).
 
-> There is no charger from 230 V for battery blocks yet. A DC converter holds 12, 24 or 48 V and stops there, while a full battery needs more, so it only helps a nearly empty one.
+- It charges up to 60 V: one LiFePO₄ block, up to two LTO, NiMH or NiCd blocks in a chain, or up to four lead-acid ones.
+- Right-click it to see the charge, volts and amps, or what is wrong.
+
+**From the sun:** panels with the [[charge_controller_mppt]].
+
+> A DC converter is no charger. It holds 12, 24 or 48 V and stops there, while a full battery needs more.
 
 Never connect a battery to AC.
 
-@recipe battery_block_lifepo4 battery_block_lead_acid battery_block_lto battery_block_nimh
+@recipe battery_charger_mains battery_block_lifepo4 battery_block_lead_acid battery_block_lto battery_block_nimh
 
 ## Small cells
 

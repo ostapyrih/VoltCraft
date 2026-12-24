@@ -38,7 +38,7 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 - **Cables** of copper, aluminium, silver, gold, steel, nichrome and superconductor, with real resistance, heating and melting. Thin insulated wires run along walls, up to six on one face; the colour is up to you, and sizes can be mixed.
 - **House wiring:** mains cable, junction boxes, wall switches, sockets, a distribution panel with breakers, plugs on cords and extension leads. Four plug types from a flat 2.5 A one to a red three-phase 32 A one, each with its own socket. Inverters and generators have sockets of their own.
 - **Switchgear:** busbar, junction box, knife switch, contactor, circuit breaker, fuse box.
-- **Batteries:** LiFePO₄, lead-acid, LTO, NiMH and NiCd blocks, a rack for 18650 cells, loose AA, AAA, 18650, 21700 and coin cells, and a charger for them. Each chemistry has its own voltage curve, wear and temperature limits.
+- **Batteries:** LiFePO₄, lead-acid, LTO, NiMH and NiCd blocks, a rack for 18650 cells, loose AA, AAA, 18650, 21700 and coin cells, and chargers for them: a 230 V one for the blocks and a small one for loose cells. Each chemistry has its own voltage curve, wear and temperature limits.
 - **Generation:** four kinds of solar panels with an MPPT charge controller, a hand crank, a fuel generator.
 - **Conversion:** DC-DC converters, transformers, rectifiers, and inverters from square wave to pure sine. The waveform matters: a rectifier after a square wave gives less voltage, and a transformer runs hotter.
 - **Safety:** short circuits trip or burn what is not protected, bare live wires shock, also through water. Gloves and a residual-current breaker protect you.

@@ -168,7 +168,7 @@ DEVICES = {
     "rectifier_bridge": AC_IN, "rectifier_active_synchronous": AC_IN,
     "rectifier_three_phase": {"back": ["L1", "L2", "L3", "N"], "front": ["+", "-"]},
     "transformer_ac_step_down": {"back": ["L", "N"], "front": ["L", "N"]}, "transformer_ac_step_up": {"back": ["L", "N"], "front": ["L", "N"]},
-    "generator_hand_crank": BACK, "battery_charger": BACK, "generator_portable_inverter": {"back": ["L", "N"]},
+    "generator_hand_crank": BACK, "battery_charger": BACK, "battery_charger_mains": {"front": ["+", "-"]}, "generator_portable_inverter": {"back": ["L", "N"]},
     "generator_three_phase": {"back": ["L1", "L2", "L3", "N"]},
     "converter_eu": {"back": ["L", "N"], "front": ["FE"], "left": ["FE"]},
     "circuit_breaker": LINE, "residual_current_breaker": LINE, "fuse_box": LINE,

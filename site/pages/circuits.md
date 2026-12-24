@@ -36,6 +36,22 @@ inverter_pure_sine ; in=+ - @back ; out=plug @front ; note=Set it to 48V In
 
 > More panels? Join all plus wires together and all minus wires together. That adds the power and keeps the voltage. The controller gives the battery up to 60 A.
 
+## A generator charges a battery
+
+For cloudy days, or before the first solar panel.
+
+```flow
+generator_portable_inverter ; out=plug @front ; note=Any 230 V socket will do
+battery_charger_mains ; in=plug @back ; out=+ - @front ; note=Nothing to set
+battery_block_lifepo4 ; in=+ - @+ back, − front
+```
+
+1. Charger front **+** to the battery **+**, front **−** to the battery **−**.
+2. Shift + right-click the charger with an empty hand to take its plug, then click a socket.
+3. Right-click the charger: it shows the charge and the current. When the battery is full, it stops by itself.
+
+It takes about 1600 W, nearly all a portable generator can give, so do not run a kettle beside it.
+
 ## Several batteries
 
 Join plus with plus and minus with minus, and only batteries of the same kind. The voltage stays, the capacity adds up.

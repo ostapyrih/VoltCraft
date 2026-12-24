@@ -21,6 +21,7 @@
   "block.voltcraft.battery_charger.reversed": "Plus and minus are swapped",
   "block.voltcraft.battery_charger.undervoltage": "Voltage too low: needs 5 V",
   "block.voltcraft.battery_charger.wrong_current": "Needs DC, not AC",
+  "block.voltcraft.battery_charger_mains": "Battery Block Charger (230V AC, 1500W)",
   "block.voltcraft.battery_rack_modular": "Modular 18650 Battery Rack",
   "block.voltcraft.cable_aluminum_transmission": "Aluminum Transmission Line",
   "block.voltcraft.cable_copper_bare": "Bare Copper Wire",

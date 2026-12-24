@@ -160,6 +160,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         return bmsOpen;
     }
 
+    @Override
     public double getLastTerminalVoltage() {
         double v = telemetryCell[BatteryElement.TELE_V];
         return Double.isFinite(v) ? v : 0.0;

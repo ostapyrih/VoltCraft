@@ -281,6 +281,19 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.FUSE_ALLOY_INGOT), has(VoltcraftItems.FUSE_ALLOY_INGOT))
             .save(output);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.BATTERY_CHARGER_MAINS)
+            .pattern("IRI")
+            .pattern("MTM")
+            .pattern("CLC")
+            .define('I', Items.IRON_INGOT)
+            .define('R', VoltcraftBlocks.RECTIFIER_BRIDGE)
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('T', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
+            .define('C', VoltcraftItems.CABLE_COPPER_INSULATED)
+            .define('L', VoltcraftItems.BMS_LOGIC_BOARD)
+            .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
+            .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.BATTERY_BENCH)
             .pattern("IMI")
             .pattern("VTB")

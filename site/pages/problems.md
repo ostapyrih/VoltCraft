@@ -9,7 +9,7 @@ Take the [[multimeter]] and right-click the device that is dead. Then find its m
 | No return path | one of the two wires is missing or not joined | follow both wires; the message names the screw or side where nothing is connected |
 | No voltage | no source in this circuit works | start the generator, charge the battery, wait for the sun |
 | It is not running | the device is switched off, without fuel or without sun | generator: fuel, then pull the cord |
-| The battery is empty | – | charge it from the sun |
+| The battery is empty | – | [charge it](batteries.html#charging-a-battery-block) from the sun or from 230 V |
 | Plus and minus are swapped | the wires are the wrong way round | change the two wires over |
 | Voltage is too low | wrong setting, a long thin wire, or an overloaded source | check the 12/24/48 V setting, take thicker wire, switch something off |
 | Voltage is too high | wrong setting or the wrong battery | check the 12/24/48 V setting |

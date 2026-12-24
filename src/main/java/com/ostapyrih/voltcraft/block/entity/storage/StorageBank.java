@@ -12,6 +12,9 @@ public interface StorageBank {
     /** Voltage that keeps a full pack full while the charger carries the loads. */
     double getFloatPackVoltage();
 
+    /** Voltage across the pack in the last tick. */
+    double getLastTerminalVoltage();
+
     /** Charge in [0, 1]. */
     double getStateOfCharge();
 }
