@@ -379,3 +379,6 @@
 * Fixed the frequency relay: any block placed or broken in the world restarted its countdown, so it could never trip while someone was building.
 * The rack shows its charge as of now; it lagged by up to a second, 2% at the storage time scale.
 * Merged the textures redrawn by Astra.
+
+## [2026-12-24] update | Smaller terminals in the texture brief
+* Terminals become 4x4 screw posts told apart by insulator colour, without frames or letters. `docs/assets.md` lists the 96 faces to redraw; sample in `docs/terminals.png`.
