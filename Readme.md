@@ -25,12 +25,13 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 
 ## What works
 
-- **Cables** of copper, aluminium, silver, gold, steel, nichrome and superconductor, with real resistance, heating and melting. Thin insulated wires in five colours run along walls, up to four in one block.
+- **Cables** of copper, aluminium, silver, gold, steel, nichrome and superconductor, with real resistance, heating and melting. Thin insulated wires in six colours run along walls, up to four in one block.
 - **House wiring:** mains cable, junction boxes, wall switches, sockets, a distribution panel with breakers, plugs on cords and extension leads. Inverters and generators have sockets of their own.
 - **Switchgear:** busbar, junction box, knife switch, contactor, circuit breaker, fuse box.
 - **Batteries:** LiFePO₄, lead-acid, LTO, NiMH and NiCd blocks, a rack for 18650 cells, loose AA, AAA, 18650, 21700 and coin cells, and a charger for them. Each chemistry has its own voltage curve, wear and temperature limits.
 - **Generation:** four kinds of solar panels with an MPPT charge controller, a hand crank, a fuel generator.
 - **Conversion:** DC-DC converters, transformers, rectifiers, and inverters from square wave to pure sine. The waveform matters: a rectifier after a square wave gives less voltage, and a transformer runs hotter.
+- **Safety:** short circuits trip or burn what is not protected, bare live wires shock, also through water. Gloves, a residual-current breaker and a ground rod protect you.
 - **Multimeter** on two AA cells. It shows volts, amps and watts, and says why a circuit does not work.
 - **Materials:** six ores and the whole way from quartz to solar cells and transistors.
 - **Energy Bridge** from 230 V to FE for machines of other mods.
