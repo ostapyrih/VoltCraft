@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "voltcraft:block/socket_double",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "voltcraft:block/socket_double",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "voltcraft:block/socket_double"
+    },
+    "facing=south": {
+      "model": "voltcraft:block/socket_double",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "voltcraft:block/socket_double",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "voltcraft:block/socket_double",
+      "y": 270
+    }
+  }
+}

@@ -55,6 +55,7 @@ class SurvivalObtainabilityTest {
         }
         missing.removeAll(have);
         missing.removeAll(CREATIVE_ONLY);
+        missing.remove("voltcraft:wiring"); // Laid wires; the wires themselves are items.
         assertEquals(Set.of(), missing);
     }
 

@@ -23,6 +23,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 11 | A real AC grid | Synchronisation, inrush current | ✅ Done |
 | 11b | Three-phase supply | Three wires instead of six | ✅ Done |
 | 12 | Power quality | Ripple | ✅ Done |
+| 12b | House wiring: thin wires, mains cable, sockets, panel, plugs | — | ✅ Done |
 | 13 | Weather | Corrosion, water | Queued |
 | 14 | Remaining instruments, tools, bench and PPE | — | Queued |
 | — | Ideas, not committed: insulation fire, flow batteries, graphite blocks | — | — |
@@ -39,7 +40,8 @@ is not simulated yet.
 | Component | Job in real life | In the game |
 | --- | --- | --- |
 | `cable_copper_bare` | Cheapest good conductor, dangerous to touch | Works: shocks from 50 V |
-| `cable_copper_insulated` | Household wiring | Works: conducts through its two bare ends only, so lines can lie side by side; the insulation fails first |
+| `cable_copper_insulated` | Single wires for batteries, panels and three phases | Works: thin, five colours, up to four in one block |
+| `cable_mains` | Household wiring | Works: live, neutral and earth in one thin cable |
 | `cable_copper_heavy` | High current, low voltage | Works: 120 A |
 | `cable_aluminum_transmission` | Long lines: light and cheap | Works: 64 A |
 | `cable_steel_fence` | Electric fence, not a power line | Works: shock and knockback |
@@ -47,7 +49,9 @@ is not simulated yet.
 | `cable_silver_precision` | Least resistance; power contacts, where current rubs off the tarnish | Phase 13 |
 | `cable_gold_bus` | Never corrodes; signals and connectors, where even a thin film matters | Phase 13 |
 | `conduit_superconductor` | No losses at all | Works: end-game, no cooling needed yet |
-| `copper_busbar`, `junction_box` | Joining many circuits | Works |
+| `copper_busbar`, `junction_box` | Joining many circuits | Works; the box joins thin wires by colour |
+| `light_switch`, `socket_single`, `socket_double`, `extension_lead_5`, `extension_lead_10` | Light and plugs in a house | Works: flat on the wall |
+| `distribution_panel` | Splits a house into groups | Works: 32 A main breaker, three 16 A groups |
 | `knife_switch`, `contactor_relay` | Manual and remote (redstone) switching | Works |
 | `circuit_breaker` | Resettable protection, tolerates inrush | Works; inrush in Phase 11 |
 | `fuse_box` | Cheap one-shot protection | Works |
@@ -225,6 +229,11 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * `capacitor_bank` (100 mF) and batteries on the network smooth it. The meter shows it on a cable; other mods read it from their port. Guide value 1%.
 * Covered by `RippleGameTests`.
 
+### Phase 12b: House wiring
+* Thin coloured wires on walls, mains cable, junction box, wall switch, sockets, distribution panel, plugs and extension leads: [[conductors/house-wiring|House Wiring]].
+* `InputSpec.plug()` in the API.
+* Tested in the game: plus and minus in one block, corners and climbing over a block, a house with panel, socket and switch, selective tripping, an extension lead that burns under 26 A, plugs moved by clicks, saving (`WiringGameTests`).
+
 ## Known gaps outside the phases
 * The meter's reasons know breakers, fuses and tripped devices, but an open knife switch or contactor only shows as "no return path".
 * A multimeter never burns out, not even above its 1000 V rating: it shows OL.
@@ -235,4 +244,6 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * Cables have resistance but no inductance. At 50 Hz that is negligible for thin wires and an error of a few percent for heavy copper.
 * Air temperature ignores rain and season. Cover above a cable is measured when its network is rebuilt. Cells in chests keep their temperature until someone takes them.
 * The number of devices is now what costs time: 50 devices on one network take about 1.5 ms per tick, 100 about 10 ms.
-* A free bare end of an insulated cable does not shock anyone yet.
+* A loose end of a wire does not shock anyone yet.
+* A socket has 230 V only by custom: it passes on whatever its cable carries. The earth core has no function until shock protection (phase 14).
+* The supply side of a wall switch is chosen by direction, so with three wires the wrong one may be the common one.

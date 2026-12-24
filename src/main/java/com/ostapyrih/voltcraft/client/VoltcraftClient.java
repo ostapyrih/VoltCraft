@@ -1,5 +1,14 @@
 package com.ostapyrih.voltcraft.client;
 
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraft.client.renderer.block.BlockModelShaper;
+import com.ostapyrih.voltcraft.simulation.wire.WireColor;
+import com.ostapyrih.voltcraft.item.WireItem;
+import com.ostapyrih.voltcraft.item.VoltcraftItems;
+import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
+import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.client.screen.BatteryChargerScreen;
 import com.ostapyrih.voltcraft.client.screen.BatteryBayScreen;
 import com.ostapyrih.voltcraft.Voltcraft;
@@ -21,6 +30,17 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 public class VoltcraftClient {
 
     public VoltcraftClient(IEventBus modBus) {
+        modBus.addListener(ModelEvent.ModifyBakingResult.class, event -> event.getModels().computeIfPresent(
+            BlockModelShaper.stateToModelLocation(VoltcraftBlocks.WIRING.defaultBlockState()), (id, model) -> new WiringModel(model)));
+        modBus.addListener(RegisterColorHandlersEvent.Block.class, event -> event.register(
+            (state, level, pos, tint) -> tint >= 0 && tint < WireColor.values().length ? WireColor.values()[tint].rgb() : -1,
+            VoltcraftBlocks.WIRING));
+        modBus.addListener(RegisterColorHandlersEvent.Item.class, event -> event.register(
+            (stack, layer) -> layer == 0 && stack.getItem() instanceof WireItem wire ? 0xFF000000 | wire.color(stack).rgb() : -1,
+            VoltcraftItems.CABLE_COPPER_INSULATED, VoltcraftItems.CABLE_COPPER_HEAVY, VoltcraftItems.CABLE_SILVER_PRECISION,
+            VoltcraftItems.CABLE_GOLD_BUS));
+        modBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
+            event -> event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.OUTLET, CordRenderer::new));
         modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAbove(VanillaGuiLayers.CROSSHAIR,
             ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "terminal_label"), TerminalLabel::render));
         modBus.addListener(RegisterMenuScreensEvent.class, event -> {

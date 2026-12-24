@@ -254,7 +254,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("GMG")
             .pattern("DRS")
             .pattern("CWC")
-            .define('G', VoltcraftBlocks.CABLE_GOLD_BUS)
+            .define('G', VoltcraftItems.CABLE_GOLD_BUS)
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
             .define('D', VoltcraftItems.SCHOTTKY_DIODE)
             .define('R', Items.REPEATER)
@@ -273,7 +273,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .save(output);
 
         // Insulated Copper Cable (Rubber + Bare Copper + Rubber)
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.CABLE_COPPER_INSULATED, 6)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CABLE_COPPER_INSULATED, 6)
             .pattern("RRR")
             .pattern("CCC")
             .pattern("RRR")
@@ -283,14 +283,14 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .save(output);
 
         // Heavy Industrial Copper Cable
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.CABLE_COPPER_HEAVY, 6)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CABLE_COPPER_HEAVY, 6)
             .pattern("IRI")
             .pattern("CCC")
             .pattern("IRI")
             .define('I', Items.IRON_INGOT)
             .define('R', VoltcraftItems.RUBBER_SHEET)
-            .define('C', VoltcraftBlocks.CABLE_COPPER_INSULATED)
-            .unlockedBy(getHasName(VoltcraftBlocks.CABLE_COPPER_INSULATED), has(VoltcraftBlocks.CABLE_COPPER_INSULATED))
+            .define('C', VoltcraftItems.CABLE_COPPER_INSULATED)
+            .unlockedBy(getHasName(VoltcraftItems.CABLE_COPPER_INSULATED), has(VoltcraftItems.CABLE_COPPER_INSULATED))
             .save(output);
 
         // Aluminum Overhead Transmission Line
@@ -304,7 +304,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .save(output);
 
         // Silver Precision Wire
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.CABLE_SILVER_PRECISION, 8)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CABLE_SILVER_PRECISION, 8)
             .pattern("SSS")
             .pattern("RPR")
             .define('S', VoltcraftItems.SILVER_INGOT)
@@ -314,7 +314,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .save(output);
 
         // Gold Bus Cable
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.CABLE_GOLD_BUS, 8)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CABLE_GOLD_BUS, 8)
             .pattern("GGG")
             .pattern("RPR")
             .define('G', Items.GOLD_INGOT)
@@ -378,6 +378,70 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
             .define('T', Items.TERRACOTTA)
             .unlockedBy(getHasName(VoltcraftBlocks.CABLE_COPPER_BARE), has(VoltcraftBlocks.CABLE_COPPER_BARE))
+            .save(output);
+
+        // House wiring
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CABLE_MAINS, 2)
+            .pattern("CRC")
+            .pattern("CRC")
+            .pattern("CRC")
+            .define('C', VoltcraftItems.CABLE_COPPER_INSULATED)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftItems.CABLE_COPPER_INSULATED), has(VoltcraftItems.CABLE_COPPER_INSULATED))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.LIGHT_SWITCH, 2)
+            .pattern("TLT")
+            .pattern(" C ")
+            .define('T', Items.TERRACOTTA)
+            .define('L', Items.LEVER)
+            .define('C', Items.COPPER_INGOT)
+            .unlockedBy(getHasName(Items.COPPER_INGOT), has(Items.COPPER_INGOT))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOCKET_SINGLE, 2)
+            .pattern("CTC")
+            .pattern("RTR")
+            .define('C', Items.COPPER_INGOT)
+            .define('T', Items.TERRACOTTA)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftItems.RUBBER_SHEET), has(VoltcraftItems.RUBBER_SHEET))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOCKET_DOUBLE, 1)
+            .pattern("SS")
+            .define('S', VoltcraftBlocks.SOCKET_SINGLE)
+            .unlockedBy(getHasName(VoltcraftBlocks.SOCKET_SINGLE), has(VoltcraftBlocks.SOCKET_SINGLE))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.EXTENSION_LEAD_5, 1)
+            .pattern("WWW")
+            .pattern("WRW")
+            .pattern("S S")
+            .define('W', VoltcraftItems.CABLE_COPPER_INSULATED)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('S', VoltcraftBlocks.SOCKET_DOUBLE)
+            .unlockedBy(getHasName(VoltcraftBlocks.SOCKET_DOUBLE), has(VoltcraftBlocks.SOCKET_DOUBLE))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.EXTENSION_LEAD_10, 1)
+            .pattern("WWW")
+            .pattern("WEW")
+            .pattern("RRR")
+            .define('W', VoltcraftItems.CABLE_COPPER_INSULATED)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('E', VoltcraftBlocks.EXTENSION_LEAD_5)
+            .unlockedBy(getHasName(VoltcraftBlocks.EXTENSION_LEAD_5), has(VoltcraftBlocks.EXTENSION_LEAD_5))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.DISTRIBUTION_PANEL, 1)
+            .pattern("IBI")
+            .pattern("BUB")
+            .pattern("IBI")
+            .define('I', Items.IRON_INGOT)
+            .define('B', VoltcraftBlocks.CIRCUIT_BREAKER)
+            .define('U', VoltcraftBlocks.COPPER_BUSBAR)
+            .unlockedBy(getHasName(VoltcraftBlocks.CIRCUIT_BREAKER), has(VoltcraftBlocks.CIRCUIT_BREAKER))
             .save(output);
 
         // Manual Knife Switch
@@ -592,7 +656,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("LML")
             .pattern("QSQ")
             .define('I', Items.IRON_INGOT)
-            .define('G', VoltcraftBlocks.CABLE_GOLD_BUS)
+            .define('G', VoltcraftItems.CABLE_GOLD_BUS)
             .define('L', VoltcraftItems.LITHIUM_INGOT)
             .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
             .define('Q', Items.QUARTZ)
@@ -607,7 +671,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("IMI")
             .define('I', Items.IRON_INGOT)
             .define('B', VoltcraftBlocks.COPPER_BUSBAR)
-            .define('C', VoltcraftBlocks.CABLE_COPPER_INSULATED)
+            .define('C', VoltcraftItems.CABLE_COPPER_INSULATED)
             .define('T', Items.CHEST)
             .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
             .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
@@ -799,7 +863,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('E', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
             .define('R', Items.REPEATER)
-            .define('N', VoltcraftBlocks.CABLE_COPPER_INSULATED)
+            .define('N', VoltcraftItems.CABLE_COPPER_INSULATED)
             .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
             .save(output);
 
@@ -814,7 +878,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('E', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
             .define('B', VoltcraftItems.BMS_LOGIC_BOARD)
-            .define('N', VoltcraftBlocks.CABLE_COPPER_INSULATED)
+            .define('N', VoltcraftItems.CABLE_COPPER_INSULATED)
             .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
             .save(output);
 
@@ -828,9 +892,9 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('B', VoltcraftItems.BMS_LOGIC_BOARD)
             .define('L', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
             .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
-            .define('H', VoltcraftBlocks.CABLE_COPPER_HEAVY)
+            .define('H', VoltcraftItems.CABLE_COPPER_HEAVY)
             .define('E', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
-            .define('N', VoltcraftBlocks.CABLE_COPPER_INSULATED)
+            .define('N', VoltcraftItems.CABLE_COPPER_INSULATED)
             .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
             .save(output);
 
@@ -844,9 +908,9 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('B', VoltcraftItems.BMS_LOGIC_BOARD)
             .define('L', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
             .define('R', VoltcraftBlocks.CONTACTOR_RELAY)
-            .define('H', VoltcraftBlocks.CABLE_COPPER_HEAVY)
+            .define('H', VoltcraftItems.CABLE_COPPER_HEAVY)
             .define('E', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
-            .define('N', VoltcraftBlocks.CABLE_COPPER_INSULATED)
+            .define('N', VoltcraftItems.CABLE_COPPER_INSULATED)
             .unlockedBy(getHasName(VoltcraftBlocks.CONTACTOR_RELAY), has(VoltcraftBlocks.CONTACTOR_RELAY))
             .save(output);
 
@@ -859,9 +923,9 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
             .define('B', VoltcraftItems.BMS_LOGIC_BOARD)
             .define('R', VoltcraftBlocks.CONTACTOR_RELAY)
-            .define('H', VoltcraftBlocks.CABLE_COPPER_HEAVY)
+            .define('H', VoltcraftItems.CABLE_COPPER_HEAVY)
             .define('L', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
-            .define('N', VoltcraftBlocks.CABLE_COPPER_INSULATED)
+            .define('N', VoltcraftItems.CABLE_COPPER_INSULATED)
             .unlockedBy(getHasName(VoltcraftBlocks.CONTACTOR_RELAY), has(VoltcraftBlocks.CONTACTOR_RELAY))
             .save(output);
 
@@ -870,10 +934,10 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("GMG")
             .pattern("TLT")
             .pattern("IRI")
-            .define('G', VoltcraftBlocks.CABLE_GOLD_BUS)
+            .define('G', VoltcraftItems.CABLE_GOLD_BUS)
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
             .define('T', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
-            .define('L', VoltcraftBlocks.CABLE_COPPER_HEAVY)
+            .define('L', VoltcraftItems.CABLE_COPPER_HEAVY)
             .define('I', Items.IRON_INGOT)
             .define('R', Items.REDSTONE)
             .unlockedBy(getHasName(VoltcraftItems.TRANSFORMER_CORE_LAMINATED), has(VoltcraftItems.TRANSFORMER_CORE_LAMINATED))
@@ -926,7 +990,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('G', Items.GLOWSTONE_DUST)
             .define('P', VoltcraftItems.PHOTOVOLTAIC_CELL)
             .define('A', VoltcraftItems.ALUMINUM_INGOT)
-            .define('C', VoltcraftBlocks.CABLE_COPPER_HEAVY)
+            .define('C', VoltcraftItems.CABLE_COPPER_HEAVY)
             .unlockedBy(getHasName(VoltcraftItems.PHOTOVOLTAIC_CELL), has(VoltcraftItems.PHOTOVOLTAIC_CELL))
             .save(output);
 
@@ -977,7 +1041,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('I', Items.IRON_INGOT)
             .define('F', Items.FURNACE)
             .define('M', VoltcraftBlocks.INVERTER_PURE_SINE)
-            .define('C', VoltcraftBlocks.CABLE_COPPER_INSULATED)
+            .define('C', VoltcraftItems.CABLE_COPPER_INSULATED)
             .unlockedBy(getHasName(VoltcraftBlocks.INVERTER_PURE_SINE), has(VoltcraftBlocks.INVERTER_PURE_SINE))
             .save(output);
     }

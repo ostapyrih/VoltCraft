@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.component;
 
+import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.core.BlockPos;
 import com.mojang.serialization.Codec;
@@ -49,7 +50,13 @@ public class VoltcraftDataComponents {
 
     /** Where a multimeter was last put to a wire. */
     public static final DataComponentType<BlockPos> PROBE_POINT = register("probe_point",
-        builder -> builder.persistent(BlockPos.CODEC).networkSynchronized(BlockPos.STREAM_CODEC.cast())
+        builder -> builder.persistent(BlockPos.CODEC)
+            .networkSynchronized(ByteBufCodecs.fromCodec(BlockPos.CODEC).cast()) // Nodes of thin wires lie outside the usual range.
+    );
+
+    /** Insulation colour of a thin wire. */
+    public static final DataComponentType<WireColor> WIRE_COLOR = register("wire_color",
+        builder -> builder.persistent(WireColor.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(WireColor.CODEC).cast())
     );
 
     private static <T> DataComponentType<T> register(String name, UnaryOperator<DataComponentType.Builder<T>> builderOperator) {

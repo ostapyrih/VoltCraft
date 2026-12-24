@@ -40,7 +40,7 @@ Switchgear hardware controls current flow, isolates network partitions, and prot
   ```
 
 ### 2.2 Junction Box (`voltcraft:junction_box`)
-* 6-sided internal terminal block routing cables cleanly.
+* Flat box on a wall: joins thin wires of one colour and splits a mains cable into live and neutral. See [[house-wiring|House Wiring]].
 * Pattern `ICI/CTC/ICI` (I = iron ingot, C = bare copper wire, T = terracotta), 2x:
   ```
   [ Iron Ingot       ] [ Bare Copper Wire ] [ Iron Ingot       ]

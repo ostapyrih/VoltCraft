@@ -36,11 +36,12 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
 
         // Conductors & Cables
         registerBlock("cable_copper_bare", "Bare Copper Wire");
-        registerBlock("cable_copper_insulated", "Insulated Copper Cable");
-        registerBlock("cable_copper_heavy", "Heavy Industrial Copper Cable");
+        add("item.voltcraft.cable_copper_insulated", "Copper Wire 2.5 mm\u00b2");
+        add("item.voltcraft.cable_mains", "Mains Cable 3 x 2.5 mm\u00b2");
+        add("item.voltcraft.cable_copper_heavy", "Heavy Copper Wire");
         registerBlock("cable_aluminum_transmission", "Aluminum Transmission Line");
-        registerBlock("cable_silver_precision", "Silver Precision Wire");
-        registerBlock("cable_gold_bus", "Gold Bus Cable");
+        add("item.voltcraft.cable_silver_precision", "Silver Precision Wire");
+        add("item.voltcraft.cable_gold_bus", "Gold Bus Wire");
         registerBlock("cable_steel_fence", "Galvanized Steel Fence Wire");
         registerBlock("cable_nichrome_heating", "Nichrome Heating Wire");
         registerBlock("conduit_superconductor", "Cryogenic Superconductor Conduit");
@@ -48,6 +49,38 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         // Switchgear & Safety Hardware
         registerBlock("copper_busbar", "Copper Busbar");
         registerBlock("junction_box", "Junction Box");
+        registerBlock("wiring", "Wiring");
+        registerBlock("light_switch", "Wall Switch");
+        registerBlock("socket_single", "Wall Socket");
+        registerBlock("socket_double", "Double Wall Socket");
+        registerBlock("extension_lead_5", "Extension Lead (5 m)");
+        registerBlock("extension_lead_10", "Extension Lead (10 m)");
+        registerBlock("distribution_panel", "Distribution Panel");
+        add("block.voltcraft.socket.hint", "230 V, 16 A. Sneak + click a device with an empty hand to take its plug");
+        add("block.voltcraft.extension_lead.hint", "4 outlets on a cord of %s blocks. Burns above 16 A");
+        add("item.voltcraft.wire.colored", "%s (%s)");
+        add("item.voltcraft.wire.hint.color", "Sneak + right-click in the air: another colour");
+        add("item.voltcraft.wire.hint.lay", "Joins loose ends of its colour. Sneak to lay it unconnected");
+        add("item.voltcraft.cable_mains.hint", "Live, neutral and earth in one cable");
+        add("voltcraft.wire.red", "red");
+        add("voltcraft.wire.black", "black");
+        add("voltcraft.wire.brown", "brown");
+        add("voltcraft.wire.blue", "blue");
+        add("voltcraft.wire.grey", "grey");
+        add("voltcraft.wire.red.use", "For + (plus)");
+        add("voltcraft.wire.black.use", "For \u2212 (minus) or L2");
+        add("voltcraft.wire.brown.use", "For L (live) or L1");
+        add("voltcraft.wire.blue.use", "For N (neutral)");
+        add("voltcraft.wire.grey.use", "For L3");
+        add("voltcraft.plug.taken", "Plug in hand: click an outlet");
+        add("voltcraft.plug.in", "Plugged in");
+        add("voltcraft.plug.none", "Sneak + click a device with an empty hand to take its plug");
+        add("voltcraft.plug.itself", "It cannot power itself");
+        add("voltcraft.plug.too_far", "The cord is too short");
+        add("voltcraft.panel.main", "Main breaker, 32 A: %s");
+        add("voltcraft.panel.group", "Group %s, 16 A: %s");
+        add("voltcraft.panel.on", "on");
+        add("voltcraft.panel.off", "off");
         registerBlock("knife_switch", "Manual Knife Switch");
         registerBlock("circuit_breaker", "Resettable Circuit Breaker");
         registerBlock("fuse_box", "Cartridge Fuse Box");
@@ -147,6 +180,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.multimeter.input", "Input: %s");
         add("item.voltcraft.multimeter.output", "Output: %s");
         add("item.voltcraft.multimeter.loose_end", "No return path: nothing is connected on the %s side");
+        add("item.voltcraft.multimeter.unplugged", "Its plug is not in a socket");
         add("item.voltcraft.multimeter.side.north", "north");
         add("item.voltcraft.multimeter.side.south", "south");
         add("item.voltcraft.multimeter.side.east", "east");

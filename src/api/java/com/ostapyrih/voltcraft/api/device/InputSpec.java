@@ -14,10 +14,11 @@ import java.util.function.DoubleSupplier;
  * @param minus side of the minus or neutral terminal
  * @param starting extra current after switching on; {@link Starting#NONE} for most devices. Since 1.1.
  * @param moreLines sides of L2 and L3 of a three-phase input; empty otherwise. Since 1.1.
+ * @param plugged whether it has a cord with a mains plug instead of the terminals; see {@link #plug}. Since 1.1.
  */
 public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, double nominalVolts,
                         double minVolts, double maxVolts, RelativeSide plus, RelativeSide minus, Starting starting,
-                        List<RelativeSide> moreLines) {
+                        List<RelativeSide> moreLines, boolean plugged) {
     /**
      * A motor or a big transformer draws several times its running current until it is up to speed.
      *
@@ -57,6 +58,9 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
         Objects.requireNonNull(starting, "starting");
         moreLines = List.copyOf(moreLines);
         OutputSpec.checkSides(plus, minus, moreLines);
+        if (plugged && (current != CurrentType.AC || !moreLines.isEmpty())) {
+            throw new IllegalArgumentException("Only a single-phase AC device has a mains plug");
+        }
         if (!(nominalVolts > 0.0) || !(minVolts >= 0.0) || !(minVolts <= nominalVolts) || !(maxVolts >= nominalVolts)) {
             throw new IllegalArgumentException("Need 0 <= min <= nominal <= max volts, got " + minVolts + ", "
                 + nominalVolts + ", " + maxVolts);
@@ -66,12 +70,12 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
     /** Without starting current. */
     public InputSpec(Load load, DoubleSupplier demand, CurrentType current, double nominalVolts,
                      double minVolts, double maxVolts, RelativeSide plus, RelativeSide minus) {
-        this(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, Starting.NONE, List.of());
+        this(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, Starting.NONE, List.of(), false);
     }
 
     /** Draws {@code multiple} times the current at first and settles within {@code seconds} of game time. Since 1.1. */
     public InputSpec starting(double multiple, double seconds) {
-        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, new Starting(multiple, seconds), moreLines);
+        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plus, minus, new Starting(multiple, seconds), moreLines, plugged);
     }
 
     /** A heater or lamp giving {@code ratedWatts} at its nominal voltage. */
@@ -103,16 +107,25 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
     }
 
     private InputSpec with(CurrentType type) {
-        return new InputSpec(load, demand, type, nominalVolts, minVolts, maxVolts, plus, minus, starting, moreLines);
+        return new InputSpec(load, demand, type, nominalVolts, minVolts, maxVolts, plus, minus, starting, moreLines, plugged);
     }
 
     /** Permitted voltage, such as 100 to 240 V for a universal power supply. */
     public InputSpec range(double min, double max) {
-        return new InputSpec(load, demand, current, nominalVolts, min, max, plus, minus, starting, moreLines);
+        return new InputSpec(load, demand, current, nominalVolts, min, max, plus, minus, starting, moreLines, plugged);
     }
 
     public InputSpec terminals(RelativeSide plusOrLive, RelativeSide minusOrNeutral) {
-        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plusOrLive, minusOrNeutral, starting, moreLines);
+        return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plusOrLive, minusOrNeutral, starting, moreLines, plugged);
+    }
+
+    /**
+     * AC from a wall socket or an extension lead instead of terminals on the sides. The player takes the plug by
+     * sneaking and clicking the device with an empty hand, then clicks an outlet at most three blocks away. The
+     * socket remembers what is plugged in; the device has nothing to store. Up to about 3500 W at 230 V. Since 1.1.
+     */
+    public InputSpec plug() {
+        return new InputSpec(load, demand, CurrentType.AC, nominalVolts, minVolts, maxVolts, plus, minus, starting, List.of(), true);
     }
 
     /**
@@ -121,6 +134,6 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
      */
     public InputSpec threePhase(RelativeSide line1, RelativeSide line2, RelativeSide line3, RelativeSide neutral) {
         return new InputSpec(load, demand, CurrentType.AC, nominalVolts, minVolts, maxVolts, line1, neutral, starting,
-            List.of(line2, line3));
+            List.of(line2, line3), false);
     }
 }

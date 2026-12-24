@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.item;
 
+import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import net.minecraft.core.Registry;
@@ -109,11 +110,14 @@ public class VoltcraftItemGroups {
             .displayItems((displayContext, entries) -> {
                 // Conductors & Transmission Lines
                 entries.accept(VoltcraftBlocks.CABLE_COPPER_BARE);
-                entries.accept(VoltcraftBlocks.CABLE_COPPER_INSULATED);
-                entries.accept(VoltcraftBlocks.CABLE_COPPER_HEAVY);
+                for (WireColor color : WireColor.values()) {
+                    entries.accept(((WireItem) VoltcraftItems.CABLE_COPPER_INSULATED).of(color));
+                }
+                entries.accept(VoltcraftItems.CABLE_MAINS);
+                entries.accept(VoltcraftItems.CABLE_COPPER_HEAVY);
                 entries.accept(VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
-                entries.accept(VoltcraftBlocks.CABLE_SILVER_PRECISION);
-                entries.accept(VoltcraftBlocks.CABLE_GOLD_BUS);
+                entries.accept(VoltcraftItems.CABLE_SILVER_PRECISION);
+                entries.accept(VoltcraftItems.CABLE_GOLD_BUS);
                 entries.accept(VoltcraftBlocks.CABLE_STEEL_FENCE);
                 entries.accept(VoltcraftBlocks.CABLE_NICHROME_HEATING);
                 entries.accept(VoltcraftBlocks.CONDUIT_SUPERCONDUCTOR);
@@ -121,6 +125,12 @@ public class VoltcraftItemGroups {
                 // Switchgear & Safety Hardware
                 entries.accept(VoltcraftBlocks.COPPER_BUSBAR);
                 entries.accept(VoltcraftBlocks.JUNCTION_BOX);
+                entries.accept(VoltcraftBlocks.LIGHT_SWITCH);
+                entries.accept(VoltcraftBlocks.SOCKET_SINGLE);
+                entries.accept(VoltcraftBlocks.SOCKET_DOUBLE);
+                entries.accept(VoltcraftBlocks.EXTENSION_LEAD_5);
+                entries.accept(VoltcraftBlocks.EXTENSION_LEAD_10);
+                entries.accept(VoltcraftBlocks.DISTRIBUTION_PANEL);
                 entries.accept(VoltcraftBlocks.KNIFE_SWITCH);
                 entries.accept(VoltcraftBlocks.CIRCUIT_BREAKER);
                 entries.accept(VoltcraftBlocks.FUSE_BOX);

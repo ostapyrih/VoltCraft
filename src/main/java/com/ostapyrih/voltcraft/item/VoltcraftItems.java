@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.item;
 
+import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.item.tool.MultimeterItem;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
@@ -41,11 +42,12 @@ public class VoltcraftItems {
 
     // --- Conductors & Transmission Lines ---
     public static final Item CABLE_COPPER_BARE = registerBlockItem("cable_copper_bare", VoltcraftBlocks.CABLE_COPPER_BARE);
-    public static final Item CABLE_COPPER_INSULATED = registerBlockItem("cable_copper_insulated", VoltcraftBlocks.CABLE_COPPER_INSULATED);
-    public static final Item CABLE_COPPER_HEAVY = registerBlockItem("cable_copper_heavy", VoltcraftBlocks.CABLE_COPPER_HEAVY);
+    public static final Item CABLE_COPPER_INSULATED = registerItem("cable_copper_insulated", s -> new WireItem(ConductorType.INSULATED_COPPER, s));
+    public static final Item CABLE_COPPER_HEAVY = registerItem("cable_copper_heavy", s -> new WireItem(ConductorType.HEAVY_COPPER, s));
+    public static final Item CABLE_MAINS = registerItem("cable_mains", s -> new WireItem(ConductorType.MAINS_CABLE, s));
     public static final Item CABLE_ALUMINUM_TRANSMISSION = registerBlockItem("cable_aluminum_transmission", VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
-    public static final Item CABLE_SILVER_PRECISION = registerBlockItem("cable_silver_precision", VoltcraftBlocks.CABLE_SILVER_PRECISION);
-    public static final Item CABLE_GOLD_BUS = registerBlockItem("cable_gold_bus", VoltcraftBlocks.CABLE_GOLD_BUS);
+    public static final Item CABLE_SILVER_PRECISION = registerItem("cable_silver_precision", s -> new WireItem(ConductorType.SILVER_PRECISION, s));
+    public static final Item CABLE_GOLD_BUS = registerItem("cable_gold_bus", s -> new WireItem(ConductorType.GOLD_BUS, s));
     public static final Item CABLE_STEEL_FENCE = registerBlockItem("cable_steel_fence", VoltcraftBlocks.CABLE_STEEL_FENCE);
     public static final Item CABLE_NICHROME_HEATING = registerBlockItem("cable_nichrome_heating", VoltcraftBlocks.CABLE_NICHROME_HEATING);
     public static final Item CONDUIT_SUPERCONDUCTOR = registerBlockItem("conduit_superconductor", VoltcraftBlocks.CONDUIT_SUPERCONDUCTOR);
@@ -53,6 +55,12 @@ public class VoltcraftItems {
     // --- Switchgear & Safety Hardware ---
     public static final Item COPPER_BUSBAR = registerBlockItem("copper_busbar", VoltcraftBlocks.COPPER_BUSBAR);
     public static final Item JUNCTION_BOX = registerBlockItem("junction_box", VoltcraftBlocks.JUNCTION_BOX);
+    public static final Item LIGHT_SWITCH = registerBlockItem("light_switch", VoltcraftBlocks.LIGHT_SWITCH);
+    public static final Item SOCKET_SINGLE = registerBlockItem("socket_single", VoltcraftBlocks.SOCKET_SINGLE);
+    public static final Item SOCKET_DOUBLE = registerBlockItem("socket_double", VoltcraftBlocks.SOCKET_DOUBLE);
+    public static final Item EXTENSION_LEAD_5 = registerBlockItem("extension_lead_5", VoltcraftBlocks.EXTENSION_LEAD_5);
+    public static final Item EXTENSION_LEAD_10 = registerBlockItem("extension_lead_10", VoltcraftBlocks.EXTENSION_LEAD_10);
+    public static final Item DISTRIBUTION_PANEL = registerBlockItem("distribution_panel", VoltcraftBlocks.DISTRIBUTION_PANEL);
     public static final Item KNIFE_SWITCH = registerBlockItem("knife_switch", VoltcraftBlocks.KNIFE_SWITCH);
     public static final Item CIRCUIT_BREAKER = registerBlockItem("circuit_breaker", VoltcraftBlocks.CIRCUIT_BREAKER);
     public static final Item FUSE_BOX = registerBlockItem("fuse_box", VoltcraftBlocks.FUSE_BOX);

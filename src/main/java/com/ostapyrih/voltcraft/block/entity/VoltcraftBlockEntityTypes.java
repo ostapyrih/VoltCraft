@@ -1,5 +1,9 @@
 package com.ostapyrih.voltcraft.block.entity;
 
+import com.ostapyrih.voltcraft.block.wiring.PanelBlockEntity;
+import com.ostapyrih.voltcraft.block.wiring.OutletBlockEntity;
+import com.ostapyrih.voltcraft.block.wiring.FixtureBlockEntity;
+import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.CapacitorBankBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.conversion.ThreePhaseRectifierBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.generation.ThreePhaseGeneratorBlockEntity;
@@ -42,6 +46,13 @@ public class VoltcraftBlockEntityTypes {
         VoltcraftBlocks.BATTERY_BLOCK_NIMH,
         VoltcraftBlocks.BATTERY_BLOCK_NICD
     );
+
+    public static final BlockEntityType<WiringBlockEntity> WIRING = register("wiring", WiringBlockEntity::new, VoltcraftBlocks.WIRING);
+    public static final BlockEntityType<FixtureBlockEntity> FIXTURE = register("fixture", FixtureBlockEntity::new,
+        VoltcraftBlocks.JUNCTION_BOX, VoltcraftBlocks.LIGHT_SWITCH);
+    public static final BlockEntityType<OutletBlockEntity> OUTLET = register("outlet", OutletBlockEntity::new,
+        VoltcraftBlocks.SOCKET_SINGLE, VoltcraftBlocks.SOCKET_DOUBLE, VoltcraftBlocks.EXTENSION_LEAD_5, VoltcraftBlocks.EXTENSION_LEAD_10);
+    public static final BlockEntityType<PanelBlockEntity> PANEL = register("panel", PanelBlockEntity::new, VoltcraftBlocks.DISTRIBUTION_PANEL);
 
     public static final BlockEntityType<BatteryRackBlockEntity> BATTERY_RACK_BLOCK_ENTITY = register(
         "battery_rack_block_entity",

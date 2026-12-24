@@ -1,5 +1,13 @@
 package com.ostapyrih.voltcraft.datagen;
 
+import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.ostapyrih.voltcraft.item.WireItem;
+import com.ostapyrih.voltcraft.block.wiring.OutletBlock;
+import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
+import com.ostapyrih.voltcraft.block.wiring.LightSwitchBlock;
+import com.ostapyrih.voltcraft.block.wiring.PanelBlock;
+import com.ostapyrih.voltcraft.block.wiring.WiringBlock;
 import com.ostapyrih.voltcraft.block.storage.CapacitorBankBlock;
 import com.ostapyrih.voltcraft.block.generation.ThreePhaseGeneratorBlock;
 import com.ostapyrih.voltcraft.block.conversion.ThreePhaseRectifierBlock;
@@ -47,14 +55,37 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
     protected void registerStatesAndModels() {
         VoltcraftBlocks.ALL_BLOCKS.forEach((id, block) -> registerBlock(id.getPath(), block));
         VoltcraftItems.ALL_ITEMS.values().forEach(item -> {
-            if (!(item instanceof BlockItem)) {
+            if (item instanceof WireItem wire && !wire.isMains()) {
+                // The coil takes the colour of the insulation, the bare ends show the metal.
+                String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+                itemModels().withExistingParent(name, "item/generated").texture("layer0", modLoc("item/wire_coil"))
+                    .texture("layer1", modLoc("item/" + name));
+            } else if (!(item instanceof BlockItem)) {
                 itemModels().basicItem(item);
             }
         });
     }
 
     private void registerBlock(String name, Block block) {
-        if (block instanceof AbstractPowerConverterBlock || block instanceof EuConverterBlock) {
+        if (block instanceof WiringBlock) {
+            // Drawn by the client from the wires it holds.
+            simpleBlock(block, models().getBuilder(name).texture("particle", modLoc("block/wire")));
+        } else if (block instanceof PanelBlock) {
+            panel(name, block);
+        } else if (block instanceof LightSwitchBlock) {
+            ModelFile off = plate(name, name, 10, 10, 2);
+            ModelFile on = plate(name + "_on", name + "_on", 10, 10, 2);
+            getVariantBuilder(block).forAllStates(state -> onWall(state.getValue(LightSwitchBlock.ON) ? on : off,
+                state.getValue(FixtureBlock.FACING)));
+            simpleBlockItem(block, off);
+        } else if (block instanceof FixtureBlock) {
+            boolean lead = block instanceof OutletBlock outlet && outlet.isLead();
+            ModelFile model = lead ? plate(name, "extension_lead", 14, 6, 3)
+                : block instanceof OutletBlock outlet ? plate(name, name, outlet.outlets() == 1 ? 10 : 14, 10, 2)
+                : plate(name, name, 10, 10, 4);
+            getVariantBuilder(block).forAllStates(state -> onWall(model, state.getValue(FixtureBlock.FACING)));
+            simpleBlockItem(block, model);
+        } else if (block instanceof AbstractPowerConverterBlock || block instanceof EuConverterBlock) {
             // North = output (+ / L), east = output (- / N), south = input (+ / L), west = input (- / N).
             horizontal(block, directional(name, "_right", "_left"));
         } else if (block instanceof BatteryChargerBlock) {
@@ -92,6 +123,54 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         } else {
             simpleBlockWithItem(block, cubeAll(block));
         }
+    }
+
+    /** A plate in the middle of the wall behind a block that faces north. Its front is cut out of the texture in place. */
+    private BlockModelBuilder plate(String name, String front, int width, int height, int depth) {
+        float x = (16 - width) / 2.0F;
+        float y = (16 - height) / 2.0F;
+        return models().withExistingParent(name, mcLoc("block/block"))
+            .texture("front", modLoc("block/" + front)).texture("side", modLoc("block/fixture_side"))
+            .texture("particle", modLoc("block/fixture_side"))
+            .element().from(x, y, 16 - depth).to(16 - x, 16 - y, 16)
+            .allFaces((side, face) -> face.texture(side == Direction.NORTH ? "#front" : "#side")).end();
+    }
+
+    private static ConfiguredModel[] onWall(ModelFile model, Direction facing) {
+        return ConfiguredModel.builder().modelFile(model).rotationX(tilt(facing)).rotationY(turn(facing)).build();
+    }
+
+    private static int tilt(Direction side) {
+        return side == Direction.UP ? 270 : side == Direction.DOWN ? 90 : 0;
+    }
+
+    private static int turn(Direction side) {
+        return side.getAxis().isVertical() ? 0 : ((int) side.toYRot() + 180) % 360;
+    }
+
+    /** The box, and a lever for each breaker: up while it is on. */
+    private void panel(String name, Block block) {
+        ModelFile box = plate(name, name, 14, 14, 4);
+        MultiPartBlockStateBuilder parts = getMultipartBuilder(block);
+        for (Direction facing : Direction.values()) {
+            parts.part().modelFile(box).rotationX(tilt(facing)).rotationY(turn(facing)).addModel()
+                .condition(FixtureBlock.FACING, facing);
+        }
+        for (int i = 0; i < PanelBlock.BREAKERS.size(); i++) {
+            // Seen from the front, x runs from right to left.
+            float x = i == 0 ? 8.0F : 12.5F - 4.5F * (i - 1);
+            for (boolean on : new boolean[]{true, false}) {
+                float y = (i == 0 ? 10.0F : 3.0F) + (on ? 2.0F : 0.0F);
+                ModelFile lever = models().withExistingParent(name + "_lever_" + i + (on ? "_on" : "_off"), mcLoc("block/block"))
+                    .texture("lever", modLoc("block/panel_lever" + (on ? "_on" : "_off"))).texture("particle", modLoc("block/fixture_side"))
+                    .element().from(x - 1, y, 11).to(x + 1, y + 2, 12).allFaces((side, face) -> face.texture("#lever")).end();
+                for (Direction facing : Direction.values()) {
+                    parts.part().modelFile(lever).rotationX(tilt(facing)).rotationY(turn(facing)).addModel()
+                        .condition(FixtureBlock.FACING, facing).condition(PanelBlock.BREAKERS.get(i), on);
+                }
+            }
+        }
+        simpleBlockItem(block, box);
     }
 
     /** Bare metal on the two ends, insulation on the other faces: one quad per face, picked by the state. */

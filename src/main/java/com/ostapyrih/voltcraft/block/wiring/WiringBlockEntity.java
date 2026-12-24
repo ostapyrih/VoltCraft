@@ -1,0 +1,170 @@
+package com.ostapyrih.voltcraft.block.wiring;
+
+
+import com.mojang.serialization.Codec;
+import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
+import com.ostapyrih.voltcraft.simulation.grid.GridManager;
+import com.ostapyrih.voltcraft.simulation.grid.WireNodes;
+import com.ostapyrih.voltcraft.simulation.wire.WireColor;
+import com.ostapyrih.voltcraft.simulation.wire.WireHost;
+import com.ostapyrih.voltcraft.simulation.wire.WireRun;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
+import org.jetbrains.annotations.Nullable;
+
+/** The thin wires in one block space. Holds data only, it never ticks. */
+public class WiringBlockEntity extends BlockEntity implements WireHost {
+    public static final ModelProperty<List<WireRun>> RUNS = new ModelProperty<>();
+    private static final Codec<List<WireRun>> CODEC = WireRun.CODEC.listOf();
+    private static final String KEY = "wires";
+
+    private List<WireRun> runs = List.of();
+    @Nullable
+    private VoxelShape shape;
+
+    public WiringBlockEntity(BlockPos pos, BlockState state) {
+        super(VoltcraftBlockEntityTypes.WIRING, pos, state);
+    }
+
+    @Override
+    public List<WireRun> runs() {
+        return runs;
+    }
+
+    /** One wire of each colour to a face, or one mains cable. */
+    public boolean hasRoom(Direction face, int lane) {
+        return runs.stream().noneMatch(run -> run.face() == face
+            && (run.lane() == lane || run.isMains() || lane == WireRun.MAINS_LANE));
+    }
+
+    /** Puts {@code run} in the place of the wire on the same face and lane, if any. */
+    void put(WireRun run) {
+        List<WireRun> next = new ArrayList<>(runs);
+        next.removeIf(old -> old.face() == run.face() && old.lane() == run.lane());
+        next.add(run);
+        set(next);
+    }
+
+    void remove(WireRun run) {
+        List<WireRun> next = new ArrayList<>(runs);
+        next.remove(run);
+        set(next);
+    }
+
+    private void set(List<WireRun> next) {
+        runs = List.copyOf(next);
+        shape = null;
+        setChanged();
+        if (level instanceof ServerLevel world) {
+            GridManager.get(world).putWireHost(this);
+            world.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    VoxelShape shape() {
+        if (shape == null) {
+            shape = WireShapes.shape(runs);
+        }
+        return shape;
+    }
+
+    /** The wire at a point of the world, or the nearest one. */
+    @Nullable
+    public WireRun runAt(@Nullable Vec3 hit) {
+        if (hit == null || runs.isEmpty()) {
+            return runs.isEmpty() ? null : runs.getFirst();
+        }
+        Vec3 pixel = hit.subtract(Vec3.atLowerCornerOf(worldPosition)).scale(16.0);
+        WireRun best = null;
+        double nearest = Double.MAX_VALUE;
+        for (WireRun run : runs) {
+            for (AABB box : WireShapes.boxes(run)) {
+                double distance = box.distanceToSqr(pixel);
+                if (distance < nearest) {
+                    nearest = distance;
+                    best = run;
+                }
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public BlockPos[] probeNodes(@Nullable Vec3 hit) {
+        WireRun run = runAt(hit);
+        return run == null ? null : run.cores().stream().map(core -> WireNodes.run(worldPosition, run, core)).toArray(BlockPos[]::new);
+    }
+
+    @Override
+    public void burn(ServerLevel world, int slot) {
+        WireRun run = run(WireNodes.runFace(slot), WireNodes.runLane(slot));
+        if (run != null) {
+            WireLaying.smoke(world, worldPosition);
+            WireLaying.remove(world, worldPosition, run, false);
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel world) {
+            GridManager.get(world).putWireHost(this);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        CODEC.encodeStart(NbtOps.INSTANCE, runs).result().ifPresent(list -> tag.put(KEY, list));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        runs = tag.contains(KEY) ? CODEC.parse(NbtOps.INSTANCE, tag.get(KEY)).result().map(List::copyOf).orElse(List.of()) : List.of();
+        shape = null;
+        if (level != null && level.isClientSide()) {
+            requestModelDataUpdate();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        // An empty tag means the last wire is gone; the default handler would skip it.
+        loadWithComponents(packet.getTag(), registries);
+    }
+
+    @Override
+    public ModelData getModelData() {
+        return ModelData.of(RUNS, runs);
+    }
+}

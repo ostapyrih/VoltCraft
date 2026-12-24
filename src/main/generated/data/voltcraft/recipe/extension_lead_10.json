@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "E": {
+      "item": "voltcraft:extension_lead_5"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    },
+    "W": {
+      "item": "voltcraft:cable_copper_insulated"
+    }
+  },
+  "pattern": [
+    "WWW",
+    "WEW",
+    "RRR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:extension_lead_10"
+  }
+}

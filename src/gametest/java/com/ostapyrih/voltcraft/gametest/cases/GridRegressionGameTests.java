@@ -129,11 +129,6 @@ public class GridRegressionGameTests {
         assertConducts(context, VoltcraftBlocks.COPPER_BUSBAR.defaultBlockState());
     }
 
-    @GameTest(template = "empty", timeoutTicks = 60)
-    public void testJunctionBoxConducts(GameTestHelper context) {
-        assertConducts(context, VoltcraftBlocks.JUNCTION_BOX.defaultBlockState());
-    }
-
     @GameTest(template = "empty", timeoutTicks = 100)
     public void testKnifeSwitchOpensAndCloses(GameTestHelper context) {
         clear(context);

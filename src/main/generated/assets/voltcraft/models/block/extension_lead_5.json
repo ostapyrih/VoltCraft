@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        1,
+        5,
+        13
+      ],
+      "to": [
+        15,
+        11,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "front": "voltcraft:block/extension_lead",
+    "particle": "voltcraft:block/fixture_side",
+    "side": "voltcraft:block/fixture_side"
+  }
+}

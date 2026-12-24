@@ -85,13 +85,21 @@ public final class BreakerElement implements ElectricalElement {
 
     /** Advances the thermal load integral by {@code dt} seconds at {@code currentA}. */
     public static double nextThermalLoad(double load, double currentA, double dt) {
-        double ratio = currentA / RATED_CURRENT_A;
+        return nextThermalLoad(load, currentA, RATED_CURRENT_A, dt);
+    }
+
+    public static double nextThermalLoad(double load, double currentA, double ratedA, double dt) {
+        double ratio = currentA / ratedA;
         return Math.max(0.0, load + (ratio * ratio - 1.0) * dt);
     }
 
     /** Whether the breaker trips: magnetic (instant) or thermal (accumulated). */
     public static boolean shouldTrip(double thermalLoad, double currentA) {
-        return currentA >= MAGNETIC_TRIP_MULTIPLE * RATED_CURRENT_A
+        return shouldTrip(thermalLoad, currentA, RATED_CURRENT_A);
+    }
+
+    public static boolean shouldTrip(double thermalLoad, double currentA, double ratedA) {
+        return currentA >= MAGNETIC_TRIP_MULTIPLE * ratedA
             || thermalLoad >= THERMAL_TRIP_LOAD;
     }
 

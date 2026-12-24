@@ -56,7 +56,7 @@ The project maintains an active, persistent LLM Wiki in `wiki/` following the pr
 ## 3. Strict Architectural & Gameplay Constraints
 
 ### ⚠️ Performance Law #1: No Wire Ticking
-* **NEVER** implement ticking logic on individual cable (`CableBlock`) instances; cables have no `BlockEntity`.
+* **NEVER** implement ticking logic on individual cable (`CableBlock`) instances; cables have no `BlockEntity`. Thin wires (`WiringBlock`) have one that only stores which wires lie in the block; it must never tick.
 * Read live values only through `GridManager.readingAt(pos)`, never from solver nodes.
 * All calculations (Ohm's Law, current draw, power dissipation, thermal heating) run centrally: `GridManager.tick(ServerLevel)` drives exactly one `ElectricalKernel.tick()` per electrical island per server tick.
 * Cables and passive switchgear (knife switch, contactor, busbar, junction box) are lightweight topological nodes stored as `BlockPos` in the cable index. Only blocks that need state or measurement (sources, storage, converters, circuit breaker, fuse box) attach a `KernelAttachedBlock` block entity.

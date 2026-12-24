@@ -1,0 +1,71 @@
+package com.ostapyrih.voltcraft.client;
+
+import com.ostapyrih.voltcraft.Voltcraft;
+import com.ostapyrih.voltcraft.block.wiring.WireShapes;
+import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
+import com.ostapyrih.voltcraft.simulation.wire.WireRun;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.BlockElementFace;
+import net.minecraft.client.renderer.block.model.BlockFaceUV;
+import net.minecraft.client.renderer.block.model.FaceBakery;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
+
+/** Thin wires, baked into the chunk like any block, so they cost nothing per frame. */
+final class WiringModel extends BakedModelWrapper<BakedModel> {
+    private static final FaceBakery BAKERY = new FaceBakery();
+    private final Map<WireRun, List<BakedQuad>> baked = new ConcurrentHashMap<>();
+
+    WiringModel(BakedModel original) {
+        super(original);
+    }
+
+    @Override
+    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data,
+                                    @Nullable RenderType renderType) {
+        List<WireRun> runs = data.get(WiringBlockEntity.RUNS);
+        if (side != null || runs == null) {
+            return List.of();
+        }
+        List<BakedQuad> quads = new ArrayList<>();
+        runs.forEach(run -> quads.addAll(baked.computeIfAbsent(run, WiringModel::bake)));
+        return quads;
+    }
+
+    private static List<BakedQuad> bake(WireRun run) {
+        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+            .apply(ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, run.isMains() ? "block/cable_mains" : "block/wire"));
+        int tint = run.isMains() ? -1 : run.color().ordinal();
+        List<BakedQuad> quads = new ArrayList<>();
+        for (AABB box : WireShapes.boxes(run)) {
+            double[] size = {box.getXsize(), box.getYsize(), box.getZsize()};
+            for (Direction face : Direction.values()) {
+                // The texture runs along the wire: u is the longer edge of the face.
+                double u = size[(face.getAxis().ordinal() + 1) % 3];
+                double v = size[(face.getAxis().ordinal() + 2) % 3];
+                float[] uv = {0.0F, 0.0F, (float) Math.min(16.0, Math.max(0.5, Math.max(u, v))), 2.0F};
+                quads.add(BAKERY.bakeQuad(new Vector3f((float) box.minX, (float) box.minY, (float) box.minZ),
+                    new Vector3f((float) box.maxX, (float) box.maxY, (float) box.maxZ),
+                    new BlockElementFace(null, tint, "", new BlockFaceUV(uv, 0)), sprite, face, BlockModelRotation.X0_Y0, null, true));
+            }
+        }
+        return quads;
+    }
+}

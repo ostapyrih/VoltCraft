@@ -25,7 +25,8 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 
 ## What works
 
-- **Cables** of copper, aluminium, silver, gold, steel, nichrome and superconductor, with real resistance, heating and melting. Insulated ones conduct only through their two bare ends.
+- **Cables** of copper, aluminium, silver, gold, steel, nichrome and superconductor, with real resistance, heating and melting. Thin insulated wires in five colours run along walls, up to four in one block.
+- **House wiring:** mains cable, junction boxes, wall switches, sockets, a distribution panel with breakers, plugs on cords and extension leads.
 - **Switchgear:** busbar, junction box, knife switch, contactor, circuit breaker, fuse box.
 - **Batteries:** LiFePO₄, lead-acid, LTO, NiMH and NiCd blocks, a rack for 18650 cells, loose AA, AAA, 18650, 21700 and coin cells, and a charger for them. Each chemistry has its own voltage curve, wear and temperature limits.
 - **Generation:** four kinds of solar panels with an MPPT charge controller, a hand crank, a fuel generator.
@@ -64,8 +65,10 @@ Details are in the [plan](wiki/implementation-plan.md).
 
 | Action | How |
 |---|---|
-| Lay an insulated cable without bending its neighbour | Shift while placing |
-| Branch an insulated cable | junction box, busbar or a bare cable |
+| Change the colour of a wire | Shift + right-click in the air |
+| Lay a wire without connecting it | Shift while placing |
+| Take the plug of a device, then plug it in | Shift + right-click it with an empty hand, then right-click a socket |
+| Branch a wire | junction box or busbar |
 | Change the cells of the multimeter | Shift + right-click |
 | Try things without a panel | Creative Generator and Creative Load |
 

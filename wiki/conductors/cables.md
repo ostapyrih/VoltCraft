@@ -44,12 +44,11 @@ Where:
 > A line of N cables has the resistance of N blocks: cable to cable is one block, cable to device half a block.
 > At a joint of two gauges the resistance is the average, and the cable with the lower ampacity burns.
 
-### 2.0 Bare and insulated cables
+### 2.0 Bare cables and thin wires
 
-* **Bare** (`CableBlock`: bare copper, aluminium, steel, nichrome): joins everything that touches it, on all six sides.
-* **Insulated** (`InsulatedCableBlock`: insulated and heavy copper, silver, gold, superconductor): conducts through its two bare ends only. Two lines can lie side by side; insulation against a terminal connects nothing.
-* Laying: the cable continues whatever end or terminal waits beside it, otherwise it follows the player's view. Laid against the side of a cable whose other end is free, it bends that cable round the corner. Sneaking lays it straight and bends nothing.
-* A branch needs a junction box, a busbar or a bare cable.
+* **Bare** (`CableBlock`: bare copper, aluminium, steel, nichrome): a whole block, joins everything that touches it on all six sides. Overhead lines, fences, heating.
+* **Thin wires** (`WireItem`, block `wiring`): insulated copper, heavy copper, silver, gold. Laid on a wall, floor or ceiling; up to four in one block, one lane per colour. See [[house-wiring|House Wiring]].
+* **Superconductor** (`InsulatedCableBlock`): a whole block that conducts through its two bare ends only.
 
 | Material | Identifier | $R_0$ ($\Omega$/block) | Temp Coeff $\alpha$ ($1/\text{K}$) | Rated $I_{\text{max}}$ | Insulation limit | Metal melt | Insulated | Shock hazard |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -58,6 +57,8 @@ Where:
 | **Copper (Bare)** | `voltcraft:cable_copper_bare` | $0.0068$ | $+0.00393$ | $32\text{ A}$ | $1085^\circ\text{C}$ (no insulation) | $1085^\circ\text{C}$ | no | **yes** |
 | **Copper (Insulated)**| `voltcraft:cable_copper_insulated` | $0.0068$ | $+0.00393$ | $32\text{ A}$ | $120^\circ\text{C}$ | $1085^\circ\text{C}$ | yes | no |
 | **Copper (Heavy)** | `voltcraft:cable_copper_heavy` | $0.0011$ | $+0.00393$ | $120\text{ A}$ | $250^\circ\text{C}$ | $1085^\circ\text{C}$ | yes | no |
+| **Mains cable, per core** | `voltcraft:cable_mains` | $0.0068$ | $+0.00393$ | $25\text{ A}$ | $90^\circ\text{C}$ | $1085^\circ\text{C}$ | yes | no |
+| **Cord of a device or extension lead** | not an item | $0.0172$ | $+0.00393$ | $13\text{ A}$ | $90^\circ\text{C}$ | $1085^\circ\text{C}$ | yes | no |
 | **Gold** | `voltcraft:cable_gold_bus` | $0.0097$ | $+0.00340$ | $27\text{ A}$ | $180^\circ\text{C}$ | $1064^\circ\text{C}$ | yes | no |
 | **Aluminum** | `voltcraft:cable_aluminum_transmission` | $0.0026$ | $+0.00429$ | $64\text{ A}$ | $660^\circ\text{C}$ (bare) | $660^\circ\text{C}$ | no | **yes** |
 | **Iron / Steel** | `voltcraft:cable_steel_fence` | $0.0388$ | $+0.00500$ | $16\text{ A}$ | $1538^\circ\text{C}$ (bare) | $1538^\circ\text{C}$ | no | **yes** |
@@ -87,18 +88,18 @@ Steel (11.0, 0.20), Nichrome (5.7, 0.10), Superconductor (100.0, 1.0).
 ==> Yields: 6x Bare Copper Wire (single-row `CCC`)
 ```
 
-### 3.2 Insulated Copper Cable (`voltcraft:cable_copper_insulated`)
+### 3.2 Copper Wire 2.5 mm² (`voltcraft:cable_copper_insulated`)
 ```
 [ Rubber Sheet     ] [ Rubber Sheet     ] [ Rubber Sheet     ]
 [ Bare Copper Wire ] [ Bare Copper Wire ] [ Bare Copper Wire ]
 [ Rubber Sheet     ] [ Rubber Sheet     ] [ Rubber Sheet     ]
-==> Yields: 6x Insulated Copper Cable
+==> Yields: 6x Copper Wire 2.5 mm²
 ```
 
 ### 3.3 Heavy Industrial Cable (`voltcraft:cable_copper_heavy`)
 ```
 [ Iron Ingot             ] [ Rubber Sheet             ] [ Iron Ingot             ]
-[ Insulated Copper Cable ] [ Insulated Copper Cable   ] [ Insulated Copper Cable ]
+[ Copper Wire 2.5 mm² ] [ Copper Wire 2.5 mm²   ] [ Copper Wire 2.5 mm² ]
 [ Iron Ingot             ] [ Rubber Sheet             ] [ Iron Ingot             ]
 ==> Yields: 6x Heavy Industrial Cable
 ```

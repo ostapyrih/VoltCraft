@@ -64,6 +64,16 @@ public interface KernelAttachedBlock extends RippleFilter {
         return DeviceFault.NONE;
     }
 
+    /** Whether its first two terminals are the pins of a plug instead of screws on its sides. */
+    default boolean hasPlug() {
+        return false;
+    }
+
+    /** Whether the pair of terminals starting at {@code first} is a protection that is open. */
+    default boolean isPairOpen(int first) {
+        return fault(0.0, 0.0) == DeviceFault.TRIPPED;
+    }
+
     /** Whether it sits in one wire like a breaker, where no voltage across it is the healthy state. */
     default boolean isSeriesDevice() {
         return false;

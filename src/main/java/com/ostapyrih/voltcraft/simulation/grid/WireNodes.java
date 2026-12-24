@@ -1,0 +1,69 @@
+package com.ostapyrih.voltcraft.simulation.grid;
+
+import com.ostapyrih.voltcraft.simulation.wire.WireColor;
+import com.ostapyrih.voltcraft.simulation.wire.WireRun;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+
+/**
+ * Keys of grid nodes that are not a whole block: several of them share one position. The number of the
+ * node is hidden in a height far above the world.
+ */
+public final class WireNodes {
+    static final int STEP = 10_000;
+    static final int RUN_SLOT = 100;
+    private static final int RUNS_PER_FACE = 8;
+    static final int HOST_SLOT = 200;
+    public static final int CORD_SLOT = 230;
+    private static final int NEUTRAL_SLOT = 250;
+
+    private WireNodes() {
+    }
+
+    static boolean isVirtual(BlockPos node) {
+        return node.getY() >= STEP / 2;
+    }
+
+    private static BlockPos key(BlockPos pos, int slot) {
+        return pos.above(STEP * slot);
+    }
+
+    public static int slot(BlockPos node) {
+        return Math.floorDiv(node.getY() + STEP / 2, STEP);
+    }
+
+    /** Position in the world. */
+    public static BlockPos real(BlockPos node) {
+        return isVirtual(node) ? node.below(STEP * slot(node)) : node;
+    }
+
+    public static BlockPos run(BlockPos pos, WireRun run, WireColor core) {
+        int lane = run.isMains() ? WireRun.MAINS_LANE + (core == WireColor.BLUE ? 1 : 0) : run.lane();
+        return key(pos, RUN_SLOT + run.face().get3DDataValue() * RUNS_PER_FACE + lane);
+    }
+
+    /** Face of the wire whose key has this slot. */
+    public static Direction runFace(int slot) {
+        return Direction.from3DDataValue((slot - RUN_SLOT) / RUNS_PER_FACE);
+    }
+
+    /** Lane of the wire whose key has this slot. */
+    public static int runLane(int slot) {
+        return Math.min(WireRun.MAINS_LANE, (slot - RUN_SLOT) % RUNS_PER_FACE);
+    }
+
+    /** Node of a fixture. Nodes 0 and 1 of a device with a plug are the live and neutral pin. */
+    public static BlockPos host(BlockPos pos, int index) {
+        return key(pos, HOST_SLOT + index);
+    }
+
+    /** Names the cord of an outlet when it burns through; not a node. */
+    static BlockPos cord(BlockPos pos, int outlet) {
+        return key(pos, CORD_SLOT + outlet);
+    }
+
+    /** Joins the neutral cores of mains cables at a block that only breaks the live. */
+    static BlockPos neutral(BlockPos pos) {
+        return key(pos, NEUTRAL_SLOT);
+    }
+}

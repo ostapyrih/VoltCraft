@@ -33,6 +33,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 
 ## ⚡ Conductors & Distribution (`wiki/conductors/`) ✅
 * [[conductors/cables|Cables & Conductor Metallurgy]] ✅ — Exact `ConductorType` constants ($R_0$/block, $\alpha$, $I_{\text{max}}$, insulation/melt temps, shock flags, thermal mass/cooling) and generated recipe yields (bare Cu 6x single-row). Superconductor = $100\text{ kA}$ / Nether Star recipe; fuse cartridges & graphite blocks are design-only.
+* [[conductors/house-wiring|House Wiring]] ✅ — Coloured thin wires (up to four in a block), mains cable, junction box, wall switch, sockets, distribution panel, plugs and extension leads.
 * [[conductors/switchgear|Switchgear & Protection Hardware]] ✅ — All 6 blocks implemented (breaker and fuse box measure current in a BlockEntity, the rest are passive nodes); fuse box consumes `fuse_alloy_ingot` (no `fuse_cartridge_*` items exist); breaker 32 A, fuse 30 A.
 
 ---

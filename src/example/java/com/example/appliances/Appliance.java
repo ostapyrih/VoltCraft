@@ -11,6 +11,8 @@ import java.util.function.BiConsumer;
 public enum Appliance {
     LAMP((be, device) -> device.input(InputSpec.resistive(230.0, () -> 60.0))),
     HEATER((be, device) -> device.input(InputSpec.resistive(230.0, () -> 3000.0))),
+    /** Has a cord with a mains plug instead of terminals. */
+    KETTLE((be, device) -> device.input(InputSpec.resistive(230.0, () -> 2000.0).plug())),
     /** Universal power supply, 100 to 240 V, AC or DC. */
     COMPUTER((be, device) -> device.input(InputSpec.constantPower(230.0, () -> 300.0).range(100.0, 250.0))),
     /** Runs on 5 V only. */

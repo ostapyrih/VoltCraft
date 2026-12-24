@@ -406,3 +406,7 @@
 ## [2026-12-24] update | Phase 12: power quality
 * Ripple on DC networks, capacitor bank, clean output of the linear regulator, ripple in the API and on the multimeter.
 * Fixed: a stiff DC source could leave the solver jumping between "blocked" and "current limit", which froze every reading of the circuit.
+
+## [2026-12-24] update | Phase 12b: house wiring
+* Insulated cables became thin coloured wires on walls; mains cable, junction box, wall switch, sockets, distribution panel, plugs and extension leads. Page: conductors/house-wiring.
+* API: `InputSpec.plug()`.

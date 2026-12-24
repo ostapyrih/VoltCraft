@@ -22,6 +22,7 @@ import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryRackBlock;
 import com.ostapyrih.voltcraft.block.switchgear.*;
+import com.ostapyrih.voltcraft.block.wiring.*;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
 import com.ostapyrih.voltcraft.simulation.conversion.ConverterType;
 import com.ostapyrih.voltcraft.simulation.conversion.InverterType;
@@ -41,6 +42,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 /**
  * Natural mineral ores, conductors, switchgear, stationary BESS storage, power conversion,
@@ -86,6 +88,16 @@ public class VoltcraftBlocks {
             .strength(2.0f, 3.0f)
             .noOcclusion()
             .sound(SoundType.COPPER);
+    }
+
+    // Things on a wall, taken off by hand
+    private static BlockBehaviour.Properties fixtureSettings() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.NONE)
+            .strength(0.6f)
+            .noOcclusion()
+            .pushReaction(PushReaction.DESTROY)
+            .sound(SoundType.STONE);
     }
 
     // Stationary BESS storage settings
@@ -151,20 +163,8 @@ public class VoltcraftBlocks {
     public static final Block CABLE_COPPER_BARE = register(
         "cable_copper_bare", s -> new CableBlock(ConductorType.BARE_COPPER, s), cableSettings(false)
     );
-    public static final Block CABLE_COPPER_INSULATED = register(
-        "cable_copper_insulated", s -> new InsulatedCableBlock(ConductorType.INSULATED_COPPER, s), cableSettings(false)
-    );
-    public static final Block CABLE_COPPER_HEAVY = register(
-        "cable_copper_heavy", s -> new InsulatedCableBlock(ConductorType.HEAVY_COPPER, s), cableSettings(true)
-    );
     public static final Block CABLE_ALUMINUM_TRANSMISSION = register(
         "cable_aluminum_transmission", s -> new CableBlock(ConductorType.ALUMINUM_TRANSMISSION, s), cableSettings(false)
-    );
-    public static final Block CABLE_SILVER_PRECISION = register(
-        "cable_silver_precision", s -> new InsulatedCableBlock(ConductorType.SILVER_PRECISION, s), cableSettings(false)
-    );
-    public static final Block CABLE_GOLD_BUS = register(
-        "cable_gold_bus", s -> new InsulatedCableBlock(ConductorType.GOLD_BUS, s), cableSettings(false)
     );
     public static final Block CABLE_STEEL_FENCE = register(
         "cable_steel_fence", s -> new CableBlock(ConductorType.STEEL_FENCE, s), cableSettings(false)
@@ -181,8 +181,18 @@ public class VoltcraftBlocks {
         "copper_busbar", CopperBusbarBlock::new, switchgearSettings()
     );
     public static final Block JUNCTION_BOX = register(
-        "junction_box", JunctionBoxBlock::new, switchgearSettings()
+        "junction_box", WireBoxBlock::new, fixtureSettings()
     );
+    /** Holds the thin wires; the wires themselves are items. */
+    public static final Block WIRING = register("wiring", WiringBlock::new, BlockBehaviour.Properties.of()
+        .mapColor(MapColor.NONE).strength(0.2f).noCollission().noOcclusion().noLootTable()
+        .pushReaction(PushReaction.DESTROY).sound(SoundType.WOOL));
+    public static final Block LIGHT_SWITCH = register("light_switch", LightSwitchBlock::new, fixtureSettings());
+    public static final Block SOCKET_SINGLE = register("socket_single", s -> new OutletBlock(s, 1, 0), fixtureSettings());
+    public static final Block SOCKET_DOUBLE = register("socket_double", s -> new OutletBlock(s, 2, 0), fixtureSettings());
+    public static final Block EXTENSION_LEAD_5 = register("extension_lead_5", s -> new OutletBlock(s, 4, 5), fixtureSettings());
+    public static final Block EXTENSION_LEAD_10 = register("extension_lead_10", s -> new OutletBlock(s, 4, 10), fixtureSettings());
+    public static final Block DISTRIBUTION_PANEL = register("distribution_panel", PanelBlock::new, fixtureSettings());
     public static final Block KNIFE_SWITCH = register(
         "knife_switch", KnifeSwitchBlock::new, switchgearSettings()
     );

@@ -42,7 +42,8 @@ public class ContentGameTests {
     public void testEveryBlockDropsSomething(GameTestHelper context) {
         Set<String> silent = new TreeSet<>();
         for (Map.Entry<ResourceLocation, Block> entry : VoltcraftBlocks.ALL_BLOCKS.entrySet()) {
-            if (Block.getDrops(entry.getValue().defaultBlockState(), context.getLevel(),
+            // Wiring gives back the wires it holds; see WiringGameTests.
+            if (entry.getValue() != VoltcraftBlocks.WIRING && Block.getDrops(entry.getValue().defaultBlockState(), context.getLevel(),
                 context.absolutePos(BlockPos.ZERO), null, null, new ItemStack(Items.NETHERITE_PICKAXE)).isEmpty()) {
                 silent.add(entry.getKey().getPath());
             }

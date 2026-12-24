@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.BlockGetter;
+import com.ostapyrih.voltcraft.simulation.wire.WireHost;
 import com.ostapyrih.voltcraft.simulation.core.Complex;
 import com.ostapyrih.voltcraft.simulation.core.Conductor;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
@@ -35,6 +38,49 @@ public final class CircuitProbe {
     }
 
     private CircuitProbe() {
+    }
+
+    /**
+     * Where the probes of a meter go.
+     *
+     * @param other the second probe where both wires are at hand, as in a mains cable or a socket
+     */
+    public record Probe(BlockPos node, @Nullable BlockPos other) {
+    }
+
+    /** Null where there is nothing to measure at {@code pos}. */
+    @Nullable
+    public static Probe probe(GridManager grid, BlockGetter world, BlockPos pos, @Nullable Vec3 hit) {
+        if (!(world.getBlockEntity(pos) instanceof WireHost host)) {
+            return new Probe(pos.immutable(), null);
+        }
+        BlockPos[] nodes = host.probeNodes(hit);
+        if (nodes == null) {
+            return null;
+        }
+        for (int i = 0; i + 1 < nodes.length; i += 2) {
+            if (grid.getIslandAt(nodes[i]) != null && grid.getIslandAt(nodes[i]) == grid.getIslandAt(nodes[i + 1])) {
+                return new Probe(nodes[i], nodes[i + 1]);
+            }
+        }
+        for (BlockPos node : nodes) {
+            if (grid.getIslandAt(node) != null) {
+                return new Probe(node, null);
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    public static WireReading wire(GridManager grid, @Nullable Probe probe) {
+        WireReading wire = probe != null ? wire(grid, probe.node()) : null;
+        PointReading other = probe != null && probe.other() != null ? grid.readingAt(probe.other()) : null;
+        if (wire == null || other == null) {
+            return wire;
+        }
+        double volts = wire.point().voltsTo(other);
+        return new WireReading(volts, wire.point(), wire.fault() == DeviceFault.NONE && volts < DEAD_VOLTS
+            ? DeviceFault.NO_VOLTAGE : wire.fault());
     }
 
     /** Null where there is no cable, or before its circuit was solved for the first time. */
@@ -106,7 +152,7 @@ public final class CircuitProbe {
                 }
             }
             if (!attached) {
-                return island.nodePosition(node);
+                return island.blocks().get(index).getTerminalPositions()[k];
             }
         }
         return null;
@@ -122,7 +168,7 @@ public final class CircuitProbe {
                 if (net[t[first]] == net[t[first + 1]]) {
                     continue;
                 }
-                DeviceFault fault = isOpen(island.blocks().get(i)) ? DeviceFault.PROTECTION_OPEN : loop(island, i, first);
+                DeviceFault fault = island.blocks().get(i).isPairOpen(first) ? DeviceFault.PROTECTION_OPEN : loop(island, i, first);
                 if (fault == DeviceFault.NONE) {
                     return fault;
                 }
@@ -143,10 +189,6 @@ public final class CircuitProbe {
             ? DeviceFault.PROTECTION_OPEN : DeviceFault.NO_RETURN_PATH;
     }
 
-    static boolean isOpen(KernelAttachedBlock block) {
-        return block.fault(0.0, 0.0) == DeviceFault.TRIPPED;
-    }
-
     /** Nodes reached from {@code start} through cables and, if asked, through all device ports but the given one. */
     private static boolean[] reach(IslandContext island, int start, int index, int first,
                                    boolean throughDevices, boolean throughOpenProtection) {
@@ -158,12 +200,9 @@ public final class CircuitProbe {
             link(links, cable.nodeA(), cable.nodeB());
         }
         for (int i = 0; throughDevices && i < island.blocks().size(); i++) {
-            if (!throughOpenProtection && isOpen(island.blocks().get(i))) {
-                continue;
-            }
             int[] t = island.terminalIndices().get(i);
             for (int k = 0; k + 1 < t.length; k += 2) {
-                if (i != index || k != first) {
+                if ((i != index || k != first) && (throughOpenProtection || !island.blocks().get(i).isPairOpen(k))) {
                     link(links, t[k], t[k + 1]);
                 }
             }

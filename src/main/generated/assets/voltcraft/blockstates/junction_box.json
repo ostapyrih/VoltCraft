@@ -1,7 +1,27 @@
 {
   "variants": {
-    "": {
+    "facing=down": {
+      "model": "voltcraft:block/junction_box",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "voltcraft:block/junction_box",
+      "y": 90
+    },
+    "facing=north": {
       "model": "voltcraft:block/junction_box"
+    },
+    "facing=south": {
+      "model": "voltcraft:block/junction_box",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "voltcraft:block/junction_box",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "voltcraft:block/junction_box",
+      "y": 270
     }
   }
 }

@@ -335,10 +335,13 @@ public final class IslandContext {
         List<int[]> closed = new java.util.ArrayList<>();
         for (int i = 0; i < blocks.size(); i++) {
             if (blocks.get(i).isSeriesDevice()) {
-                if (CircuitProbe.isOpen(blocks.get(i))) {
-                    open.set(i);
-                } else {
-                    closed.add(terminalIndices.get(i));
+                int[] t = terminalIndices.get(i);
+                for (int first = 0; first + 1 < t.length; first += 2) {
+                    if (blocks.get(i).isPairOpen(first)) {
+                        open.set(8 * i + first / 2);
+                    } else {
+                        closed.add(new int[]{t[first], t[first + 1]});
+                    }
                 }
             }
         }

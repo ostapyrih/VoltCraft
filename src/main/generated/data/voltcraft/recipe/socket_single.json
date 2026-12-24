@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    },
+    "T": {
+      "item": "minecraft:terracotta"
+    }
+  },
+  "pattern": [
+    "CTC",
+    "RTR"
+  ],
+  "result": {
+    "count": 2,
+    "id": "voltcraft:socket_single"
+  }
+}

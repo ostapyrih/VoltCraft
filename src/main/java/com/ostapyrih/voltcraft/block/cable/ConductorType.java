@@ -39,6 +39,16 @@ public enum ConductorType {
         "cable_nichrome_heating",
         0.7333, 0.00040, 5.7, 0.10, 1400.0, 1400.0, 8.0, false, true
     ),
+    /** Three cores of 2.5 mm2 in one sheath, which keeps some of the heat in; the figures are those of one core. */
+    MAINS_CABLE(
+        "cable_mains",
+        0.0068, 0.00393, 9.5, 0.125, 90.0, 1085.0, 25.0, true, false
+    ),
+    /** Flexible cord of a device or an extension lead, 1.0 mm2; gives in above about 16 A. */
+    CORD(
+        "cord",
+        0.0172, 0.00393, 3.5, 0.08, 90.0, 1085.0, 13.0, true, false
+    ),
     SUPERCONDUCTOR_CONDUIT(
         "conduit_superconductor",
         1e-8, 0.0, 100.0, 1.0, 200.0, 1000.0, 100000.0, true, false

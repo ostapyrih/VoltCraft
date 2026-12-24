@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "voltcraft:cable_copper_insulated"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    }
+  },
+  "pattern": [
+    "CRC",
+    "CRC",
+    "CRC"
+  ],
+  "result": {
+    "count": 2,
+    "id": "voltcraft:cable_mains"
+  }
+}

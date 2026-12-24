@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.simulation.wire.WireHost;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 import com.ostapyrih.voltcraft.simulation.core.PointReading;
@@ -151,6 +152,8 @@ public class GridManager extends SavedData {
     /** Wear of cables that have any; ages with the cable and goes with it. */
     private final Map<BlockPos, Double> cableWear = new ConcurrentHashMap<>();
     private final Map<BlockPos, KernelAttachedBlock> attachedBlocks = new ConcurrentHashMap<>();
+    /** Thin wires and the fixtures they lead to; their block entities hold them, so they are not saved here. */
+    private final Map<BlockPos, WireHost> wireHosts = new ConcurrentHashMap<>();
     /** Phase angle of every running AC source, so that a rebuild does not shift it. */
     private final Map<BlockPos, Double> runningPhases = new HashMap<>();
     /** Game time of the running tick; -1 without a level, where all sources share angle 0. */
@@ -282,7 +285,8 @@ public class GridManager extends SavedData {
         if (topologyDirty) {
             applyPendingBreaks(world);
             if (world != null) {
-                air = pos -> AmbientTemperature.air(world, pos);
+                wireHosts.values().forEach(host -> host.checkCords(world));
+                air = pos -> AmbientTemperature.air(world, WireNodes.real(pos));
                 dayWave = AmbientTemperature.dayWave(world.getDayTime());
             }
             rebuildIslands();
@@ -307,10 +311,10 @@ public class GridManager extends SavedData {
     private static void meltAroundHotCables(IslandContext island, ServerLevel world) {
         for (Conductor conductor : island.conductors()) {
             if (!(conductor instanceof CableConductorAdapter cable) || cable.temperature() < MELT_TEMP_C
-                || !world.isLoaded(cable.posA())) {
+                || !world.isLoaded(WireNodes.real(cable.posA()))) {
                 continue;
             }
-            for (BlockPos pos : BlockPos.withinManhattan(cable.posA(), 2, 2, 2)) {
+            for (BlockPos pos : BlockPos.withinManhattan(WireNodes.real(cable.posA()), 2, 2, 2)) {
                 if (!world.isLoaded(pos)) {
                     continue;
                 }
@@ -473,6 +477,38 @@ public class GridManager extends SavedData {
         markTopologyDirty();
     }
 
+    /** Records wiring or a fixture; call it again after every change to its wires. */
+    public void putWireHost(WireHost host) {
+        BlockPos pos = host.getBlockPos().immutable();
+        wireHosts.put(pos, host);
+        loadedChunks.add(ChunkKey.of(pos));
+        markTopologyDirty();
+    }
+
+    public void removeWireHost(BlockPos pos) {
+        if (wireHosts.remove(pos) != null) {
+            markTopologyDirty();
+        }
+    }
+
+    /** The socket or extension lead the device at {@code pos} is plugged into, or null. */
+    @org.jetbrains.annotations.Nullable
+    public WireHost outletOf(BlockPos device) {
+        for (WireHost host : wireHosts.values()) {
+            if (host.cords().stream().anyMatch(cord -> cord.device().equals(device))) {
+                return host;
+            }
+        }
+        return null;
+    }
+
+    private void putBlockEntity(BlockEntity entity) {
+        putAttachedBlock(GridDevices.of(entity));
+        if (entity instanceof WireHost host) {
+            putWireHost(host);
+        }
+    }
+
     /** Removes this very block; one that already took its place stays. */
     public void removeAttachedBlock(KernelAttachedBlock block) {
         if (attachedBlocks.remove(block.getBlockPos(), block)) {
@@ -519,7 +555,7 @@ public class GridManager extends SavedData {
             Map<BlockPos, BlockEntity> entities = chunk.getBlockEntities();
             if (entities != null) {
                 for (BlockEntity be : new ArrayList<>(entities.values())) {
-                    putAttachedBlock(GridDevices.of(be));
+                    putBlockEntity(be);
                 }
             }
         } catch (Exception ignored) {
@@ -568,7 +604,8 @@ public class GridManager extends SavedData {
      */
     public void onChunkUnload(ChunkPos chunkPos) {
         ChunkKey key = new ChunkKey(chunkPos.x, chunkPos.z);
-        if (attachedBlocks.keySet().removeIf(pos -> ChunkKey.of(pos).equals(key))) {
+        if (attachedBlocks.keySet().removeIf(pos -> ChunkKey.of(pos).equals(key))
+            | wireHosts.keySet().removeIf(pos -> ChunkKey.of(pos).equals(key))) {
             markTopologyDirty();
         }
         onChunkUnload(chunkPos.x, chunkPos.z);
@@ -657,7 +694,7 @@ public class GridManager extends SavedData {
                 continue;
             }
             for (BlockEntity be : new ArrayList<>(entities.values())) {
-                putAttachedBlock(GridDevices.of(be));
+                putBlockEntity(be);
             }
         }
         markTopologyDirty();
@@ -715,6 +752,7 @@ public class GridManager extends SavedData {
         cableFaces.clear();
         cableWear.clear();
         attachedBlocks.clear();
+        wireHosts.clear();
         islands.clear();
         pendingBreaks.clear();
         topologyDirty = true;
@@ -785,7 +823,16 @@ public class GridManager extends SavedData {
         islands.forEach(island -> island.saveClashTicks(clashTicks));
         Map<BlockPos, ConductorType> cables = activeCables();
         Map<BlockPos, KernelAttachedBlock> blocks = activeBlocks();
-        Map<KernelAttachedBlock, BlockPos[]> terminalNodes = resolveTerminals(blocks, cables);
+        Map<BlockPos, WireHost> hosts = new TreeMap<>(POS_ORDER);
+        wireHosts.forEach((pos, host) -> {
+            if (isChunkLoaded(pos)) {
+                hosts.put(pos, host);
+            }
+        });
+        WireGraph wires = new WireGraph(hosts);
+        Map<KernelAttachedBlock, BlockPos[]> terminalNodes = resolveTerminals(blocks, cables, wires);
+        List<Branch> wireBranches = new ArrayList<>();
+        wires.addBranches(wireBranches, cables, this::isOpen, blocks, terminalNodes);
 
         TreeSet<BlockPos> nodeSet = new TreeSet<>(POS_ORDER);
         nodeSet.addAll(cables.keySet());
@@ -802,6 +849,11 @@ public class GridManager extends SavedData {
             }
         }
 
+        for (Branch branch : wireBranches) {
+            nodeSet.add(branch.a());
+            nodeSet.add(branch.b());
+        }
+
         List<BlockPos> nodes = new ArrayList<>(nodeSet);
         Map<BlockPos, Integer> nodeIndex = new HashMap<>();
         for (int i = 0; i < nodes.size(); i++) {
@@ -814,6 +866,8 @@ public class GridManager extends SavedData {
         }
 
         List<Branch> branches = buildBranches(nodes, nodeIndex, cables, terminalNodes);
+        branches.addAll(wireBranches);
+        branches.sort(Comparator.comparing(Branch::a, POS_ORDER).thenComparing(Branch::b, POS_ORDER));
         for (Branch branch : branches) {
             union(parent, nodeIndex.get(branch.a()), nodeIndex.get(branch.b()));
         }
@@ -993,12 +1047,12 @@ public class GridManager extends SavedData {
      * contacts and stubs). Far outside the build height, so they never collide with a
      * real node; the multiple keeps contacts on different axes and stubs apart.
      */
-    private static final int VIRTUAL_NODE_Y = 10_000;
+    private static final int VIRTUAL_NODE_Y = WireNodes.STEP;
     private static final int STUB_SLOT = 4;
     private static final int LEAD_SLOT = 20;
 
     private static boolean isVirtualNode(BlockPos node) {
-        return node.getY() >= VIRTUAL_NODE_Y / 2;
+        return WireNodes.isVirtual(node);
     }
 
     /**
@@ -1006,7 +1060,7 @@ public class GridManager extends SavedData {
      * unloaded chunks; blocks without a terminal array are absent.
      */
     private Map<KernelAttachedBlock, BlockPos[]> resolveTerminals(
-        Map<BlockPos, KernelAttachedBlock> blocks, Map<BlockPos, ConductorType> cables) {
+        Map<BlockPos, KernelAttachedBlock> blocks, Map<BlockPos, ConductorType> cables, WireGraph wires) {
         Map<BlockPos, BlockPos[]> declared = new HashMap<>();
         for (Map.Entry<BlockPos, KernelAttachedBlock> entry : blocks.entrySet()) {
             BlockPos[] terminals = entry.getValue().getTerminalPositions();
@@ -1037,7 +1091,15 @@ public class GridManager extends SavedData {
                     nodes[i] = nodes[same]; // The neutral that three lines share is one screw.
                     continue;
                 }
-                if (cables.containsKey(terminal)) {
+                if (isVirtualNode(terminal)) {
+                    nodes[i] = terminal; // A plug or a node inside a fixture.
+                    continue;
+                }
+                if (wires.hasHost(terminal)) {
+                    Direction side = Direction.fromDelta(terminal.getX() - pos.getX(),
+                        terminal.getY() - pos.getY(), terminal.getZ() - pos.getZ());
+                    nodes[i] = side != null && wires.leadsTo(pos, side) ? leadNode(pos, i) : stubNode(pos, i);
+                } else if (cables.containsKey(terminal)) {
                     // Insulation facing the device leaves the terminal open.
                     Direction toDevice = Direction.fromDelta(pos.getX() - terminal.getX(),
                         pos.getY() - terminal.getY(), pos.getZ() - terminal.getZ());
@@ -1073,7 +1135,8 @@ public class GridManager extends SavedData {
         return pos.above(VIRTUAL_NODE_Y * (LEAD_SLOT + index));
     }
 
-    private record Branch(BlockPos a, BlockPos b, double resistance, ConductorType hint,
+    /** @param cableBreak what burns when the branch melts */
+    record Branch(BlockPos a, BlockPos b, double resistance, ConductorType hint,
                           BlockPos cableBreak, double length) {
     }
 
@@ -1119,10 +1182,12 @@ public class GridManager extends SavedData {
                 }
                 BlockPos cable = terminals[i].immutable();
                 ConductorType type = cables.get(cable);
+                if (type == null) {
+                    continue; // Thin wires bring their own branches.
+                }
                 branches.add(new Branch(cable, resolved[i], type.getBaseResistance() / 2.0, type, cable, 0.5));
             }
         }
-        branches.sort(Comparator.comparing(Branch::a, POS_ORDER).thenComparing(Branch::b, POS_ORDER));
         return branches;
     }
 
@@ -1268,6 +1333,13 @@ public class GridManager extends SavedData {
             return;
         }
         for (BlockPos pos : new ArrayList<>(pendingBreaks)) {
+            if (isVirtualNode(pos)) {
+                WireHost host = wireHosts.get(WireNodes.real(pos));
+                if (host != null && world != null) {
+                    host.burn(world, WireNodes.slot(pos));
+                }
+                continue;
+            }
             knownCables.remove(pos);
             cableWear.remove(pos);
             // Never force-load a chunk just to break a block in it.

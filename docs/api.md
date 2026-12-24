@@ -84,6 +84,16 @@ device.input(InputSpec.constantPower(230, () -> 4000)       // volts from line t
 lines were swapped, or `NONE` when one is missing. The neutral may stay unconnected. A missing line is a `BROWNOUT`.
 `OutputSpec.threePhase` makes a source; its volts and amps are those of one line.
 
+### A mains plug
+
+```java
+device.input(InputSpec.constantPower(230, () -> watts).plug());   // no terminals on the sides
+```
+
+The device gets a cord with a plug. The player sneaks and clicks it with an empty hand to take the plug, then clicks a wall
+socket or an extension lead up to three blocks away. VoltCraft draws the cord and remembers the socket; you store nothing.
+Without a socket the port reads `NO_POWER`. Single-phase AC only, up to about 3500 W.
+
 ### Clean power
 
 `reading().waveform()` tells how good the power is. `distortion()` is that of an AC wave: 0 for a sine, 0.48 for a square

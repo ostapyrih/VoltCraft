@@ -20,6 +20,11 @@ public enum TerminalRole {
         return this == NEGATIVE || this == NEUTRAL || this == NEGATIVE_OR_NEUTRAL;
     }
 
+    /** Whether a mains cable may end here. */
+    public boolean isAc() {
+        return this != POSITIVE && this != NEGATIVE && this != ENERGY;
+    }
+
     public static TerminalRole plus(CurrentType current) {
         return switch (current) {
             case DC -> POSITIVE;

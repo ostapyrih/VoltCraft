@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.item.tool;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.phys.Vec3;
+import com.ostapyrih.voltcraft.simulation.wire.WireHost;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 import com.ostapyrih.voltcraft.simulation.core.PointReading;
@@ -72,11 +75,11 @@ public class MultimeterItem extends Item implements BatteryPowered {
         }
         BlockPos pos = context.getClickedPos();
         if (!(level.getBlockState(pos).getBlock() instanceof AbstractGridBlock)
-            && GridDevices.of(level.getBlockEntity(pos)) == null) {
+            && GridDevices.of(level.getBlockEntity(pos)) == null && !(level.getBlockEntity(pos) instanceof WireHost)) {
             return InteractionResult.PASS;
         }
         if (level instanceof ServerLevel world) {
-            List<Component> lines = measure(world, player, stack, pos);
+            List<Component> lines = measure(world, player, stack, pos, context.getClickLocation());
             player.displayClientMessage(lines.getFirst(), true);
             lines.stream().skip(1).forEach(line -> player.displayClientMessage(line, false));
         }
@@ -90,6 +93,10 @@ public class MultimeterItem extends Item implements BatteryPowered {
 
     /** First line for the display of the meter, the others explain what is wrong. Drains the cells. */
     public static List<Component> measure(ServerLevel world, Player player, ItemStack meter, BlockPos pos) {
+        return measure(world, player, meter, pos, null);
+    }
+
+    public static List<Component> measure(ServerLevel world, Player player, ItemStack meter, BlockPos pos, @Nullable Vec3 hit) {
         if (!player.getAbilities().instabuild) {
             List<ItemStack> cells = BatteryBay.cells(meter);
             BatteryBaySpec.Status status = BatteryBay.status(cells, BAY, SUPPLY_WATTS, ON_SECONDS);
@@ -105,12 +112,12 @@ public class MultimeterItem extends Item implements BatteryPowered {
             meter.set(VoltcraftDataComponents.TOOL_USED_AT, world.getGameTime());
         }
         GridManager grid = GridManager.get(world);
-        KernelAttachedBlock device = GridDevices.of(world.getBlockEntity(pos));
-        return device != null ? device(grid, device) : wire(grid, meter, pos);
+        KernelAttachedBlock device = world.getBlockEntity(pos) instanceof WireHost ? null : GridDevices.of(world.getBlockEntity(pos));
+        return device != null ? device(grid, device) : wire(grid, meter, CircuitProbe.probe(grid, world, pos, hit));
     }
 
-    private static List<Component> wire(GridManager grid, ItemStack meter, BlockPos pos) {
-        CircuitProbe.WireReading wire = CircuitProbe.wire(grid, pos);
+    private static List<Component> wire(GridManager grid, ItemStack meter, @Nullable CircuitProbe.Probe probe) {
+        CircuitProbe.WireReading wire = CircuitProbe.wire(grid, probe);
         if (wire == null) {
             return List.of(Component.translatable(KEY + "nothing").withStyle(ChatFormatting.GRAY));
         }
@@ -122,11 +129,11 @@ public class MultimeterItem extends Item implements BatteryPowered {
                 String.format(Locale.ROOT, "%.1f", point.waveform().ripple() * 100.0)));
         }
         BlockPos last = meter.get(VoltcraftDataComponents.PROBE_POINT);
-        PointReading before = last != null && !last.equals(pos) ? grid.readingAt(last) : null;
+        PointReading before = last != null && !last.equals(probe.node()) ? grid.readingAt(last) : null;
         if (before != null && before.circuit().equals(point.circuit())) {
             line.append(" | ").append(Component.translatable(KEY + "from_last", volts(point.voltsTo(before))));
         }
-        meter.set(VoltcraftDataComponents.PROBE_POINT, pos.immutable());
+        meter.set(VoltcraftDataComponents.PROBE_POINT, probe.node());
         List<Component> lines = new ArrayList<>();
         lines.add(line.withStyle(ChatFormatting.AQUA));
         if (wire.fault() != DeviceFault.NONE) {
@@ -151,7 +158,9 @@ public class MultimeterItem extends Item implements BatteryPowered {
                 continue;
             }
             Component reason = explain(port.fault());
-            if (port.looseEnd() != null) {
+            if (port.looseEnd() != null && block.hasPlug()) {
+                reason = Component.translatable(KEY + "unplugged").withStyle(ChatFormatting.GOLD);
+            } else if (port.looseEnd() != null) {
                 BlockPos d = port.looseEnd().subtract(block.getBlockPos());
                 Direction side = Direction.getNearest(d.getX(), d.getY(), d.getZ());
                 reason = Component.translatable(KEY + "loose_end", Component.translatable(KEY + "side." + side.getName()))

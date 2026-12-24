@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.client;
 
+import net.minecraft.world.level.block.state.BlockState;
+import com.ostapyrih.voltcraft.block.wiring.PanelBlock;
+import com.ostapyrih.voltcraft.item.WireItem;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.item.tool.MultimeterItem;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
@@ -33,7 +36,7 @@ public final class TerminalLabel {
     }
 
     private static boolean isWiringTool(ItemStack stack) {
-        return stack.getItem() instanceof MultimeterItem
+        return stack.getItem() instanceof MultimeterItem || stack.getItem() instanceof WireItem
             || stack.getItem() instanceof BlockItem item && item.getBlock() instanceof AbstractGridBlock;
     }
 
@@ -53,21 +56,36 @@ public final class TerminalLabel {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
         if (player == null || minecraft.level == null || minecraft.options.hideGui || minecraft.screen != null
-            || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != BlockHitResult.Type.BLOCK
-            || !isWiringTool(player.getMainHandItem()) && !isWiringTool(player.getOffhandItem())) {
+            || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != BlockHitResult.Type.BLOCK) {
+            return;
+        }
+        BlockState state = minecraft.level.getBlockState(hit.getBlockPos());
+        if (state.getBlock() instanceof PanelBlock) {
+            int breaker = PanelBlock.breakerAt(state, hit.getBlockPos(), hit.getLocation());
+            boolean on = state.getValue(PanelBlock.BREAKERS.get(breaker));
+            Component word = Component.translatable("voltcraft.panel." + (on ? "on" : "off"));
+            draw(graphics, breaker == 0 ? Component.translatable("voltcraft.panel.main", word)
+                : Component.translatable("voltcraft.panel.group", breaker, word), on ? 0xFF3FA34D : 0xFFC8322B);
+            return;
+        }
+        if (!isWiringTool(player.getMainHandItem()) && !isWiringTool(player.getOffhandItem())) {
             return;
         }
         DeviceTerminal terminal = DeviceTerminal.at(GridDevices.of(minecraft.level.getBlockEntity(hit.getBlockPos())), hit.getDirection(), hit.getLocation());
         if (terminal == null) {
             return;
         }
-        Component text = text(terminal);
+        draw(graphics, text(terminal), color(terminal.role()));
+    }
+
+    private static void draw(GuiGraphics graphics, Component text, int color) {
+        Minecraft minecraft = Minecraft.getInstance();
         int width = minecraft.font.width(text) + 11;
         int x = (graphics.guiWidth() - width) / 2;
         int y = graphics.guiHeight() / 2 + 12;
         graphics.fill(x - 3, y - 3, x + width + 3, y + 10, 0x90000000);
         graphics.fill(x, y, x + 7, y + 7, 0xFFE6EDF3);
-        graphics.fill(x + 1, y + 1, x + 6, y + 6, color(terminal.role()));
+        graphics.fill(x + 1, y + 1, x + 6, y + 6, color);
         graphics.fill(x + 2, y + 2, x + 5, y + 5, 0xFFC79A4B);
         graphics.drawString(minecraft.font, text, x + 11, y, 0xFFFFFFFF);
     }

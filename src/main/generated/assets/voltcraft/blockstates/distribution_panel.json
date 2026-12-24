@@ -1,0 +1,529 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel",
+        "x": 90
+      },
+      "when": {
+        "facing": "down"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel",
+        "x": 270
+      },
+      "when": {
+        "facing": "up"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel"
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel",
+        "y": 180
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel",
+        "y": 270
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel",
+        "y": 90
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_0_on",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "main": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_0_on",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "main": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_0_on"
+      },
+      "when": {
+        "facing": "north",
+        "main": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_0_on",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "main": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_0_on",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "main": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_0_on",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "main": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_0_off",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "main": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_0_off",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "main": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_0_off"
+      },
+      "when": {
+        "facing": "north",
+        "main": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_0_off",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "main": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_0_off",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "main": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_0_off",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "main": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_1_on",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "group_1": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_1_on",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "group_1": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_1_on"
+      },
+      "when": {
+        "facing": "north",
+        "group_1": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_1_on",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "group_1": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_1_on",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "group_1": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_1_on",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "group_1": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_1_off",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "group_1": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_1_off",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "group_1": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_1_off"
+      },
+      "when": {
+        "facing": "north",
+        "group_1": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_1_off",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "group_1": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_1_off",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "group_1": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_1_off",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "group_1": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_2_on",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "group_2": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_2_on",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "group_2": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_2_on"
+      },
+      "when": {
+        "facing": "north",
+        "group_2": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_2_on",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "group_2": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_2_on",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "group_2": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_2_on",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "group_2": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_2_off",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "group_2": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_2_off",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "group_2": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_2_off"
+      },
+      "when": {
+        "facing": "north",
+        "group_2": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_2_off",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "group_2": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_2_off",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "group_2": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_2_off",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "group_2": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_3_on",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "group_3": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_3_on",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "group_3": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_3_on"
+      },
+      "when": {
+        "facing": "north",
+        "group_3": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_3_on",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "group_3": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_3_on",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "group_3": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_3_on",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "group_3": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_3_off",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "group_3": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_3_off",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "group_3": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_3_off"
+      },
+      "when": {
+        "facing": "north",
+        "group_3": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_3_off",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "group_3": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_3_off",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "group_3": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "voltcraft:block/distribution_panel_lever_3_off",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "group_3": "false"
+      }
+    }
+  ]
+}

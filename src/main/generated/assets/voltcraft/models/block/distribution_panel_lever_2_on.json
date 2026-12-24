@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#lever"
+        },
+        "east": {
+          "texture": "#lever"
+        },
+        "north": {
+          "texture": "#lever"
+        },
+        "south": {
+          "texture": "#lever"
+        },
+        "up": {
+          "texture": "#lever"
+        },
+        "west": {
+          "texture": "#lever"
+        }
+      },
+      "from": [
+        7,
+        5,
+        11
+      ],
+      "to": [
+        9,
+        7,
+        12
+      ]
+    }
+  ],
+  "textures": {
+    "lever": "voltcraft:block/panel_lever_on",
+    "particle": "voltcraft:block/fixture_side"
+  }
+}

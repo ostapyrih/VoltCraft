@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": {
+      "item": "voltcraft:circuit_breaker"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "U": {
+      "item": "voltcraft:copper_busbar"
+    }
+  },
+  "pattern": [
+    "IBI",
+    "BUB",
+    "IBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:distribution_panel"
+  }
+}

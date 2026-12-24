@@ -35,7 +35,7 @@ public final class VoltcraftProviderImpl implements VoltcraftProvider {
 
     @Override
     public Optional<WireReading> wire(ServerLevel level, BlockPos pos) {
-        CircuitProbe.WireReading wire = CircuitProbe.wire(GridManager.get(level), pos);
+        CircuitProbe.WireReading wire = wireAt(level, pos);
         if (wire == null) {
             return Optional.empty();
         }
@@ -44,11 +44,23 @@ public final class VoltcraftProviderImpl implements VoltcraftProvider {
             point.frequencyHz(), point.waveform(), wire.fault()));
     }
 
+    @org.jetbrains.annotations.Nullable
+    private static CircuitProbe.WireReading wireAt(ServerLevel level, BlockPos pos) {
+        GridManager grid = GridManager.get(level);
+        return level.isLoaded(pos) ? CircuitProbe.wire(grid, CircuitProbe.probe(grid, level, pos, null)) : null;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static PointReading pointAt(GridManager grid, ServerLevel level, BlockPos pos) {
+        CircuitProbe.Probe probe = level.isLoaded(pos) ? CircuitProbe.probe(grid, level, pos, null) : null;
+        return probe != null ? grid.readingAt(probe.node()) : null;
+    }
+
     @Override
     public OptionalDouble voltsBetween(ServerLevel level, BlockPos a, BlockPos b) {
         GridManager grid = GridManager.get(level);
-        PointReading first = grid.readingAt(a);
-        PointReading second = grid.readingAt(b);
+        PointReading first = pointAt(grid, level, a);
+        PointReading second = pointAt(grid, level, b);
         return first == null || second == null ? OptionalDouble.empty() : OptionalDouble.of(first.voltsTo(second));
     }
 

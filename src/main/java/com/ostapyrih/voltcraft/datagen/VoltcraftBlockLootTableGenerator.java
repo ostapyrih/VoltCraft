@@ -64,11 +64,7 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
 
         // Cables drop themselves
         dropSelf(VoltcraftBlocks.CABLE_COPPER_BARE);
-        dropSelf(VoltcraftBlocks.CABLE_COPPER_INSULATED);
-        dropSelf(VoltcraftBlocks.CABLE_COPPER_HEAVY);
         dropSelf(VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
-        dropSelf(VoltcraftBlocks.CABLE_SILVER_PRECISION);
-        dropSelf(VoltcraftBlocks.CABLE_GOLD_BUS);
         dropSelf(VoltcraftBlocks.CABLE_STEEL_FENCE);
         dropSelf(VoltcraftBlocks.CABLE_NICHROME_HEATING);
         dropSelf(VoltcraftBlocks.CONDUIT_SUPERCONDUCTOR);
@@ -76,6 +72,12 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         // Switchgear drop themselves
         dropSelf(VoltcraftBlocks.COPPER_BUSBAR);
         dropSelf(VoltcraftBlocks.JUNCTION_BOX);
+        dropSelf(VoltcraftBlocks.LIGHT_SWITCH);
+        dropSelf(VoltcraftBlocks.SOCKET_SINGLE);
+        dropSelf(VoltcraftBlocks.SOCKET_DOUBLE);
+        dropSelf(VoltcraftBlocks.EXTENSION_LEAD_5);
+        dropSelf(VoltcraftBlocks.EXTENSION_LEAD_10);
+        dropSelf(VoltcraftBlocks.DISTRIBUTION_PANEL);
         dropSelf(VoltcraftBlocks.KNIFE_SWITCH);
         dropSelf(VoltcraftBlocks.CIRCUIT_BREAKER);
         dropSelf(VoltcraftBlocks.FUSE_BOX);

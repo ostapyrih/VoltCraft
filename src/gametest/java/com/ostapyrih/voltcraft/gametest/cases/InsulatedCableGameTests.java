@@ -28,7 +28,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("voltcrafttest")
 @PrefixGameTestTemplate(false)
 public class InsulatedCableGameTests {
-    private static final Block WIRE = VoltcraftBlocks.CABLE_COPPER_INSULATED;
+    private static final Block WIRE = VoltcraftBlocks.CONDUIT_SUPERCONDUCTOR;
 
     private static void clear(GameTestHelper context) {
         for (int x = 0; x < 8; x++) {

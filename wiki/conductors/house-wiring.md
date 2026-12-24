@@ -1,0 +1,36 @@
+# House Wiring: Thin Wires, Mains Cable, Sockets and Plugs
+
+> **Code source:** `simulation/wire/`, `simulation/grid/WireGraph.java`, `simulation/grid/WireNodes.java`, `block/wiring/`, `item/WireItem.java`, `client/WiringModel.java`, `client/CordRenderer.java`.
+> Materials and ratings: [[cables|Cables & Conductor Metallurgy]]. Breakers: [[switchgear|Switchgear]].
+
+## 1. Thin wires
+* One item, five insulation colours, chosen by sneaking and clicking into the air: red (plus), black (minus or L2), brown (live or L1), blue (neutral), grey (L3).
+* A wire lies on one face of a block space. Each colour has its own lane, so four wires share a block without touching.
+* A wire has two ends. When laid it joins loose ends of its colour (flat, round an inner corner, round an outer corner), then terminals its colour belongs to; among several terminals it goes straight through first. Sneaking lays it unconnected.
+* Laid right on the face of a device it takes that terminal whatever its colour.
+* A wire falls when the wall behind it goes; its neighbours keep a loose end.
+* Branches need a junction box, a busbar or a bare cable.
+
+## 2. Mains cable
+* Live, neutral and earth in one sheath; it takes a whole face of a block space.
+* Led to an AC device it connects live and neutral at once, whichever of the two screws it touches. A knife switch, breaker, fuse or contactor opens the live; the neutral goes past.
+* The earth has no function until shock protection (phase 14).
+
+## 3. Fixtures on the wall
+Thin blocks. Wires reach them on the same wall only.
+
+| Block | What it does |
+| --- | --- |
+| `junction_box` | Joins all wires of one colour; a mains cable splits into brown and blue |
+| `light_switch` | Breaks every colour but blue. The supply is the first connected side in the order down, up, north, south, west, east; for one supply and one lamp it makes no difference |
+| `socket_single`, `socket_double` | 230 V outlets |
+| `extension_lead_5`, `extension_lead_10` | Four outlets on a cord of 5 or 10 blocks |
+| `distribution_panel` | Supply on top, main breaker 32 A; group 1 left, group 2 below, group 3 right, 16 A each. Click a lever. Same trip curve as the circuit breaker |
+
+## 4. Plugs
+* A device with `InputSpec.plug()` has a cord of 3 blocks instead of terminals. Sneak and click it with an empty hand to take the plug, click a free outlet to put it in, click an occupied one to pull it out.
+* The socket stores what is plugged in. The plug falls out when the device is gone or out of reach.
+* A cord heats like any wire. Above roughly 16 A for long it burns: the plug comes out, an extension lead is destroyed.
+
+## 5. In the simulation
+Every wire, contact and cord is a branch of the same network as whole-block cables, with half a block of resistance from its middle to each end. Nodes of one block space differ by a Y offset (`WireNodes`). The block entity of `wiring` only stores its wires; it never ticks.

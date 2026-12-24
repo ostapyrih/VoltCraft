@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.device;
 
+import com.ostapyrih.voltcraft.simulation.grid.WireNodes;
 import com.ostapyrih.voltcraft.simulation.grid.RippleFilter;
 import com.ostapyrih.voltcraft.api.device.PhaseOrder;
 import com.ostapyrih.voltcraft.api.device.CurrentType;
@@ -175,9 +176,13 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
     @Override
     public BlockPos[] getTerminalPositions() {
         Direction facing = facing();
-        BlockPos[] out = new BlockPos[sides.length];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = owner.getBlockPos().relative(sides[i].resolve(facing));
+        int pins = hasPlug() ? 2 : 0;
+        BlockPos[] out = new BlockPos[pins + sides.length];
+        for (int i = 0; i < pins; i++) {
+            out[i] = WireNodes.host(owner.getBlockPos(), i);
+        }
+        for (int i = 0; i < sides.length; i++) {
+            out[pins + i] = owner.getBlockPos().relative(sides[i].resolve(facing));
         }
         return out;
     }
@@ -189,6 +194,11 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
             }
         }
         return Direction.NORTH;
+    }
+
+    @Override
+    public boolean hasPlug() {
+        return inputSpec != null && inputSpec.plugged();
     }
 
     @Override
@@ -364,7 +374,7 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
 
         private List<RelativeSide> sides() {
             List<RelativeSide> sides = new ArrayList<>();
-            if (input != null) {
+            if (input != null && !input.plugged()) {
                 addSides(sides, input.plus(), input.minus(), input.moreLines());
             }
             if (output != null) {
@@ -386,10 +396,10 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
         @Override
         public ElectricalDevice build() {
             List<RelativeSide> sides = sides();
-            if (sides.isEmpty()) {
+            if (sides.isEmpty() && input == null) {
                 throw new IllegalStateException("An electrical device needs an input or an output");
             }
-            Set<RelativeSide> distinct = EnumSet.copyOf(sides);
+            Set<RelativeSide> distinct = sides.isEmpty() ? Set.of() : EnumSet.copyOf(sides);
             int shared = (input != null ? input.moreLines().size() : 0) + (output != null ? output.moreLines().size() : 0);
             if (distinct.size() < sides.size() - shared) {
                 throw new IllegalStateException("Two terminals share a side: " + sides);
