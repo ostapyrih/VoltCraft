@@ -1,7 +1,7 @@
 package com.ostapyrih.voltcraft.block;
 
-import com.ostapyrih.voltcraft.api.grid.IElectricalConnectable;
-import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.block.IElectricalConnectable;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import net.minecraft.core.BlockPos;

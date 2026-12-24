@@ -95,7 +95,7 @@ public class SolarMpptParallelGameTests {
             final int tick = t;
             context.runAtTickTime(tick, () -> GameTestCircuitBuilder.registerAttached(context, FAR_PANEL_POS));
         }
-        GridManager.get(context.getLevel()).rebuildIslands();
+        GridManager.get(context.getLevel()).markTopologyDirty();
     }
 
     private static void logBus(GameTestHelper context, String tag) {

@@ -2,17 +2,17 @@ package com.ostapyrih.voltcraft.simulation.grid;
 
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
-import com.ostapyrih.voltcraft.api.electrical.PointReading;
+import com.ostapyrih.voltcraft.simulation.core.PointReading;
 import com.ostapyrih.voltcraft.Voltcraft;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.CompoundTag;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.ostapyrih.voltcraft.api.electrical.Conductor;
-import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
-import com.ostapyrih.voltcraft.api.electrical.GridConstants;
-import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.core.Conductor;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import net.minecraft.core.BlockPos;
@@ -468,6 +468,13 @@ public class GridManager extends SavedData {
         markTopologyDirty();
     }
 
+    /** Removes this very block; one that already took its place stays. */
+    public void removeAttachedBlock(KernelAttachedBlock block) {
+        if (attachedBlocks.remove(block.getBlockPos(), block)) {
+            markTopologyDirty();
+        }
+    }
+
     public void removeAttachedBlock(BlockPos pos) {
         attachedBlocks.remove(pos);
         markTopologyDirty();
@@ -505,9 +512,7 @@ public class GridManager extends SavedData {
             Map<BlockPos, BlockEntity> entities = chunk.getBlockEntities();
             if (entities != null) {
                 for (BlockEntity be : new ArrayList<>(entities.values())) {
-                    if (be instanceof KernelAttachedBlock kab) {
-                        putAttachedBlock(kab);
-                    }
+                    putAttachedBlock(GridDevices.of(be));
                 }
             }
         } catch (Exception ignored) {
@@ -645,9 +650,7 @@ public class GridManager extends SavedData {
                 continue;
             }
             for (BlockEntity be : new ArrayList<>(entities.values())) {
-                if (be instanceof KernelAttachedBlock kab) {
-                    putAttachedBlock(kab);
-                }
+                putAttachedBlock(GridDevices.of(be));
             }
         }
         markTopologyDirty();
@@ -769,7 +772,7 @@ public class GridManager extends SavedData {
      * keeps post-rebuild solves tracking the live branch.</p>
      */
     public void rebuildIslands() {
-        Map<BlockPos, com.ostapyrih.voltcraft.api.electrical.Complex> warmSnapshot = snapshotVoltages();
+        Map<BlockPos, com.ostapyrih.voltcraft.simulation.core.Complex> warmSnapshot = snapshotVoltages();
         Map<Link, Double> temperatures = snapshotConductorTemperatures();
         Map<BlockPos, Integer> clashTicks = new HashMap<>();
         islands.forEach(island -> island.saveClashTicks(clashTicks));
@@ -869,10 +872,10 @@ public class GridManager extends SavedData {
      * Snapshots solved node voltages by world position from all current
      * islands (pre-rebuild operating point for {@link #rebuildIslands}).
      */
-    private Map<BlockPos, com.ostapyrih.voltcraft.api.electrical.Complex> snapshotVoltages() {
-        Map<BlockPos, com.ostapyrih.voltcraft.api.electrical.Complex> out = new HashMap<>();
+    private Map<BlockPos, com.ostapyrih.voltcraft.simulation.core.Complex> snapshotVoltages() {
+        Map<BlockPos, com.ostapyrih.voltcraft.simulation.core.Complex> out = new HashMap<>();
         for (IslandContext island : islands) {
-            com.ostapyrih.voltcraft.api.electrical.Complex[] sol = island.kernel().getLastSolution();
+            com.ostapyrih.voltcraft.simulation.core.Complex[] sol = island.kernel().getLastSolution();
             if (sol == null) {
                 continue;
             }
@@ -881,7 +884,7 @@ public class GridManager extends SavedData {
                 if (i < 0 || i >= sol.length) {
                     continue;
                 }
-                com.ostapyrih.voltcraft.api.electrical.Complex v = sol[i];
+                com.ostapyrih.voltcraft.simulation.core.Complex v = sol[i];
                 if (v != null && v.isFinite()) {
                     out.put(entry.getKey().immutable(), v);
                 }
@@ -903,7 +906,7 @@ public class GridManager extends SavedData {
      * dead-bus solution).</p>
      */
     private static void stageWarmStart(IslandContext island,
-        Map<BlockPos, com.ostapyrih.voltcraft.api.electrical.Complex> warmSnapshot) {
+        Map<BlockPos, com.ostapyrih.voltcraft.simulation.core.Complex> warmSnapshot) {
         if (warmSnapshot.isEmpty()) {
             return;
         }
@@ -921,7 +924,7 @@ public class GridManager extends SavedData {
         double imSum = 0.0;
         int count = 0;
         for (Map.Entry<BlockPos, Integer> entry : island.nodeIndex().entrySet()) {
-            com.ostapyrih.voltcraft.api.electrical.Complex v = warmSnapshot.get(entry.getKey());
+            com.ostapyrih.voltcraft.simulation.core.Complex v = warmSnapshot.get(entry.getKey());
             if (v != null) {
                 reSum += v.re;
                 imSum += v.im;
@@ -931,11 +934,11 @@ public class GridManager extends SavedData {
         if (count == 0) {
             return;
         }
-        com.ostapyrih.voltcraft.api.electrical.Complex mean =
-            new com.ostapyrih.voltcraft.api.electrical.Complex(reSum / count, imSum / count);
-        com.ostapyrih.voltcraft.api.electrical.Complex[] init = new com.ostapyrih.voltcraft.api.electrical.Complex[island.nodeCount()];
+        com.ostapyrih.voltcraft.simulation.core.Complex mean =
+            new com.ostapyrih.voltcraft.simulation.core.Complex(reSum / count, imSum / count);
+        com.ostapyrih.voltcraft.simulation.core.Complex[] init = new com.ostapyrih.voltcraft.simulation.core.Complex[island.nodeCount()];
         for (Map.Entry<BlockPos, Integer> entry : island.nodeIndex().entrySet()) {
-            com.ostapyrih.voltcraft.api.electrical.Complex v = warmSnapshot.get(entry.getKey());
+            com.ostapyrih.voltcraft.simulation.core.Complex v = warmSnapshot.get(entry.getKey());
             init[entry.getValue()] = v != null ? v : mean;
         }
         island.kernel().setInitialVoltage(init);
@@ -1290,9 +1293,7 @@ public class GridManager extends SavedData {
             setCableFaces(pos, facesOf(world.getBlockState(pos)));
             for (Direction dir : Direction.values()) {
                 BlockEntity be = world.getBlockEntity(pos.relative(dir));
-                if (be instanceof KernelAttachedBlock kab) {
-                    putAttachedBlock(kab);
-                }
+                putAttachedBlock(GridDevices.of(be));
             }
         }
     }

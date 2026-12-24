@@ -1,0 +1,34 @@
+package com.example.appliances;
+
+import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
+import com.ostapyrih.voltcraft.api.device.InputSpec;
+import com.ostapyrih.voltcraft.api.device.OutputSpec;
+import com.ostapyrih.voltcraft.api.device.RelativeSide;
+
+import java.util.function.BiConsumer;
+
+/** What each block of the example mod is, electrically. */
+public enum Appliance {
+    LAMP((be, device) -> device.input(InputSpec.resistive(230.0, () -> 60.0))),
+    HEATER((be, device) -> device.input(InputSpec.resistive(230.0, () -> 3000.0))),
+    /** Universal power supply, 100 to 240 V, AC or DC. */
+    COMPUTER((be, device) -> device.input(InputSpec.constantPower(230.0, () -> 300.0).range(100.0, 250.0))),
+    /** Runs on 5 V only. */
+    MINI_COMPUTER((be, device) -> device.input(InputSpec.constantPower(5.0, () -> 8.0).dc())),
+    LED_PANEL((be, device) -> device.input(InputSpec.constantCurrent(24.0, () -> 2.0).dc())),
+    PHONE_DOCK((be, device) -> device.input(InputSpec.constantPower(5.0, be::dockDemand).dc())),
+    AC_GENERATOR((be, device) -> device.output(OutputSpec.ac(() -> 230.0, () -> 20.0))),
+    DC_GENERATOR((be, device) -> device.output(OutputSpec.dc(() -> be.outputVolts, () -> 10.0))),
+    /** 230 V AC in, 12 V DC out: the input pays for the output. */
+    POWER_SUPPLY((be, device) -> device
+        .input(InputSpec.constantPower(230.0, be::supplyDemand).ac().range(100.0, 250.0)
+            .terminals(RelativeSide.BACK, RelativeSide.LEFT))
+        .output(OutputSpec.dc(() -> be.getElectricalDevice().input().isPowered() ? 12.0 : 0.0, () -> 20.0)
+            .terminals(RelativeSide.FRONT, RelativeSide.RIGHT)));
+
+    final BiConsumer<ApplianceBlockEntity, ElectricalDevice.Builder> description;
+
+    Appliance(BiConsumer<ApplianceBlockEntity, ElectricalDevice.Builder> description) {
+        this.description = description;
+    }
+}

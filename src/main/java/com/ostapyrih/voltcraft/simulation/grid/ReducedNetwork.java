@@ -1,7 +1,7 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
-import com.ostapyrih.voltcraft.api.electrical.Complex;
-import com.ostapyrih.voltcraft.api.electrical.Conductor;
+import com.ostapyrih.voltcraft.simulation.core.Complex;
+import com.ostapyrih.voltcraft.simulation.core.Conductor;
 
 import java.util.ArrayList;
 import java.util.Arrays;

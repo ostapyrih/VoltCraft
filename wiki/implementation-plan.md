@@ -18,8 +18,8 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 6.5–6.8 | Protection, NeoForge 1.21.1 port, physics correction, foundations | — | ✅ Done in code, client play-test open |
 | 7 | Multimeter | Seeing volts and amps | ✅ Done |
 | 8 | Performance of large grids | — | ✅ Done with 6.8 |
-| 9 | API for consumer mods | Other mods can use the power | ⏭ Next |
-| 10 | Cells in time and cold | Self-discharge, temperature | Queued |
+| 9 | API for consumer mods | Other mods can use the power | ✅ Done |
+| 10 | Cells in time and cold | Self-discharge, temperature | ⏭ Next |
 | 11 | A real AC grid | Synchronisation, inrush current | Queued |
 | 11b | Three-phase supply | Three wires instead of six | Queued |
 | 12 | Power quality | Ripple | Queued |
@@ -61,14 +61,14 @@ is not simulated yet.
 | `solar_panel_concentrator` | Best in direct sun, useless without it | Works: 320 W, nothing in rain |
 | `charge_controller_mppt` | Matches panel to battery | Works |
 | `generator_hand_crank` | Emergency start | Works |
-| `generator_portable_inverter` | Power without sun, for fuel | Works; real fuel use in Phase 9, parallel running in Phase 11 |
+| `generator_portable_inverter` | Power without sun, for fuel | Works; parallel running in Phase 11 |
 | `converter_dc_buck`, `converter_dc_boost` | One direction: cheap, strong, efficient | Works: 94% and 100 A down, 92% and 60 A up |
 | `converter_dc_buck_boost` | Input may be above or below the output, as with a battery | Works: both ways, but 90%, 40 A and a costlier recipe |
 | `regulator_linear_ldo` | Clean voltage for sensitive electronics behind a switching converter | Phase 12; today only its losses show |
 | `transformer_ac_step_down`, `transformer_ac_step_up` | High voltage for distance, low for use | Works |
 | `rectifier_bridge` | Cheap AC to DC | Works: 1.4 V drop |
 | `rectifier_active_synchronous` | Low loss at low voltage | Works: 0.05 V drop, matters at 12–24 V |
-| `inverter_square_wave`, `inverter_modified_sine` | Cheap AC for heaters and lamps | Works: distortion lowers the rectified bus and burdens transformers; consumer mods read the waveform (Phase 9) |
+| `inverter_square_wave`, `inverter_modified_sine` | Cheap AC for heaters and lamps | Works: distortion lowers the rectified bus and burdens transformers; consumer mods read the waveform |
 | `inverter_pure_sine` | AC for everything | Works |
 | `inverter_grid_tie` | Feeds an AC grid that already runs, saves its fuel | Phase 11; today it behaves as a sine inverter |
 | `inverter_hybrid_ess` | Backup: battery takes over when the grid fails | Phase 11; today a strong sine inverter |
@@ -107,33 +107,17 @@ Materials (ingots, wafers, MOSFETs, cores, BMS board and so on) exist to craft t
 
 ---
 
-## Phase 9: API for consumer mods (NEXT)
+## Phase 9: API for consumer mods (DONE)
 
-What stands in the way today (checked in code 2026-12-24):
-* A device must fill the solver's matrix itself (`ElectricalElement.stamp`). That is numerical mathematics, not something to ask of the author of a lamp.
-* A placed block joins the grid only by extending the internal `AbstractGridBlock` or calling the internal `GridManager`.
-* `Stamps.constantPower` and `constantCurrent` work on DC only and throw on AC.
-* The multimeter ignores blocks that do not extend `AbstractGridBlock`.
-* There is no public way to read a circuit, and the API is not published apart from the mod.
+Built 2026-12-24, API version 1.0.0. Guide: `docs/api.md`.
+* A device is described by its terminals, kind of load, voltage and current type; VoltCraft solves it on AC and DC. It gets volts, amps, watts, frequency, waveform and a status back every tick.
+* Sources, reading any circuit, battery bays for tools, and built-in batteries for phones and laptops.
+* The API is a separate source set and jar that cannot see the mod. The example mod in `src/example` compiles against it alone, so using an internal class fails the build.
+* The multimeter, terminal labels and cables work with foreign devices, also with those of a mod that treats VoltCraft as optional.
+* Fuel: one coal is 1 kg at 27.9 MJ/kg and 18% efficiency, 1.4 kWh, 39 s at full load.
+* First consumer: the computers of TactCraft.
 
-**What gets built**
-* **A device described in words, not equations**: its terminals, the kind of load (resistance, constant power, constant current), rated and permitted voltage, AC, DC or both. VoltCraft does the solving. It works on AC and DC.
-* **What the device gets back every tick**: volts, amps, watts, frequency, waveform, and its state (off, nominal, brownout, surge). It decides itself what to do with them.
-* **Joining and leaving the grid without internals**, on placing, breaking and chunk loading.
-* **Sources too**, so another mod can add a generator.
-* **Reading any point of a circuit**, as the multimeter does; the multimeter works on foreign devices.
-* **A battery bay for tools of other mods** (`BatteryBay` moves into the API).
-* **A separate API jar with a version**, a guide in `docs/api.md`, and a promise: what is in `api.*` does not change without a new major version.
-* Machines that know only FE keep using the Energy Bridge.
-* **Fuel**: one coal is 1 kg at 27.9 MJ/kg and 18% efficiency, 1.4 kWh, or 39 s at full load instead of today's 80 s. Other fuels scale alike.
-
-**Done when**
-* a test mod that imports nothing but `api.*` adds a lamp, a 3000 W heater, a constant-power machine and a generator, and all four run in GameTests on DC and AC;
-* a build check fails if the test mod touches anything outside `api.*`;
-* its devices survive a chunk reload, and breaking one leaves nothing behind in the grid;
-* a 3000 W, 230 V heater draws 13 A within 1%, and gives 64% of its power at 80% voltage;
-* brownout and surge reach the device within one tick after the solve;
-* the multimeter reads a device of the test mod and names its fault.
+All criteria are covered by `ApiGameTests`: 3000 W at 230 V draws 13 A within 1%, 64% of the power at 80% voltage, brownout and surge, chunk reload, breaking, the meter on foreign devices.
 
 ### Figures for the authors of consumer mods
 Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9 W, small electric furnace 3000 W (13 A at 230 V),
@@ -143,7 +127,7 @@ Real devices, for guidance: incandescent lamp 60 W, LED lamp of the same light 9
 | --- | --- | --- | --- |
 | One mono panel, one day | 1.3 kWh | 2 | 12 |
 | One full LiFePO₄ block | 4.8 kWh | 8 | 44 |
-| One coal in the generator (after this phase) | 1.4 kWh | 2.3 | 13 |
+| One coal in the generator | 1.4 kWh | 2.3 | 13 |
 
 ## Phase 10: Cells in time and cold
 

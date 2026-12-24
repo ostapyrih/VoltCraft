@@ -2,9 +2,9 @@ package com.ostapyrih.voltcraft.simulation.electrical;
 
 import com.ostapyrih.voltcraft.util.NbtAccess;
 import net.minecraft.nbt.CompoundTag;
-import com.ostapyrih.voltcraft.api.electrical.Complex;
-import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
-import com.ostapyrih.voltcraft.api.electrical.Stamps;
+import com.ostapyrih.voltcraft.simulation.core.Complex;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
+import com.ostapyrih.voltcraft.simulation.core.Stamps;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

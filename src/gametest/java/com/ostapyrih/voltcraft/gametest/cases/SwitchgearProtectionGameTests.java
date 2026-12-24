@@ -1,6 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
-import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
@@ -91,7 +91,7 @@ public class SwitchgearProtectionGameTests {
                 grids.putAttachedBlock(kab);
             }
         }
-        grids.rebuildIslands();
+        grids.markTopologyDirty();
     }
 
     private static CreativeGeneratorBlockEntity generator(GameTestHelper context) {

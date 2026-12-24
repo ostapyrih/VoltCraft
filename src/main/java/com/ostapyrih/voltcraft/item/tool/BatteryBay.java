@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.item.tool;
 
+import com.ostapyrih.voltcraft.api.item.BatteryBaySpec;
+import com.ostapyrih.voltcraft.api.item.BatteryPowered;
+import com.ostapyrih.voltcraft.api.item.CellSize;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import com.ostapyrih.voltcraft.item.battery.BatteryCellItem;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
@@ -7,34 +10,38 @@ import com.ostapyrih.voltcraft.simulation.chemistry.BatterySimulation;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/**
- * Battery compartment of a powered hand tool: two AA cells in series, alkaline, zinc-carbon,
- * NiMH or NiCd, but both of one kind. The cells are kept as whole items.
- */
+/** Battery compartment of a {@link BatteryPowered} tool: whole cell items of one kind, in series. */
 public final class BatteryBay {
-    public static final int SLOTS = 2;
-    /** The tool runs on until the pair is nearly spent, about 1 V per cell. */
-    public static final double MIN_VOLTS = 2.0;
-
-    public enum Status { READY, NO_CELLS, INCOMPLETE, FLAT }
+    private static final BatteryBaySpec NONE = new BatteryBaySpec(CellSize.AA, 1, 0.0, 0.0);
 
     private BatteryBay() {
     }
 
-    /** Whether cells of this chemistry are made in AA size. */
-    private static boolean isAa(BatteryChemistry chemistry) {
+    /** Size of the loose cells of this chemistry, or null if it comes only as a block. */
+    @Nullable
+    private static CellSize sizeOf(BatteryChemistry chemistry) {
         return switch (chemistry) {
-            case ALKALINE, ZINC_CARBON, NIMH, NICD -> true;
-            default -> false;
+            case ALKALINE, ZINC_CARBON, NIMH, NICD -> CellSize.AA;
+            case ALKALINE_AAA, NIMH_AAA -> CellSize.AAA;
+            case LI_ION_18650 -> CellSize.LI_ION_18650;
+            case LI_ION_21700 -> CellSize.LI_ION_21700;
+            case COIN_CR2032 -> CellSize.CR2032;
+            case LITHIUM_THIONYL -> CellSize.LI_SOCL2;
+            case LIFEPO4, LEAD_ACID, LTO -> null;
         };
     }
 
-    /** Whether {@code cell} may join {@code others}: same chemistry and still room for it. */
-    public static boolean accepts(ItemStack cell, List<ItemStack> others) {
-        if (!(cell.getItem() instanceof BatteryCellItem item) || !isAa(item.getChemistry())) {
+    public static BatteryBaySpec spec(ItemStack tool) {
+        return tool.getItem() instanceof BatteryPowered powered ? powered.batteryBay() : NONE;
+    }
+
+    /** Whether {@code cell} may join {@code others}: right size, same kind and still room for it. */
+    public static boolean accepts(BatteryBaySpec spec, ItemStack cell, List<ItemStack> others) {
+        if (!(cell.getItem() instanceof BatteryCellItem item) || sizeOf(item.getChemistry()) != spec.size()) {
             return false;
         }
         int present = 0;
@@ -46,11 +53,11 @@ public final class BatteryBay {
                 present++;
             }
         }
-        return present < SLOTS;
+        return present < spec.cells();
     }
 
     public static NonNullList<ItemStack> cells(ItemStack tool) {
-        NonNullList<ItemStack> cells = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+        NonNullList<ItemStack> cells = NonNullList.withSize(spec(tool).cells(), ItemStack.EMPTY);
         tool.getOrDefault(VoltcraftDataComponents.BATTERY_BAY, ItemContainerContents.EMPTY).copyInto(cells);
         return cells;
     }
@@ -59,8 +66,9 @@ public final class BatteryBay {
         tool.set(VoltcraftDataComponents.BATTERY_BAY, ItemContainerContents.fromItems(cells));
     }
 
-    /** Voltage of the bay while the tool draws {@code amps}. */
-    public static double volts(List<ItemStack> cells, double amps) {
+    /** Voltage of the bay while the tool draws {@code watts}. */
+    public static double volts(List<ItemStack> cells, double watts) {
+        double amps = amps(cells, watts);
         double volts = 0.0;
         for (ItemStack cell : cells) {
             if (cell.getItem() instanceof BatteryCellItem item) {
@@ -70,11 +78,23 @@ public final class BatteryBay {
                         BatteryCellItem.getTemperature(cell), BatteryCellItem.getHealth(cell));
             }
         }
-        return volts;
+        return Math.max(0.0, volts);
     }
 
-    /** Whether the bay can feed {@code amps} for {@code seconds} of cell time. */
-    public static Status status(List<ItemStack> cells, double amps, double seconds) {
+    /** Current at the open-circuit voltage; it grows as the cells run down. */
+    private static double amps(List<ItemStack> cells, double watts) {
+        double open = 0.0;
+        for (ItemStack cell : cells) {
+            if (cell.getItem() instanceof BatteryCellItem item) {
+                open += BatterySimulation.getOpenCircuitVoltage(item.getChemistry(), BatteryCellItem.getCharge(cell));
+            }
+        }
+        return watts / Math.max(1.0, open);
+    }
+
+    /** Whether the bay can feed {@code watts} for {@code seconds} of cell time. */
+    public static BatteryBaySpec.Status status(List<ItemStack> cells, BatteryBaySpec spec, double watts, double seconds) {
+        double amps = amps(cells, watts);
         int present = 0;
         boolean flat = false;
         for (ItemStack cell : cells) {
@@ -84,17 +104,22 @@ public final class BatteryBay {
             }
         }
         if (present == 0) {
-            return Status.NO_CELLS;
+            return BatteryBaySpec.Status.NO_CELLS;
         }
-        if (present < SLOTS) {
-            return Status.INCOMPLETE;
+        if (present < spec.cells()) {
+            return BatteryBaySpec.Status.INCOMPLETE;
         }
-        return flat || volts(cells, amps) < MIN_VOLTS ? Status.FLAT : Status.READY;
+        return flat || volts(cells, watts) < spec.minVolts() ? BatteryBaySpec.Status.FLAT : BatteryBaySpec.Status.READY;
+    }
+
+    public static double weakestCharge(List<ItemStack> cells) {
+        return cells.stream().mapToDouble(cell -> cell.isEmpty() ? 0.0 : BatteryCellItem.getCharge(cell)).min().orElse(0.0);
     }
 
     /** Takes the charge out of every cell of the series string. */
-    public static void drain(ItemStack tool, double amps, double seconds) {
+    public static void drain(ItemStack tool, double watts, double seconds) {
         List<ItemStack> cells = cells(tool);
+        double amps = amps(cells, watts);
         for (ItemStack cell : cells) {
             if (cell.getItem() instanceof BatteryCellItem item) {
                 double used = chargeUsed(cell, item, amps, seconds);

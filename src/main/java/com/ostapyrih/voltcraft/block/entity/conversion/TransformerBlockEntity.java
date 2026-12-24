@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import com.ostapyrih.voltcraft.block.conversion.TransformerBlock;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
@@ -107,5 +108,10 @@ public class TransformerBlockEntity extends AbstractPowerConverterBlockEntity {
     @Override
     protected double computeOutputVoltage(double inputVoltage) {
         return transformerType.calculateSecondaryVoltage(inputVoltage);
+    }
+
+    @Override
+    public TerminalRole[] getTerminalRoles() {
+        return new TerminalRole[]{TerminalRole.LIVE, TerminalRole.NEUTRAL, TerminalRole.LIVE, TerminalRole.NEUTRAL};
     }
 }

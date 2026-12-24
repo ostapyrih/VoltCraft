@@ -1,7 +1,7 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
-import com.ostapyrih.voltcraft.api.electrical.Conductor;
-import com.ostapyrih.voltcraft.api.electrical.GridConstants;
+import com.ostapyrih.voltcraft.simulation.core.Conductor;
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import net.minecraft.core.BlockPos;
 

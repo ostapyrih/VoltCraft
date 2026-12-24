@@ -1,12 +1,13 @@
 package com.ostapyrih.voltcraft.block.entity.switchgear;
 
+import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
-import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
-import com.ostapyrih.voltcraft.api.electrical.GridConstants;
-import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.switchgear.FuseBoxBlock;
 import com.ostapyrih.voltcraft.simulation.electrical.FuseElement;
@@ -74,6 +75,11 @@ public class FuseBoxBlockEntity extends BlockEntity implements KernelAttachedBlo
     @Override
     public ElectricalElement getElement() {
         return element;
+    }
+
+    @Override
+    public TerminalRole[] getTerminalRoles() {
+        return new TerminalRole[]{TerminalRole.CONTACT, TerminalRole.CONTACT};
     }
 
     @Override

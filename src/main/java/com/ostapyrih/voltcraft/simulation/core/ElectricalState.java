@@ -1,4 +1,4 @@
-package com.ostapyrih.voltcraft.api.data;
+package com.ostapyrih.voltcraft.simulation.core;
 
 /**
  * Operational state machine for any electrical node or component.

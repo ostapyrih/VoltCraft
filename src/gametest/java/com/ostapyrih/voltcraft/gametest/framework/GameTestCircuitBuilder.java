@@ -144,11 +144,11 @@ public class GameTestCircuitBuilder {
         GridManager grids = GridManager.get(context.getLevel());
         for (BlockPos p : new BlockPos[]{SOLAR_POS, MPPT_POS, BATTERY_POS, LOAD_POS}) {
             var be = context.getLevel().getBlockEntity(context.absolutePos(p));
-            if (be instanceof com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock kab) {
+            if (be instanceof com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock kab) {
                 grids.putAttachedBlock(kab);
             }
         }
-        grids.rebuildIslands();
+        grids.markTopologyDirty();
     }
 
     public static void setCable(GameTestHelper context, BlockPos localPos, ConductorType type) {
@@ -168,7 +168,7 @@ public class GameTestCircuitBuilder {
     /** Idempotent attached-block registration (safe to retry until the BE materializes). */
     public static void registerAttached(GameTestHelper context, BlockPos localPos) {
         var be = context.getLevel().getBlockEntity(context.absolutePos(localPos));
-        if (be instanceof com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock kab) {
+        if (be instanceof com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock kab) {
             GridManager.get(context.getLevel()).putAttachedBlock(kab);
         }
     }

@@ -12,7 +12,7 @@ You are an expert systems engineer, Minecraft NeoForge mod developer, and knowle
 * **Mappings:** official Mojang names
 * **Build System:** Gradle 9.7.1 with ModDevGradle 2.0.151
 * **Package Root:** `com.ostapyrih.voltcraft`
-* **API Package Contract:** `com.ostapyrih.voltcraft.api.*`
+* **API Package Contract:** `com.ostapyrih.voltcraft.api.*` in its own source set `src/api`, which cannot see the rest of the mod. The solver is in `simulation/core`; `KernelAttachedBlock` in `simulation/grid` is internal. Guide: `docs/api.md`.
 
 ---
 

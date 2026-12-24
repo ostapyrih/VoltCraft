@@ -1,0 +1,38 @@
+package com.ostapyrih.voltcraft.api.grid;
+
+import com.ostapyrih.voltcraft.api.VoltcraftApi;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
+
+/**
+ * Reads circuits the way the multimeter does, for monitors, computers and automation. Nothing here
+ * changes a circuit. A reading walks the whole circuit, so take it when needed or a few times a second.
+ */
+public final class ElectricalGrid {
+    private ElectricalGrid() {
+    }
+
+    /** Empty where there is no cable, or before its circuit was calculated for the first time. */
+    public static Optional<WireReading> wire(ServerLevel level, BlockPos pos) {
+        return VoltcraftApi.provider().wire(level, pos);
+    }
+
+    /** RMS voltage between two cables; empty when either is no cable, 0 between separate circuits. */
+    public static OptionalDouble voltsBetween(ServerLevel level, BlockPos a, BlockPos b) {
+        return VoltcraftApi.provider().voltsBetween(level, a, b);
+    }
+
+    /** The input or only terminal pair first, then the output; empty when no device is there. */
+    public static List<DeviceReading> device(ServerLevel level, BlockPos pos) {
+        return VoltcraftApi.provider().device(level, pos);
+    }
+
+    /** Charge from 0 to 1 of a battery block or rack; empty for anything else. */
+    public static OptionalDouble stateOfCharge(ServerLevel level, BlockPos pos) {
+        return VoltcraftApi.provider().stateOfCharge(level, pos);
+    }
+}

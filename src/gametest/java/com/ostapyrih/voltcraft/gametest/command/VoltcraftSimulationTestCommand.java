@@ -197,7 +197,7 @@ public class VoltcraftSimulationTestCommand {
         for (int x = 100; x <= 106; x++) setCable(world, new BlockPos(x, 64, 113));
 
         // Rebuild islands
-        GridManager.get(world).rebuildIslands();
+        GridManager.get(world).markTopologyDirty();
         log.accept("Built live test circuit at " + ORIGIN.toShortString());
     }
 
@@ -217,7 +217,7 @@ public class VoltcraftSimulationTestCommand {
                 }
             }
         }
-        GridManager.get(world).rebuildIslands();
+        GridManager.get(world).markTopologyDirty();
         log.accept("Cleared test circuit.");
     }
 

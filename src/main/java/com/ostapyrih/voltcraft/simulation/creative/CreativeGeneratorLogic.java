@@ -1,6 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.creative;
 
-import com.ostapyrih.voltcraft.api.data.ElectricalState;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalState;
 import net.minecraft.core.BlockPos;
 
 /**

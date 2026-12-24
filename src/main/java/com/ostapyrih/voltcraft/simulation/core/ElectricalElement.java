@@ -1,4 +1,4 @@
-package com.ostapyrih.voltcraft.api.electrical;
+package com.ostapyrih.voltcraft.simulation.core;
 
 /**
  * A lumped electrical element stamped into the nodal system.

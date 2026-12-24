@@ -1,9 +1,9 @@
 package com.ostapyrih.voltcraft.block.entity.storage;
 
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
-import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
-import com.ostapyrih.voltcraft.api.electrical.GridConstants;
-import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.storage.BatteryChargerBlock;

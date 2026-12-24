@@ -1,7 +1,7 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
-import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
 import com.ostapyrih.voltcraft.block.creative.CreativeLoadBlock;
@@ -138,7 +138,7 @@ public class MultimeterGameTests {
     public void testMeterReadsAlternatingCurrent(GameTestHelper context) {
         circuit(context, 230.0, 50.0, 46.0);
         context.runAfterDelay(10, () -> {
-            near(context, 230.0, device(context, LOAD).volts(), "volts");
+            near(context, 230.0, device(context, LOAD).volts(), "volts of " + device(context, LOAD) + " from " + device(context, SOURCE));
             near(context, 5.0, device(context, LOAD).amps(), "amps");
             near(context, 50.0, device(context, LOAD).frequencyHz(), "frequency");
             near(context, 230.0, wire(context, MINUS_WIRE).volts(), "wire volts");

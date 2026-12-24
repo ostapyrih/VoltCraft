@@ -1,5 +1,6 @@
-package com.ostapyrih.voltcraft.api.electrical;
+package com.ostapyrih.voltcraft.simulation.core;
 
+import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import net.minecraft.core.BlockPos;
 
 /**

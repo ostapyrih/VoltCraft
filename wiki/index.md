@@ -12,7 +12,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 > All recipes are **generated** by `src/main/java/com/ostapyrih/voltcraft/datagen/VoltcraftRecipeGenerator.java` — no hand-written JSON.
 > Simulation core is the kernel-island subsystem (`simulation/grid/ElectricalKernel.java`,
 > `GridManager.java`, `IslandContext.java`, `CableConductorAdapter.java`,
-> `ElectricalTickDedupe.java`; `api/electrical/*` + `api/data/Phasor.java`): legacy
+> `ElectricalTickDedupe.java`; `simulation/core/*`): legacy
 > `ElectricalGrid` / `GridNode` / `GridConductor` / `GridTopologyHelper` /
 > `ModifiedNodalAnalysis` / `ACSolver` / `api/energy/*` are deleted (empty legacy dir).
 > Status tags below: ✅ implemented · ⚠️ partial/stale · ❌ design-only (Phases 7 and 14).

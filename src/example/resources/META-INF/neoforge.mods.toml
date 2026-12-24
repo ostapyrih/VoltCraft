@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "voltcraftexample"
+version = "1.0.0"
+displayName = "VoltCraft API Example"
+
+[[dependencies.voltcraftexample]]
+modId = "voltcraft"
+type = "required"
+versionRange = "[0.3,)"
+ordering = "AFTER"
+side = "BOTH"

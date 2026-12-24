@@ -1,6 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.chemistry;
 
-import com.ostapyrih.voltcraft.api.electrical.GridConstants;
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 
 /**
  * One bay of a cell charger: constant current first, then a current that falls off while the cell

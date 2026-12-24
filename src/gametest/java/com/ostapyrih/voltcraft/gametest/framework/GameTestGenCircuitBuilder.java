@@ -150,12 +150,12 @@ public class GameTestGenCircuitBuilder {
         registerAttached(context, grids, LOAD_POS);
         registerAttached(context, grids, LOAD2_POS);
         registerAttached(context, grids, LOAD3_POS);
-        grids.rebuildIslands();
+        grids.markTopologyDirty();
     }
 
     private static void registerAttached(GameTestHelper context, GridManager grids, BlockPos localPos) {
         var be = context.getLevel().getBlockEntity(context.absolutePos(localPos));
-        if (be instanceof com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock kab) {
+        if (be instanceof com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock kab) {
             grids.putAttachedBlock(kab);
         }
     }

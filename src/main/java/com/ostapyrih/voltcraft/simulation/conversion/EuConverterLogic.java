@@ -1,7 +1,7 @@
 package com.ostapyrih.voltcraft.simulation.conversion;
 
-import com.ostapyrih.voltcraft.api.electrical.GridConstants;
-import com.ostapyrih.voltcraft.api.data.ElectricalState;
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalState;
 import net.minecraft.core.BlockPos;
 
 /**

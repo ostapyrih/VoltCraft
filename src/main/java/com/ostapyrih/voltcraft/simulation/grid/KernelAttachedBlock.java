@@ -1,8 +1,8 @@
-package com.ostapyrih.voltcraft.api.grid;
+package com.ostapyrih.voltcraft.simulation.grid;
 
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
-import com.ostapyrih.voltcraft.api.electrical.GridConstants;
-import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +19,11 @@ public interface KernelAttachedBlock {
     ElectricalElement getElement();
 
     BlockPos[] getTerminalPositions();
+
+    /** What each of {@link #getTerminalPositions} is for, in the same order. */
+    default TerminalRole[] getTerminalRoles() {
+        return new TerminalRole[]{TerminalRole.NEGATIVE, TerminalRole.POSITIVE};
+    }
 
     double[] getStateArray();
 

@@ -1,6 +1,6 @@
 package com.ostapyrih.voltcraft.conversion;
 
-import com.ostapyrih.voltcraft.api.data.ElectricalState;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalState;
 import com.ostapyrih.voltcraft.simulation.conversion.EuConverterLogic;
 import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;

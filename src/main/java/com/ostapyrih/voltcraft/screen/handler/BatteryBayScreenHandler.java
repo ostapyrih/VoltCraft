@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.screen.handler;
 
+import com.ostapyrih.voltcraft.api.item.BatteryBaySpec;
 import com.ostapyrih.voltcraft.item.tool.BatteryBay;
 import com.ostapyrih.voltcraft.screen.VoltcraftScreenHandlers;
 import net.minecraft.core.NonNullList;
@@ -14,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 
 /** Battery compartment of the tool in the player's hand. Every change goes into the tool at once. */
 public class BatteryBayScreenHandler extends AbstractContainerMenu {
-    public static final int BAY_X = 71;
     public static final int BAY_Y = 24;
     public static final int INVENTORY_Y = 84;
 
@@ -22,30 +22,34 @@ public class BatteryBayScreenHandler extends AbstractContainerMenu {
     private final InteractionHand hand;
     /** Inventory slot of the tool, which must stay where it is while its bay is open; -1 for the off hand. */
     private final int toolSlot;
-    private final SimpleContainer bay = new SimpleContainer(BatteryBay.SLOTS) {
-        @Override
-        public int getMaxStackSize() {
-            return 1;
-        }
-    };
+    private final BatteryBaySpec spec;
+    private final SimpleContainer bay;
 
     public BatteryBayScreenHandler(int syncId, Inventory inventory, InteractionHand hand) {
         super(VoltcraftScreenHandlers.BATTERY_BAY_SCREEN_HANDLER, syncId);
         this.hand = hand;
         this.tool = inventory.player.getItemInHand(hand);
         this.toolSlot = hand == InteractionHand.MAIN_HAND ? inventory.selected : -1;
+        this.spec = BatteryBay.spec(tool);
+        this.bay = new SimpleContainer(spec.cells()) {
+            @Override
+            public int getMaxStackSize() {
+                return 1;
+            }
+        };
+        int left = 89 - spec.cells() * 9;
         NonNullList<ItemStack> cells = BatteryBay.cells(tool);
-        for (int i = 0; i < BatteryBay.SLOTS; i++) {
+        for (int i = 0; i < spec.cells(); i++) {
             bay.setItem(i, cells.get(i));
         }
         if (!inventory.player.level().isClientSide()) {
             bay.addListener(changed -> BatteryBay.setCells(tool, bay.getItems()));
         }
-        for (int i = 0; i < BatteryBay.SLOTS; i++) {
-            addSlot(new Slot(bay, i, BAY_X + i * 18, BAY_Y) {
+        for (int i = 0; i < spec.cells(); i++) {
+            addSlot(new Slot(bay, i, left + i * 18, BAY_Y) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return getItem().isEmpty() && BatteryBay.accepts(stack, bay.getItems());
+                    return getItem().isEmpty() && BatteryBay.accepts(spec, stack, bay.getItems());
                 }
             });
         }
@@ -75,6 +79,10 @@ public class BatteryBayScreenHandler extends AbstractContainerMenu {
         return bay.getItems();
     }
 
+    public BatteryBaySpec spec() {
+        return spec;
+    }
+
     @Override
     public void clicked(int slot, int button, ClickType type, Player player) {
         // Number keys and F would swap the tool itself away.
@@ -92,11 +100,11 @@ public class BatteryBayScreenHandler extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
-        if (index < BatteryBay.SLOTS) {
-            if (!moveItemStackTo(stack, BatteryBay.SLOTS, slots.size(), true)) {
+        if (index < spec.cells()) {
+            if (!moveItemStackTo(stack, spec.cells(), slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (!moveItemStackTo(stack, 0, BatteryBay.SLOTS, false)) {
+        } else if (!moveItemStackTo(stack, 0, spec.cells(), false)) {
             return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) {

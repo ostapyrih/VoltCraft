@@ -1,4 +1,4 @@
-package com.ostapyrih.voltcraft.api.grid;
+package com.ostapyrih.voltcraft.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

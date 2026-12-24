@@ -1,6 +1,6 @@
 package com.ostapyrih.voltcraft.screen.handler;
 
-import com.ostapyrih.voltcraft.api.data.ElectricalState;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalState;
 import com.ostapyrih.voltcraft.block.entity.conversion.AbstractPowerConverterBlockEntity;
 import com.ostapyrih.voltcraft.screen.VoltcraftScreenHandlers;
 import net.minecraft.core.BlockPos;

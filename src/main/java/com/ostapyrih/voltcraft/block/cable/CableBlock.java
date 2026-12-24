@@ -1,7 +1,8 @@
 package com.ostapyrih.voltcraft.block.cable;
 
-import com.ostapyrih.voltcraft.api.electrical.PointReading;
-import com.ostapyrih.voltcraft.api.grid.IElectricalConnectable;
+import com.ostapyrih.voltcraft.simulation.core.PointReading;
+import com.ostapyrih.voltcraft.block.IElectricalConnectable;
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import net.minecraft.core.BlockPos;
@@ -117,7 +118,7 @@ public class CableBlock extends AbstractGridBlock implements SimpleWaterloggedBl
         if (neighborState.getBlock() instanceof IElectricalConnectable connectable) {
             return connectable.canConnect(world, neighborPos, side.getOpposite(), neighborState);
         }
-        return false;
+        return GridDevices.hasTerminal(world, neighborPos, side.getOpposite());
     }
 
     private int getShapeIndex(BlockState state) {

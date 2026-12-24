@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.generation;
 
 import net.minecraft.world.ItemInteractionResult;
+import com.ostapyrih.voltcraft.api.VoltcraftApi;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.entity.generation.PortableGeneratorBlockEntity;
 import com.mojang.serialization.MapCodec;
@@ -94,6 +95,16 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
     }
 
    
+    /**
+     * Ticks at full load from fuel that burns {@code burnTicks} in a furnace. One coal (1600 ticks) is
+     * 1 kg at 27.9 MJ; an 18% efficient set turns that into 1.4 kWh.
+     */
+    public static int fuelTicks(int burnTicks) {
+        double ticksPerCoal = 27.9e6 * 0.18
+            / (PortableGeneratorBlockEntity.RATED_POWER_WATTS * VoltcraftApi.TICK_SECONDS * VoltcraftApi.TIME_SCALE);
+        return Math.max(1, (int) Math.round(burnTicks * ticksPerCoal / 1600.0));
+    }
+
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         int burnTicks = stack.getBurnTime(null);
@@ -101,10 +112,11 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
             if (!world.isClientSide()) {
                 BlockEntity be = world.getBlockEntity(pos);
                 if (be instanceof PortableGeneratorBlockEntity gen) {
-                    gen.addFuel(burnTicks);
+                    int fuelTicks = fuelTicks(burnTicks);
+                    gen.addFuel(fuelTicks);
 
                     world.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.7f, 0.9f);
-                    player.displayClientMessage(Component.literal("Added fuel: +" + (burnTicks / 20) + "s burn time.").withStyle(ChatFormatting.GOLD), true);
+                    player.displayClientMessage(Component.literal("Added fuel: +" + (fuelTicks / 20) + "s at full load.").withStyle(ChatFormatting.GOLD), true);
 
                     if (!player.getAbilities().instabuild) {
                         ItemStack remainder = stack.getCraftingRemainingItem();

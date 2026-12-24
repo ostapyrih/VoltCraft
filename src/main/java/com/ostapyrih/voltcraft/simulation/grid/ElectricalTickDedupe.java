@@ -1,6 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
-import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;

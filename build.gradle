@@ -17,25 +17,44 @@ java {
 }
 
 sourceSets {
+    // What other mods compile against. It cannot see the rest of the mod.
+    api
     main {
+        compileClasspath += api.output
+        runtimeClasspath += api.output
         resources {
             srcDir 'src/main/generated'
             exclude '.cache'
         }
     }
+    // A mod by someone else: compiles against the API alone, so using anything internal breaks the build.
+    example {
+        compileClasspath += api.output
+        runtimeClasspath += api.output
+    }
     gametest {
-        compileClasspath += main.output
-        runtimeClasspath += main.output
+        compileClasspath += main.output + api.output + example.output
+        runtimeClasspath += main.output + api.output + example.output
+    }
+    test {
+        compileClasspath += api.output
+        runtimeClasspath += api.output
     }
 }
 
 neoForge {
     version = project.neo_version
+    addModdingDependenciesTo(sourceSets.api)
+    addModdingDependenciesTo(sourceSets.example)
     addModdingDependenciesTo(sourceSets.gametest)
 
     mods {
         voltcraft {
             sourceSet sourceSets.main
+            sourceSet sourceSets.api
+        }
+        voltcraftexample {
+            sourceSet sourceSets.example
         }
         voltcrafttest {
             sourceSet sourceSets.gametest
@@ -102,16 +121,43 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar {
+    from sourceSets.api.output
     from("LICENSE.txt") {
         rename { "LICENSE_${project.archives_base_name}.txt" }
     }
 }
+
+sourcesJar {
+    from sourceSets.api.allSource
+}
+
+def apiJar = tasks.register('apiJar', Jar) {
+    archiveBaseName = "${project.archives_base_name}-api"
+    archiveVersion = project.api_version
+    from sourceSets.api.output
+    from("LICENSE.txt")
+}
+
+def apiSourcesJar = tasks.register('apiSourcesJar', Jar) {
+    archiveBaseName = "${project.archives_base_name}-api"
+    archiveVersion = project.api_version
+    archiveClassifier = 'sources'
+    from sourceSets.api.allSource
+}
+
+assemble.dependsOn apiJar, apiSourcesJar
 
 publishing {
     publications {
         create("mavenJava", MavenPublication) {
             artifactId = project.archives_base_name
             from components.java
+        }
+        create("mavenApi", MavenPublication) {
+            artifactId = "${project.archives_base_name}-api"
+            version = project.api_version
+            artifact apiJar
+            artifact apiSourcesJar
         }
     }
 }

@@ -1,6 +1,6 @@
 package com.ostapyrih.voltcraft.client.screen;
 
-import com.ostapyrih.voltcraft.api.data.ElectricalState;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalState;
 import com.ostapyrih.voltcraft.network.ResetConverterTripPayload;
 import com.ostapyrih.voltcraft.network.SetConverterInputVoltagePayload;
 import com.ostapyrih.voltcraft.network.SetConverterVoltagePayload;

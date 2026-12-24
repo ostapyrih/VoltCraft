@@ -1,9 +1,9 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
-import com.ostapyrih.voltcraft.api.electrical.Complex;
-import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
-import com.ostapyrih.voltcraft.api.electrical.Stamps;
-import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.core.Complex;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
+import com.ostapyrih.voltcraft.simulation.core.Stamps;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

@@ -108,9 +108,25 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         // Instruments
         add(VoltcraftItems.MULTIMETER, "Digital Multimeter");
         add("item.voltcraft.multimeter.bay.no_cells", "No batteries: sneak + right-click to insert");
-        add("item.voltcraft.multimeter.bay.incomplete", "Needs two cells");
+        add("item.voltcraft.multimeter.bay.incomplete", "Not enough cells");
         add("item.voltcraft.multimeter.bay.flat", "Batteries are flat");
-        add("item.voltcraft.multimeter.bay.sizes", "2x AA: alkaline, Zn-C, NiMH, NiCd");
+        add("item.voltcraft.multimeter.bay.sizes", "%sx %s");
+        add("voltcraft.cell_size.aa", "AA: alkaline, Zn-C, NiMH, NiCd");
+        add("voltcraft.cell_size.aaa", "AAA: alkaline, NiMH");
+        add("voltcraft.cell_size.li_ion_18650", "18650 Li-Ion");
+        add("voltcraft.cell_size.li_ion_21700", "21700 Li-Ion");
+        add("voltcraft.cell_size.cr2032", "CR2032");
+        add("voltcraft.cell_size.li_socl2", "Li-SOCl2");
+        add("voltcraft.terminal.in", "Input: %s");
+        add("voltcraft.terminal.out", "Output: %s");
+        add("voltcraft.terminal.positive", "+ (plus, DC)");
+        add("voltcraft.terminal.negative", "\u2212 (minus, DC)");
+        add("voltcraft.terminal.live", "L (live, AC)");
+        add("voltcraft.terminal.neutral", "N (neutral, AC)");
+        add("voltcraft.terminal.positive_or_live", "+ or L");
+        add("voltcraft.terminal.negative_or_neutral", "\u2212 or N");
+        add("voltcraft.terminal.contact", "Contact, either way round");
+        add("voltcraft.terminal.energy", "FE port");
         add("item.voltcraft.multimeter.supply", "Supply: %s");
         add("item.voltcraft.multimeter.hint.measure", "Right-click a cable or a device to measure");
         add("item.voltcraft.multimeter.hint.bay", "Sneak + right-click: batteries");

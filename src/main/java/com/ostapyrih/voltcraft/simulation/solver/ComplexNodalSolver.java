@@ -1,7 +1,7 @@
 package com.ostapyrih.voltcraft.simulation.solver;
 
-import com.ostapyrih.voltcraft.api.electrical.Complex;
-import com.ostapyrih.voltcraft.api.electrical.GridConstants;
+import com.ostapyrih.voltcraft.simulation.core.Complex;
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 
 import java.util.Objects;
 

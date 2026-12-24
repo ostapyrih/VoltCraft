@@ -1,9 +1,9 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
-import com.ostapyrih.voltcraft.api.electrical.Complex;
-import com.ostapyrih.voltcraft.api.electrical.Conductor;
-import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
-import com.ostapyrih.voltcraft.api.electrical.PointReading;
+import com.ostapyrih.voltcraft.simulation.core.Complex;
+import com.ostapyrih.voltcraft.simulation.core.Conductor;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
+import com.ostapyrih.voltcraft.simulation.core.PointReading;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.entity.generation.PortableGeneratorBlockEntity;
 import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
@@ -189,7 +189,7 @@ class ReducedNetworkTest {
             m.putCable(plus, ConductorType.BARE_COPPER);
             var element = new CreativeGeneratorElement(() -> true, () -> 230.0, () -> 0.05, new double[2]);
             BlockPos pos = new BlockPos(0, 0, 100 * i);
-            m.putAttachedBlock(new com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock() {
+            m.putAttachedBlock(new com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock() {
                 @Override
                 public ElectricalElement getElement() {
                     return element;
@@ -342,7 +342,7 @@ class ReducedNetworkTest {
     }
 
     /** AC source with a frequency relay that stays open once tripped. */
-    private static final class RelaySource implements com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock {
+    private static final class RelaySource implements com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock {
         private final BlockPos pos;
         private final BlockPos[] terminals;
         private final double hz;

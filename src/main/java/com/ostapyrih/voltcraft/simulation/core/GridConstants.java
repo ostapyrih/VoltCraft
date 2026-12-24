@@ -1,4 +1,6 @@
-package com.ostapyrih.voltcraft.api.electrical;
+package com.ostapyrih.voltcraft.simulation.core;
+
+import com.ostapyrih.voltcraft.api.VoltcraftApi;
 
 /**
  * Frozen simulation constants for the electrical kernel and solver.
@@ -8,7 +10,7 @@ public final class GridConstants {
     }
 
     /** Fixed simulation timestep in seconds. */
-    public static final double DT = 0.05;
+    public static final double DT = VoltcraftApi.TICK_SECONDS;
     /** Newton step convergence tolerance on max voltage delta. */
     public static final double NEWTON_TOL = 1e-6;
     /** Maximum Newton iterations per solve. */
@@ -23,7 +25,7 @@ public final class GridConstants {
      * Storage fills and drains this much faster than the clock: a Minecraft day lasts 20 minutes,
      * so one real second stands for 72. Currents, voltages and heat stay in real units.
      */
-    public static final double STORAGE_TIME_SCALE = 72.0;
+    public static final double STORAGE_TIME_SCALE = VoltcraftApi.TIME_SCALE;
     /** Reference temperature in Celsius: resistances are quoted at it, and it is the air where no biome is known. */
     public static final double AMBIENT_C = 20.0;
     /** Grid AC frequency in Hz. */

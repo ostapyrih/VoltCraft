@@ -382,3 +382,11 @@
 
 ## [2026-12-24] update | Smaller terminals in the texture brief
 * Terminals become 4x4 screw posts told apart by insulator colour, without frames or letters. `docs/assets.md` lists the 96 faces to redraw; sample in `docs/terminals.png`.
+
+## [2026-12-24] update | Phase 9: public API 1.0.0
+* New source set and jar `voltcraft-api`: devices, sources, readings, battery bays, built-in batteries. Guide in `docs/api.md`, example mod in `src/example`.
+* Solver contracts moved from `api.*` to `simulation/core`; `KernelAttachedBlock` to `simulation/grid`; unused `Phasor` removed.
+* Holding a cable or the multimeter shows the terminals of the block under the crosshair.
+* One coal runs the portable generator for 39 s (1.4 kWh at 18%).
+* In-game tests no longer rebuild every circuit in the middle of a tick, which made neighbouring tests read zero now and then.
+* The README is rewritten and the repository renamed to VoltCraft.

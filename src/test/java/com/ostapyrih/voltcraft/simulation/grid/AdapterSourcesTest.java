@@ -2,10 +2,10 @@ package com.ostapyrih.voltcraft.simulation.grid;
 
 import com.ostapyrih.voltcraft.util.NbtAccess;
 import net.minecraft.nbt.CompoundTag;
-import com.ostapyrih.voltcraft.api.electrical.Complex;
-import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
-import com.ostapyrih.voltcraft.api.electrical.GridConstants;
-import com.ostapyrih.voltcraft.api.electrical.Stamps;
+import com.ostapyrih.voltcraft.simulation.core.Complex;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
+import com.ostapyrih.voltcraft.simulation.core.Stamps;
 import com.ostapyrih.voltcraft.simulation.electrical.CreativeGeneratorElement;
 import com.ostapyrih.voltcraft.simulation.electrical.CrankElement;
 import com.ostapyrih.voltcraft.simulation.electrical.GeneratorElement;

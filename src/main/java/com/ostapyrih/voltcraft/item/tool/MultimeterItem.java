@@ -1,13 +1,16 @@
 package com.ostapyrih.voltcraft.item.tool;
 
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
-import com.ostapyrih.voltcraft.api.electrical.GridConstants;
-import com.ostapyrih.voltcraft.api.electrical.PointReading;
-import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
+import com.ostapyrih.voltcraft.simulation.core.PointReading;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.api.item.BatteryBaySpec;
+import com.ostapyrih.voltcraft.api.item.BatteryPowered;
+import com.ostapyrih.voltcraft.api.item.CellSize;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
-import com.ostapyrih.voltcraft.screen.handler.BatteryBayScreenHandler;
 import com.ostapyrih.voltcraft.simulation.grid.CircuitProbe;
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -18,7 +21,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,9 +33,11 @@ import java.util.List;
 import java.util.Locale;
 
 /** Right-click measures a wire or a device, sneak + right-click opens the battery compartment. */
-public class MultimeterItem extends Item {
+public class MultimeterItem extends Item implements BatteryPowered {
     /** A handheld meter measured at 3.5 mA from 2.6 V; it draws more current as the cells run down. */
-    public static final double SUPPLY_WATTS = 0.0091;
+    private static final double SUPPLY_WATTS = 0.0091;
+    /** Runs on until the pair is nearly spent, about 1 V per cell. */
+    private static final BatteryBaySpec BAY = new BatteryBaySpec(CellSize.AA, 2, SUPPLY_WATTS, 2.0);
     /** The meter switches itself off 15 minutes of game time after the last measurement. */
     public static final double ON_SECONDS = 900.0;
     /** Input rating of a CAT III meter; above it the display shows OL. */
@@ -50,7 +54,7 @@ public class MultimeterItem extends Item {
         if (!player.isShiftKeyDown()) {
             return InteractionResultHolder.pass(stack);
         }
-        openBay(level, player, hand);
+        openBatteryBay(player, hand);
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
@@ -63,11 +67,12 @@ public class MultimeterItem extends Item {
             return InteractionResult.PASS;
         }
         if (player.isShiftKeyDown()) {
-            openBay(level, player, context.getHand());
+            openBatteryBay(player, context.getHand());
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
         BlockPos pos = context.getClickedPos();
-        if (!(level.getBlockState(pos).getBlock() instanceof AbstractGridBlock)) {
+        if (!(level.getBlockState(pos).getBlock() instanceof AbstractGridBlock)
+            && GridDevices.of(level.getBlockEntity(pos)) == null) {
             return InteractionResult.PASS;
         }
         if (level instanceof ServerLevel world) {
@@ -78,32 +83,17 @@ public class MultimeterItem extends Item {
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    private static void openBay(Level level, Player player, InteractionHand hand) {
-        if (!level.isClientSide()) {
-            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BatteryBayScreenHandler(id, inventory, hand),
-                player.getItemInHand(hand).getHoverName()), buf -> buf.writeEnum(hand));
-        }
-    }
-
-    /** Current the meter takes from these cells. */
-    public static double supplyAmps(List<ItemStack> cells) {
-        return SUPPLY_WATTS / Math.max(1.0, BatteryBay.volts(cells, 0.0));
-    }
-
-    public static BatteryBay.Status supplyStatus(List<ItemStack> cells) {
-        return BatteryBay.status(cells, supplyAmps(cells), ON_SECONDS);
-    }
-
-    public static double supplyVolts(List<ItemStack> cells) {
-        return BatteryBay.volts(cells, supplyAmps(cells));
+    @Override
+    public BatteryBaySpec batteryBay() {
+        return BAY;
     }
 
     /** First line for the display of the meter, the others explain what is wrong. Drains the cells. */
     public static List<Component> measure(ServerLevel world, Player player, ItemStack meter, BlockPos pos) {
         if (!player.getAbilities().instabuild) {
             List<ItemStack> cells = BatteryBay.cells(meter);
-            BatteryBay.Status status = supplyStatus(cells);
-            if (status != BatteryBay.Status.READY) {
+            BatteryBaySpec.Status status = BatteryBay.status(cells, BAY, SUPPLY_WATTS, ON_SECONDS);
+            if (status != BatteryBaySpec.Status.READY) {
                 return List.of(Component.translatable(KEY + "bay." + status.name().toLowerCase(Locale.ROOT))
                     .withStyle(ChatFormatting.RED));
             }
@@ -111,12 +101,12 @@ public class MultimeterItem extends Item {
             double idle = last == null ? ON_SECONDS
                 : Math.max(0.0, (world.getGameTime() - last) * GridConstants.DT * GridConstants.STORAGE_TIME_SCALE);
             // A measurement keeps the meter on for longer; a meter still on is not switched on again.
-            BatteryBay.drain(meter, supplyAmps(cells), Math.min(ON_SECONDS, idle));
+            BatteryBay.drain(meter, SUPPLY_WATTS, Math.min(ON_SECONDS, idle));
             meter.set(VoltcraftDataComponents.TOOL_USED_AT, world.getGameTime());
         }
         GridManager grid = GridManager.get(world);
-        return world.getBlockEntity(pos) instanceof KernelAttachedBlock block
-            ? device(grid, block) : wire(grid, meter, pos);
+        KernelAttachedBlock device = GridDevices.of(world.getBlockEntity(pos));
+        return device != null ? device(grid, device) : wire(grid, meter, pos);
     }
 
     private static List<Component> wire(GridManager grid, ItemStack meter, BlockPos pos) {
@@ -199,10 +189,10 @@ public class MultimeterItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         List<ItemStack> cells = BatteryBay.cells(stack);
-        BatteryBay.Status status = supplyStatus(cells);
-        if (status == BatteryBay.Status.READY) {
+        BatteryBaySpec.Status status = BatteryBay.status(cells, BAY, SUPPLY_WATTS, ON_SECONDS);
+        if (status == BatteryBaySpec.Status.READY) {
             tooltip.add(Component.translatable(KEY + "supply", String.format(Locale.ROOT, "%.2f V",
-                supplyVolts(cells))).withStyle(ChatFormatting.GREEN));
+                BatteryBay.volts(cells, SUPPLY_WATTS))).withStyle(ChatFormatting.GREEN));
         } else {
             tooltip.add(Component.translatable(KEY + "bay." + status.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.RED));
         }

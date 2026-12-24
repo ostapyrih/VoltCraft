@@ -1,0 +1,169 @@
+# VoltCraft API
+
+For mods that use, make or measure VoltCraft's electricity. You describe a device in volts and watts;
+VoltCraft wires it, calculates the circuit and tells you every tick what arrived.
+
+* Everything is in `com.ostapyrih.voltcraft.api`. Classes outside it may change in any version.
+* API version 1.0.0. Within one major version, code compiled against it keeps working.
+* A complete example mod is in [`src/example`](../src/example/java/com/example/appliances): lamp, heater, computer,
+  phone with a dock, generators, a power supply and a flashlight. It is compiled against the API alone.
+
+## Setup
+
+Take both jars from a release, or build them with `./gradlew assemble`, and put them in `libs/`:
+
+```groovy
+dependencies {
+    compileOnly files('libs/voltcraft-api-1.0.0.jar')                 // compile against the API only
+    runtimeOnly files('libs/voltcraft-neoforge-1.21.1-0.3.jar')       // the mod itself, for runClient and tests
+}
+```
+
+Do not put either jar inside your own. In `neoforge.mods.toml`:
+
+```toml
+[[dependencies.yourmod]]
+modId = "voltcraft"
+type = "required"        # or "optional", see below
+versionRange = "[0.3,)"
+ordering = "AFTER"
+side = "BOTH"
+```
+
+## A device
+
+Extend `ElectricalBlockEntity` and describe the ports. It joins and leaves the grid by itself. Terminals follow the
+block's `facing` property; a block without one faces north.
+
+```java
+public class HeaterBlockEntity extends ElectricalBlockEntity {
+    private boolean on = true;
+
+    public HeaterBlockEntity(BlockPos pos, BlockState state) {
+        super(MyMod.HEATER_ENTITY.get(), pos, state);
+    }
+
+    @Override
+    protected void describe(ElectricalDevice.Builder device) {
+        device.input(InputSpec.resistive(230, () -> on ? 3000 : 0).ac()
+            .terminals(RelativeSide.LEFT, RelativeSide.RIGHT));
+    }
+
+    @Override
+    protected void electricalTick() {
+        PortReading in = getElectricalDevice().input().reading();
+        if (in.isPowered()) {
+            heat(VoltcraftApi.wattHoursPerTick(in.watts()));
+        }
+    }
+}
+```
+
+If your block entity already extends something else, build the device with `VoltcraftApi.device(this)`, implement
+`ElectricalDeviceHost`, and call `attach()` from `onLoad`, `detach()` from `setRemoved`, `save` and `load` with the NBT.
+
+### Kinds of load
+
+| | Stays constant | For |
+| --- | --- | --- |
+| `InputSpec.resistive(volts, watts)` | resistance; at 80% voltage it gives 64% of its power | heaters, filament lamps |
+| `InputSpec.constantPower(volts, watts)` | power; less voltage means more current | computers, anything with a switching supply |
+| `InputSpec.constantCurrent(volts, amps)` | current | LED drivers, chargers |
+
+The demand is asked every tick. Return 0 when the device is off. The permitted voltage is 85–110% of nominal unless
+you set `range(min, max)`. `dc()` and `ac()` restrict the kind of current; without them both work.
+
+### Status
+
+`reading()` holds volts, amps, watts, frequency, waveform and a status. Most devices need only `isPowered()`.
+
+| Status | Meaning | Powered |
+| --- | --- | --- |
+| `NO_POWER` | no voltage, or an output that is off | no |
+| `NOMINAL` | within its rating | yes |
+| `BROWNOUT` | too little voltage; electronics draw nothing and try again after a second | no |
+| `OVERVOLTAGE` | a little too much | yes |
+| `SURGE` | over 1.3 times the maximum; electronics disconnect until `reset()` | no |
+| `WRONG_CURRENT` | AC instead of DC, or the other way round | no |
+| `REVERSED` | plus and minus swapped | no |
+| `OVERLOAD` | an output gives all it can and its voltage sags | yes |
+| `TRIPPED` | an output met another frequency and disconnected until `reset()` | no |
+
+After a chunk loads, give the circuit a few ticks before you treat `NO_POWER` as a failure.
+
+## A source
+
+```java
+device.output(OutputSpec.dc(() -> burning ? 24 : 0, () -> 40).internalResistance(0.02));
+device.output(OutputSpec.ac(() -> 230, () -> 10).wave(50, Waveform.SINE));
+```
+
+The grid takes what the wiring asks for, up to the current limit. Your device pays for it: burn fuel by
+`output().reading().watts()`. A device may have both an input and an output, such as a power supply; then the input
+demand is what the output gave, divided by the efficiency. All four terminals must be on different sides.
+
+## Time
+
+A Minecraft day lasts 20 minutes, so stored energy moves 72 times faster than the clock (`VoltcraftApi.TIME_SCALE`).
+Count work with `VoltcraftApi.wattHoursPerTick(watts)` and your machine stays in balance with batteries, panels and fuel.
+Typical figures of real devices are in the [plan](../wiki/implementation-plan.md).
+
+## Measuring
+
+`ElectricalGrid` reads any circuit as the multimeter does: `wire`, `voltsBetween`, `device`, `stateOfCharge`. A reading
+walks the whole circuit, so take it a few times a second at most. The multimeter, the terminal labels and the cables
+find your devices without any work on your side.
+
+## Tools with replaceable cells
+
+```java
+public class RadioItem extends Item implements BatteryPowered {
+    private static final BatteryBaySpec BAY = new BatteryBaySpec(CellSize.AA, 4, 0.5, 3.6); // cells, watts, lowest volts
+
+    @Override
+    public BatteryBaySpec batteryBay() { return BAY; }
+}
+```
+
+`batteryStatus` says whether it can run, `drainBattery` takes the energy, `openBatteryBay` opens the window for swapping cells.
+
+## Phones and laptops
+
+A phone, its screen, its networks and its charger belong to your mod. VoltCraft supplies the battery inside, with charge,
+wear and voltage, so no VoltCraft item is needed:
+
+```java
+public class PhoneItem extends Item implements RechargeableItem {
+    private static final BuiltInBattery BATTERY = new BuiltInBattery(BuiltInBattery.Chemistry.NICD, 0.8, 5); // about 1990
+
+    public PhoneItem() { super(new Properties().stacksTo(1)); }
+
+    @Override
+    public BuiltInBattery builtInBattery() { return BATTERY; }
+}
+```
+
+The phone calls `drainBattery(stack, watts, ticks)` while it is on. A charging dock is an ordinary device: a
+constant-power input that asks for `chargingWatts(stack)` and passes the watts it received to `chargeBattery(stack, watts, 1)`.
+
+## Optional dependency
+
+Keep every use of the API in one class and load that class only when VoltCraft is present:
+
+```java
+MainsPower mains = ModList.get().isLoaded("voltcraft") ? new VoltCraftPower(this) : new FreePower();
+```
+
+Your block entity cannot implement `ElectricalDeviceHost` then, so register its device as a capability. The meter and the
+cables find it there:
+
+```java
+bus.addListener((RegisterCapabilitiesEvent event) -> event.registerBlockEntity(VoltcraftApi.DEVICE,
+    MyMod.COMPUTER_ENTITY.get(), (computer, nothing) -> deviceOf(computer)));
+```
+
+[TactCraft](https://github.com/ostapyrih/TactCraft) powers its computers this way.
+
+## Machines that only know FE
+
+They need no code: the Energy Bridge turns 230 V AC into FE.

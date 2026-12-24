@@ -1,153 +1,109 @@
+<div align="center">
+
+<img src="src/main/resources/assets/voltcraft/icon.png" width="128" alt="">
+
 # VoltCraft
 
+**Real electricity for Minecraft: volts, amps, heat and chemistry instead of energy units**
+
+![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-62b47a)
+![NeoForge 21.1](https://img.shields.io/badge/NeoForge-21.1.268%2B-d7742f)
+![Java 21](https://img.shields.io/badge/Java-21-5382a1)
+![License MIT](https://img.shields.io/badge/License-MIT-blue)
+
+[Download](https://github.com/ostapyrih/VoltCraft/releases) · [API](docs/api.md) · [Plan](wiki/implementation-plan.md) · [Wiki](wiki/index.md)
+
+<img src="docs/images/blocks.png" width="768" alt="Blocks and items of VoltCraft">
+
+</div>
+
+VoltCraft calculates every circuit by Ohm's and Kirchhoff's laws, twenty times a second. A thin cable drops voltage and
+heats up, an overloaded one burns, a full battery stops taking current, and nothing flows without a return wire.
+
 > [!WARNING]
-> **Early development (v0.1).** APIs, block IDs, recipes, and simulation constants will change without backward compatibility. Expect bugs and incomplete content. Feedback and suggestions are very welcome — see [Contributing](#contributing).
+> Early development. Blocks, recipes and figures still change between versions, so back up your world.
 
-A physically grounded electrical power simulation mod for modern Minecraft (NeoForge).
+## What works
 
-No magic FE/RF buffers. VoltCraft simulates real Voltage (V), Current (I), Resistance (R), Impedance (Z), Power (W), Joule heating (`P = I²·R`), and electrochemistry.
+- **Cables** of copper, aluminium, silver, gold, steel, nichrome and superconductor, with real resistance, heating and melting. Insulated ones conduct only through their two bare ends.
+- **Switchgear:** busbar, junction box, knife switch, contactor, circuit breaker, fuse box.
+- **Batteries:** LiFePO₄, lead-acid, LTO, NiMH and NiCd blocks, a rack for 18650 cells, loose AA, AAA, 18650, 21700 and coin cells, and a charger for them. Each chemistry has its own voltage curve, wear and temperature limits.
+- **Generation:** four kinds of solar panels with an MPPT charge controller, a hand crank, a fuel generator.
+- **Conversion:** DC-DC converters, transformers, rectifiers, and inverters from square wave to pure sine. The waveform matters: a rectifier after a square wave gives less voltage, and a transformer runs hotter.
+- **Multimeter** on two AA cells. It shows volts, amps and watts, and says why a circuit does not work.
+- **Materials:** six ores and the whole way from quartz to solar cells and transistors.
+- **Energy Bridge** from 230 V to FE for machines of other mods.
 
-- **Platform:** NeoForge, Minecraft `1.21.1`
-- **Language:** Java 21 (records, sealed interfaces, pattern matching)
-- **License:** MIT — see `LICENSE.txt`
-- **Package:** `com.ostapyrih.voltcraft`, public API in `com.ostapyrih.voltcraft.api.*`
+VoltCraft makes, stores, carries and measures electricity. Lamps, furnaces and computers come from other mods through its [API](docs/api.md).
 
-## Features
+## What is next
 
-**Conductors (9 types)** — bare / insulated / heavy copper, aluminum transmission, silver precision, gold bus, steel fence, nichrome heating, superconductor conduit. Each with resistivity `ρ`, temperature coefficient `α`, ampacity, insulation melt point, and shock hazard. See `src/main/java/com/ostapyrih/voltcraft/block/cable/ConductorType.java`.
-
-**Switchgear & protection** — copper busbar, junction box, knife switch, fuse box, circuit breaker, contactor relay. See `src/main/java/com/ostapyrih/voltcraft/block/switchgear/`.
-
-**Energy storage**
-- Portable cells (item form, `DataComponentTypes`): 18650 Li-Ion 3.7V / 3000mAh, 21700 high-drain, AA alkaline, zinc-carbon, CR2032, Li-SOCl₂, NiCd, NiMH.
-- Stationary BESS (block form): LiFePO₄, Lead-Acid, LTO, NiMH/NiCd blocks, modular 18650 battery rack.
-- Real OCV vs SoC curves, C-rates, CC/CV charging, internal resistance `V_term = V_emf - I·R_int`, thermal runaway.
-
-**Power conversion**
-- DC-DC: Buck, Boost, Buck-Boost/SEPIC, Linear LDO (configurable output 1–600 V GUI)
-- AC Transformers: Step-Up / Step-Down
-- Rectifiers: Bridge, Active Synchronous
-- Inverters: Square, Modified Sine, Pure Sine SPWM, Grid-Tie (anti-islanding), Hybrid ESS
-- EU Converter: 230V AC ↔ TechReborn Energy (`teamreborn:energy`) bridge
-
-**Generation**
-- Solar: Monocrystalline PERC, Polycrystalline, Thin-Film CdTe, Concentrator CPV + MPPT charge controller. Celestial angle, weather/temperature derating, shading/bypass.
-- Mechanical/combustion: Hand-crank dynamo (~100 W DC), portable inverter generator (1–2 kW 230V AC pure sine)
-- Creative Generator / Creative Load for testing and map-making
-
-**Materials & worldgen** — Bauxite, Galena, Sphalerite, Spodumene, Pentlandite, High-Purity Quartz (stone + deepslate variants), with smelting into Al / Pb / Zn / Li / Ni / Ag, plus Nichrome, fuse alloy, rubber, and full semiconductor chain: boule → wafer → doped P/N → PV cell → MOSFET / Schottky / capacitor / BMS board.
-
-**Simulation engine** ✅ kernel islands (grid-rehaul)
-- Single solve point `simulation/grid/ElectricalKernel.java` — Newton solve over the complex nodal system `Y·V = I`, returning `KernelSolveResult` (`voltage`, `converged`, `singular`, `residual`, `newtonIterations`, `linearEliminationSteps`, `fallbackActive`); one `tick()` = exactly one solve + RK2 integration at `DT = 0.05 s`, gated on `converged && !singular`
-- AC in the complex domain: `api/electrical/Complex.java` + `api/data/Phasor.java` (magnitude + phase); per-island `omega` is `0` for DC and `2π·50` (`AC_FREQUENCY_HZ = 50.0`) when an active AC source is present — see `GridConstants.java`
-- Islands, not one grid: `simulation/grid/GridManager.java` builds deterministic electrical islands (union-find over cable adjacency + same-block terminal ownership, `POS_ORDER` node/element ordering, islands ordered by minimum node). DC-only stamps (`constantPower`, `constantCurrent`, `oneWayThevenin` in `api/electrical/Stamps.java`) throw on AC islands, so converter inputs / creative loads stamp a resistive approximation (`R = Vnom²/P`) there
-- Elements are stateless descriptors; the kernel owns all `double[]` state. `BatteryElement` is a Thevenin equivalent (`V_term = V_emf(SoC) − I·R_pack`, `[SoC, T, health]` state, open-BMS `1 MΩ`, trip `60 °C` / reclose `55 °C`). `ConverterElement` is 4-terminal (staged demand on the input pair, staged EMF on the output pair, `0.05 Ω` source R, UVLO/thermal/overvoltage trip latches)
-- MPPT is a real P&O tracker (`simulation/generation/MPPTLogic.java`) with Bulk/Absorption/Float and output-current foldback (`P_out,max = P_solar·η`, `I_max = min(60 A, P_out,max/V_bus)`), so overloaded chargers sag honestly instead of diverging the solver
-- Energy Bridge `converter_eu`: 230 V AC (`207–253 V`, `f ≥ 40 Hz`) → FE (`25 W → 1 FE/t`, `10 000 FE` buffer, `512 FE/t` max push) via `simulation/conversion/EuConverterLogic.java`
-- Wires never tick; melts (`T > melt`, strict) only queue cable breaks applied at the next rebuild boundary. Exactly-once discrete phase per tick via `ElectricalTickDedupe.java`. See Architecture below and `docs/kernel.md`
-- Brownout / Surge / Overcurrent failure modes with fire, arcs, fuse pops (unchanged)
-
-## Physics
-
-```
-Ohm's Law:        I = V / R  (DC),  Ĩ = Ṽ / Z  (AC)
-Power:            P = V·I  →  I = P / V
-Line loss:        P_loss = I²·R_line
-Source terminal:  V_term = V_emf - I·R_int
-```
-
-| State | Condition | Effect |
+| | Stage | State |
 |---|---|---|
-| Brownout | `V < V_min` | Machine stalls / flickers, controllers reset |
-| Nominal | `V_min ≤ V ≤ V_max` | Full efficiency |
-| Surge | `V > 1.3×V_nominal` | Device shuts off or trips |
-| Overcurrent | `I > I_max` | Joule heating → cable melts and breaks |
+| 🔌 | API for other mods | done |
+| 🥶 | Self-discharge and frost for cells | next |
+| 🔄 | A real AC grid: synchronisation, inrush current | planned |
+| ⚡ | Three-phase supply | planned |
+| 📈 | Ripple and power quality | planned |
+| 🌧️ | Rain and corrosion | planned |
+| 🧰 | Oscilloscope, thermal camera, gloves and other tools | planned |
 
-## Requirements
+Details are in the [plan](wiki/implementation-plan.md).
 
-| Dependency | Version |
+## Install
+
+1. Install [NeoForge](https://neoforged.net/) 21.1.268 or a newer 21.1.x for Minecraft 1.21.1.
+2. Put the VoltCraft jar into `mods`. A server and every player on it need the mod.
+
+## First circuit
+
+1. Place a solar panel, an MPPT charge controller and a battery block.
+2. Set the controller to the voltage of the battery. It starts at 24 V; a LiFePO₄ block needs 48 V.
+3. Run two wires between each pair, plus to plus and minus to minus. Hold a cable or the multimeter and look at a block to see its terminals.
+4. Right-click a cable or a device with the multimeter to see what flows, or what is missing.
+
+| Action | How |
 |---|---|
-| Minecraft | `1.21.1` |
-| NeoForge | `21.1.268+` |
-| Java | 21+ |
-| Gradle / ModDevGradle | 9.7.1 / 2.0.151 |
+| Lay an insulated cable without bending its neighbour | Shift while placing |
+| Branch an insulated cable | junction box, busbar or a bare cable |
+| Change the cells of the multimeter | Shift + right-click |
+| Try things without a panel | Creative Generator and Creative Load |
 
-Defined in `gradle.properties`.
+## For mod authors
 
-## Install (players)
+Describe a device in volts and watts; VoltCraft does the wiring and the mathematics:
 
-1. Install NeoForge `21.1.268` or newer for Minecraft `1.21.1`.
-2. Download a VoltCraft release jar and drop it in `mods/`.
-
-## Build from source
-
-```bash
-./gradlew build        # output in build/libs/
-./gradlew runClient    # test client
-./gradlew runServer    # test server
-./gradlew runGameTestServer  # in-engine circuit tests
-./gradlew runData      # regenerate src/main/generated
-./gradlew test         # JUnit 5 physics tests (kernel Newton, complex nodal, thermal, converters, islands)
+```java
+@Override
+protected void describe(ElectricalDevice.Builder device) {
+    device.input(InputSpec.constantPower(230, () -> on ? 100 : 0).ac().range(180, 260));
+}
 ```
 
-Mod metadata: `src/main/resources/META-INF/neoforge.mods.toml`. Data generators: `com.ostapyrih.voltcraft.datagen`.
+The [guide](docs/api.md) covers consumers, generators, measuring, battery-powered tools, phones with built-in batteries, and VoltCraft as an optional dependency.
 
-## Quick start
+## Build
 
-1. Mine Bauxite / Galena / Quartz → smelt → craft magnet wire, wafers, PV cells.
-2. Place Solar Panel → MPPT Charge Controller → LiFePO₄ battery block → DC Buck converter → load, wired with insulated copper.
-3. Undersize the cable or overvolt the rail to see brownouts and melted cables — then add fuse boxes / breakers.
-4. Use Creative Generator / Load (`/voltcraft` commands in `VoltcraftCreativeCommands`) to characterize a network.
-
-Recipes and constants: `wiki/` catalog, start at `wiki/index.md`.
-
-## Architecture
-
-1. **No wire ticking:** `CableBlock` / wire BlockEntities never tick. All nodal/thermal math runs centrally in `simulation/grid/ElectricalKernel.java` (one Newton solve per island per tick) under `simulation/grid/GridManager.java` — islands discovered by union-find over 6-neighbor cable adjacency plus same-block terminal ownership, rebuilt only when dirty (place/break hooks, chunk load/unload scans; no per-tick full scan). Conductors are mechanical `CableConductorAdapter` branches (cable R per `ConductorType`, averaged for mixed gauges, `0.001 Ω` default).
-2. **Server-authoritative:** physics, grid management, fire/destruction run on the logical server only. Client gets sync packets (active state, smoke, glow/spark).
-3. **Persistence:** cables-only `SavedData` (`GridManager`: `PERSISTENCE_KEY = "voltcraft_power_grids"`); kernel voltages and element states are transient (re-seeded from BlockEntities after each rebuild, with a position-matched warm-start carryover for islands that retain an active source). Nodes in unloaded chunks are excluded from the rebuild without tearing down the persisted cable index (`GridManager.java`).
-4. **Item vs Block storage:** portable cells (`item/battery/BatteryCellItem.java` + `VoltcraftDataComponents.java`) vs stationary BESS (`block/entity/storage/`). Racks/benches bridge the two.
-5. **Tools:** powered tools are unpowered chassis + swappable bays (1×18650 / 2×Alkaline / 3×NiMH, 3.0–4.2 V rail).
-
-## API for addon devs
-
-Contracts live in `src/main/java/com/ostapyrih/voltcraft/api/` and avoid leaking internals:
-
-- `electrical/ElectricalElement.java`, `Conductor.java`, `Complex.java`, `Stamps.java`, `GridConstants.java`
-- `data/ElectricalState.java`, `Phasor.java`
-- `grid/KernelAttachedBlock.java`, `IElectricalConnectable.java`
-- ❌ `api/energy/*` is an empty legacy directory — no contracts live there; the kernel islands are the single subsystem (legacy `ElectricalGrid` / `GridNode` / `GridConductor` / `GridTopologyHelper` / `ModifiedNodalAnalysis` / `ACSolver` types are deleted)
-
-Implement `KernelAttachedBlock` on your BlockEntities and expose terminals via world positions — `GridManager` discovers and ticks you.
-
-## Docs
-
-- `wiki/core-idea.md` — vision, math, grid lifecycle, subsystem map
-- `wiki/implementation-plan.md` — roadmap and current status (single source)
-- `wiki/index.md` — master catalog: conductors, storage, conversion, generation, machinery, tools, materials
-- `wiki/log.md` — chronological change log
-- `AGENTS.md` — contributor / agent directives (physics laws, API isolation, modern 1.21 APIs)
-- `raw/llm-wiki.md` — wiki maintenance conventions
-
-## Project layout
+Needs Java 21.
 
 ```
-src/main/java/com/ostapyrih/voltcraft/
-  api/            # public contracts (grid, energy, data)
-  simulation/     # grid (kernel/islands: ElectricalKernel, GridManager, IslandContext, CableConductorAdapter, ElectricalTickDedupe), solver (complex nodal/thermal), chemistry, conversion, generation, creative
-  block/          # cables, switchgear, storage, conversion, generation, creative
-  block/entity/   # BlockEntities (converters, batteries, solar, generators)
-  item/  component/  screen/  network/  command/  world/
-src/test/java/... # LinearCircuitTest, NonlinearElementTest, KernelRobustnessTest, Adapter* (sources/converters/switchgear/topology/cleanup/integration), SolarMpptBatteryLoadSystemTest, GeneratorLoadEuSystemTest, etc.
-wiki/ raw/ docs/
+./gradlew build                # both jars in build/libs: the mod and its API
+./gradlew test                 # physics tests
+./gradlew runGameTestServer    # circuits tested in the game
+./gradlew runClient            # start the game with the mod
+./gradlew runData              # regenerate models, recipes and language files
 ```
 
-## Contributing
+| Folder | What is in it |
+|---|---|
+| [`src/api`](src/api/java/com/ostapyrih/voltcraft/api) | public API, compiled without the rest of the mod |
+| [`src/main`](src/main/java/com/ostapyrih/voltcraft) | blocks, items, screens and the simulation ([how it solves](docs/kernel.md)) |
+| [`src/example`](src/example/java/com/example/appliances) | example mod that uses only the API |
+| [`src/gametest`](src/gametest/java/com/ostapyrih/voltcraft/gametest) | tests that run in the game |
+| [`wiki`](wiki/index.md) | physics, figures with their sources, and the plan |
 
-This project is in an early stage, so any suggestions are welcome — physics models, gameplay balance, new blocks/items, textures, docs, or code cleanup.
-
-Issues and PRs welcome. Match Yarn naming, Java 21 style, keep API in `api.*`, add a JUnit test for new physics (`src/test/java/...`), and update `wiki/index.md` + `wiki/log.md` when changing constants or recipes.
+Ideas, bug reports and pull requests are welcome in [issues](https://github.com/ostapyrih/VoltCraft/issues). New physics needs a test and a source for its figures.
 
 ## License
 
-MIT — see `LICENSE.txt`.
+[MIT](LICENSE.txt)

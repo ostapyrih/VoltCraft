@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.cable;
 
-import com.ostapyrih.voltcraft.api.grid.IElectricalConnectable;
+import com.ostapyrih.voltcraft.block.IElectricalConnectable;
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
@@ -150,14 +151,15 @@ public class InsulatedCableBlock extends CableBlock {
         BlockPos neighbor = pos.relative(side);
         BlockState state = world.getBlockState(neighbor);
         return state.getBlock() instanceof IElectricalConnectable connectable
-            && connectable.canConnect(world, neighbor, side.getOpposite(), state);
+            ? connectable.canConnect(world, neighbor, side.getOpposite(), state)
+            : GridDevices.hasTerminal(world, neighbor, side.getOpposite());
     }
 
     /** A device terminal or cable end pointing here, as opposed to a bare wire passing by. */
     private static boolean awaitsCable(BlockGetter world, BlockPos pos, Direction side) {
         Block block = world.getBlockState(pos.relative(side)).getBlock();
         return joins(world, pos, side) && (block instanceof InsulatedCableBlock
-            || !((IElectricalConnectable) block).isThroughConductor());
+            || !(block instanceof IElectricalConnectable connectable) || !connectable.isThroughConductor());
     }
 
     /** Free end of the insulated cable at {@code side} when its insulation faces here, else null. */

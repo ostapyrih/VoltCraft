@@ -61,8 +61,8 @@ All machines, cables, and storage devices operate under a centralized state mach
 
 ### 3.2 Solve Model: Complex Nodal + Newton (replaces the old DC description)
 * Single solve point `ElectricalKernel` returns `KernelSolveResult` (`voltage`, `converged`, `singular`, `residual`, `newtonIterations`, `linearEliminationSteps`, `fallbackActive`).
-* Frozen constants (`api/electrical/GridConstants.java`): `DT = 0.05`, `NEWTON_TOL = 1e-6`, `NEWTON_MAX_ITER = 40`, `NEWTON_MAX_STEP = 50.0 V`, `NEWTON_RESIDUAL_FLOOR = 1e-10`, `LINEAR_RESIDUAL_TOL = 1e-9`, `AMBIENT_C = 20.0 °C`, `AC_FREQUENCY_HZ = 50.0` (`AC_OMEGA_RAD_PER_S = 2π·50`).
-* AC is solved in the complex domain (`api/electrical/Complex.java`, `api/data/Phasor.java`: magnitude + phase). Per-island `omega` is `0` for DC and `2π·50` when at least one active AC source is present (conductors/passives never vote). DC-only stamps (`constantPower`, `constantCurrent`, `oneWayThevenin`) throw on `omega != 0`, so AC-island converter inputs / creative loads stamp a resistive approximation (`R = Vnom²/P`).
+* Frozen constants (`simulation/core/GridConstants.java`): `DT = 0.05`, `NEWTON_TOL = 1e-6`, `NEWTON_MAX_ITER = 40`, `NEWTON_MAX_STEP = 50.0 V`, `NEWTON_RESIDUAL_FLOOR = 1e-10`, `LINEAR_RESIDUAL_TOL = 1e-9`, `AMBIENT_C = 20.0 °C`, `AC_FREQUENCY_HZ = 50.0` (`AC_OMEGA_RAD_PER_S = 2π·50`).
+* AC is solved in the complex domain (`simulation/core/Complex.java`). Per-island `omega` is `0` for DC and `2π·50` when at least one active AC source is present (conductors/passives never vote). DC-only stamps (`constantPower`, `constantCurrent`, `oneWayThevenin`) throw on `omega != 0`, so AC-island converter inputs / creative loads stamp a resistive approximation (`R = Vnom²/P`).
 * Reference scheme: each galvanically connected component gets one reference node (V = 0) via a unit row (no GMIN shunt); conductor floor `1e-4 Ω`; melted scan is strict `T > melt`, side-effect free.
 * Elements hold no persistent state — the kernel owns all `double[]` slots. `BatteryElement` is a Thevenin equivalent (`[SoC, T, health]`, open-BMS `1 MΩ`, `60 °C` open / `55 °C` reclose hysteresis). `ConverterElement` is 4-terminal (staged demand in, staged EMF out, `0.05 Ω` source R). MPPT (`MPPTLogic`) is P&O + Bulk/Absorption/Float with output-current foldback; the Energy Bridge `converter_eu` gates on `207–253 V / ≥ 40 Hz` (`25 W → 1 E/t`, `10 kE` buffer, `512 E/t`). Full kernel contract: `docs/kernel.md`.
 * **Chunk Boundary Safety:**
@@ -89,12 +89,12 @@ Detailed component specifications, physics matrices, world generation parameters
 
 ## 5. API & Extensibility Contracts
 
-All public interfaces and data records reside in `com.ostapyrih.voltcraft.api.*`:
-* `electrical/ElectricalElement`: stateless lumped element stamped into `Y·V = I` (`terminalCount`, `stateCount`, `stamp`, `derivatives`, `requiresReturnPath`).
-* `electrical/Conductor`: resistive branch (`resistance`, `temperature`, `heatCapacity`, `coolingCoeff`, `meltingTemp`); mechanical implementation `CableConductorAdapter` (cable R / `0.001 Ω` default).
-* `electrical/Complex` + `data/Phasor`: immutable complex phasor math (magnitude + phase) for the AC domain.
-* `electrical/Stamps`: frozen `admittance` / `draw` / `thevenin` / `powerInto` plus DC-only `constantPower` / `constantCurrent` / `oneWayThevenin` (throw on `omega != 0`).
-* `electrical/GridConstants`: frozen `DT`, Newton tolerances, `AMBIENT_C`, `AC_FREQUENCY_HZ` / `AC_OMEGA_RAD_PER_S`.
-* `data/ElectricalState`: `OFF / NOMINAL / BROWNOUT / SURGE / DESTROYED` state machine.
-* `grid/KernelAttachedBlock`: ✅ shipped topology contract (element + terminal positions + state array + `tickElectrical` + `isActiveSource`/`isACSource`) implemented by the source, storage, converter and creative block entities. Switchgear block entities exist but are not created by their blocks yet (Phase 6.5 wires up breaker + fuse; see [[implementation-plan]]).
+The public API is the source set `src/api` (`com.ostapyrih.voltcraft.api.*`), described in `docs/api.md`. The solver contracts behind it are internal:
+* `simulation/core/ElectricalElement`: stateless lumped element stamped into `Y·V = I` (`terminalCount`, `stateCount`, `stamp`, `derivatives`, `requiresReturnPath`).
+* `simulation/core/Conductor`: resistive branch (`resistance`, `temperature`, `heatCapacity`, `coolingCoeff`, `meltingTemp`); mechanical implementation `CableConductorAdapter` (cable R / `0.001 Ω` default).
+* `simulation/core/Complex`: immutable complex phasor math for the AC domain.
+* `simulation/core/Stamps`: frozen `admittance` / `draw` / `thevenin` / `powerInto` plus DC-only `constantPower` / `constantCurrent` / `oneWayThevenin` (throw on `omega != 0`).
+* `simulation/core/GridConstants`: frozen `DT`, Newton tolerances, `AMBIENT_C`, `AC_FREQUENCY_HZ` / `AC_OMEGA_RAD_PER_S`.
+* `simulation/core/ElectricalState`: `OFF / NOMINAL / BROWNOUT / SURGE / DESTROYED` state machine.
+* `simulation/grid/KernelAttachedBlock`: internal topology contract (element + terminal positions + state array + `tickElectrical` + `isActiveSource`/`isACSource`) implemented by the source, storage, converter and creative block entities. Switchgear block entities exist but are not created by their blocks yet (Phase 6.5 wires up breaker + fuse; see [[implementation-plan]]).
 * ❌ `api/energy/*` (`IElectricComponent` / `IElectricSource` / `IElectricConsumer` / `IElectricStorage` / `IElectricConverter`) and the old `api/grid` legacy types (`IElectricalGrid`, `IGridNode`, `IGridConductor`) are design-only/deleted: the directory is empty and the kernel islands are the single subsystem.

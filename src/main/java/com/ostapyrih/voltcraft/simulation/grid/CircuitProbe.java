@@ -1,10 +1,10 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
-import com.ostapyrih.voltcraft.api.electrical.Complex;
-import com.ostapyrih.voltcraft.api.electrical.Conductor;
+import com.ostapyrih.voltcraft.simulation.core.Complex;
+import com.ostapyrih.voltcraft.simulation.core.Conductor;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
-import com.ostapyrih.voltcraft.api.electrical.PointReading;
-import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.core.PointReading;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import net.minecraft.core.BlockPos;
 import org.jetbrains.annotations.Nullable;
 

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.simulation.grid.IslandContext;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
@@ -8,10 +9,10 @@ import com.ostapyrih.voltcraft.util.NbtAccess;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
-import com.ostapyrih.voltcraft.api.data.ElectricalState;
-import com.ostapyrih.voltcraft.api.electrical.ElectricalElement;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalState;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.Waveform;
-import com.ostapyrih.voltcraft.api.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
 import com.ostapyrih.voltcraft.screen.handler.ConverterScreenHandler;
 import net.minecraft.core.BlockPos;
@@ -321,6 +322,11 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     @Override
     public ElectricalElement getElement() {
         return element;
+    }
+
+    @Override
+    public TerminalRole[] getTerminalRoles() {
+        return new TerminalRole[]{TerminalRole.POSITIVE, TerminalRole.NEGATIVE, TerminalRole.POSITIVE, TerminalRole.NEGATIVE};
     }
 
     @Override

@@ -1,11 +1,12 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
-import com.ostapyrih.voltcraft.api.electrical.GridConstants;
+import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
+import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import com.ostapyrih.voltcraft.util.NbtAccess;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import com.ostapyrih.voltcraft.api.data.ElectricalState;
+import com.ostapyrih.voltcraft.simulation.core.ElectricalState;
 import com.ostapyrih.voltcraft.block.conversion.InverterBlock;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.simulation.conversion.InverterType;
@@ -273,5 +274,10 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity {
         view.putBoolean("inverter_tripped", this.inverterTripped);
         view.putInt("cooldown_ticks", this.cooldownTicks);
         view.putInt("overload_ticks", this.overloadTicks);
+    }
+
+    @Override
+    public TerminalRole[] getTerminalRoles() {
+        return new TerminalRole[]{TerminalRole.POSITIVE, TerminalRole.NEGATIVE, TerminalRole.LIVE, TerminalRole.NEUTRAL};
     }
 }

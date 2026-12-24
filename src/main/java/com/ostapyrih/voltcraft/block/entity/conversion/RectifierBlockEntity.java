@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import com.ostapyrih.voltcraft.block.conversion.RectifierBlock;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.simulation.conversion.RectifierType;
@@ -90,5 +91,10 @@ public class RectifierBlockEntity extends AbstractPowerConverterBlockEntity {
     @Override
     protected double computeOutputVoltage(double inputVoltage) {
         return rectifierType.calculateDcVoltage(inputVoltage, inputWaveform.crestFactor());
+    }
+
+    @Override
+    public TerminalRole[] getTerminalRoles() {
+        return new TerminalRole[]{TerminalRole.LIVE, TerminalRole.NEUTRAL, TerminalRole.POSITIVE, TerminalRole.NEGATIVE};
     }
 }
