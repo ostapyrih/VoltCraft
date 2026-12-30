@@ -1,0 +1,100 @@
+# GitHub's own runners sometimes leave a push in the queue for an hour. Then amd2 does the work instead.
+# Never add pull_request here: the repository is public and amd2 is a private machine.
+name: Fallback
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      wait_minutes:
+        description: Minutes GitHub gets to start before amd2 takes over
+        default: '10'
+permissions:
+  contents: read
+# amd2 is slow: a running build is finished, and of the pushes behind it only the newest is built.
+concurrency:
+  group: fallback-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: [self-hosted, Linux, X64, mods-amd2]
+    timeout-minutes: 300
+    permissions:
+      actions: write
+      contents: write
+    outputs:
+      stuck: ${{ steps.queue.outputs.stuck }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      API: ${{ github.api_url }}/repos/${{ github.repository }}
+      WAIT_MINUTES: ${{ inputs.wait_minutes || '10' }}
+    steps:
+      - name: Give GitHub time to start
+        id: queue
+        run: |
+          count() {
+            jq --arg ref "$GITHUB_REF_NAME" "[.workflow_runs[] | select(.name != \"Fallback\" and .head_branch == \$ref $1)] | length" <<< "$runs"
+          }
+          for ((i = 0; i <= WAIT_MINUTES * 2; i++)); do
+            ((i == 0)) || sleep 30
+            runs=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$API/actions/runs?head_sha=$GITHUB_SHA&per_page=50") || continue
+            waiting=$(count 'and (.status | IN("queued", "pending", "waiting", "requested"))')
+            if (($(count '') > 0 && waiting == 0)); then
+              echo "GitHub has started, amd2 is not needed"
+              exit
+            fi
+          done
+          echo "stuck=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.queue.outputs.stuck
+      - uses: actions/setup-java@v4
+        if: steps.queue.outputs.stuck
+        with:
+          distribution: temurin
+          java-version: 21
+      # gradle.sh on amd2 lets one build run at a time, whichever mod it is for, and keeps it small.
+      - name: Test and build
+        if: steps.queue.outputs.stuck
+        run: |
+          ~/gradle.sh build
+          ~/gradle.sh runGameTestServer
+      - name: Look for the release
+        id: release
+        if: steps.queue.outputs.stuck && github.ref_type == 'tag'
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" "$API/releases/tags/$GITHUB_REF_NAME")
+          if [ "$code" = 404 ]; then
+            echo "missing=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: softprops/action-gh-release@v2
+        if: steps.release.outputs.missing
+        with:
+          name: VoltCraft ${{ github.ref_name }}
+          generate_release_notes: true
+          files: build/libs/*.jar
+      - name: Stop the release that still waits
+        if: steps.release.outputs.missing
+        run: |
+          curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$API/actions/runs?head_sha=$GITHUB_SHA&per_page=50" \
+            | jq -r '.workflow_runs[] | select(.name == "Release" and .status != "completed") | .id' \
+            | while read -r id; do curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" "$API/actions/runs/$id/cancel"; done
+  guide:
+    needs: build
+    if: needs.build.outputs.stuck && github.ref == 'refs/heads/master'
+    runs-on: [self-hosted, Linux, X64, mods-amd2]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 site/build.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+      - id: deploy
+        uses: actions/deploy-pages@v4
