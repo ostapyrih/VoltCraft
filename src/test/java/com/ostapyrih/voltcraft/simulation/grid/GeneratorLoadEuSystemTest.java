@@ -173,7 +173,7 @@ public class GeneratorLoadEuSystemTest {
      * Mock EU bridge mirroring EuConverterBlockEntity logic: 4-terminal converter
      * with reserved-open output pair (EMF 0) and staged input demand. Spec: on a
      * live 230V/50Hz feed with an empty internal battery the bridge must stage
-     * ~805W charge demand (32 EU/t * 25W + 5W quiescent) and the internal battery
+     * ~847W charge demand (8 EU/t * 100W at 95 % + 5W quiescent) and the internal battery
      * must accumulate EU.
      */
     static class EuModel implements KernelAttachedBlock {
@@ -200,7 +200,7 @@ public class GeneratorLoadEuSystemTest {
 
         /** Mock TR storage buffer (mirrors EuConverterBlockEntity.energyStorage). */
         long storageAmount = 0L;
-        static final long STORAGE_CAPACITY = 10000L;
+        static final long STORAGE_CAPACITY = 2500L;
 
         @Override
         public BlockPos getBlockPos() { return pos; }
@@ -448,14 +448,14 @@ public class GeneratorLoadEuSystemTest {
         }
         assertAllFinite("T3", gen.getDeliveredPower(), load.getPowerDrawn(), eu.getInputVoltage());
         assertKernelFinite(m, "T3");
-        // Spec: live 230V/50Hz feed, empty internal battery -> ~805W charge demand
-        // (32 EU/t * 25W + 5W quiescent) carried by the generator.
+        // Spec: live 230V/50Hz feed, empty internal battery -> ~847W charge demand
+        // (8 EU/t * 100W at 95 % + 5W quiescent) carried by the generator.
         assertFalse(eu.logic.isTripped(), "EU bridge must not trip on a healthy 230V feed");
         assertTrue(eu.stagedInputDemandWatts > 700.0 && eu.stagedInputDemandWatts < 900.0,
-            "EU bridge on live 230V must stage ~805W charge demand while the internal battery fills, got "
+            "EU bridge on live 230V must stage ~847W charge demand while the internal battery fills, got "
                 + eu.stagedInputDemandWatts);
         assertTrue(gen.getDeliveredPower() > 700.0 && gen.getDeliveredPower() < 900.0,
-            "Generator must carry the ~805W EU charge load, got " + gen.getDeliveredPower());
+            "Generator must carry the ~847W EU charge load, got " + gen.getDeliveredPower());
         assertTrue(load.getPowerDrawn() < 1.0,
             "Load behind the open EU output pair must stay dark, got " + load.getPowerDrawn());
     }
@@ -490,12 +490,12 @@ public class GeneratorLoadEuSystemTest {
         assertKernelFinite(m, "T4");
         assertTrue(busLoad.getPowerDrawn() > 400.0,
             "Direct branch must stay powered next to the EU bridge, got " + busLoad.getPowerDrawn());
-        // Spec: 500W direct branch + ~805W EU charge demand -> generator carries ~1300W.
+        // Spec: 500W direct branch + ~847W EU charge demand -> generator carries ~1300W.
         assertTrue(eu.stagedInputDemandWatts > 700.0 && eu.stagedInputDemandWatts < 900.0,
-            "EU bridge must draw ~805W charge demand next to the direct load, got "
+            "EU bridge must draw ~847W charge demand next to the direct load, got "
                 + eu.stagedInputDemandWatts);
         assertTrue(gen.getDeliveredPower() > 1100.0 && gen.getDeliveredPower() < 1500.0,
-            "Generator must carry 500W direct + ~805W EU charge (~1300W total), got "
+            "Generator must carry 500W direct + ~847W EU charge (~1300W total), got "
                 + gen.getDeliveredPower());
         assertTrue(euLoad.getPowerDrawn() < 1.0,
             "Branch behind the EU output must stay dark, got " + euLoad.getPowerDrawn());
@@ -712,17 +712,17 @@ public class GeneratorLoadEuSystemTest {
         m.putAttachedBlock(euLoad);
         connectEuPlant(m);
 
-        // Phase 1: empty buffer must draw ~805W charge demand.
+        // Phase 1: empty buffer must draw ~847W charge demand.
         stepTicks(m, 8);
         System.out.println("T10 phase1: EuDemand=" + eu.stagedInputDemandWatts
             + " stored=" + eu.storageAmount + " GenP=" + gen.getDeliveredPower());
         assertTrue(eu.stagedInputDemandWatts > 700.0 && eu.stagedInputDemandWatts < 900.0,
-            "Empty buffer must draw ~805W charge demand, got " + eu.stagedInputDemandWatts);
+            "Empty buffer must draw ~847W charge demand, got " + eu.stagedInputDemandWatts);
         assertTrue(eu.storageAmount > 0L,
             "BUG DETECTED: converted energy never lands in the buffer (logic counter clobbered "
                 + "every tick): amount=" + eu.storageAmount + " total=" + eu.logic.getTotalEuGenerated());
 
-        // Phase 2: run to full (10000 E at ~32 E/tick). Demand must taper to
+        // Phase 2: run to full (2500 E at ~8 E/tick). Demand must taper to
         // ~5W quiescent, generator unloads, bridge stays cool and untripped.
         stepTicks(m, 400);
         System.out.println("T10 phase2: EuDemand=" + eu.stagedInputDemandWatts
@@ -748,7 +748,7 @@ public class GeneratorLoadEuSystemTest {
     @Test
     @DisplayName("11. EU bridge under generator overload cooks instead of shedding")
     void euCooksUnderGeneratorOverload() {
-        // 1500W + 1000W direct + ~805W EU charge = ~3300W demand on an
+        // 1500W + 1000W direct + ~847W EU charge = ~3300W demand on an
         // 1800W/2200W generator. Direct branches go WEST (east rails would
         // join the EU input-minus column into a near-short loop across the
         // generator). The AVR sags the bus into the EU brownout window

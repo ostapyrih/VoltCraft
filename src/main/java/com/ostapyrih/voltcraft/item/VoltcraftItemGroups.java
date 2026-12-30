@@ -187,6 +187,7 @@ public class VoltcraftItemGroups {
 
                 // Power Conversion: 230V AC to E Energy Bridge
                 entries.accept(VoltcraftBlocks.CONVERTER_EU);
+                entries.accept(VoltcraftBlocks.CONVERTER_FE);
 
                 // Power Generation & Renewable Systems
                 entries.accept(VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE);

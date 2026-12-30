@@ -10,6 +10,7 @@ import com.ostapyrih.voltcraft.api.item.BatteryBaySpec;
 import com.ostapyrih.voltcraft.api.item.BuiltInBattery;
 import com.ostapyrih.voltcraft.api.spi.VoltcraftProvider;
 import com.ostapyrih.voltcraft.block.entity.conversion.EuConverterBlockEntity;
+import com.ostapyrih.voltcraft.block.entity.conversion.FeInverterBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.StorageBank;
 import com.ostapyrih.voltcraft.block.switchgear.CircuitBreakerBlock;
 import com.ostapyrih.voltcraft.block.switchgear.ContactorRelayBlock;
@@ -134,9 +135,16 @@ public final class VoltcraftProviderImpl implements VoltcraftProvider {
 
     @Override
     public Optional<EnergyBridgeReading> energyBridge(ServerLevel level, BlockPos pos) {
-        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof EuConverterBlockEntity bridge
-            ? Optional.of(new EnergyBridgeReading(bridge.getCurrentEuOutputRate(), EuConverterLogic.MAX_CONTINUOUS_RATE,
-                bridge.logic.getLossWatts())) : Optional.empty();
+        if (!level.isLoaded(pos)) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(switch (level.getBlockEntity(pos)) {
+            case EuConverterBlockEntity bridge -> new EnergyBridgeReading(false, bridge.getCurrentEuOutputRate(),
+                EuConverterLogic.MAX_CONTINUOUS_RATE, bridge.logic.getLossWatts());
+            case FeInverterBlockEntity bridge -> new EnergyBridgeReading(true, bridge.fePerTick(),
+                FeInverterBlockEntity.MAX_FE_PER_TICK, bridge.lossWatts());
+            case null, default -> null;
+        });
     }
 
     @Override

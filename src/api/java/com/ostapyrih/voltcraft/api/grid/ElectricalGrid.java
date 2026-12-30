@@ -54,7 +54,7 @@ public final class ElectricalGrid {
         return VoltcraftApi.provider().energyMeter(level, pos);
     }
 
-    /** Empty where there is no 230 V to FE bridge. Cheap. Since 1.6. */
+    /** Of the bridge from 230 V to FE or back; empty for anything else. Cheap. Since 1.6. */
     public static Optional<EnergyBridgeReading> energyBridge(ServerLevel level, BlockPos pos) {
         return VoltcraftApi.provider().energyBridge(level, pos);
     }

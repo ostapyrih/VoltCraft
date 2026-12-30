@@ -84,9 +84,12 @@ $$\frac{V_s}{V_p} = \frac{N_s}{N_p} = a \qquad \frac{I_s}{I_p} = \frac{1}{a}$$
 * **Strict AC gate (rear face only):** $207\text{--}253\text{ V}$ ($230\text{ V} \pm 10\%$), $f \ge 40.0\text{ Hz}$.
   DC ($f < 40\text{ Hz}$) → `DC REJECT`, $0\text{ E}$; $V < 207\text{ V}$ → brownout, $0\text{ E}$;
   $V > 253\text{ V}$ → surge trip latch until reset; thermal trip at $125^\circ\text{C}$.
-* **Conversion:** $25\text{ W}$ of output $\to 1\text{ FE/tick}$, $(P - 5\text{ W}) \times 0.95 / 25$ FE/t (fractional accumulator),
-  buffer $10{,}000\text{ FE}$, extraction $\le 512\text{ FE/t}$ on non-input faces.
-  Demand $= \text{needed FE} \times 25 / 0.95 + 5\text{ W}$ (needed capped at $128\text{ FE/t}$).
+* **Conversion:** $100\text{ W}$ of output $\to 1\text{ FE/tick}$, $(P - 5\text{ W}) \times 0.95 / 100$ FE/t (fractional accumulator),
+  buffer $2500\text{ FE}$, extraction $\le 128\text{ FE/t}$ on non-input faces.
+  Demand $= \text{needed FE} \times 100 / 0.95 + 5\text{ W}$ (needed capped at $32\text{ FE/t}$).
+* **Rate (changed 2026-12-30 from 25 W):** time runs 24 times faster here, so 1 FE is 120 J. One coal is 1.4 kWh from the
+  portable generator and gives about 40,000 FE; at 25 W it was 160,000, several times what generators of other mods make of it
+  (20 to 30 FE/t for 1600 ticks). A mono panel at noon gives under 2 FE/t.
 * **Losses (fixed 2026-12-30):** heat is what went in minus what became FE. Before, all power became FE and 5 % heat was
   added on top, and FE pulled out by a machine was not counted as output, so the bridge took it all for heat.
 * **Single source of truth (fixed 2026-10):** converted energy lands in the TR storage buffer
@@ -102,6 +105,13 @@ $$\frac{V_s}{V_p} = \frac{N_s}{N_p} = a \qquad \frac{I_s}{I_p} = \frac{1}{a}$$
   over the moved volume; all electrical discrete updates live in the kernel seam.
 * **Recipe** (`converter_eu.json`, pattern `GMG/TLT/IRI`): gold bus cable + MOSFET +
   laminated core + heavy copper cable + iron + redstone → 1x.
+
+### 4.4 Energy Bridge — FE to 230 V AC (`voltcraft:converter_fe`)
+> Code: `block/entity/conversion/FeInverterBlockEntity.java`, `block/conversion/FeInverterBlock.java`.
+* 3000 W, 230 V 50 Hz sine, L and N at the back, two sockets in front; FE goes in at the sides, top and bottom.
+* Takes $(P / 0.95 + 5\text{ W}) / 100$ FE/t from a buffer of 2500 FE, which takes up to 128 FE/t.
+* On from 250 FE, off below 40, so every tick of output is paid for and a weak supply does not make it flicker.
+* Both bridges in a circle run down (`IntegrationGameTests.testBridgesInACircleRunDown`).
 
 ---
 
@@ -198,7 +208,8 @@ Both screws of a pair sit side by side on one face; plus or live is on the left 
 | Rectifiers | input L and N | output + and − | — |
 | Three-phase rectifier | L1 L2 L3 N | output + and − | — |
 | Inverters | battery + and − | sockets | output L and N, on the viewer's left when looking at the front |
-| Energy bridge | input L and N | FE | FE |
+| Energy bridge to FE | input L and N | FE | FE |
+| Energy bridge from FE | output L and N | sockets | FE |
 
 Colours: red +, black −, brown L, blue N, grey L3. A blue stripe marks an input, a green one an output. A face with several screws takes thin wires or a mains cable; a whole-block cable touches both screws and shorts them ([[../conductors/house-wiring|House Wiring]], section 6). Code: `simulation/grid/Terminals.java`.
 

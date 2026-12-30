@@ -144,7 +144,7 @@ public class WiringGameTests {
     }
 
     static void plug(GameTestHelper context, BlockPos socket, int outlet, BlockPos device, String expected) {
-        String result = TestCords.plugIn(context.getLevel(), entity(context, socket, OutletBlockEntity.class), outlet, context.absolutePos(device));
+        String result = TestCords.plugIn(context.getLevel(), (com.ostapyrih.voltcraft.simulation.wire.OutletHost) context.getLevel().getBlockEntity(context.absolutePos(socket)), outlet, context.absolutePos(device));
         context.assertTrue(java.util.Objects.equals(expected, result), "Plugging in " + device + ": expected " + expected + ", got " + result);
     }
 

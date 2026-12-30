@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block;
 
+import com.ostapyrih.voltcraft.block.conversion.FeInverterBlock;
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.block.storage.BatteryBenchBlock;
 import com.ostapyrih.voltcraft.block.storage.MainsChargerBlock;
@@ -304,6 +305,7 @@ public class VoltcraftBlocks {
     );
 
     // --- Power Conversion: 230V AC to EU Converter ---
+    public static final Block CONVERTER_FE = register("converter_fe", FeInverterBlock::new, conversionSettings());
     public static final Block CONVERTER_EU = register(
         "converter_eu", EuConverterBlock::new, conversionSettings()
     );

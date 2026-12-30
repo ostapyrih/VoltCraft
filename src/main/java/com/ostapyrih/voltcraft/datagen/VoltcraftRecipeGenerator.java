@@ -1154,6 +1154,20 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.TRANSFORMER_CORE_LAMINATED), has(VoltcraftItems.TRANSFORMER_CORE_LAMINATED))
             .save(output);
 
+        // 15. Energy Bridge (FE to 230V AC)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.CONVERTER_FE, 1)
+            .pattern("IRI")
+            .pattern("MTM")
+            .pattern("GSG")
+            .define('I', Items.IRON_INGOT)
+            .define('R', Items.REDSTONE)
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('T', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
+            .define('G', VoltcraftItems.CABLE_GOLD_BUS)
+            .define('S', VoltcraftBlocks.SOCKET_DOUBLE)
+            .unlockedBy(getHasName(VoltcraftItems.TRANSFORMER_CORE_LAMINATED), has(VoltcraftItems.TRANSFORMER_CORE_LAMINATED))
+            .save(output);
+
         // ==================== 10. POWER GENERATION & RENEWABLES ====================\
         // 1. Monocrystalline PERC Solar Panel (215W)
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE, 1)

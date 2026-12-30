@@ -14,6 +14,7 @@
 | AC | DC | [[rectifier_bridge]] or [[rectifier_active_synchronous]] |
 | three phases | 540 V DC | [[rectifier_three_phase]] |
 | 230 V AC | FE for other mods | [[converter_eu]] |
+| FE of other mods | 230 V AC, up to 3 kW | [[converter_fe]] |
 
 > 230 V through a rectifier becomes about **324 V DC**, the peak of the wave. For a low voltage put the step-down transformer before the rectifier: that gives about 32 V.
 

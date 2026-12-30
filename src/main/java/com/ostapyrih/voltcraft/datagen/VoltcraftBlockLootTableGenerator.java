@@ -121,6 +121,7 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         dropSelf(VoltcraftBlocks.INVERTER_HYBRID_ESS);
 
         dropSelf(VoltcraftBlocks.CONVERTER_EU);
+        dropSelf(VoltcraftBlocks.CONVERTER_FE);
 
         // Power Generation & Renewable Systems drop themselves
         dropSelf(VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE);

@@ -71,11 +71,20 @@ A [[battery_block_lead_acid]] fits the [[battery_charger]] directly. From a high
 
 ```flow
 generator_portable_inverter ; out=L N @back
-converter_eu ; in=L N @back ; out=FE @front or left ; note=25 W make 1 FE per tick, 5% is lost
+converter_eu ; in=L N @back ; out=FE @front or left ; note=100 W make 1 FE per tick, 5% is lost
 !An FE machine or cable ; in=FE
 ```
 
 Lead one [[cable_mains]] or two single wires from L and N to L and N.
+
+## FE from other mods to 230 V
+
+```flow
+!An FE generator or cable ; out=FE
+converter_fe ; in=FE @left, right, top or bottom ; out=L N @back ; note=Up to 3 kW, starts at 250 FE
+```
+
+It also has two sockets in front, so a device with a plug needs no wires.
 
 ## Three phases
 

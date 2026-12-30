@@ -44,6 +44,7 @@
     "voltcraft:inverter_grid_tie",
     "voltcraft:inverter_hybrid_ess",
     "voltcraft:converter_eu",
+    "voltcraft:converter_fe",
     "voltcraft:solar_panel_monocrystalline",
     "voltcraft:solar_panel_polycrystalline",
     "voltcraft:solar_panel_thin_film",

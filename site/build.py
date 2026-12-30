@@ -174,10 +174,11 @@ DEVICES = {
     "generator_hand_crank": BACK, "battery_charger": BACK, "battery_charger_mains": {"front": ["+", "-"]}, "generator_portable_inverter": {"back": ["L", "N"]},
     "generator_three_phase": {"back": ["L1", "L2", "L3", "N"]},
     "converter_eu": {"back": ["L", "N"], "front": ["FE"], "left": ["FE"]},
+    "converter_fe": {"back": ["L", "N"], "left": ["FE"], "right": ["FE"]},
     "circuit_breaker": LINE, "residual_current_breaker": LINE, "fuse_box": LINE,
 }
 SOCKETS = {"generator_portable_inverter": 2, "generator_three_phase": 3, "inverter_square_wave": 1, "inverter_modified_sine": 2,
-           "inverter_pure_sine": 2, "inverter_hybrid_ess": 3}
+           "inverter_pure_sine": 2, "inverter_hybrid_ess": 3, "converter_fe": 2}
 
 
 def screw(x, y, port):
@@ -195,16 +196,19 @@ def device_html(name):
         for k, port in enumerate(ports):
             offset = (k - (n - 1) / 2) * 34
             # Whoever looks at the back stands opposite the player, so left and right change places there.
-            x, y = {"back": (150 - offset, 50), "front": (150 + offset, 160), "left": (70, 105 + offset)}[side]
+            x, y = {"back": (150 - offset, 50), "front": (150 + offset, 160), "left": (70, 105 + offset), "right": (230, 105 + offset)}[side]
             parts.append(screw(x, y, port))
-    word = lambda side: {"back": "input", "front": "output", "left": "output"}[side] if both else ""
+    into_grid = name == "converter_fe"
+    word = lambda side: {"back": "output" if into_grid else "input", "front": "output", "left": "input" if into_grid else "output"}[side] if both else ""
     say = lambda side, text: text + (f": {word(side)}" if side in sides and word(side) else "")
     parts.append(f'<text x="150" y="24" class="lb">{say("back", "back")}</text>')
     socket = SOCKETS.get(name)
     front = f"{socket} socket{'s' if socket > 1 else ''} for plugs" if socket else say("front", "front")
     parts.append(f'<text x="150" y="194" class="lb">{front}</text><text x="150" y="215" class="you">▲ you stand here</text>')
     if "left" in sides:
-        parts.append('<text x="26" y="100" class="lb">left</text><text x="26" y="118" class="lb">output</text>')
+        parts.append('<text x="26" y="100" class="lb">left</text><text x="26" y="118" class="lb">' + word("left") + '</text>')
+    if "right" in sides:
+        parts.append('<text x="272" y="100" class="lb">right</text><text x="272" y="118" class="lb">input</text>')
     return f'<figure class="dev"><svg viewBox="0 0 300 222" role="img" aria-label="Terminals of {esc(short(name))}">{"".join(parts)}</svg><figcaption>{link(name)}</figcaption></figure>'
 
 # --- circuits -------------------------------------------------------------------------------------------------------

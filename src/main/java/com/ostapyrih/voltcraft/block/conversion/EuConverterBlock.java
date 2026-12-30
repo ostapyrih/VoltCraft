@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Industrial rotary AC-to-energy bridge block.
  * Connects upstream to the 230V AC VoltCraft electrical grid at its rear terminal,
- * converting 25W continuous electrical power into 1 FE/t
+ * converting 100W continuous electrical power into 1 FE/t
  * for any mod that uses the NeoForge energy capability.
  * Directional: Rear face is 230V AC Input; Front, Top, Bottom, and Sides export FE.
  */

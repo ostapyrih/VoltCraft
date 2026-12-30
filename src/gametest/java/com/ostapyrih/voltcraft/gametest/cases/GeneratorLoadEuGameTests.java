@@ -44,9 +44,9 @@ public class GeneratorLoadEuGameTests {
     @GameTest(template = "empty", timeoutTicks = 80)
     public void testGenTwoDirectLoads(GameTestHelper context) {
         GameTestGenCircuitBuilder.buildPlant(context);
-        // NOTE: the EU bridge shares this bus and legitimately draws ~805W
+        // NOTE: the EU bridge shares this bus and legitimately draws ~847W
         // charge demand on a live feed (empty internal battery), so the two
-        // direct branches are sized 500W + 400W: 900W direct + ~805W EU charge
+        // direct branches are sized 500W + 400W: 900W direct + ~847W EU charge
         // stays within the 1800W rating. (500W + 1000W direct would be a
         // genuine 2300W overload next to the charging bridge.)
         GameTestGenCircuitBuilder.setLoadWatts(context, GameTestGenCircuitBuilder.LOAD2_POS, 500.0);
@@ -80,18 +80,18 @@ public class GeneratorLoadEuGameTests {
             PortableGeneratorBlockEntity gen = GameTestGenCircuitBuilder.getGen(context);
             context.assertTrue(eu != null && load != null && gen != null, "EU bridge, LOAD and GEN must exist");
             context.assertFalse(eu.isTripped(), "EU bridge must not trip on a healthy 230V feed");
-            // Spec: empty internal battery on a live 230V/50Hz feed -> ~805W
-            // charge demand (32 EU/t * 25W + 5W quiescent), live input telemetry,
+            // Spec: empty internal battery on a live 230V/50Hz feed -> ~847W
+            // charge demand (8 EU/t * 100W at 95 % + 5W quiescent), live input telemetry,
             // and a filling internal battery.
             context.assertTrue(eu.getInputPowerWatts() > 700.0 && eu.getInputPowerWatts() < 900.0,
-                "EU bridge must draw ~805W charge demand on a live feed, got: " + eu.getInputPowerWatts());
+                "EU bridge must draw ~847W charge demand on a live feed, got: " + eu.getInputPowerWatts());
             context.assertTrue(eu.getInputVoltage() > 207.0,
                 "EU input telemetry must see a live ~230V feed (above the 207V brownout floor), got: "
                     + eu.getInputVoltage());
-            context.assertTrue(eu.getTotalEuGenerated() > 500L,
-                "Internal EU battery must charge on a live feed (~32 EU/t * 40 ticks ~= 1280 EU), generated: "
+            context.assertTrue(eu.getTotalEuGenerated() > 125L,
+                "Internal EU battery must charge on a live feed (~8 EU/t * 40 ticks ~= 320 EU), generated: "
                     + eu.getTotalEuGenerated());
-            context.assertTrue(eu.energyStorage.amount > 100L,
+            context.assertTrue(eu.energyStorage.amount > 25L,
                 "BUG: converted energy never lands in the buffer (counter clobbered every tick): stored="
                     + eu.energyStorage.amount + " total=" + eu.getTotalEuGenerated());
             context.assertTrue(load.getLastDeliveredPower() < 1.0,
@@ -103,7 +103,7 @@ public class GeneratorLoadEuGameTests {
     @GameTest(template = "empty", timeoutTicks = 80)
     public void testGenOverloadBeyondRating(GameTestHelper context) {
         GameTestGenCircuitBuilder.buildPlant(context);
-        // 1500W + 1000W direct + ~805W EU charge = ~3300W demand on an
+        // 1500W + 1000W direct + ~847W EU charge = ~3300W demand on an
         // 1800W rated / 2200W surge generator.
         GameTestGenCircuitBuilder.setLoadWatts(context, GameTestGenCircuitBuilder.LOAD2_POS, 1500.0);
         GameTestGenCircuitBuilder.setLoadWatts(context, GameTestGenCircuitBuilder.LOAD3_POS, 1000.0);
@@ -129,7 +129,7 @@ public class GeneratorLoadEuGameTests {
     @GameTest(template = "empty", timeoutTicks = 80)
     public void testGenLoadPlusEuCharging(GameTestHelper context) {
         GameTestGenCircuitBuilder.buildPlant(context);
-        // 500W direct branch + EU bridge charging (~805W) -> generator carries ~1300W.
+        // 500W direct branch + EU bridge charging (~847W) -> generator carries ~1300W.
         GameTestGenCircuitBuilder.setLoadWatts(context, GameTestGenCircuitBuilder.LOAD2_POS, 500.0);
         GameTestGenCircuitBuilder.addFuel(context, 1_000_000);
 
@@ -142,11 +142,11 @@ public class GeneratorLoadEuGameTests {
                 "Direct 500W branch must stay powered next to the charging EU bridge, got: "
                     + load2.getLastDeliveredPower());
             context.assertTrue(eu.getInputPowerWatts() > 700.0 && eu.getInputPowerWatts() < 900.0,
-                "EU bridge must draw ~805W charge demand next to the direct load, got: "
+                "EU bridge must draw ~847W charge demand next to the direct load, got: "
                     + eu.getInputPowerWatts());
             double total = gen.getLastDeliveredPowerWatts();
             context.assertTrue(total > 1100.0 && total < 1500.0,
-                "Generator must carry 500W direct + ~805W EU charge (~1300W total), got: " + total);
+                "Generator must carry 500W direct + ~847W EU charge (~1300W total), got: " + total);
             context.succeed();
         });
     }
@@ -216,7 +216,7 @@ public class GeneratorLoadEuGameTests {
             EuConverterBlockEntity eu = GameTestGenCircuitBuilder.getEu(context);
             context.assertTrue(eu != null && !eu.isTripped(), "EU bridge must stay healthy after reconnect");
             context.assertTrue(eu.getInputPowerWatts() > 700.0 && eu.getInputPowerWatts() < 900.0,
-                "EU bridge must resume ~805W charge demand after reconnect, got: "
+                "EU bridge must resume ~847W charge demand after reconnect, got: "
                     + (eu == null ? "null" : eu.getInputPowerWatts()));
             context.succeed();
         });
@@ -346,7 +346,7 @@ public class GeneratorLoadEuGameTests {
     @GameTest(template = "empty", timeoutTicks = 80)
     public void testGenEuOverloadCooks(GameTestHelper context) {
         GameTestGenCircuitBuilder.buildPlant(context);
-        // 1500W + 1000W direct + ~805W EU charge = ~3300W demand on an
+        // 1500W + 1000W direct + ~847W EU charge = ~3300W demand on an
         // 1800W/2200W generator. The AVR sags the bus into the EU brownout
         // window (<207V): a correct bridge sheds charge demand to ~0 instead
         // of cooking. Regression guard for the brownout derate.
@@ -361,7 +361,7 @@ public class GeneratorLoadEuGameTests {
             context.assertTrue(gen.getLastDeliveredPowerWatts() <= 2200.0,
                 "Generator must cap output at surge even with the EU bridge aboard, got: "
                     + gen.getLastDeliveredPowerWatts());
-            context.assertTrue(eu.getTotalEuGenerated() < 200L,
+            context.assertTrue(eu.getTotalEuGenerated() < 50L,
                 "Browned-out bridge must accumulate next to nothing (trickle before the sag is fine), generated: "
                     + eu.getTotalEuGenerated());
             context.assertTrue(eu.getInputPowerWatts() < 100.0,

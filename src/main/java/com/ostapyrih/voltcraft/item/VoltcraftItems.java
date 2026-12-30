@@ -114,6 +114,7 @@ public class VoltcraftItems {
     public static final Item INVERTER_GRID_TIE = registerBlockItem("inverter_grid_tie", VoltcraftBlocks.INVERTER_GRID_TIE);
     public static final Item INVERTER_HYBRID_ESS = registerBlockItem("inverter_hybrid_ess", VoltcraftBlocks.INVERTER_HYBRID_ESS);
 
+    public static final Item CONVERTER_FE = registerBlockItem("converter_fe", VoltcraftBlocks.CONVERTER_FE);
     public static final Item CONVERTER_EU = registerBlockItem("converter_eu", VoltcraftBlocks.CONVERTER_EU);
 
     // --- Power Generation & Renewable Systems ---

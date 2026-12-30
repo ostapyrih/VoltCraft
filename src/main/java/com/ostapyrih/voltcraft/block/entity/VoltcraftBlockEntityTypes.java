@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity;
 
+import com.ostapyrih.voltcraft.block.entity.conversion.FeInverterBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryBenchBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.MainsChargerBlockEntity;
 import com.ostapyrih.voltcraft.block.wiring.EnergyMeterBlockEntity;
@@ -115,6 +116,7 @@ public class VoltcraftBlockEntityTypes {
         VoltcraftBlocks.INVERTER_HYBRID_ESS
     );
 
+    public static final BlockEntityType<FeInverterBlockEntity> FE_INVERTER = register("converter_fe", FeInverterBlockEntity::new, VoltcraftBlocks.CONVERTER_FE);
     public static final BlockEntityType<EuConverterBlockEntity> EU_CONVERTER_BLOCK_ENTITY = register(
         "eu_converter_block_entity",
         EuConverterBlockEntity::new,

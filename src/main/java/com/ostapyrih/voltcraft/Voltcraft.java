@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft;
 
+import com.ostapyrih.voltcraft.block.entity.conversion.FeInverterBlockEntity;
 import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.simulation.grid.ShockHazard;
 import com.ostapyrih.voltcraft.block.wiring.Plugs;
@@ -35,6 +36,8 @@ public class Voltcraft {
         modBus.addListener(RegisterCapabilitiesEvent.class, event -> event.registerBlockEntity(
             Capabilities.EnergyStorage.BLOCK, VoltcraftBlockEntityTypes.EU_CONVERTER_BLOCK_ENTITY,
             (bridge, side) -> bridge.getEnergyStorage(side)));
+        modBus.addListener(RegisterCapabilitiesEvent.class, event -> event.registerBlockEntity(
+            Capabilities.EnergyStorage.BLOCK, VoltcraftBlockEntityTypes.FE_INVERTER, FeInverterBlockEntity::energyInput));
         modBus.addListener(VoltcraftNetworking::register);
 
         GridManager.register(NeoForge.EVENT_BUS);

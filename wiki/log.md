@@ -475,3 +475,7 @@ Four cords replace the automatic ones. The cord used decides thickness, earth an
 ## [2026-12-30] feature | Requests from other mods (0.9, API 1.6.0)
 
 Common `c:` tags for seven metals, also used by our recipes. `ElectricalGrid.switchState`, `energyMeter`, `energyBridge`; `ProtectionEvent` once per trip and reset. New block `energy_meter`. The energy bridge loses 5 % for real and counts FE pulled out of it. See [[ideas/requests-from-other-mods|Requests from other mods]], [[conductors/house-wiring|House wiring]].
+
+## [2026-12-30] feature | Energy bridge from FE to 230 V, new FE rate (0.9)
+
+1 FE per tick is now 100 W instead of 25: one coal gives about 40,000 FE, close to other mods. New block `converter_fe`, 3 kW. See [[conversion/power-converters|Power converters]], sections 4.3 and 4.4.

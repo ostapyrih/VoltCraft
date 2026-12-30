@@ -67,6 +67,7 @@ public class VoltcraftBlockTagGenerator extends BlockTagsProvider {
             .add(VoltcraftBlocks.INVERTER_GRID_TIE)
             .add(VoltcraftBlocks.INVERTER_HYBRID_ESS)
             .add(VoltcraftBlocks.CONVERTER_EU)
+            .add(VoltcraftBlocks.CONVERTER_FE)
             .add(VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE)
             .add(VoltcraftBlocks.SOLAR_PANEL_POLYCRYSTALLINE)
             .add(VoltcraftBlocks.SOLAR_PANEL_THIN_FILM)
@@ -130,6 +131,7 @@ public class VoltcraftBlockTagGenerator extends BlockTagsProvider {
             .add(VoltcraftBlocks.INVERTER_GRID_TIE)
             .add(VoltcraftBlocks.INVERTER_HYBRID_ESS)
             .add(VoltcraftBlocks.CONVERTER_EU)
+            .add(VoltcraftBlocks.CONVERTER_FE)
             .add(VoltcraftBlocks.CHARGE_CONTROLLER_MPPT)
             .add(VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER)
             .add(VoltcraftBlocks.GENERATOR_THREE_PHASE);

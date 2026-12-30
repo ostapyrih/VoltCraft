@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.datagen;
 
+import com.ostapyrih.voltcraft.block.conversion.FeInverterBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryBenchBlock;
 import com.ostapyrih.voltcraft.block.storage.MainsChargerBlock;
 import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
@@ -106,7 +107,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             horizontal(block, models().orientable(name, texture(name, "_side"), texture(name, "_front"), texture(name, "_top")));
         } else if (block instanceof BatteryChargerBlock) {
             horizontal(block, directional(name, "_minus", "_plus"));
-        } else if (block instanceof ThreePhaseRectifierBlock || block instanceof MainsChargerBlock) {
+        } else if (block instanceof ThreePhaseRectifierBlock || block instanceof MainsChargerBlock || block instanceof FeInverterBlock) {
             horizontal(block, directional(name, "_right", "_left"));
         } else if (block instanceof CapacitorBankBlock) {
             horizontal(block, directional(name, "_side", "_side"));

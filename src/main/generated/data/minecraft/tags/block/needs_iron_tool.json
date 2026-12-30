@@ -33,6 +33,7 @@
     "voltcraft:inverter_grid_tie",
     "voltcraft:inverter_hybrid_ess",
     "voltcraft:converter_eu",
+    "voltcraft:converter_fe",
     "voltcraft:charge_controller_mppt",
     "voltcraft:generator_portable_inverter",
     "voltcraft:generator_three_phase"

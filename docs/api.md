@@ -296,13 +296,19 @@ bus.addListener((RegisterCapabilitiesEvent event) -> event.registerBlockEntity(V
 
 ## Machines that only know FE
 
-They need no code: the Energy Bridge turns 230 V AC into FE. 25 W make 1 FE per tick, at 95% efficiency and with 5 W for
-the bridge itself, so 32 FE per tick take 847 W. It makes up to 128 FE per tick (3.4 kW); its buffer of 10,000 FE gives up to 512
-per tick for a short time.
+They need no code: two Energy Bridges convert both ways at the same rate, **100 W for 1 FE per tick**. Each loses 5% and
+takes 5 W for itself, so going there and back loses about a tenth and can never gain.
 
-`ElectricalGrid.energyBridge(level, pos)` tells the FE given in the last tick, the most it can give without end and the watts
-lost as heat (since 1.6.0). Its input and the reason for a stop are in `ElectricalGrid.device`, the stored FE in NeoForge's
-energy capability.
+| Block | From | To | Without end | Buffer |
+|---|---|---|---|---|
+| `converter_eu` | 230 V AC, L and N at the back | FE, on the other sides | 32 FE per tick for 3.4 kW | 2500 FE, gives up to 128 per tick |
+| `converter_fe` | FE, on every side but front and back | 230 V 50 Hz, L and N at the back, two sockets in front | 3 kW for 31.6 FE per tick | 2500 FE, takes up to 128 per tick |
+
+`converter_fe` switches on at 250 FE and off below 40.
+
+`ElectricalGrid.energyBridge(level, pos)` works for both: which way it goes, the FE of the last tick, the most it converts
+without end and the watts lost as heat (since 1.6.0). The 230 V side and the reason for a stop are in `ElectricalGrid.device`,
+the stored FE in NeoForge's energy capability.
 
 ## Materials
 

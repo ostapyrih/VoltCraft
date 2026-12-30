@@ -36,6 +36,7 @@
   "block.voltcraft.converter_dc_buck": "Buck Step-Down Converter",
   "block.voltcraft.converter_dc_buck_boost": "Buck-Boost SEPIC Converter",
   "block.voltcraft.converter_eu": "Rotary Energy Bridge (230V AC to FE)",
+  "block.voltcraft.converter_fe": "Energy Bridge (FE to 230V AC, 3000W)",
   "block.voltcraft.copper_busbar": "Copper Busbar",
   "block.voltcraft.creative_generator": "Creative Power Generator",
   "block.voltcraft.creative_load": "Creative Electrical Load",

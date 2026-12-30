@@ -46,7 +46,7 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 - **Multimeter** on two AA cells. It shows volts, amps and watts, and says why a circuit does not work.
 - **Instruments and tools:** a clamp meter that remembers the highest current, an oscilloscope, a thermal camera, pliers to cut and join wires, fuse cartridges from 10 to 64 A, and a bench that tests cells and charges them inside a tool.
 - **Materials:** six ores and the whole way from quartz to solar cells and transistors.
-- **Energy Bridge** from 230 V to FE for machines of other mods.
+- **Energy Bridges** from 230 V to FE for machines of other mods, and from their FE back to 230 V.
 
 VoltCraft makes, stores, carries and measures electricity. Lamps, furnaces and computers come from other mods through its [API](docs/api.md).
 

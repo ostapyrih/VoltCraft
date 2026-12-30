@@ -82,6 +82,7 @@ is not simulated yet.
 | `inverter_grid_tie` | Feeds an AC grid that already runs, saves its fuel | Works: feeds a running line, leaves the generator 30% load |
 | `inverter_hybrid_ess` | Backup: battery takes over when the grid fails | Works: stands by beside a grid, carries the line without one |
 | `converter_eu` | Bridge to machines of other mods (FE) | Works |
+| `converter_fe` | Bridge from generators of other mods (FE) to 230 V | Works |
 | `battery_block_lead_acid` | Cheap, heavy, short-lived | Works: 85% charge efficiency, 500 cycles |
 | `battery_block_lifepo4` | Daily storage | Works: 99%, 4000 cycles |
 | `battery_block_lto` | Fast charging, cold, extreme life | Works: 10C, 15000 cycles, charges down to -30 °C |
@@ -160,7 +161,7 @@ Covered by `ShockGameTests`, `EarthingGameTests` and `InstrumentGameTests`, exce
 * **Kernel** (`ElectricalKernel`, `GridManager`): one Newton solve per electrical island per tick, no ticking cables. Contract: `docs/kernel.md`.
 * **Conversion**: DC-DC converters, transformers, rectifiers, inverters, with GUIs. [[conversion/power-converters|Power converters]], [[conversion/inverters|Inverters]].
 * **Solar**: panels, MPPT with Bulk, Absorption and Float, hand crank and portable generator. [[generation/solar-panels|Solar]].
-* **Energy Bridge** `converter_eu`: 25 W of 230 V AC gives 1 FE/t.
+* **Energy Bridge** `converter_eu`: 100 W of 230 V AC gives 1 FE/t (25 W before 0.9). `converter_fe` goes the other way at the same rate; each loses 5%.
 
 ### Phase 6.5: Core stabilisation
 * Breaker (32 A) and fuse (30 A) measure current and act; passive switchgear are plain grid nodes. [[conductors/switchgear|Switchgear]].
@@ -215,7 +216,7 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 
 ### Phase 11b: Three-phase supply
 
-* `generator_three_phase`: 6 kW, three lines of 230 V to neutral and 400 V between each other, 25% efficiency (one coal is 16 s at full load). L1 back, L2 left, L3 right, neutral front.
+* `generator_three_phase`: 6 kW, three lines of 230 V to neutral and 400 V between each other, 25% efficiency (one coal is 48 s at full load). L1 back, L2 left, L3 right, neutral front.
 * `rectifier_three_phase`: six diodes, no bulk capacitor. Its output is the mean of six pulses, 1.35 times the voltage between lines: 540 V. With a line missing it falls to about 310 V.
 * **Transformer**: three single-phase transformers make a bank; each keeps the angle of its line.
 * **API**: `InputSpec.threePhase` and `OutputSpec.threePhase`; the port gives each line and the `PhaseOrder`. A balanced load works with its neutral open and reports a brownout when a line is missing.

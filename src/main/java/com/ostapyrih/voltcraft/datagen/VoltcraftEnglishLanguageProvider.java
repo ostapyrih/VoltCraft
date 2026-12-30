@@ -220,6 +220,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
 
         // Power Conversion: 230V AC to E Energy Bridge
         registerBlock("converter_eu", "Rotary Energy Bridge (230V AC to FE)");
+        registerBlock("converter_fe", "Energy Bridge (FE to 230V AC, 3000W)");
 
         // Power Generation & Renewable Systems
         registerBlock("solar_panel_monocrystalline", "Monocrystalline PERC Solar Panel (215W)");

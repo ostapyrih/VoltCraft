@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 230 V AC to FE rotary energy bridge (25 W at the output is 1 FE/t, 5 % is lost).
+ * 230 V AC to FE rotary energy bridge (100 W at the output is 1 FE/t, 5 % is lost).
  * Grid-side input draws staged demand; the output pair stays reserved open because
  * energy leaves through the NeoForge energy capability. Reuses the shared converter element.
  */
@@ -356,7 +356,7 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
     @Override
     protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.loadAdditional(view, registries);
-        this.energyStorage.amount = NbtAccess.getLong(view, "stored_eu", 0L);
+        this.energyStorage.amount = Math.min(energyStorage.capacity, NbtAccess.getLong(view, "stored_eu", 0L));
         this.logic.setStoredEu(this.energyStorage.amount);
         this.logic.setTotalEuGenerated(NbtAccess.getLong(view, "total_eu", 0L));
         this.logic.setTemperatureCelsius(NbtAccess.getDouble(view, "temperature", 20.0));

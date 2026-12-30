@@ -101,7 +101,7 @@ public class EuConverterScreen extends VoltcraftHandledScreen<EuConverterScreenH
 
         // Column 2: Conversion Specs
         renderPanelBox(context, left + 102, top + 24, 86, 76, "\u2699 SPECS", 0xFFFFD700);
-        context.drawString(this.font, "25 W = 1 FE/t", left + 108, top + 42, 0xFFFFD700, false);
+        context.drawString(this.font, "100 W = 1 FE/t", left + 108, top + 42, 0xFFFFD700, false);
         context.drawString(this.font, "207V - 253V", left + 108, top + 56, 0xFF7EE787, false);
         context.drawString(this.font, String.format("Loss %.0f W", this.menu.getLossWatts()), left + 108, top + 70, 0xFFFFA657, false);
         context.drawString(this.font, String.format("%.1f \u00b0C", this.menu.getTemperature()), left + 108, top + 84, 0xFF8B949E, false);

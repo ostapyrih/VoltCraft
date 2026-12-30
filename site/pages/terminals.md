@@ -38,9 +38,9 @@ The battery goes to the back. 230 V comes out on the **left** side on screws, an
 
 @device generator_portable_inverter generator_three_phase generator_hand_crank
 
-## Rectifiers, transformers and the FE bridge
+## Rectifiers, transformers and the FE bridges
 
-@device rectifier_bridge rectifier_active_synchronous rectifier_three_phase transformer_ac_step_down transformer_ac_step_up converter_eu
+@device rectifier_bridge rectifier_active_synchronous rectifier_three_phase transformer_ac_step_down transformer_ac_step_up converter_eu converter_fe
 
 ## Breakers and fuses
 

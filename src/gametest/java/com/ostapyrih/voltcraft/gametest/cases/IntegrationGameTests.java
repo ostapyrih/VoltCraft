@@ -21,6 +21,7 @@ import com.ostapyrih.voltcraft.api.grid.ProtectionEvent;
 import com.ostapyrih.voltcraft.api.grid.SwitchState;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.entity.conversion.EuConverterBlockEntity;
+import com.ostapyrih.voltcraft.block.entity.conversion.FeInverterBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.switchgear.CircuitBreakerBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.switchgear.FuseBoxBlockEntity;
 import com.ostapyrih.voltcraft.block.switchgear.ContactorRelayBlock;
@@ -129,7 +130,7 @@ public class IntegrationGameTests {
         double[] sum = new double[3];
         context.onEachTick(() -> {
             if (context.getTick() > 20) {
-                bridge.energyStorage.extractEnergy(100, false);
+                bridge.energyStorage.extractEnergy(25, false);
             }
             if (context.getTick() > 300 && context.getTick() <= 400) {
                 sum[0] += bridge.getInputPowerWatts();
@@ -141,14 +142,68 @@ public class IntegrationGameTests {
         });
         context.runAtTickTime(420, () -> {
             var reading = ElectricalGrid.energyBridge(context.getLevel(), context.absolutePos(pos)).orElseThrow();
-            near(context, 100.0, reading.fePerTick(), "FE a tick");
-            near(context, 128.0, reading.maxFePerTick(), "most FE a tick");
+            near(context, 25.0, reading.fePerTick(), "FE a tick");
+            near(context, 32.0, reading.maxFePerTick(), "most FE a tick");
             double input = sum[0] / 100.0;
-            context.assertTrue(Math.abs((input - 5.0) * 0.95 - sum[2] / 100.0 * 25.0) < 60.0, "input " + input + " W for " + sum[2] / 100.0 + " FE a tick");
+            context.assertTrue(Math.abs((input - 5.0) * 0.95 - sum[2] / 100.0 * 100.0) < 60.0, "input " + input + " W for " + sum[2] / 100.0 + " FE a tick");
             context.assertTrue(Math.abs(input * 0.05 + 4.75 - sum[1] / 100.0) < 5.0, "loss " + sum[1] / 100.0 + " W of " + input);
             context.assertTrue(!bridge.isTripped() && bridge.logic.getTemperatureCelsius() < 110.0, "hot: " + bridge.logic.getTemperatureCelsius());
             context.succeed();
         });
+    }
+
+    /** 230 V to FE and back: each way loses 5 %, the load runs, and the sockets are live. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public void testPowerThroughBothBridges(GameTestHelper context) {
+        room(context);
+        source(context, at(1, 1, 1), 230.0, 50.0);
+        line(context, mains(), Direction.DOWN, at(1, 1, 2));
+        EuConverterBlockEntity toFe = bridge(context, VoltcraftBlocks.CONVERTER_EU, at(1, 1, 3), EuConverterBlockEntity.class);
+        FeInverterBlockEntity toGrid = bridge(context, VoltcraftBlocks.CONVERTER_FE, at(2, 1, 3), FeInverterBlockEntity.class);
+        ApplianceBlockEntity kettle = place(context, at(2, 1, 5), Appliance.KETTLE, Direction.NORTH);
+        plug(context, at(2, 1, 3), 0, at(2, 1, 5), null);
+        double[] sum = new double[2];
+        context.onEachTick(() -> {
+            if (context.getTick() > 280 && context.getTick() <= 380) {
+                sum[0] += toFe.getInputPowerWatts() / 100.0;
+                sum[1] += watts(kettle) / 100.0;
+            }
+        });
+        context.runAtTickTime(385, () -> {
+            near(context, 1970.0, sum[1], "kettle on the bridge");
+            var reading = ElectricalGrid.energyBridge(context.getLevel(), context.absolutePos(at(2, 1, 3))).orElseThrow();
+            context.assertTrue(reading.toGrid(), "this one feeds the grid");
+            near(context, (watts(kettle) / 0.95 + 5.0) / 100.0, reading.fePerTick(), "FE a tick");
+            context.assertTrue(toGrid.isOn() && sum[1] < 0.92 * sum[0], "out " + sum[1] + " W of " + sum[0] + " W");
+            context.succeed();
+        });
+    }
+
+    /** The two bridges feeding each other run down: energy cannot be made by going round. */
+    @GameTest(template = "empty", timeoutTicks = 700)
+    public void testBridgesInACircleRunDown(GameTestHelper context) {
+        room(context);
+        EuConverterBlockEntity toFe = bridge(context, VoltcraftBlocks.CONVERTER_EU, at(3, 1, 3), EuConverterBlockEntity.class);
+        FeInverterBlockEntity toGrid = bridge(context, VoltcraftBlocks.CONVERTER_FE, at(4, 1, 3), FeInverterBlockEntity.class);
+        line(context, mains(), Direction.DOWN, at(3, 1, 2), at(4, 1, 2));
+        while (toGrid.stored() < FeInverterBlockEntity.CAPACITY) {
+            toGrid.energyInput(null).receiveEnergy(128, false);
+        }
+        long[] most = new long[1];
+        context.onEachTick(() -> most[0] = Math.max(most[0], toFe.energyStorage.amount + toGrid.stored()));
+        context.runAtTickTime(650, () -> {
+            long left = toFe.energyStorage.amount + toGrid.stored();
+            context.assertTrue(toFe.getTotalEuGenerated() > 500, "it must have gone round, got " + toFe.getTotalEuGenerated());
+            context.assertTrue(most[0] <= FeInverterBlockEntity.CAPACITY, "never more than at the start: " + most[0]);
+            context.assertTrue(left < 0.97 * FeInverterBlockEntity.CAPACITY, "left " + left);
+            context.succeed();
+        });
+    }
+
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity> T bridge(GameTestHelper context, Block block, BlockPos pos, Class<T> type) {
+        context.setBlock(pos, block.defaultBlockState()
+            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        return entity(context, pos, type);
     }
 
     /** The meter lets the power through, counts it, and keeps its number when it is taken down. */

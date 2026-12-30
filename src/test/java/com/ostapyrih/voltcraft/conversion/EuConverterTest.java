@@ -9,9 +9,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class EuConverterTest {
 
-    /** Input that makes this many FE a tick: 25 W each, 5 % lost, 5 W for the bridge itself. */
+    /** Input that makes this many FE a tick: 100 W each, 5 % lost, 5 W for the bridge itself. */
     private static double wattsFor(double fePerTick) {
-        return fePerTick * 25.0 / 0.95 + 5.0;
+        return fePerTick * 100.0 / 0.95 + 5.0;
     }
 
     @Test
@@ -26,7 +26,7 @@ public class EuConverterTest {
         converter.onPowerReceived(voltage, current, 0.05, 50.0);
 
         assertEquals(ElectricalState.NOMINAL, converter.getElectricalState());
-        assertEquals(1, converter.getStoredEu(), "25 W of output should yield exactly 1 EU/t");
+        assertEquals(1, converter.getStoredEu(), "100 W of output should yield exactly 1 EU/t");
         assertEquals(1, converter.getTotalEuGenerated());
     }
 
@@ -34,13 +34,13 @@ public class EuConverterTest {
     void testHighPowerConversionProduces32EuTick() {
         EuConverterLogic converter = new EuConverterLogic();
 
-        // 847 W @ 230V AC -> 800 W of output, 32 EU/t
+        // 3373 W @ 230V AC -> 3200 W of output, 32 EU/t
         double voltage = 230.0;
         double current = (wattsFor(32.0) + 1e-6) / voltage;
         converter.onPowerReceived(voltage, current, 0.05, 50.0);
 
         assertEquals(ElectricalState.NOMINAL, converter.getElectricalState());
-        assertEquals(32, converter.getStoredEu(), "847 W should yield 32 EU/t");
+        assertEquals(32, converter.getStoredEu(), "3373 W should yield 32 EU/t");
         assertEquals(32, converter.getTotalEuGenerated());
     }
 
@@ -110,15 +110,15 @@ public class EuConverterTest {
         EuConverterLogic converter = new EuConverterLogic();
         converter.onPowerReceived(230.0, 0.0, 0.05, 50.0);
 
-        // Buffer empty (10,000 EU deficit), downstream load 0 -> demand caps buffer replenishment at 32 EU/t
-        // Demand = 32 EU/t * 25 W/EU / 0.95 + 5 W idle = 847 W
+        // Buffer empty (10,000 EU deficit), downstream load 0 -> demand caps buffer replenishment at 8 EU/t
+        // Demand = 8 EU/t * 100 W/EU / 0.95 + 5 W idle = 847 W
         converter.updatePowerDemand(0.0);
-        assertEquals(wattsFor(32.0), converter.getTargetDemandWatts(), 1e-4);
+        assertEquals(wattsFor(8.0), converter.getTargetDemandWatts(), 1e-4);
 
         // When downstream consumes 10 EU/t
         converter.updatePowerDemand(10.0);
-        // Demand for 10 + 32 EU/t
-        assertEquals(wattsFor(42.0), converter.getTargetDemandWatts(), 1e-4);
+        // Demand for 10 + 8 EU/t
+        assertEquals(wattsFor(18.0), converter.getTargetDemandWatts(), 1e-4);
 
         // When buffer is full and downstream load is 5 EU/t
         converter.setStoredEu(converter.getCapacity());
@@ -136,10 +136,10 @@ public class EuConverterTest {
         assertEquals(128, extracted);
         assertEquals(872, converter.getStoredEu());
 
-        // Clamped by MAX_EXTRACT_RATE (512)
+        // Clamped by MAX_EXTRACT_RATE (128)
         extracted = converter.extractEu(1000);
-        assertEquals(512, extracted);
-        assertEquals(360, converter.getStoredEu());
+        assertEquals(128, extracted);
+        assertEquals(744, converter.getStoredEu());
     }
 
     @Test
@@ -158,10 +158,10 @@ public class EuConverterTest {
         EuConverterLogic converter = new EuConverterLogic();
         converter.onPowerReceived(230.0, 1005.0 / 230.0, 0.05, 50.0);
         assertEquals(55.0, converter.getLossWatts(), 1e-6);
-        assertEquals(38, converter.getStoredEu());
+        assertEquals(9, converter.getStoredEu());
         for (int tick = 0; tick < 20 * 60 * 10; tick++) {
             converter.setStoredEu(0);
-            converter.onPowerReceived(230.0, wattsFor(128.0) / 230.0, 0.05, 50.0);
+            converter.onPowerReceived(230.0, wattsFor(32.0) / 230.0, 0.05, 50.0);
             converter.updateThermal(0.05);
         }
         assertFalse(converter.isTripped(), "Full power for ten minutes at " + converter.getTemperatureCelsius());

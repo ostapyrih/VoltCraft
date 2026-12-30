@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": {
+      "item": "voltcraft:cable_gold_bus"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "M": {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "voltcraft:socket_double"
+    },
+    "T": {
+      "item": "voltcraft:transformer_core_laminated"
+    }
+  },
+  "pattern": [
+    "IRI",
+    "MTM",
+    "GSG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:converter_fe"
+  }
+}

@@ -19,15 +19,21 @@ public class EuConverterLogic {
     public static final double MIN_OPERATING_VOLTAGE = 207.0; // 230V - 10%
     public static final double MAX_OPERATING_VOLTAGE = 253.0; // 230V + 10%
     public static final double MIN_AC_FREQUENCY_HZ = 40.0;
-    public static final double WATTS_PER_EU_TICK = 25.0;
+    /**
+     * Both bridges use it. One coal is 1.4 kWh in the generator and so gives about 40 000 FE, as in other mods
+     * (24 000 to 48 000 there).
+     */
+    public static final double WATTS_PER_EU_TICK = 100.0;
     /** Share of the power that becomes FE; the rest is heat. */
     public static final double EFFICIENCY = 0.95;
     /** Excitation, drawn even without a load. */
     public static final double IDLE_WATTS = 5.0;
     /** FE per tick it can make without end. */
-    public static final double MAX_CONTINUOUS_RATE = 128.0;
-    public static final long DEFAULT_CAPACITY = 10000L;
-    public static final long MAX_EXTRACT_RATE = 512L;
+    public static final double MAX_CONTINUOUS_RATE = 32.0;
+    /** FE per tick it adds to its buffer while machines take less than it can make. */
+    private static final double REFILL_RATE = 8.0;
+    public static final long DEFAULT_CAPACITY = 2500L;
+    public static final long MAX_EXTRACT_RATE = 128L;
 
     private final BlockPos pos;
     private long capacity = DEFAULT_CAPACITY;
@@ -135,7 +141,7 @@ public class EuConverterLogic {
             inputPowerWatts = 0.0;
         } else {
             reportedState = ElectricalState.NOMINAL;
-            // 25 W of output -> 1 FE/t; a full buffer takes nothing, so all of it stays as heat.
+            // 100 W of output -> 1 FE/t; a full buffer takes nothing, so all of it stays as heat.
             double netWatts = storedEu < capacity ? Math.max(0.0, inputPowerWatts - IDLE_WATTS) * EFFICIENCY : 0.0;
             lossWatts = Math.max(0.0, inputPowerWatts - netWatts);
             euAccumulator += (netWatts / WATTS_PER_EU_TICK);
@@ -153,7 +159,7 @@ public class EuConverterLogic {
     public void updatePowerDemand(double movedThisTick) {
         this.currentEuOutputRate = movedThisTick;
         long bufferDeficit = Math.max(0L, capacity - storedEu);
-        double neededEu = Math.min(MAX_CONTINUOUS_RATE, currentEuOutputRate + Math.min(32.0, (double) bufferDeficit));
+        double neededEu = Math.min(MAX_CONTINUOUS_RATE, currentEuOutputRate + Math.min(REFILL_RATE, (double) bufferDeficit));
 
         if (!isAcOperatingValid()) {
             this.targetDemandWatts = 0.0;
