@@ -469,3 +469,5 @@
 ## [2026-12-24] feature | Mains cords are crafted items (0.8, API 1.5.0)
 
 Four cords replace the automatic ones. The cord used decides thickness, earth and which sockets fit. `InputSpec.plug(type, others...)` lets a device ask for certain cords. See [[conductors/house-wiring|House wiring]].
+
+## [2026-12-30] docs | Requests from mods built on VoltCraft collected, not scheduled: see [[ideas/requests-from-other-mods|Requests from other mods]]
