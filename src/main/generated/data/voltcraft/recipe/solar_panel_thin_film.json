@@ -9,7 +9,7 @@
       "item": "minecraft:glass_pane"
     },
     "L": {
-      "item": "voltcraft:lead_ingot"
+      "tag": "c:ingots/lead"
     },
     "R": {
       "item": "voltcraft:rubber_sheet"

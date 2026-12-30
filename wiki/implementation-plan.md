@@ -52,6 +52,7 @@ is not simulated yet.
 | `copper_busbar`, `junction_box` | Joining many circuits | Works; the box has a clamp each for L1, L2, L3 and N |
 | `light_switch`, `socket_single`, `socket_double`, `extension_lead_5`, `extension_lead_10` | Light and plugs in a house | Works: flat on the wall |
 | `distribution_panel` | Splits a house into groups | Works: 32 A main breaker, three 16 A groups |
+| `energy_meter` | Tells what a house used | Works: kWh on a dial, never goes back, read through the API |
 | `knife_switch`, `contactor_relay` | Manual and remote (redstone) switching | Works |
 | `circuit_breaker` | Resettable protection, tolerates inrush | Works; inrush in Phase 11 |
 | `residual_current_breaker` | Saves lives: opens on 30 mA through a body | Works: one weak hit, then the circuit is dead |
@@ -247,5 +248,6 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * Air temperature ignores rain and season. Cover above a cable is measured when its network is rebuilt. Cells in chests keep their temperature until someone takes them.
 * The number of devices is now what costs time: 50 devices on one network take about 1.5 ms per tick, 100 about 10 ms.
 * A loose end of a wire does not shock anyone yet.
+* The energy meter is for one phase; it has no dial for energy fed back.
 * A socket has 230 V only by custom: it passes on whatever its cable carries.
 * The supply side of a wall switch is chosen by direction, so with three wires the wrong one may be the common one.

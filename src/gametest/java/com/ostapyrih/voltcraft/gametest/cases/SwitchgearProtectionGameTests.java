@@ -1,5 +1,17 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.api.grid.ElectricalGrid;
+import com.ostapyrih.voltcraft.api.grid.ProtectionEvent;
+import com.ostapyrih.voltcraft.api.grid.SwitchState;
+import com.ostapyrih.voltcraft.item.VoltcraftItems;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.common.NeoForge;
 import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
@@ -163,17 +175,43 @@ public class SwitchgearProtectionGameTests {
         });
     }
 
+    /** The fuse blows once, is told once, and only a new cartridge makes the box ready again. */
     @GameTest(template = "empty", timeoutTicks = 60)
     public void testFuseBlowsOnShortCircuit(GameTestHelper context) {
+        List<ProtectionEvent.Kind> told = new ArrayList<>();
+        Consumer<ProtectionEvent> listener = event -> {
+            if (event.pos().equals(context.absolutePos(PROTECTION_POS))) {
+                told.add(event.kind());
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(ProtectionEvent.class, listener);
         build(context, Device.FUSE, 0.05);
-        context.runAtTickTime(20, () -> {
+        Player player = context.makeMockPlayer(GameType.SURVIVAL);
+        context.startSequence().thenIdle(20).thenExecute(() -> {
             FuseBoxBlockEntity fb = fuse(context);
             context.assertTrue(fb != null && fb.isBlown(), "Fuse must blow on a short circuit");
             context.assertTrue(context.getBlockState(PROTECTION_POS).getValue(FuseBoxBlock.BLOWN),
                 "Blockstate must show the blown fuse");
             double i = load(context).getLastDeliveredCurrent();
             context.assertTrue(Math.abs(i) < 0.5, "No current may flow after the fuse blew, got: " + i);
-            context.succeed();
-        });
+            state(context, SwitchState.TRIPPED);
+            context.assertTrue(told.equals(List.of(ProtectionEvent.Kind.TRIPPED)), "One event for one blow, got " + told);
+            context.useBlock(PROTECTION_POS, player);
+        }).thenIdle(3).thenExecute(() -> {
+            state(context, SwitchState.OPEN);
+            context.assertTrue(told.size() == 1, "An empty box is not ready, got " + told);
+            load(context).setTargetValue(4.8);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(VoltcraftItems.FUSE_CARTRIDGE_32A));
+            context.useBlock(PROTECTION_POS, player);
+        }).thenIdle(5).thenExecute(() -> {
+            NeoForge.EVENT_BUS.unregister(listener);
+            state(context, SwitchState.CLOSED);
+            context.assertTrue(told.equals(List.of(ProtectionEvent.Kind.TRIPPED, ProtectionEvent.Kind.RESET)), "A new cartridge, got " + told);
+        }).thenSucceed();
+    }
+
+    private static void state(GameTestHelper context, SwitchState expected) {
+        SwitchState actual = ElectricalGrid.switchState(context.getLevel(), context.absolutePos(PROTECTION_POS)).orElse(null);
+        context.assertTrue(actual == expected, "Fuse box: expected " + expected + ", got " + actual);
     }
 }

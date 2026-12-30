@@ -79,6 +79,9 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         dropSelf(VoltcraftBlocks.SOCKET_CEE_32);
         dropSelf(VoltcraftBlocks.EXTENSION_LEAD_5);
         dropSelf(VoltcraftBlocks.EXTENSION_LEAD_10);
+        add(VoltcraftBlocks.ENERGY_METER, meter -> LootTable.lootTable().withPool(applyExplosionCondition(meter, LootPool.lootPool()
+            .add(LootItem.lootTableItem(meter).apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                .include(VoltcraftDataComponents.METERED_WATT_HOURS))))));
         dropSelf(VoltcraftBlocks.DISTRIBUTION_PANEL);
         dropSelf(VoltcraftBlocks.KNIFE_SWITCH);
         dropSelf(VoltcraftBlocks.CIRCUIT_BREAKER);

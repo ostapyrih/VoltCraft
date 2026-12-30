@@ -1,6 +1,9 @@
 # Idea: requests from other mods
 
-What mods built on VoltCraft are missing. Nothing here is scheduled; the author decides. Checked by reading the code of
+**All six are done in 0.9 (API 1.6.0), 2026-12-30.** How to use them is in the [API guide](../../docs/api.md). Two things the
+requests did not say: a tripped lever of a distribution panel reads as open, and the energy meter is for one phase.
+
+What mods built on VoltCraft were missing. Checked by reading the code of
 0.8.1 (API 1.5.0, commit `a6626ba`), not in the game. Everything is useful to any mod: VoltCraft knows nothing of money,
 tariffs or subscribers.
 

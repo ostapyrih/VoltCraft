@@ -2,6 +2,7 @@ package com.ostapyrih.voltcraft.block.entity;
 
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryBenchBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.MainsChargerBlockEntity;
+import com.ostapyrih.voltcraft.block.wiring.EnergyMeterBlockEntity;
 import com.ostapyrih.voltcraft.block.wiring.PanelBlockEntity;
 import com.ostapyrih.voltcraft.block.wiring.OutletBlockEntity;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlockEntity;
@@ -54,6 +55,7 @@ public class VoltcraftBlockEntityTypes {
         VoltcraftBlocks.JUNCTION_BOX, VoltcraftBlocks.LIGHT_SWITCH);
     public static final BlockEntityType<OutletBlockEntity> OUTLET = register("outlet", OutletBlockEntity::new,
         VoltcraftBlocks.SOCKET_SINGLE, VoltcraftBlocks.SOCKET_DOUBLE, VoltcraftBlocks.SOCKET_CEE_16, VoltcraftBlocks.SOCKET_CEE_32, VoltcraftBlocks.EXTENSION_LEAD_5, VoltcraftBlocks.EXTENSION_LEAD_10);
+    public static final BlockEntityType<EnergyMeterBlockEntity> ENERGY_METER = register("energy_meter", EnergyMeterBlockEntity::new, VoltcraftBlocks.ENERGY_METER);
     public static final BlockEntityType<PanelBlockEntity> PANEL = register("panel", PanelBlockEntity::new, VoltcraftBlocks.DISTRIBUTION_PANEL);
 
     public static final BlockEntityType<BatteryRackBlockEntity> BATTERY_RACK_BLOCK_ENTITY = register(

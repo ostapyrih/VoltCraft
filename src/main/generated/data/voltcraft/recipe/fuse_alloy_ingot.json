@@ -3,10 +3,10 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "voltcraft:lead_ingot"
+      "tag": "c:ingots/lead"
     },
     {
-      "item": "voltcraft:zinc_ingot"
+      "tag": "c:ingots/zinc"
     }
   ],
   "result": {

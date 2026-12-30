@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.client.screen;
 
+import com.ostapyrih.voltcraft.simulation.conversion.EuConverterLogic;
 import com.ostapyrih.voltcraft.simulation.core.ElectricalState;
 import com.ostapyrih.voltcraft.screen.handler.EuConverterScreenHandler;
 import net.minecraft.client.gui.GuiGraphics;
@@ -70,7 +71,7 @@ public class EuConverterScreen extends VoltcraftHandledScreen<EuConverterScreenH
 
         if (tripped) {
             badgeColor = 0xFFE74C3C;
-            badgeText = "TRIPPED";
+            badgeText = this.menu.isOverheated() ? "OVERHEATED" : "OVERVOLT";
         } else if (vin > 5.0 && freq < 40.0) {
             badgeColor = 0xFFE67E22;
             badgeText = "DC REJECT";
@@ -100,14 +101,14 @@ public class EuConverterScreen extends VoltcraftHandledScreen<EuConverterScreenH
 
         // Column 2: Conversion Specs
         renderPanelBox(context, left + 102, top + 24, 86, 76, "\u2699 SPECS", 0xFFFFD700);
-        context.drawString(this.font, "25W \u2192 1 FE/t", left + 108, top + 42, 0xFFFFD700, false);
+        context.drawString(this.font, "25 W = 1 FE/t", left + 108, top + 42, 0xFFFFD700, false);
         context.drawString(this.font, "207V - 253V", left + 108, top + 56, 0xFF7EE787, false);
-        context.drawString(this.font, "\u2265 40.0 Hz AC", left + 108, top + 70, 0xFFFFA657, false);
+        context.drawString(this.font, String.format("Loss %.0f W", this.menu.getLossWatts()), left + 108, top + 70, 0xFFFFA657, false);
         context.drawString(this.font, String.format("%.1f \u00b0C", this.menu.getTemperature()), left + 108, top + 84, 0xFF8B949E, false);
 
         // Column 3: E Output
         renderPanelBox(context, left + 192, top + 24, 88, 76, "\u25bc FE OUTPUT", 0xFF7EE787);
-        context.drawString(this.font, String.format("%.1f FE/t", this.menu.getEuOutputRate()), left + 198, top + 42, 0xFF7EE787, false);
+        context.drawString(this.font, String.format("%.0f / %.0f FE/t", this.menu.getEuOutputRate(), EuConverterLogic.MAX_CONTINUOUS_RATE), left + 198, top + 42, 0xFF7EE787, false);
         context.drawString(this.font, String.format("%.0f FE/s", this.menu.getEuOutputRate() * 20.0), left + 198, top + 56, 0xFF58A6FF, false);
         context.drawString(this.font, String.format("%d FE", this.menu.getStoredEu()), left + 198, top + 70, 0xFFFFD700, false);
         context.drawString(this.font, String.format("Tot: %d", this.menu.getTotalEuGenerated()), left + 198, top + 84, 0xFF8B949E, false);

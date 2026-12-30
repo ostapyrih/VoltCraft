@@ -9,7 +9,7 @@
       "item": "voltcraft:fuse_alloy_ingot"
     },
     {
-      "item": "voltcraft:silver_nugget"
+      "tag": "c:nuggets/silver"
     }
   ],
   "result": {

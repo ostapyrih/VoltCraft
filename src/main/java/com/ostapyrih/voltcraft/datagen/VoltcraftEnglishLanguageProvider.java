@@ -87,6 +87,10 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("extension_lead_5", "Extension Lead (5 m)");
         registerBlock("extension_lead_10", "Extension Lead (10 m)");
         registerBlock("distribution_panel", "Distribution Panel");
+        registerBlock("energy_meter", "Energy Meter");
+        add("block.voltcraft.energy_meter.hint", "Supply on top, the house on the other edges");
+        add("block.voltcraft.energy_meter.reading", "%s kWh, now %s W");
+        add("block.voltcraft.energy_meter.total", "On the dial: %s kWh");
         add("block.voltcraft.socket.hint", "230 V, 16 A. Join it to a device with a cord");
         add("block.voltcraft.socket_three_phase.hint", "230/400 V, %s A. Wires: brown L1, black L2, grey L3, blue neutral, yellow-green earth");
         add("block.voltcraft.extension_lead.hint", "4 outlets on a cord of %s blocks. 16 A; burns above 20 A");

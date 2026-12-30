@@ -20,6 +20,12 @@ public class EuConverterLogic {
     public static final double MAX_OPERATING_VOLTAGE = 253.0; // 230V + 10%
     public static final double MIN_AC_FREQUENCY_HZ = 40.0;
     public static final double WATTS_PER_EU_TICK = 25.0;
+    /** Share of the power that becomes FE; the rest is heat. */
+    public static final double EFFICIENCY = 0.95;
+    /** Excitation, drawn even without a load. */
+    public static final double IDLE_WATTS = 5.0;
+    /** FE per tick it can make without end. */
+    public static final double MAX_CONTINUOUS_RATE = 128.0;
     public static final long DEFAULT_CAPACITY = 10000L;
     public static final long MAX_EXTRACT_RATE = 512L;
 
@@ -38,7 +44,10 @@ public class EuConverterLogic {
     private double targetDemandWatts = 0.0;
     private double temperatureCelsius = 20.0;
 
+    private double lossWatts = 0.0;
+
     private boolean tripped = false;
+    private boolean overheated = false;
     private ElectricalState reportedState = ElectricalState.OFF;
 
     public EuConverterLogic(BlockPos pos) {
@@ -94,6 +103,7 @@ public class EuConverterLogic {
         inputCurrentAmps = deliveredCurrent;
         inputPowerWatts = terminalVoltage * deliveredCurrent;
         inputFrequency = frequencyHz;
+        lossWatts = 0.0;
 
         boolean isAc = frequencyHz >= MIN_AC_FREQUENCY_HZ;
         boolean inVoltageWindow = terminalVoltage >= MIN_OPERATING_VOLTAGE && terminalVoltage <= MAX_OPERATING_VOLTAGE;
@@ -125,8 +135,9 @@ public class EuConverterLogic {
             inputPowerWatts = 0.0;
         } else {
             reportedState = ElectricalState.NOMINAL;
-            // Physical Conversion: 25W continuous -> 1 FE/t
-            double netWatts = Math.max(0.0, inputPowerWatts);
+            // 25 W of output -> 1 FE/t; a full buffer takes nothing, so all of it stays as heat.
+            double netWatts = storedEu < capacity ? Math.max(0.0, inputPowerWatts - IDLE_WATTS) * EFFICIENCY : 0.0;
+            lossWatts = Math.max(0.0, inputPowerWatts - netWatts);
             euAccumulator += (netWatts / WATTS_PER_EU_TICK);
             long wholeEu = (long) euAccumulator;
             if (wholeEu > 0) {
@@ -142,13 +153,12 @@ public class EuConverterLogic {
     public void updatePowerDemand(double movedThisTick) {
         this.currentEuOutputRate = movedThisTick;
         long bufferDeficit = Math.max(0L, capacity - storedEu);
-        double neededEu = Math.min(128.0, currentEuOutputRate + Math.min(32.0, (double) bufferDeficit));
+        double neededEu = Math.min(MAX_CONTINUOUS_RATE, currentEuOutputRate + Math.min(32.0, (double) bufferDeficit));
 
         if (!isAcOperatingValid()) {
             this.targetDemandWatts = 0.0;
         } else {
-            // 25W per EU/tick, plus 5W quiescent idle excitation power
-            this.targetDemandWatts = (neededEu * WATTS_PER_EU_TICK) + 5.0;
+            this.targetDemandWatts = neededEu * WATTS_PER_EU_TICK / EFFICIENCY + IDLE_WATTS;
         }
     }
 
@@ -157,10 +167,6 @@ public class EuConverterLogic {
     }
 
     public void updateThermal(double dt, double ambient) {
-        // Browned-out (or otherwise non-operational) bridge converts nothing:
-        // only quiescent heat, never the full unconverted draw as heat.
-        double effectiveInputWatts = isAcOperatingValid() ? inputPowerWatts : 0.0;
-        double lossWatts = Math.max(0.0, effectiveInputWatts - (currentEuOutputRate * WATTS_PER_EU_TICK * 0.95));
         double deltaT = temperatureCelsius - ambient;
         double coolingWatts = 2.5 * deltaT;
         double deltaTemp = ((lossWatts - coolingWatts) / 200.0) * dt;
@@ -169,7 +175,22 @@ public class EuConverterLogic {
         // Thermal trip protection at 125°C
         if (this.temperatureCelsius >= 125.0 && !tripped) {
             this.tripped = true;
+            this.overheated = true;
         }
+    }
+
+    /** Power that turned into heat in the last tick. */
+    public double getLossWatts() {
+        return lossWatts;
+    }
+
+    /** Whether heat was what tripped it, and not the voltage. */
+    public boolean isOverheated() {
+        return overheated;
+    }
+
+    public void setOverheated(boolean overheated) {
+        this.overheated = overheated;
     }
 
     public boolean isAcOperatingValid() {
@@ -182,6 +203,7 @@ public class EuConverterLogic {
 
     public void resetTrip() {
         this.tripped = false;
+        this.overheated = false;
     }
 
     public long getStoredEu() {

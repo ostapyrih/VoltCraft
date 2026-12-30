@@ -4,7 +4,7 @@ For mods that use, make or measure VoltCraft's electricity. You describe a devic
 VoltCraft wires it, calculates the circuit and tells you every tick what arrived.
 
 * Everything is in `com.ostapyrih.voltcraft.api`. Classes outside it may change in any version.
-* API version 1.3.0. Within one major version, code compiled against it keeps working.
+* API version 1.6.0. Within one major version, code compiled against it keeps working.
 * A complete example mod is in [`src/example`](../src/example/java/com/example/appliances): lamp, heater, computer,
   phone with a dock, generators, a power supply and a flashlight. It is compiled against the API alone.
 
@@ -14,8 +14,8 @@ Take both jars from a release, or build them with `./gradlew assemble`, and put 
 
 ```groovy
 dependencies {
-    compileOnly files('libs/voltcraft-api-1.3.0.jar')                 // compile against the API only
-    runtimeOnly files('libs/voltcraft-neoforge-1.21.1-0.6.jar')       // the mod itself, for runClient and tests
+    compileOnly files('libs/voltcraft-api-1.6.0.jar')                 // compile against the API only
+    runtimeOnly files('libs/voltcraft-neoforge-1.21.1-0.9.jar')       // the mod itself, for runClient and tests
 }
 ```
 
@@ -25,7 +25,7 @@ Do not put either jar inside your own. In `neoforge.mods.toml`:
 [[dependencies.yourmod]]
 modId = "voltcraft"
 type = "required"        # or "optional", see below
-versionRange = "[0.6,)"
+versionRange = "[0.9,)"
 ordering = "AFTER"
 side = "BOTH"
 ```
@@ -208,6 +208,42 @@ Typical figures of real devices are in the [plan](../wiki/implementation-plan.md
 walks the whole circuit, so take it a few times a second at most. The multimeter, the terminal labels and the cables
 find your devices without any work on your side.
 
+### Switches and protection
+
+```java
+ElectricalGrid.switchState(level, pos)   // Optional<SwitchState>: CLOSED, OPEN or TRIPPED, since 1.6.0
+```
+
+It answers for the contactor, knife switch, wall switch, circuit breaker, residual-current breaker and fuse box, and for the
+main breaker of a distribution panel. It reads the block only, so it is cheap. `TRIPPED` means that a breaker opened by itself
+or that a fuse has blown; a fuse box without a cartridge is `OPEN`. The levers of the panel only know up and down, so a
+tripped one is `OPEN` too. You cannot switch or reset anything here: a contactor follows redstone, a breaker waits for a player.
+
+To be told instead of asking (since 1.6.0):
+
+```java
+NeoForge.EVENT_BUS.addListener((ProtectionEvent event) -> {
+    if (event.kind() == ProtectionEvent.Kind.TRIPPED) {
+        alarm(event.level(), event.pos());
+    }
+});
+```
+
+There is one event for each trip and one for each reset, on the server, after the calculation of the grid, so you may change
+blocks in it. It covers breakers, fuses and all breakers of a distribution panel. A blown fuse is reset by a new cartridge, not by
+pulling out the old one.
+
+### Energy meter
+
+The household meter sits between the supply and the panel and counts what the house uses. It never goes back, keeps its
+number when it is taken down, and does not count what the house feeds into the supply.
+
+```java
+ElectricalGrid.energyMeter(level, pos).ifPresent(meter -> bill(meter.wattHours()));   // also watts, volts, amps; since 1.6.0
+```
+
+Remember the number at your last reading and charge for the difference. Watt-hours count at `VoltcraftApi.TIME_SCALE`.
+
 ## Tools with replaceable cells
 
 ```java
@@ -260,4 +296,15 @@ bus.addListener((RegisterCapabilitiesEvent event) -> event.registerBlockEntity(V
 
 ## Machines that only know FE
 
-They need no code: the Energy Bridge turns 230 V AC into FE.
+They need no code: the Energy Bridge turns 230 V AC into FE. 25 W make 1 FE per tick, at 95% efficiency and with 5 W for
+the bridge itself, so 32 FE per tick take 847 W. It makes up to 128 FE per tick (3.4 kW); its buffer of 10,000 FE gives up to 512
+per tick for a short time.
+
+`ElectricalGrid.energyBridge(level, pos)` tells the FE given in the last tick, the most it can give without end and the watts
+lost as heat (since 1.6.0). Its input and the reason for a stop are in `ElectricalGrid.device`, the stored FE in NeoForge's
+energy capability.
+
+## Materials
+
+The metals carry the common tags, so recipes of any mod take them, and VoltCraft's recipes take those of other mods (since 0.9):
+`c:ingots/lead`, `nickel`, `silver`, `zinc`, `aluminum`, `lithium` and `c:nuggets/silver`.

@@ -24,7 +24,7 @@
       "item": "voltcraft:contactor_relay"
     },
     "S": {
-      "item": "voltcraft:silver_ingot"
+      "tag": "c:ingots/silver"
     }
   },
   "pattern": [

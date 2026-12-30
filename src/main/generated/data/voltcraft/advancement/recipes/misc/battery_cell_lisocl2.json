@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "voltcraft:lithium_ingot"
+            "items": "#c:ingots/lithium"
           }
         ]
       },

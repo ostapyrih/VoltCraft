@@ -62,7 +62,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 * [[tools/creative-testing|Creative Testing Blocks & Grid Diagnostic Tools]] ✅ — Both creative blocks implemented (no recipes); exact voltage/current/$R_{\text{int}}$/frequency preset arrays; `/voltcraft` command syntax corrected to raycast form (no XYZ args, no 400 Hz preset).
 
 * [[ideas/consumer-mod|Idea: Consumer Mod]] 💡 A separate mod on the VoltCraft API: lamps, electric furnace, motor, clock, sensor, controller, with figures, recipes and textures.
-* [[ideas/requests-from-other-mods|Idea: Requests From Other Mods]] 💡 Common `c:` tags, switchgear state and trip event in the API, energy bridge readings, household kWh meter.
+* [[ideas/requests-from-other-mods|Idea: Requests From Other Mods]] ✅ Done in 0.9: common `c:` tags, switchgear state and trip event in the API, energy bridge readings, household kWh meter.
 
 > Note: consumers are separate mods, so there is no `wiki/machinery/`. Likewise there is no
 > `wiki/conversion/energy-bridge.md`; the bridge is documented inside `power-converters.md` §4.3.

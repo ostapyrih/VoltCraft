@@ -71,7 +71,7 @@ A [[battery_block_lead_acid]] fits the [[battery_charger]] directly. From a high
 
 ```flow
 generator_portable_inverter ; out=L N @back
-converter_eu ; in=L N @back ; out=FE @front or left ; note=25 W make 1 FE per tick
+converter_eu ; in=L N @back ; out=FE @front or left ; note=25 W make 1 FE per tick, 5% is lost
 !An FE machine or cable ; in=FE
 ```
 

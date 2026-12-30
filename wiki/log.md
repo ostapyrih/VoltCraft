@@ -471,3 +471,7 @@
 Four cords replace the automatic ones. The cord used decides thickness, earth and which sockets fit. `InputSpec.plug(type, others...)` lets a device ask for certain cords. See [[conductors/house-wiring|House wiring]].
 
 ## [2026-12-30] docs | Requests from mods built on VoltCraft collected, not scheduled: see [[ideas/requests-from-other-mods|Requests from other mods]]
+
+## [2026-12-30] feature | Requests from other mods (0.9, API 1.6.0)
+
+Common `c:` tags for seven metals, also used by our recipes. `ElectricalGrid.switchState`, `energyMeter`, `energyBridge`; `ProtectionEvent` once per trip and reset. New block `energy_meter`. The energy bridge loses 5 % for real and counts FE pulled out of it. See [[ideas/requests-from-other-mods|Requests from other mods]], [[conductors/house-wiring|House wiring]].

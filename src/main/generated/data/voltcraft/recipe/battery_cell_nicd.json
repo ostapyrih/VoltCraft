@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "D": {
-      "item": "voltcraft:lead_ingot"
+      "tag": "c:ingots/lead"
     },
     "K": {
-      "item": "voltcraft:nickel_ingot"
+      "tag": "c:ingots/nickel"
     },
     "N": {
       "item": "minecraft:iron_nugget"

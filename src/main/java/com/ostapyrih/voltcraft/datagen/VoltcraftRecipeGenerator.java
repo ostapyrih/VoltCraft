@@ -14,6 +14,8 @@ import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import java.util.List;
@@ -101,17 +103,17 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
         // ==================== 2. SPECIALIZED ALLOYS ====================\
         // Fuse Alloy Ingot (Lead + Zinc)
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, VoltcraftItems.FUSE_ALLOY_INGOT, 2)
-            .requires(VoltcraftItems.LEAD_INGOT)
-            .requires(VoltcraftItems.ZINC_INGOT)
-            .unlockedBy(getHasName(VoltcraftItems.LEAD_INGOT), has(VoltcraftItems.LEAD_INGOT))
-            .unlockedBy(getHasName(VoltcraftItems.ZINC_INGOT), has(VoltcraftItems.ZINC_INGOT))
+            .requires(metal(VoltcraftItems.LEAD_INGOT))
+            .requires(metal(VoltcraftItems.ZINC_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.LEAD_INGOT), has(metal(VoltcraftItems.LEAD_INGOT)))
+            .unlockedBy(getHasName(VoltcraftItems.ZINC_INGOT), has(metal(VoltcraftItems.ZINC_INGOT)))
             .save(output);
 
         // Nichrome Ingot (Nickel + Iron)
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, VoltcraftItems.NICHROME_INGOT, 2)
-            .requires(VoltcraftItems.NICKEL_INGOT)
+            .requires(metal(VoltcraftItems.NICKEL_INGOT))
             .requires(Items.IRON_INGOT)
-            .unlockedBy(getHasName(VoltcraftItems.NICKEL_INGOT), has(VoltcraftItems.NICKEL_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.NICKEL_INGOT), has(metal(VoltcraftItems.NICKEL_INGOT)))
             .save(output);
 
         // Rubber Sheet (Slime + Coal/Charcoal shapeless)
@@ -171,12 +173,12 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("SGS")
             .pattern("NPN")
             .pattern("CAC")
-            .define('S', VoltcraftItems.SILVER_NUGGET)
+            .define('S', VoltcraftItemTagGenerator.SILVER_NUGGETS)
             .define('G', Items.GLASS_PANE)
             .define('N', VoltcraftItems.DOPED_WAFER_N)
             .define('P', VoltcraftItems.DOPED_WAFER_P)
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .unlockedBy(getHasName(VoltcraftItems.DOPED_WAFER_P), has(VoltcraftItems.DOPED_WAFER_P))
             .save(output);
 
@@ -223,7 +225,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('G', Items.GLASS_PANE)
             .define('W', VoltcraftItems.CABLE_GOLD_BUS)
             .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('B', VoltcraftItems.COPPER_BUSBAR)
             .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
             .save(output);
@@ -235,7 +237,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("ABA")
             .define('L', Items.SPYGLASS)
             .define('N', Items.GOLD_NUGGET)
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('S', VoltcraftItems.PURE_SILICA_DUST)
             .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
             .define('I', Items.IRON_INGOT)
@@ -277,7 +279,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, VoltcraftItems.FUSE_CARTRIDGE_64A, 4)
             .requires(Items.TERRACOTTA)
             .requires(VoltcraftItems.FUSE_ALLOY_INGOT)
-            .requires(VoltcraftItems.SILVER_NUGGET)
+            .requires(VoltcraftItemTagGenerator.SILVER_NUGGETS)
             .unlockedBy(getHasName(VoltcraftItems.FUSE_ALLOY_INGOT), has(VoltcraftItems.FUSE_ALLOY_INGOT))
             .save(output);
 
@@ -339,11 +341,11 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("PGP")
             .pattern("CAC")
             .define('R', VoltcraftItems.RUBBER_SHEET)
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('P', Items.PAPER)
             .define('G', Items.GLOWSTONE_DUST)
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
-            .unlockedBy(getHasName(VoltcraftItems.ALUMINUM_INGOT), has(VoltcraftItems.ALUMINUM_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.ALUMINUM_INGOT), has(metal(VoltcraftItems.ALUMINUM_INGOT)))
             .save(output);
 
         // Copper Magnet Wire
@@ -372,7 +374,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
             .define('D', VoltcraftItems.SCHOTTKY_DIODE)
             .define('R', Items.REPEATER)
-            .define('S', VoltcraftItems.SILVER_NUGGET)
+            .define('S', VoltcraftItemTagGenerator.SILVER_NUGGETS)
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
             .define('W', VoltcraftItems.SILICON_WAFER)
             .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
@@ -412,19 +414,19 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("AAA")
             .pattern("ASA")
             .pattern("AAA")
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('S', Items.STRING)
-            .unlockedBy(getHasName(VoltcraftItems.ALUMINUM_INGOT), has(VoltcraftItems.ALUMINUM_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.ALUMINUM_INGOT), has(metal(VoltcraftItems.ALUMINUM_INGOT)))
             .save(output);
 
         // Silver Precision Wire
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CABLE_SILVER_PRECISION, 8)
             .pattern("SSS")
             .pattern("RPR")
-            .define('S', VoltcraftItems.SILVER_INGOT)
+            .define('S', metal(VoltcraftItems.SILVER_INGOT))
             .define('R', VoltcraftItems.RUBBER_SHEET)
             .define('P', Items.PAPER)
-            .unlockedBy(getHasName(VoltcraftItems.SILVER_INGOT), has(VoltcraftItems.SILVER_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.SILVER_INGOT), has(metal(VoltcraftItems.SILVER_INGOT)))
             .save(output);
 
         // Gold Bus Cable
@@ -444,8 +446,8 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("NIN")
             .define('N', Items.IRON_NUGGET)
             .define('I', Items.IRON_INGOT)
-            .define('Z', VoltcraftItems.ZINC_INGOT)
-            .unlockedBy(getHasName(VoltcraftItems.ZINC_INGOT), has(VoltcraftItems.ZINC_INGOT))
+            .define('Z', metal(VoltcraftItems.ZINC_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.ZINC_INGOT), has(metal(VoltcraftItems.ZINC_INGOT)))
             .save(output);
 
         // Nichrome Heating Wire
@@ -464,7 +466,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("AGA")
             .pattern("CSC")
             .pattern("AWA")
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('G', Items.GLASS_PANE)
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
             .define('S', Items.NETHER_STAR)
@@ -612,6 +614,19 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftBlocks.EXTENSION_LEAD_5), has(VoltcraftBlocks.EXTENSION_LEAD_5))
             .save(output);
 
+        // Two coils on a core turn an aluminium disc, as in an induction meter.
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.ENERGY_METER, 1)
+            .pattern("IGI")
+            .pattern("WAW")
+            .pattern("ICI")
+            .define('I', Items.IRON_INGOT)
+            .define('G', Items.GLASS_PANE)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
+            .define('C', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
+            .unlockedBy(getHasName(VoltcraftItems.TRANSFORMER_CORE_LAMINATED), has(VoltcraftItems.TRANSFORMER_CORE_LAMINATED))
+            .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.DISTRIBUTION_PANEL, 1)
             .pattern("IBI")
             .pattern("BUB")
@@ -699,13 +714,13 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("ACA")
             .pattern("LSK")
             .pattern("AIA")
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('C', Items.COPPER_INGOT)
-            .define('L', VoltcraftItems.LITHIUM_INGOT)
+            .define('L', metal(VoltcraftItems.LITHIUM_INGOT))
             .define('S', VoltcraftItems.PURE_SILICA_DUST)
             .define('K', Items.COAL)
             .define('I', Items.IRON_INGOT)
-            .unlockedBy(getHasName(VoltcraftItems.LITHIUM_INGOT), has(VoltcraftItems.LITHIUM_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.LITHIUM_INGOT), has(metal(VoltcraftItems.LITHIUM_INGOT)))
             .save(output);
 
         // 21700 High-Discharge Li-Ion Cell (2x)
@@ -713,14 +728,14 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("NCN")
             .pattern("LSK")
             .pattern("AIA")
-            .define('N', VoltcraftItems.NICKEL_INGOT)
+            .define('N', metal(VoltcraftItems.NICKEL_INGOT))
             .define('C', Items.COPPER_INGOT)
-            .define('L', VoltcraftItems.LITHIUM_INGOT)
+            .define('L', metal(VoltcraftItems.LITHIUM_INGOT))
             .define('S', VoltcraftItems.PURE_SILICA_DUST)
             .define('K', Items.COAL)
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('I', Items.IRON_INGOT)
-            .unlockedBy(getHasName(VoltcraftItems.LITHIUM_INGOT), has(VoltcraftItems.LITHIUM_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.LITHIUM_INGOT), has(metal(VoltcraftItems.LITHIUM_INGOT)))
             .save(output);
 
         // Alkaline Cell (4x)
@@ -729,11 +744,11 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("CRC")
             .pattern("NIN")
             .define('N', Items.IRON_NUGGET)
-            .define('Z', VoltcraftItems.ZINC_INGOT)
+            .define('Z', metal(VoltcraftItems.ZINC_INGOT))
             .define('C', Items.CHARCOAL)
             .define('R', Items.REDSTONE)
             .define('I', Items.IRON_INGOT)
-            .unlockedBy(getHasName(VoltcraftItems.ZINC_INGOT), has(VoltcraftItems.ZINC_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.ZINC_INGOT), has(metal(VoltcraftItems.ZINC_INGOT)))
             .save(output);
 
         // AAA cells: the same chemistry with less of everything
@@ -741,19 +756,19 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("NZN")
             .pattern("CRC")
             .define('N', Items.IRON_NUGGET)
-            .define('Z', VoltcraftItems.ZINC_INGOT)
+            .define('Z', metal(VoltcraftItems.ZINC_INGOT))
             .define('C', Items.CHARCOAL)
             .define('R', Items.REDSTONE)
-            .unlockedBy(getHasName(VoltcraftItems.ZINC_INGOT), has(VoltcraftItems.ZINC_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.ZINC_INGOT), has(metal(VoltcraftItems.ZINC_INGOT)))
             .save(output);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, VoltcraftItems.BATTERY_CELL_NIMH_AAA, 4)
             .pattern("NKN")
             .pattern("SZS")
             .define('N', Items.IRON_NUGGET)
-            .define('K', VoltcraftItems.NICKEL_INGOT)
+            .define('K', metal(VoltcraftItems.NICKEL_INGOT))
             .define('S', VoltcraftItems.PURE_SILICA_DUST)
-            .define('Z', VoltcraftItems.ZINC_INGOT)
-            .unlockedBy(getHasName(VoltcraftItems.NICKEL_INGOT), has(VoltcraftItems.NICKEL_INGOT))
+            .define('Z', metal(VoltcraftItems.ZINC_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.NICKEL_INGOT), has(metal(VoltcraftItems.NICKEL_INGOT)))
             .save(output);
 
         // Zinc-Carbon Cell (4x)
@@ -762,11 +777,11 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("KYK")
             .pattern("PUP")
             .define('P', Items.PAPER)
-            .define('Z', VoltcraftItems.ZINC_INGOT)
+            .define('Z', metal(VoltcraftItems.ZINC_INGOT))
             .define('K', Items.CHARCOAL)
             .define('Y', Items.CLAY_BALL)
             .define('U', Items.COPPER_INGOT)
-            .unlockedBy(getHasName(VoltcraftItems.ZINC_INGOT), has(VoltcraftItems.ZINC_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.ZINC_INGOT), has(metal(VoltcraftItems.ZINC_INGOT)))
             .save(output);
 
         // CR2032 Lithium Coin Cell (4x)
@@ -774,10 +789,10 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("NLN")
             .pattern("CGC")
             .define('N', Items.IRON_NUGGET)
-            .define('L', VoltcraftItems.LITHIUM_INGOT)
+            .define('L', metal(VoltcraftItems.LITHIUM_INGOT))
             .define('C', Items.COPPER_INGOT)
             .define('G', Items.GLASS_PANE)
-            .unlockedBy(getHasName(VoltcraftItems.LITHIUM_INGOT), has(VoltcraftItems.LITHIUM_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.LITHIUM_INGOT), has(metal(VoltcraftItems.LITHIUM_INGOT)))
             .save(output);
 
         // Li-SOCl2 Industrial Backup Cell (2x)
@@ -786,11 +801,11 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("GBG")
             .pattern("INI")
             .define('I', Items.IRON_INGOT)
-            .define('L', VoltcraftItems.LITHIUM_INGOT)
+            .define('L', metal(VoltcraftItems.LITHIUM_INGOT))
             .define('G', Items.GLASS_PANE)
             .define('B', Items.BLAZE_POWDER)
             .define('N', Items.GOLD_NUGGET)
-            .unlockedBy(getHasName(VoltcraftItems.LITHIUM_INGOT), has(VoltcraftItems.LITHIUM_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.LITHIUM_INGOT), has(metal(VoltcraftItems.LITHIUM_INGOT)))
             .save(output);
 
         // NiCd Rechargeable Cell (2x)
@@ -799,11 +814,11 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("YRY")
             .pattern("NDN")
             .define('N', Items.IRON_NUGGET)
-            .define('K', VoltcraftItems.NICKEL_INGOT)
+            .define('K', metal(VoltcraftItems.NICKEL_INGOT))
             .define('Y', Items.CLAY_BALL)
             .define('R', Items.REDSTONE)
-            .define('D', VoltcraftItems.LEAD_INGOT)
-            .unlockedBy(getHasName(VoltcraftItems.NICKEL_INGOT), has(VoltcraftItems.NICKEL_INGOT))
+            .define('D', metal(VoltcraftItems.LEAD_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.NICKEL_INGOT), has(metal(VoltcraftItems.NICKEL_INGOT)))
             .save(output);
 
         // NiMH Rechargeable Cell (2x)
@@ -812,11 +827,11 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("ASA")
             .pattern("NZN")
             .define('N', Items.IRON_NUGGET)
-            .define('K', VoltcraftItems.NICKEL_INGOT)
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('K', metal(VoltcraftItems.NICKEL_INGOT))
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('S', VoltcraftItems.PURE_SILICA_DUST)
-            .define('Z', VoltcraftItems.ZINC_INGOT)
-            .unlockedBy(getHasName(VoltcraftItems.NICKEL_INGOT), has(VoltcraftItems.NICKEL_INGOT))
+            .define('Z', metal(VoltcraftItems.ZINC_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.NICKEL_INGOT), has(metal(VoltcraftItems.NICKEL_INGOT)))
             .save(output);
 
         // ==================== 8. STATIONARY BESS STORAGE BLOCKS ====================\
@@ -827,7 +842,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("SRS")
             .define('I', Items.IRON_INGOT)
             .define('B', VoltcraftBlocks.COPPER_BUSBAR)
-            .define('L', VoltcraftItems.LITHIUM_INGOT)
+            .define('L', metal(VoltcraftItems.LITHIUM_INGOT))
             .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
             .define('S', Items.IRON_BLOCK)
             .define('R', VoltcraftItems.RUBBER_SHEET)
@@ -839,11 +854,11 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("LCL")
             .pattern("LWL")
             .pattern("TTT")
-            .define('L', VoltcraftItems.LEAD_INGOT)
+            .define('L', metal(VoltcraftItems.LEAD_INGOT))
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
             .define('W', Items.WATER_BUCKET)
             .define('T', Items.TERRACOTTA)
-            .unlockedBy(getHasName(VoltcraftItems.LEAD_INGOT), has(VoltcraftItems.LEAD_INGOT))
+            .unlockedBy(getHasName(VoltcraftItems.LEAD_INGOT), has(metal(VoltcraftItems.LEAD_INGOT)))
             .save(output);
 
         // LTO Battery Block
@@ -853,7 +868,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("QSQ")
             .define('I', Items.IRON_INGOT)
             .define('G', VoltcraftItems.CABLE_GOLD_BUS)
-            .define('L', VoltcraftItems.LITHIUM_INGOT)
+            .define('L', metal(VoltcraftItems.LITHIUM_INGOT))
             .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
             .define('Q', Items.QUARTZ)
             .define('S', VoltcraftItems.PURE_SILICA_DUST)
@@ -896,7 +911,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('B', VoltcraftBlocks.COPPER_BUSBAR)
             .define('N', VoltcraftItems.BATTERY_CELL_NIMH)
             .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('R', VoltcraftItems.RUBBER_SHEET)
             .unlockedBy(getHasName(VoltcraftItems.BATTERY_CELL_NIMH), has(VoltcraftItems.BATTERY_CELL_NIMH))
             .save(output);
@@ -910,7 +925,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('B', VoltcraftBlocks.COPPER_BUSBAR)
             .define('D', VoltcraftItems.BATTERY_CELL_NICD)
             .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
-            .define('L', VoltcraftItems.LEAD_INGOT)
+            .define('L', metal(VoltcraftItems.LEAD_INGOT))
             .define('R', VoltcraftItems.RUBBER_SHEET)
             .unlockedBy(getHasName(VoltcraftItems.BATTERY_CELL_NICD), has(VoltcraftItems.BATTERY_CELL_NICD))
             .save(output);
@@ -921,7 +936,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("ADA")
             .pattern("MWE")
             .pattern("ICI")
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('D', VoltcraftItems.SCHOTTKY_DIODE)
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
             .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
@@ -936,7 +951,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("AWA")
             .pattern("MDE")
             .pattern("ICI")
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
             .define('D', VoltcraftItems.SCHOTTKY_DIODE)
@@ -951,7 +966,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("AWE")
             .pattern("MBD")
             .pattern("IWI")
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
             .define('E', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
@@ -966,7 +981,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("AAA")
             .pattern("RMR")
             .pattern("CEC")
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('R', VoltcraftItems.RUBBER_SHEET)
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
@@ -1039,7 +1054,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("AMA")
             .pattern("MBM")
             .pattern("CEC")
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
             .define('B', VoltcraftItems.BMS_LOGIC_BOARD)
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
@@ -1068,7 +1083,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("AMA")
             .pattern("MLE")
             .pattern("CBN")
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
             .define('L', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
             .define('E', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
@@ -1083,7 +1098,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("AMA")
             .pattern("BLW")
             .pattern("HEN")
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
             .define('B', VoltcraftItems.BMS_LOGIC_BOARD)
             .define('L', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
@@ -1099,7 +1114,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("SMS")
             .pattern("BLR")
             .pattern("HEN")
-            .define('S', VoltcraftItems.SILVER_INGOT)
+            .define('S', metal(VoltcraftItems.SILVER_INGOT))
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
             .define('B', VoltcraftItems.BMS_LOGIC_BOARD)
             .define('L', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
@@ -1147,7 +1162,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("ACA")
             .define('G', Items.GLASS_PANE)
             .define('P', VoltcraftItems.PHOTOVOLTAIC_CELL)
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
             .unlockedBy(getHasName(VoltcraftItems.PHOTOVOLTAIC_CELL), has(VoltcraftItems.PHOTOVOLTAIC_CELL))
             .save(output);
@@ -1171,7 +1186,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("RCR")
             .define('G', Items.GLASS_PANE)
             .define('S', VoltcraftItems.PURE_SILICA_DUST)
-            .define('L', VoltcraftItems.LEAD_INGOT)
+            .define('L', metal(VoltcraftItems.LEAD_INGOT))
             .define('R', VoltcraftItems.RUBBER_SHEET)
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
             .unlockedBy(getHasName(VoltcraftItems.PURE_SILICA_DUST), has(VoltcraftItems.PURE_SILICA_DUST))
@@ -1185,7 +1200,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('Q', Items.QUARTZ)
             .define('G', Items.GLOWSTONE_DUST)
             .define('P', VoltcraftItems.PHOTOVOLTAIC_CELL)
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('C', VoltcraftItems.CABLE_COPPER_HEAVY)
             .unlockedBy(getHasName(VoltcraftItems.PHOTOVOLTAIC_CELL), has(VoltcraftItems.PHOTOVOLTAIC_CELL))
             .save(output);
@@ -1195,7 +1210,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .pattern("AMA")
             .pattern("WBD")
             .pattern("ICI")
-            .define('A', VoltcraftItems.ALUMINUM_INGOT)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
             .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
             .define('B', VoltcraftItems.BMS_LOGIC_BOARD)
@@ -1264,5 +1279,10 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
     private static ResourceLocation cookingId(ItemLike result, String method, ItemLike input) {
         return ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID,
             getItemName(result) + "_from_" + method + "_" + getItemName(input));
+    }
+
+    /** The common tag of a metal, so that the ingots of other mods serve too. */
+    private static TagKey<Item> metal(Item ingot) {
+        return VoltcraftItemTagGenerator.INGOTS.get(ingot);
     }
 }

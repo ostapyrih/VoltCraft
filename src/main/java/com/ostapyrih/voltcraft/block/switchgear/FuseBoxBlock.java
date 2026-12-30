@@ -136,7 +136,7 @@ public class FuseBoxBlock extends AbstractGridBlock {
         }
         if (!world.isClientSide() && world.getBlockEntity(pos) instanceof FuseBoxBlockEntity fuse) {
             giveBack(world, pos, state, player);
-            fuse.fitFuse(fuse.getRatedAmps());
+            fuse.pullFuse();
             world.setBlock(pos, state.setValue(HAS_FUSE, false).setValue(BLOWN, false), Block.UPDATE_ALL);
             say(world, pos, player, Component.translatable("block.voltcraft.fuse_box.removed"));
         }

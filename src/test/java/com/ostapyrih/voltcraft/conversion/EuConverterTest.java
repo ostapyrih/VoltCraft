@@ -9,33 +9,38 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class EuConverterTest {
 
+    /** Input that makes this many FE a tick: 25 W each, 5 % lost, 5 W for the bridge itself. */
+    private static double wattsFor(double fePerTick) {
+        return fePerTick * 25.0 / 0.95 + 5.0;
+    }
+
     @Test
-    void testNominal100WConversionProducesOneEuTick() {
+    void testSmallConversionProducesOneEuTick() {
         EuConverterLogic converter = new EuConverterLogic(new BlockPos(0, 64, 0));
         assertFalse(converter.isTripped());
         assertEquals(0, converter.getStoredEu());
 
-        // Supply 230V AC @ 25W (V = 230.0V, I = 25.0 / 230.0 A, 50Hz) for 1 tick (0.05s)
+        // Supply 230V AC for 1 tick (0.05s)
         double voltage = 230.0;
-        double current = 25.0 / voltage;
+        double current = (wattsFor(1.0) + 1e-6) / voltage;
         converter.onPowerReceived(voltage, current, 0.05, 50.0);
 
         assertEquals(ElectricalState.NOMINAL, converter.getElectricalState());
-        assertEquals(1, converter.getStoredEu(), "25W continuous should yield exactly 1 EU/t");
+        assertEquals(1, converter.getStoredEu(), "25 W of output should yield exactly 1 EU/t");
         assertEquals(1, converter.getTotalEuGenerated());
     }
 
     @Test
-    void testHighPower3200WConversionProduces32EuTick() {
+    void testHighPowerConversionProduces32EuTick() {
         EuConverterLogic converter = new EuConverterLogic();
 
-        // 800W @ 230V AC -> 32 EU/t at 25W per EU
+        // 847 W @ 230V AC -> 800 W of output, 32 EU/t
         double voltage = 230.0;
-        double current = 800.0 / voltage;
+        double current = (wattsFor(32.0) + 1e-6) / voltage;
         converter.onPowerReceived(voltage, current, 0.05, 50.0);
 
         assertEquals(ElectricalState.NOMINAL, converter.getElectricalState());
-        assertEquals(32, converter.getStoredEu(), "800W should yield 32 EU/t");
+        assertEquals(32, converter.getStoredEu(), "847 W should yield 32 EU/t");
         assertEquals(32, converter.getTotalEuGenerated());
     }
 
@@ -82,8 +87,8 @@ public class EuConverterTest {
         converter.resetTrip();
         assertFalse(converter.isTripped());
 
-        // Now power should be accepted (25W -> 1 EU/t)
-        converter.onPowerReceived(230.0, 25.0 / 230.0, 0.05, 50.0);
+        // Now power should be accepted
+        converter.onPowerReceived(230.0, (wattsFor(1.0) + 1e-6) / 230.0, 0.05, 50.0);
         assertEquals(1, converter.getStoredEu(), "Power accepted after reset");
     }
 
@@ -91,12 +96,12 @@ public class EuConverterTest {
     void testFractionalPowerAccumulation() {
         EuConverterLogic converter = new EuConverterLogic();
 
-        // 12.5W for 1 tick -> 0.5 EU (stored: 0, accumulator: 0.5)
-        converter.onPowerReceived(230.0, 12.5 / 230.0, 0.05, 50.0);
+        // Half an EU of power for 1 tick (stored: 0, accumulator: 0.5)
+        converter.onPowerReceived(230.0, (wattsFor(0.5) + 1e-6) / 230.0, 0.05, 50.0);
         assertEquals(0, converter.getStoredEu());
 
-        // 12.5W for 2nd tick -> 0.5 + 0.5 = 1.0 EU (stored: 1, accumulator: 0.0)
-        converter.onPowerReceived(230.0, 12.5 / 230.0, 0.05, 50.0);
+        // The other half (stored: 1, accumulator: 0.0)
+        converter.onPowerReceived(230.0, (wattsFor(0.5) + 1e-6) / 230.0, 0.05, 50.0);
         assertEquals(1, converter.getStoredEu());
     }
 
@@ -106,21 +111,20 @@ public class EuConverterTest {
         converter.onPowerReceived(230.0, 0.0, 0.05, 50.0);
 
         // Buffer empty (10,000 EU deficit), downstream load 0 -> demand caps buffer replenishment at 32 EU/t
-        // Demand = (32 EU/t * 25 W/EU) + 5W idle = 805 W
+        // Demand = 32 EU/t * 25 W/EU / 0.95 + 5 W idle = 847 W
         converter.updatePowerDemand(0.0);
-        assertEquals(805.0, converter.getTargetDemandWatts(), 1e-4);
+        assertEquals(wattsFor(32.0), converter.getTargetDemandWatts(), 1e-4);
 
         // When downstream consumes 10 EU/t
         converter.updatePowerDemand(10.0);
-        // Demand = ((10 + 32) * 25) + 5 = 1055 W
-        assertEquals(1055.0, converter.getTargetDemandWatts(), 1e-4);
+        // Demand for 10 + 32 EU/t
+        assertEquals(wattsFor(42.0), converter.getTargetDemandWatts(), 1e-4);
 
         // When buffer is full and downstream load is 5 EU/t
         converter.setStoredEu(converter.getCapacity());
         converter.updatePowerDemand(5.0);
         // Buffer deficit is 0, so neededEu = 5.0
-        // Demand = (5.0 * 25) + 5 = 130 W
-        assertEquals(130.0, converter.getTargetDemandWatts(), 1e-4);
+        assertEquals(wattsFor(5.0), converter.getTargetDemandWatts(), 1e-4);
     }
 
     @Test
@@ -146,5 +150,20 @@ public class EuConverterTest {
         // Cooling when idle (input power = 0)
         converter.updateThermal(1.0); // 1 second
         assertTrue(converter.getTemperatureCelsius() < 80.0, "Should passively cool towards 20°C");
+    }
+
+    /** What does not come out as FE stays as heat, whether a machine takes the FE or not. */
+    @Test
+    void testFivePercentBecomesHeat() {
+        EuConverterLogic converter = new EuConverterLogic();
+        converter.onPowerReceived(230.0, 1005.0 / 230.0, 0.05, 50.0);
+        assertEquals(55.0, converter.getLossWatts(), 1e-6);
+        assertEquals(38, converter.getStoredEu());
+        for (int tick = 0; tick < 20 * 60 * 10; tick++) {
+            converter.setStoredEu(0);
+            converter.onPowerReceived(230.0, wattsFor(128.0) / 230.0, 0.05, 50.0);
+            converter.updateThermal(0.05);
+        }
+        assertFalse(converter.isTripped(), "Full power for ten minutes at " + converter.getTemperatureCelsius());
     }
 }

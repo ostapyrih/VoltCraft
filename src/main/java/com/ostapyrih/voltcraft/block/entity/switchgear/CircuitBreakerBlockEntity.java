@@ -60,6 +60,9 @@ public class CircuitBreakerBlockEntity extends BlockEntity implements KernelAtta
     }
 
     public void setTripped(boolean tripped) {
+        if (this.tripped != tripped) {
+            ProtectionEvents.post(level, worldPosition, tripped);
+        }
         this.tripped = tripped;
         if (!tripped) {
             this.thermalLoad = 0.0;

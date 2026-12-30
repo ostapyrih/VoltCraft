@@ -3,7 +3,7 @@
   "category": "building",
   "key": {
     "A": {
-      "item": "voltcraft:aluminum_ingot"
+      "tag": "c:ingots/aluminum"
     },
     "B": {
       "item": "voltcraft:copper_busbar"

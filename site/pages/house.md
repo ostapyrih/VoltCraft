@@ -27,12 +27,13 @@ socket_double ; in=cable @any edge ; out=plug ; note=230 V, 16 A
 | Part | What for |
 |---|---|
 | [[distribution_panel]] | splits the supply into three groups and switches off the one that is overloaded. Click a lever to switch it by hand |
+| [[energy_meter]] | goes before the panel and counts the kWh. Supply on top, the house on any other edge. Right-click it to read what is used now |
 | [[junction_box]] | the place where a mains cable branches |
 | [[light_switch]] | switches everything behind it |
 | [[socket_single]], [[socket_double]] | for plugs up to 16 A |
 | [[extension_lead_5]], [[extension_lead_10]] | four outlets on a cord. It burns if you draw more than 20 A for long |
 
-@recipe distribution_panel junction_box light_switch socket_single socket_double extension_lead_5
+@recipe distribution_panel energy_meter junction_box light_switch socket_single socket_double extension_lead_5
 
 ## Cords and plugs
 

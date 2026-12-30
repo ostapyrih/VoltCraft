@@ -12,7 +12,7 @@
       "item": "minecraft:iron_ingot"
     },
     "L": {
-      "item": "voltcraft:lead_ingot"
+      "tag": "c:ingots/lead"
     },
     "M": {
       "item": "voltcraft:bms_logic_board"

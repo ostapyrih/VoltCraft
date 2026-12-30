@@ -40,4 +40,22 @@ public final class ElectricalGrid {
     public static OptionalDouble temperature(ServerLevel level, BlockPos pos) {
         return VoltcraftApi.provider().temperature(level, pos);
     }
+
+    /**
+     * Position of a contactor, knife switch, wall switch, breaker, residual-current breaker or fuse box, and of the
+     * main breaker of a distribution panel; empty for anything else. Cheap. Since 1.6.
+     */
+    public static Optional<SwitchState> switchState(ServerLevel level, BlockPos pos) {
+        return VoltcraftApi.provider().switchState(level, pos);
+    }
+
+    /** Empty where there is no household energy meter. Cheap. Since 1.6. */
+    public static Optional<EnergyMeterReading> energyMeter(ServerLevel level, BlockPos pos) {
+        return VoltcraftApi.provider().energyMeter(level, pos);
+    }
+
+    /** Empty where there is no 230 V to FE bridge. Cheap. Since 1.6. */
+    public static Optional<EnergyBridgeReading> energyBridge(ServerLevel level, BlockPos pos) {
+        return VoltcraftApi.provider().energyBridge(level, pos);
+    }
 }

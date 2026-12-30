@@ -15,7 +15,7 @@
       "item": "minecraft:redstone"
     },
     "Z": {
-      "item": "voltcraft:zinc_ingot"
+      "tag": "c:ingots/zinc"
     }
   },
   "pattern": [

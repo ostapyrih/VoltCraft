@@ -27,11 +27,13 @@ public class EuConverterScreenHandler extends AbstractContainerMenu implements B
     public static final int PROP_EU_RATE_X10 = 8;
     public static final int PROP_TEMPERATURE_X10 = 9;
     public static final int PROP_STATE_ORDINAL = 10;
-    public static final int PROP_FLAGS = 11; // bit 0: tripped, bit 1: AC valid
+    public static final int PROP_FLAGS = 11; // bit 0: tripped, bit 1: AC valid, bit 2: tripped by heat
     public static final int PROP_TOTAL_EU_LOW = 12;
     public static final int PROP_TOTAL_EU_HIGH = 13;
 
-    public static final int PROPERTY_COUNT = 14;
+    public static final int PROP_LOSS_X10 = 14;
+
+    public static final int PROPERTY_COUNT = 15;
 
     public static final int BUTTON_RESET_TRIP = 0;
 
@@ -110,6 +112,14 @@ public class EuConverterScreenHandler extends AbstractContainerMenu implements B
 
     public boolean isTripped() {
         return (propertyDelegate.get(PROP_FLAGS) & 1) != 0;
+    }
+
+    public boolean isOverheated() {
+        return (propertyDelegate.get(PROP_FLAGS) & 4) != 0;
+    }
+
+    public double getLossWatts() {
+        return propertyDelegate.get(PROP_LOSS_X10) / 10.0;
     }
 
     public boolean isAcValid() {

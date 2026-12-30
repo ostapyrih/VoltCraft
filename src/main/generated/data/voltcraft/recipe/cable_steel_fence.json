@@ -9,7 +9,7 @@
       "item": "minecraft:iron_nugget"
     },
     "Z": {
-      "item": "voltcraft:zinc_ingot"
+      "tag": "c:ingots/zinc"
     }
   },
   "pattern": [

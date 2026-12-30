@@ -32,6 +32,7 @@ Thin blocks. Wires reach them on the same wall only.
 | `socket_cee_16`, `socket_cee_32` | Red three-phase outlets, 16 and 32 A. Clamps from the left: L1, L2, L3, N |
 | `extension_lead_5`, `extension_lead_10` | Four outlets on a cord of 5 or 10 blocks |
 | `distribution_panel` | Supply on top, main breaker 32 A; group 1 left, group 2 below, group 3 right, 16 A each. Click a lever. Same trip curve as the circuit breaker |
+| `energy_meter` | Supply on top, house on the other edges, neutral goes past. Counts Re(U·I*) from supply to house at the storage time scale; energy fed back is not counted. The total is kept in the item. 1 mΩ. Single phase only. API: `ElectricalGrid.energyMeter` |
 
 ## 4. Plugs
 * A device with `InputSpec.plug()` has an inlet instead of terminals. Cords are crafted items (`cord_euro`, `cord_schuko`, `cord_cee_16`, `cord_cee_32`, reach 3 blocks): click the device and an outlet in either order. Pulling the cord out gives it back, and it drops when either end is broken (decided 2026-12-24: no automatic cords).

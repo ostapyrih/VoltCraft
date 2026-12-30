@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "A": {
-      "item": "voltcraft:aluminum_ingot"
+      "tag": "c:ingots/aluminum"
     },
     "C": {
       "item": "voltcraft:cable_copper_bare"
@@ -18,7 +18,7 @@
       "item": "voltcraft:doped_wafer_p"
     },
     "S": {
-      "item": "voltcraft:silver_nugget"
+      "tag": "c:nuggets/silver"
     }
   },
   "pattern": [

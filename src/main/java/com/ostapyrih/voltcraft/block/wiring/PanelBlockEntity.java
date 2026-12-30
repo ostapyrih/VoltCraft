@@ -4,6 +4,7 @@ package com.ostapyrih.voltcraft.block.wiring;
 import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
+import com.ostapyrih.voltcraft.block.entity.switchgear.ProtectionEvents;
 import com.ostapyrih.voltcraft.simulation.core.Complex;
 import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
 import com.ostapyrih.voltcraft.simulation.core.GridConstants;
@@ -16,6 +17,8 @@ import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
 import com.ostapyrih.voltcraft.simulation.grid.WireNodes;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,6 +29,9 @@ public class PanelBlockEntity extends FixtureBlockEntity implements KernelAttach
     private static final double[] NO_STATE = {};
 
     private final double[] amps = new double[RATED_AMPS.length];
+    private static final String KEY_TRIPPED = "tripped";
+    /** Opened by itself and not switched on since. */
+    private final boolean[] tripped = new boolean[RATED_AMPS.length];
     private final double[] loads = new double[RATED_AMPS.length];
 
     public PanelBlockEntity(BlockPos pos, BlockState state) {
@@ -125,12 +131,34 @@ public class PanelBlockEntity extends FixtureBlockEntity implements KernelAttach
         BlockState state = getBlockState();
         // Groups first: a fault behind one of them leaves the rest of the house alight.
         for (int i = RATED_AMPS.length - 1; i >= 0; i--) {
+            if (tripped[i] && isClosed(i)) {
+                tripped[i] = false;
+                ProtectionEvents.post(world, worldPosition, false);
+            }
             loads[i] = isClosed(i) ? BreakerElement.nextThermalLoad(loads[i], amps[i], RATED_AMPS[i], GridConstants.DT) : 0.0;
             if (isClosed(i) && BreakerElement.shouldTrip(loads[i], amps[i], RATED_AMPS[i]) && (i > 0 || state == getBlockState())) {
                 loads[i] = 0.0;
                 world.setBlock(worldPosition, getBlockState().setValue(PanelBlock.BREAKERS.get(i), false), Block.UPDATE_ALL);
                 VoltcraftSounds.play(world, worldPosition, VoltcraftSounds.BREAKER_TRIP);
+                tripped[i] = true;
+                ProtectionEvents.post(world, worldPosition, true);
             }
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        for (int i = 0; i < tripped.length; i++) {
+            tag.putBoolean(KEY_TRIPPED + i, tripped[i]);
+        }
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        for (int i = 0; i < tripped.length; i++) {
+            tripped[i] = tag.getBoolean(KEY_TRIPPED + i);
         }
     }
 

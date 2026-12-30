@@ -141,6 +141,7 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftItems.CORD_CEE_32);
                 entries.accept(VoltcraftBlocks.EXTENSION_LEAD_5);
                 entries.accept(VoltcraftBlocks.EXTENSION_LEAD_10);
+                entries.accept(VoltcraftBlocks.ENERGY_METER);
                 entries.accept(VoltcraftBlocks.DISTRIBUTION_PANEL);
                 entries.accept(VoltcraftBlocks.GROUND_ROD);
                 entries.accept(VoltcraftBlocks.KNIFE_SWITCH);

@@ -46,7 +46,9 @@ public final class VoltcraftDataGenerator {
         generator.addProvider(event.includeServer(), new LootTableProvider(output, Set.of(),
             List.of(new LootTableProvider.SubProviderEntry(
                 VoltcraftBlockLootTableGenerator::new, LootContextParamSets.BLOCK)), registries));
-        generator.addProvider(event.includeServer(), new VoltcraftBlockTagGenerator(output, registries, existingFiles));
+        VoltcraftBlockTagGenerator blockTags = generator.addProvider(event.includeServer(),
+            new VoltcraftBlockTagGenerator(output, registries, existingFiles));
+        generator.addProvider(event.includeServer(), new VoltcraftItemTagGenerator(output, registries, blockTags.contentsGetter(), existingFiles));
         generator.addProvider(event.includeServer(), new VoltcraftRecipeGenerator(output, registries));
     }
 }

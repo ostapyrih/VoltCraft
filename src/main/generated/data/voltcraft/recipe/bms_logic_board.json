@@ -18,7 +18,7 @@
       "item": "minecraft:repeater"
     },
     "S": {
-      "item": "voltcraft:silver_nugget"
+      "tag": "c:nuggets/silver"
     },
     "W": {
       "item": "voltcraft:silicon_wafer"

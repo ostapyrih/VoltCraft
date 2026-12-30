@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "voltcraft:nickel_ingot"
+      "tag": "c:ingots/nickel"
     },
     {
       "item": "minecraft:iron_ingot"

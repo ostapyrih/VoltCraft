@@ -6,7 +6,7 @@
       "item": "voltcraft:cable_copper_bare"
     },
     "L": {
-      "item": "voltcraft:lead_ingot"
+      "tag": "c:ingots/lead"
     },
     "T": {
       "item": "minecraft:terracotta"

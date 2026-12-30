@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "A": {
-      "item": "voltcraft:aluminum_ingot"
+      "tag": "c:ingots/aluminum"
     },
     "C": {
       "item": "minecraft:copper_ingot"
@@ -15,10 +15,10 @@
       "item": "minecraft:coal"
     },
     "L": {
-      "item": "voltcraft:lithium_ingot"
+      "tag": "c:ingots/lithium"
     },
     "N": {
-      "item": "voltcraft:nickel_ingot"
+      "tag": "c:ingots/nickel"
     },
     "S": {
       "item": "voltcraft:pure_silica_dust"

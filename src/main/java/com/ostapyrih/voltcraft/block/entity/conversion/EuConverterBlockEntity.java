@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 230 V AC to FE rotary energy bridge (25 W continuous to 1 FE/t).
+ * 230 V AC to FE rotary energy bridge (25 W at the output is 1 FE/t, 5 % is lost).
  * Grid-side input draws staged demand; the output pair stays reserved open because
  * energy leaves through the NeoForge energy capability. Reuses the shared converter element.
  */
@@ -68,8 +68,10 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
                     int flags = 0;
                     if (logic.isTripped()) flags |= 1;
                     if (logic.isAcOperatingValid()) flags |= 2;
+                    if (logic.isOverheated()) flags |= 4;
                     yield flags;
                 }
+                case EuConverterScreenHandler.PROP_LOSS_X10 -> (int) Math.round(logic.getLossWatts() * 10.0);
                 case EuConverterScreenHandler.PROP_TOTAL_EU_LOW -> EuConverterScreenHandler.packLow(logic.getTotalEuGenerated());
                 case EuConverterScreenHandler.PROP_TOTAL_EU_HIGH -> EuConverterScreenHandler.packHigh(logic.getTotalEuGenerated());
                 default -> 0;
@@ -98,7 +100,9 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
             EuConverterLogic.DEFAULT_CAPACITY, EuConverterLogic.MAX_EXTRACT_RATE, this::onEnergyExtracted);
     }
 
-    private void onEnergyExtracted() {
+    /** Pushed out by the bridge or pulled by a machine, both count. */
+    private void onEnergyExtracted(long fe) {
+        extractedEu += fe;
         logic.setStoredEu(energyStorage.amount);
         setChanged();
     }
@@ -143,6 +147,8 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
     private double stagedInputDemandWatts = 0.0;
     /** FE moved out through the energy capability on the last vanilla tick; consumed by demand staging. */
     private long lastMovedEu = 0L;
+    /** The same, counted since that tick. */
+    private long extractedEu = 0L;
     private final ElectricalElement element =
         new ConverterElement(
             this::isTripped, this::getStagedInputDemandWatts, () -> 0.0,
@@ -278,7 +284,7 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
     }
 
     public double getEfficiency() {
-        return 0.95;
+        return EuConverterLogic.EFFICIENCY;
     }
 
     public double getTargetOutputVoltage() {
@@ -326,7 +332,6 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
     public void tick(ServerLevel world) {
         Direction inDir = getInputPortDirection();
 
-        long movedThisTick = 0;
         for (Direction dir : Direction.values()) {
             if (dir == inDir) continue;
             BlockPos targetPos = worldPosition.relative(dir);
@@ -334,7 +339,7 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
             if (target != null && target.canReceive()) {
                 int offered = energyStorage.extractEnergy(Integer.MAX_VALUE, true);
                 int accepted = target.receiveEnergy(offered, false);
-                movedThisTick += energyStorage.extractEnergy(accepted, false);
+                energyStorage.extractEnergy(accepted, false);
             }
         }
 
@@ -342,7 +347,8 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
         // World interaction only: the electrical discrete update (demand,
         // thermal, conversion bookkeeping) runs in tickElectrical, which owns
         // the measurement seam. Hand over this tick's transfer volume.
-        lastMovedEu = movedThisTick;
+        lastMovedEu = extractedEu;
+        extractedEu = 0L;
     }
 
     // ==================== Serialization ====================\
@@ -355,6 +361,7 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
         this.logic.setTotalEuGenerated(NbtAccess.getLong(view, "total_eu", 0L));
         this.logic.setTemperatureCelsius(NbtAccess.getDouble(view, "temperature", 20.0));
         this.logic.setTripped(NbtAccess.getBoolean(view, "tripped", false));
+        this.logic.setOverheated(NbtAccess.getBoolean(view, "overheated", false));
         ConverterElement.assignState(
             kernelState, ConverterElement.readNbtState(view));
     }
@@ -366,6 +373,7 @@ public class EuConverterBlockEntity extends BlockEntity implements KernelAttache
         view.putLong("total_eu", this.logic.getTotalEuGenerated());
         view.putDouble("temperature", this.logic.getTemperatureCelsius());
         view.putBoolean("tripped", this.logic.isTripped());
+        view.putBoolean("overheated", this.logic.isOverheated());
         ConverterElement.writeNbt(view, logic.isTripped());
     }
 }

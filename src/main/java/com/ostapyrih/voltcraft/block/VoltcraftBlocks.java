@@ -198,6 +198,7 @@ public class VoltcraftBlocks {
     public static final Block SOCKET_CEE_32 = register("socket_cee_32", s -> new OutletBlock(s, PlugType.CEE_32), fixtureSettings());
     public static final Block EXTENSION_LEAD_5 = register("extension_lead_5", s -> new OutletBlock(s, 4, 5), fixtureSettings());
     public static final Block EXTENSION_LEAD_10 = register("extension_lead_10", s -> new OutletBlock(s, 4, 10), fixtureSettings());
+    public static final Block ENERGY_METER = register("energy_meter", EnergyMeterBlock::new, fixtureSettings());
     public static final Block DISTRIBUTION_PANEL = register("distribution_panel", PanelBlock::new, fixtureSettings());
     public static final Block GROUND_ROD = register("ground_rod", GroundRodBlock::new, BlockBehaviour.Properties.of()
         .mapColor(MapColor.METAL).strength(1.5f, 6.0f).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK).sound(SoundType.COPPER));

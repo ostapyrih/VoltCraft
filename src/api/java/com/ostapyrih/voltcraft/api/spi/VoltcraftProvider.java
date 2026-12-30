@@ -2,6 +2,9 @@ package com.ostapyrih.voltcraft.api.spi;
 
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
 import com.ostapyrih.voltcraft.api.grid.DeviceReading;
+import com.ostapyrih.voltcraft.api.grid.EnergyBridgeReading;
+import com.ostapyrih.voltcraft.api.grid.EnergyMeterReading;
+import com.ostapyrih.voltcraft.api.grid.SwitchState;
 import com.ostapyrih.voltcraft.api.grid.WireReading;
 import com.ostapyrih.voltcraft.api.item.BatteryBaySpec;
 import com.ostapyrih.voltcraft.api.item.BuiltInBattery;
@@ -29,6 +32,12 @@ public interface VoltcraftProvider {
     OptionalDouble stateOfCharge(ServerLevel level, BlockPos pos);
 
     OptionalDouble temperature(ServerLevel level, BlockPos pos);
+
+    Optional<SwitchState> switchState(ServerLevel level, BlockPos pos);
+
+    Optional<EnergyMeterReading> energyMeter(ServerLevel level, BlockPos pos);
+
+    Optional<EnergyBridgeReading> energyBridge(ServerLevel level, BlockPos pos);
 
     BatteryBaySpec.Status bayStatus(ItemStack tool, BatteryBaySpec spec, double watts, double seconds);
 

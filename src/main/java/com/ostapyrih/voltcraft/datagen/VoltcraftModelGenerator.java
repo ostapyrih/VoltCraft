@@ -9,6 +9,7 @@ import com.ostapyrih.voltcraft.item.WireItem;
 import com.ostapyrih.voltcraft.block.wiring.OutletBlock;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
 import com.ostapyrih.voltcraft.block.wiring.LightSwitchBlock;
+import com.ostapyrih.voltcraft.block.wiring.EnergyMeterBlock;
 import com.ostapyrih.voltcraft.block.wiring.PanelBlock;
 import com.ostapyrih.voltcraft.block.wiring.WiringBlock;
 import com.ostapyrih.voltcraft.block.storage.CapacitorBankBlock;
@@ -78,6 +79,10 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
                 .texture("particle", modLoc("block/" + name))
                 .element().from(7, 0, 7).to(9, 7, 9).allFaces((side, face) -> face.texture("#rod")).end()
                 .element().from(6, 0, 6).to(10, 2, 10).allFaces((side, face) -> face.texture("#rod")).end());
+        } else if (block instanceof EnergyMeterBlock) {
+            ModelFile meter = plate(name, name, 10, 14, EnergyMeterBlock.DEPTH);
+            getVariantBuilder(block).forAllStates(state -> onWall(meter, state.getValue(FixtureBlock.FACING)));
+            simpleBlockItem(block, meter);
         } else if (block instanceof PanelBlock) {
             panel(name, block);
         } else if (block instanceof LightSwitchBlock) {

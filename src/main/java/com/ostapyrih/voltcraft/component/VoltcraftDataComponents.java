@@ -59,6 +59,11 @@ public class VoltcraftDataComponents {
         builder -> builder.persistent(WireColor.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(WireColor.CODEC).cast())
     );
 
+    /** Number on the dial of an energy meter that was taken down. */
+    public static final DataComponentType<Double> METERED_WATT_HOURS = register("metered_watt_hours",
+        builder -> builder.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE.cast())
+    );
+
     private static <T> DataComponentType<T> register(String name, UnaryOperator<DataComponentType.Builder<T>> builderOperator) {
         DataComponentType.Builder<T> builder = DataComponentType.builder();
         return Registry.register(

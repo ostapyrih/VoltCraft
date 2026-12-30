@@ -56,5 +56,6 @@ They sit in line: one end at the front, the other at the back.
 | [[junction_box]] | any edge. Single wires, from the left: L1, L2, L3, N |
 | [[socket_cee_16]], [[socket_cee_32]] | any edge. Single wires, from the left: L1, L2, L3, N |
 | [[distribution_panel]] | supply on top; group 1 left, group 2 below, group 3 right |
+| [[energy_meter]] | supply on top; the house left, right or below |
 
 They take wires that lie on the **same wall**. Lead the wire onto that wall first.

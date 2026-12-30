@@ -54,12 +54,12 @@ public class WiringGameTests {
     private static final Direction E = Direction.EAST;
     private static final Direction DOWN = Direction.DOWN;
 
-    private static BlockPos at(int x, int y, int z) {
+    static BlockPos at(int x, int y, int z) {
         return new BlockPos(x, y, z);
     }
 
     /** A floor, and a wall at z = 7. */
-    private static void room(GameTestHelper context) {
+    static void room(GameTestHelper context) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 for (int y = 0; y < 5; y++) {
@@ -69,11 +69,11 @@ public class WiringGameTests {
         }
     }
 
-    private static <T extends BlockEntity> T entity(GameTestHelper context, BlockPos pos, Class<T> type) {
+    static <T extends BlockEntity> T entity(GameTestHelper context, BlockPos pos, Class<T> type) {
         return type.cast(context.getLevel().getBlockEntity(context.absolutePos(pos)));
     }
 
-    private static void source(GameTestHelper context, BlockPos pos, double volts, double hz) {
+    static void source(GameTestHelper context, BlockPos pos, double volts, double hz) {
         context.setBlock(pos, VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState().setValue(CreativeGeneratorBlock.FACING, N));
         var source = entity(context, pos, CreativeGeneratorBlockEntity.class);
         source.setVoltage(volts);
@@ -91,16 +91,16 @@ public class WiringGameTests {
         return load;
     }
 
-    private static ApplianceBlockEntity place(GameTestHelper context, BlockPos pos, Appliance kind, Direction facing) {
+    static ApplianceBlockEntity place(GameTestHelper context, BlockPos pos, Appliance kind, Direction facing) {
         context.setBlock(pos, ExampleMod.APPLIANCES.get(kind).get().defaultBlockState().setValue(ApplianceBlock.FACING, facing));
         return entity(context, pos, ApplianceBlockEntity.class);
     }
 
-    private static double watts(ApplianceBlockEntity device) {
+    static double watts(ApplianceBlockEntity device) {
         return device.getElectricalDevice().input().reading().watts();
     }
 
-    private static void near(GameTestHelper context, double expected, double actual, String what) {
+    static void near(GameTestHelper context, double expected, double actual, String what) {
         context.assertTrue(Math.abs(actual - expected) <= 0.03 * Math.abs(expected) + 0.01,
             what + ": expected " + expected + ", got " + actual);
     }
@@ -124,11 +124,11 @@ public class WiringGameTests {
         return stack;
     }
 
-    private static ItemStack mains() {
+    static ItemStack mains() {
         return new ItemStack(VoltcraftItems.CABLE_MAINS, 64);
     }
 
-    private static void line(GameTestHelper context, ItemStack wire, Direction face, BlockPos... path) {
+    static void line(GameTestHelper context, ItemStack wire, Direction face, BlockPos... path) {
         for (BlockPos pos : path) {
             context.assertTrue(lay(context, wire, pos, face, false), "No room for a wire at " + pos);
         }
@@ -139,11 +139,11 @@ public class WiringGameTests {
         return wiring == null ? null : wiring.run(face, lane);
     }
 
-    private static void fixture(GameTestHelper context, Block block, BlockPos pos, Direction facing) {
+    static void fixture(GameTestHelper context, Block block, BlockPos pos, Direction facing) {
         context.setBlock(pos, block.defaultBlockState().setValue(FixtureBlock.FACING, facing));
     }
 
-    private static void plug(GameTestHelper context, BlockPos socket, int outlet, BlockPos device, String expected) {
+    static void plug(GameTestHelper context, BlockPos socket, int outlet, BlockPos device, String expected) {
         String result = TestCords.plugIn(context.getLevel(), entity(context, socket, OutletBlockEntity.class), outlet, context.absolutePos(device));
         context.assertTrue(java.util.Objects.equals(expected, result), "Plugging in " + device + ": expected " + expected + ", got " + result);
     }

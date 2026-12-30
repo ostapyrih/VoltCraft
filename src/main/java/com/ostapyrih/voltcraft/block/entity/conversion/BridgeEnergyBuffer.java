@@ -9,9 +9,9 @@ public final class BridgeEnergyBuffer implements IEnergyStorage {
     public long amount;
 
     private final long maxExtract;
-    private final Runnable onExtracted;
+    private final java.util.function.LongConsumer onExtracted;
 
-    BridgeEnergyBuffer(long capacity, long maxExtract, Runnable onExtracted) {
+    BridgeEnergyBuffer(long capacity, long maxExtract, java.util.function.LongConsumer onExtracted) {
         this.capacity = capacity;
         this.maxExtract = maxExtract;
         this.onExtracted = onExtracted;
@@ -27,7 +27,7 @@ public final class BridgeEnergyBuffer implements IEnergyStorage {
         int extracted = (int) Math.max(0L, Math.min(toExtract, Math.min(maxExtract, amount)));
         if (!simulate && extracted > 0) {
             amount -= extracted;
-            onExtracted.run();
+            onExtracted.accept(extracted);
         }
         return extracted;
     }

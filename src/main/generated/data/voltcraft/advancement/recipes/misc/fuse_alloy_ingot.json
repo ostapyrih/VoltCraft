@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "voltcraft:lead_ingot"
+            "items": "#c:ingots/lead"
           }
         ]
       },
@@ -21,7 +21,7 @@
       "conditions": {
         "items": [
           {
-            "items": "voltcraft:zinc_ingot"
+            "items": "#c:ingots/zinc"
           }
         ]
       },

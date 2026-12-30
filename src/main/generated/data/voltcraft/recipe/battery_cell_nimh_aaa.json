@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "K": {
-      "item": "voltcraft:nickel_ingot"
+      "tag": "c:ingots/nickel"
     },
     "N": {
       "item": "minecraft:iron_nugget"
@@ -12,7 +12,7 @@
       "item": "voltcraft:pure_silica_dust"
     },
     "Z": {
-      "item": "voltcraft:zinc_ingot"
+      "tag": "c:ingots/zinc"
     }
   },
   "pattern": [

@@ -84,9 +84,11 @@ $$\frac{V_s}{V_p} = \frac{N_s}{N_p} = a \qquad \frac{I_s}{I_p} = \frac{1}{a}$$
 * **Strict AC gate (rear face only):** $207\text{--}253\text{ V}$ ($230\text{ V} \pm 10\%$), $f \ge 40.0\text{ Hz}$.
   DC ($f < 40\text{ Hz}$) → `DC REJECT`, $0\text{ E}$; $V < 207\text{ V}$ → brownout, $0\text{ E}$;
   $V > 253\text{ V}$ → surge trip latch until reset; thermal trip at $125^\circ\text{C}$.
-* **Conversion:** $25\text{ W} \to 1\text{ FE/tick}$ ($P/25.0$ FE/t, fractional accumulator),
+* **Conversion:** $25\text{ W}$ of output $\to 1\text{ FE/tick}$, $(P - 5\text{ W}) \times 0.95 / 25$ FE/t (fractional accumulator),
   buffer $10{,}000\text{ FE}$, extraction $\le 512\text{ FE/t}$ on non-input faces.
-  Idle demand $= (\text{needed FE} \times 25.0) + 5.0\text{ W}$ (needed capped at $128\text{ FE/t}$).
+  Demand $= \text{needed FE} \times 25 / 0.95 + 5\text{ W}$ (needed capped at $128\text{ FE/t}$).
+* **Losses (fixed 2026-12-30):** heat is what went in minus what became FE. Before, all power became FE and 5 % heat was
+  added on top, and FE pulled out by a machine was not counted as output, so the bridge took it all for heat.
 * **Single source of truth (fixed 2026-10):** converted energy lands in the TR storage buffer
   (capacity-clamped; overgeneration past full is lost as heat), and the logic counter mirrors it.
   Previously conversion accumulated in a logic-side counter that the vanilla tick clobbered back

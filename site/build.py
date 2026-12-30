@@ -113,6 +113,9 @@ def slot(ingredient, count=1):
     if isinstance(ingredient, list):
         ingredient = ingredient[0]
     ref = ingredient.get("item") or ingredient.get("id") or ingredient["tag"]
+    if ref.startswith("c:"):  # c:ingots/lead is our lead_ingot, or that of another mod
+        kind, metal = ref[2:].split("/")
+        ref = f"voltcraft:{metal}_{kind[:-1]}"
     space, name = ref.split(":")
     amount = f"<b>{count}</b>" if count > 1 else ""
     if space == "voltcraft":

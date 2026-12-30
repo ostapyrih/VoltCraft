@@ -9,7 +9,7 @@
       "item": "minecraft:glass_pane"
     },
     "L": {
-      "item": "voltcraft:lithium_ingot"
+      "tag": "c:ingots/lithium"
     },
     "N": {
       "item": "minecraft:iron_nugget"
