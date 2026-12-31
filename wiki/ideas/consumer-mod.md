@@ -37,6 +37,22 @@ What these figures lead to (one night is 10 minutes of play, 4 hours of use):
 * at 80% voltage the furnace gives 64% of its power (one item in 47 s) and the incandescent lamp dims;
 * a survival player can go from the first panel to a lit, heated base without the Energy Bridge.
 
+## Household loads
+
+Branch H of the [[../implementation-plan|plan]] makes the sockets, these are what goes into them. Real devices, 230 V; figures proposed.
+
+| Device | Power | What makes it interesting for the grid |
+| --- | --- | --- |
+| Kettle | 2000 W | Boils 1 l in 167 s, 7 s of play; too much for a thin cord |
+| Fridge | 100 W, 5 times that when starting | Runs by itself day and night, food lasts longer |
+| Washing machine | 2000 W heating, 500 W motor | Stands in water: needs earth and a residual-current breaker |
+| Electric heater | 1500 W | The largest bill of a house in a cold biome |
+| Air conditioner, heat pump | 1000 W, starts hard | Three times the heat of a heater for the same power |
+| Well pump | 750 W, 6 times when starting | Needs a curve C breaker (Phase 16) |
+| Induction hob | 7000 W | The reason for a second or third phase in a house |
+| Television, radio | 100 W, 10 W | Little power, but they notice every failure |
+| Charger of an electric car | 3.7, 11 or 22 kW | Loads a whole village line |
+
 ## Motor (needs Phase 11, three-phase version Phase 11b)
 
 * 0.75 kW, 230 V, 4.3 A running and 26 A starting (6 times). Drives a pump or a grinder; which one is open.

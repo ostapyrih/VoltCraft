@@ -52,7 +52,7 @@ VoltCraft makes, stores, carries and measures electricity. Lamps, furnaces and c
 
 ## State
 
-Every stage of the [plan](wiki/implementation-plan.md) is done. Not simulated yet:
+The household part of the [plan](wiki/implementation-plan.md) is done. Next come small 5–24 V supplies, a smarter house panel, and an industrial grid with 10 kV lines and power stations. Not simulated yet:
 
 - reactive power of motors and long cables
 - fires from overheated cables

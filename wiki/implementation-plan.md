@@ -25,9 +25,239 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 12 | Power quality | Ripple | ✅ Done |
 | 12b | House wiring: thin wires, mains cable, sockets, panel, plugs | — | ✅ Done |
 | 14 | Shock protection, water, remaining instruments, tools, bench | Live wires in water, gloves, residual-current breaker | ✅ Done |
+| 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Next |
+| 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Planned |
+| 17 | G0: foundations of a large grid | Distance, shared frequency, reactive power | Planned |
+| 18 | G1: 400 V industry | More than 22 kW | Planned |
+| 19 | G2: 10 kV lines and substations | Losses over distance | Planned |
+| 20 | G3: power stations | Sources above 6 kW | Planned |
+| 21 | E2: 24 V control wiring | Automation without redstone | Planned |
+| 22 | H2: backup supply, both-way meter | Failure of the grid | Planned |
+| 23 | G4: running a grid | Shortage and black start | Planned |
 | — | Ideas, not committed: insulation fire, flow batteries, graphite blocks | — | — |
 
 Phase 13 (corrosion) was dropped on 2026-12-24: slow upkeep without a decision for the player, and insulated wires would not corrode anyway. Its water moved to phase 14.
+
+## Next: three branches
+
+Written 2026-12-31. Phases 1–14 made one house work: 230 V, a few kilowatts, some tens of blocks. From here the mod grows
+in three directions that differ in voltage, power and distance. They share one solver and one API, and each phase is
+useful without the ones after it.
+
+| Branch | Voltage | Power | Distance | What it gives the player |
+| --- | --- | --- | --- | --- |
+| **H — Household** | 230 V, 400 V | up to 20 kW | one house | A house that protects itself and switches over by itself |
+| **G — Industrial grid** | 400 V, 10 kV | 20 kW to 1 MW | up to some km | Power stations, lines and substations for a whole server |
+| **E — Small electronics** | 5, 12, 24 V DC | up to 100 W | up to 30 m | Adapters, USB and control wiring for small devices |
+
+New figures below are *proposed* (rule 4) unless a source or a calculation stands beside them.
+
+### Order
+
+| Phase | Branch | Scope | Needs |
+| --- | --- | --- | --- |
+| 15 | E1 | Power adapters, USB, thin low-voltage cable | — |
+| 16 | H1 | A panel built from modules, voltage relay, switching comfort | — |
+| 17 | G0 | Foundations of the grid: two-way transformer, long lines, unloaded chunks, common frequency, speed | — |
+| 18 | G1 | 400 V industry | 17 |
+| 19 | G2 | 10 kV lines and substations | 17, 18 |
+| 20 | G3 | Power stations | 17, 18 |
+| 21 | E2 | Control wiring, 24 V | 15 |
+| 22 | H2 | Backup supply and selling back | 16; three-phase part 18 |
+| 23 | G4 | Running a grid | 19, 20 |
+
+Small things first: phases 15 and 16 need nothing new from the solver, and TactCraft can use 15 at once. Phase 17 adds
+hardly a block and is the largest risk, so no block of G is drawn before it passes.
+
+### Where the loads live
+
+Rule 5 stays: a kettle, a lamp or a machine is a load and belongs to a mod built on the API. For each branch VoltCraft
+adds what the loads plug into, and the API what they need to describe themselves. The household loads with their figures
+are in [[ideas/consumer-mod|consumer mod]].
+
+---
+
+## Phase 15 (E1): Power adapters and USB
+
+**Missing effect:** 5 V and 12 V exist only behind a full-size converter block that has to be wired and set.
+
+| Block or item | Job in real life | Proposed figures |
+| --- | --- | --- |
+| Wall adapter 5 V | Charges phones, runs small devices | 230 V in, 5 V 2 A, 10 W; sits in a socket |
+| Wall adapter 12 V, 24 V | Routers, LED strips, small tools | 24 W each |
+| USB-C charger | Laptops and fast charging | 5, 9, 15 or 20 V, at most 5 A, 100 W; the device asks for the voltage |
+| USB socket for the wall | Charging without an adapter | 230 V in, two ports, 5 V 3 A together; takes the wires of a socket |
+| Car adapter | USB from a 12 V or 24 V battery without an inverter | 9–32 V in, 5 V 3 A |
+| Power bank | USB away from home | Takes 18650 cells, so it obeys law 4 |
+| Two-core cable 2 × 0.5 mm² | Bells, LED strips, sensors | 0.034 Ω per block and core, 3 A |
+
+* An adapter draws a little with nothing connected (at most 0.1 W, the EU limit for this size) and leaves ripple: 1–2% for a good one.
+* **Why 24 V exists**, calculated for 24 W over 10 blocks of 2 × 0.5 mm²: at 12 V the drop is 1.36 V (11%), at 24 V 0.68 V (3%).
+  10 W at 5 V would lose 27%, so USB cables stay short.
+* **API:** a low-voltage plug beside `plug()`: the device names a voltage or a list (USB-C), and which cable fits.
+
+**Done when**
+* a device of the example mod charges from a wall adapter, a USB socket and a car adapter, and refuses a plug of another voltage;
+* the drops above hold within 5%;
+* overload switches the adapter off, it does not burn;
+* a USB-C device gets 20 V from a USB-C charger and 5 V from a simple one.
+
+## Phase 16 (H1): A house that protects itself
+
+**Missing effect:** the panel has fixed 32 A and 3 × 16 A; nothing guards against wrong voltage, only against current.
+
+| Block or item | Job in real life | Proposed figures |
+| --- | --- | --- |
+| Modular panel, 6 and 12 places | Every group has the breaker its wire needs | Modules are items put in by hand |
+| Breaker modules | Overload and short circuit | 6, 10, 16, 25, 32, 40 A, curves B and C |
+| Residual-current module | Shock | 30 mA per group, 100 mA for the whole house |
+| **Voltage relay** | Cuts the house off at bad voltage, comes back by itself | off below 180 V and above 250 V, back after 60 s; both limits can be set |
+| Two-way and crossover switch | One lamp from two or more places | 10 A |
+| Dimmer, timer switch | Light and heaters by hand and by time | 300 W; 16 A |
+| Meter socket | What one device uses | W and kWh on the plug |
+| Outdoor socket and box | Outside without leaking when water is near | closed lid |
+
+* Selectivity is the lesson: the breaker nearest the fault opens, the others stay. A curve B breaker opens on the start of a motor, a curve C one does not.
+* The present `distribution_panel` stays as the cheap panel.
+* Known gaps closed here: a loose end of a live wire shocks; the meter names an open knife switch, contactor and wall switch; which screw of a wall switch is the common one.
+* A dimmer cuts the wave, so transformers and motors behind it run hot. That needs the waveforms of Phase 12, not more.
+
+**Done when**
+* a short in one room leaves the other rooms lit, with three levels of breakers;
+* the relay disconnects at 150 V and at 280 V, and the load survives;
+* one lamp works from three switches;
+* a survival player can rebuild an old house panel without cutting its cables.
+
+## Phase 17 (G0): Foundations of a large grid
+
+Hardly any new blocks. Checked in the code and with a trial calculation on 2026-12-31:
+
+| Question | Found | What to do |
+| --- | --- | --- |
+| Can the solver carry 10 kV? | Yes for a source, a line and a resistor: 230 V to 35 kV settle in the first tick. Constant-power loads were not tried | Step limit and tolerance in proportion to the voltage of the network, tests at 10 kV |
+| Does a transformer join its sides? | No. It takes the power of its output from its input **a tick later**, one way only, without losses at no load | A real two-winding model in the matrix: ratio, impedance, no-load loss. A short on one side then trips the other, power flows both ways, and many transformers in a row do not lag |
+| What do unloaded chunks do? | Their cables leave the network, so a line through them is **cut** | Lines and transformers there stay in the calculation, from saved data. Sources and loads there stand still; a station may keep its own chunks loaded, with a limit in the server config |
+| How long can a line be? | One block entity per block of thin wire | A span: one conductor between two poles, stored once like a cord, up to 48 blocks |
+| How many devices? | 100 devices on one network took 3.3 ms per tick here, 25 took 0.7 ms; the matrix is dense | Sparse elimination; separate networks solved apart. Target: 200 devices under 2 ms |
+| Can generators share a load? | They keep in step, but each has a fixed frequency, and more than 0.5 Hz apart trips them | One frequency per network that sinks with load; each station gives more as it sinks (droop) |
+| Reactive power? | Not simulated, though the solver already calculates with complex numbers | Reactance of lines and transformers, power factor of motors |
+
+**Done when**
+* all present tests pass unchanged with the new transformer, apart from those that expect the lag;
+* a line of 1000 blocks over 20 spans carries power with only its two ends loaded;
+* 200 devices take under 2 ms per tick;
+* two generators of 6 and 60 kW share 33 kW as 3 to 30, and the frequency is the same everywhere;
+* a trip in the middle of a line leaves both halves consistent after a restart of the server.
+
+## Phase 18 (G1): 400 V industry
+
+**Missing effect:** everything three-phase ends at 32 A, about 22 kW.
+
+| Block or item | Job in real life | Proposed figures |
+| --- | --- | --- |
+| Heavy three-phase cable | Between cabinet and machine | 4 × 35 mm² copper, 0.0005 Ω per block and core, 125 A |
+| Power cabinet with moulded-case breaker | Feeds a workshop | 100, 160 and 250 A |
+| Three-phase panel and meter | Splits and counts three lines | the one-phase `energy_meter` for three lines, counts both ways |
+| Three-phase transformer | One block instead of three | 400 V to 24 V or 230 V, 25 kVA |
+| Three-phase energy bridge | Feeds the factories of other mods | 400 V to FE, 50 kW, about 500 FE per tick |
+| Capacitor cabinet | Power factor of motors | 25 kvar |
+| Busbar trunking | A row of machines without a cable each | 250 A |
+
+* **Who uses 100 kW?** Machines of other mods: 1 FE per tick is 100 W, so 1000 FE per tick are 100 kW. That is the reason for this branch even before a mod with big motors exists.
+
+**Done when** a workshop with 100 kW of loads runs from one cabinet, one shorted machine trips alone, and the three-phase
+meter agrees with the sum of the loads within 1%.
+
+## Phase 19 (G2): 10 kV lines and substations
+
+**Missing effect:** distance costs nothing, because a house is never far from its generator.
+
+The reason for high voltage, calculated for a three-phase line of AC-50/8 (0.595 Ω/km, 210 A), 1 km:
+
+| Load | At 400 V | At 10 kV |
+| --- | --- | --- |
+| 10 kW | 15 A, 4% lost | 0.6 A, nothing noticeable |
+| 50 kW | 96 A, 33% lost, 301 V left | 2.9 A, 0.02% |
+| 100 kW | **impossible**: this line gives at most 67 kW | 5.8 A, 60 W lost |
+| 1 MW | impossible | 58 A, 0.6% |
+
+| Block or item | Job in real life | Proposed figures |
+| --- | --- | --- |
+| Pole, wood and concrete, with insulators | Carries the line | spans up to 48 blocks |
+| Aluminium-steel conductor | The line | AC-50/8, as above |
+| Transformer 10/0.4 kV | Substation | 100 kVA: 130 W at no load, 1250 W at full load, 4% impedance (EU Tier 2 limits); also 25 and 630 kVA |
+| Pole fuse, disconnector | Protects and opens the line; a disconnector must not open under load | arc and damage if it does |
+| 10 kV breaker with relay | Protects a line and closes again by itself | one automatic reclosing |
+| Surge arrester | Lightning | without it a strike on the line destroys the transformer |
+| 10 kV cable | Underground into a town | shielded |
+
+* **Danger:** 10 kV jumps to a body without contact. Rubber gloves for 1000 V do not help; insulating pole and distance do. A wire on the ground makes the ground around it dangerous.
+* The multimeter ends at 1000 V: a voltage detector and instrument transformers are needed.
+* **No 110 kV.** At 10 kV 1 MW loses 3% over 5 km. Longer distances are rare in Minecraft.
+
+**Done when** the table holds within 5% in a GameTest, a village 1 km away runs from a station through two transformers,
+lightning destroys an unprotected transformer and spares a protected one.
+
+## Phase 20 (G3): Power stations
+
+**Missing effect:** the largest source gives 6 kW.
+
+| Station | Works on | Proposed figures |
+| --- | --- | --- |
+| Coal and steam: boiler, turbine, generator | Coal, charcoal, water | 100 kW, 28% efficiency: 2.2 kWh or 65,000 FE per coal. **One coal every 3.3 s** at full load |
+| Hydro turbine | Height of falling water | 0.5 m³/s over 10 blocks at 85%: 42 kW |
+| Wind turbine | Wind, stronger with height and in storms | rotor of 10 m: 9 kW at 8 m/s, 29 kW at 12 m/s |
+| Solar park with string inverter | Sun | panels in series up to 1000 V, 30 kW on three phases, 140 panels |
+| Grid battery | Evens out the rest | cabinets of LiFePO₄, 50 kW |
+
+* Each is a different decision: coal is steady but eats a mine, hydro needs a place, wind and sun need storage.
+* Water in Minecraft is endless, so a turbine counts the height and one water source works for one turbine only. To be settled before the phase.
+* A steam station needs minutes to start: it carries the base load, the battery and hydro follow the changes.
+* No oil or nuclear power: they need fuels the mod does not have. Other mods can add them through `OutputSpec`.
+
+**Done when** each station gives its figure within 5%, all four run on one line and share a changing load, and losing the
+largest one does not switch the others off as long as the rest can carry it.
+
+## Phase 21 (E2): Control wiring
+
+**Missing effect:** automation is redstone only, though real cabinets run on 24 V.
+
+* 24 V supply for a cabinet (120 W), push buttons, signal lamps, a 24 V relay, a time relay, a contactor with a 24 V or 230 V coil that draws power.
+* Sensors that switch: voltage, current, temperature, light, water level. They run for years from a CR2032 or Li-SOCl₂ cell, which gives both cells a job inside VoltCraft.
+* Redstone in and out on the relay, so both worlds connect.
+* The logic itself (controllers, displays, networks) belongs to computer mods. **API:** read a sensor, switch a relay that the player has given over to it.
+
+**Done when** a motor contactor with start, stop and overload works on 24 V alone, and a pump runs by water level.
+
+## Phase 22 (H2): Backup and selling back
+
+* **Transfer switch:** grid, then generator. Never both at once; by hand, or by itself with a generator that starts on a signal (electric starter, 12 V battery).
+* **Uninterruptible supply** for computers: 230 V, 600 W, takes over within one tick, lasts minutes.
+* **Hybrid inverter** charges its battery from the grid, on a schedule.
+* **Meter for both directions**; the one-phase meter gets a second dial. Money and tariffs stay with integrations.
+* A house on three phases: loads spread over the lines, a broken neutral raises the voltage on the weakly loaded one, and the voltage relay of Phase 16 saves the devices.
+
+**Done when** the grid fails and returns ten times and a computer of TactCraft never restarts, and no switching order can join grid and generator.
+
+## Phase 23 (G4): Running a grid
+
+* Station panel: frequency, load, spare power, synchroscope for joining two grids by hand.
+* Shedding load by itself when the frequency sinks: first the groups the players marked as unimportant.
+* Protection that finds the right place: time grading, distance, reclosing.
+* Map of the lines with load and faults, through the API for computer mods.
+
+**Done when** the loss of a station on a grid of 20 consumers costs only marked groups, and the grid can be started again from nothing (black start) with one small generator or a battery.
+
+## To settle before a phase starts
+
+| Phase | Question | Proposal |
+| --- | --- | --- |
+| 17 | May a power station keep chunks loaded? | Yes, only its own, limit in the server config, off by default on servers |
+| 19 | Is a block one metre on a line too? | Yes, as everywhere. A 10 kV line then pays off from some hundred blocks |
+| 20 | Where does wind come from? | Height above sea level and weather, one value per region of the map |
+| 20 | How is endless water limited? | One source block for one turbine |
+
+---
 
 ## What each component is for
 
@@ -242,14 +472,14 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * The saved wear per cable (`GridManager.getCableWear`) was made for corrosion and has no use now.
 * The meter's reasons know breakers, fuses and tripped devices, but an open knife switch or contactor only shows as "no return path".
 * A multimeter never burns out, not even above its 1000 V rating: it shows OL.
-* The AC side of a converter draws power as a resistor; reactive power is not simulated.
+* The AC side of a converter draws power as a resistor; reactive power is not simulated (Phase 17).
 * Battery blocks open their BMS at 60 °C and never explode; only loose cells do.
 * Overheated cables do not set fire to blocks (`Blocks.FIRE` deferred).
 * The superconductor needs no cooling.
 * Cables have resistance but no inductance. At 50 Hz that is negligible for thin wires and an error of a few percent for heavy copper.
 * Air temperature ignores rain and season. Cover above a cable is measured when its network is rebuilt. Cells in chests keep their temperature until someone takes them.
-* The number of devices is now what costs time: 50 devices on one network take about 1.5 ms per tick, 100 about 10 ms.
-* A loose end of a wire does not shock anyone yet.
-* The energy meter is for one phase; it has no dial for energy fed back.
+* The number of devices is now what costs time: 50 devices on one network take about 1.5 ms per tick, 100 about 10 ms. Phase 17.
+* A loose end of a wire does not shock anyone yet (Phase 16).
+* The energy meter is for one phase; it has no dial for energy fed back (Phases 18 and 22).
 * A socket has 230 V only by custom: it passes on whatever its cable carries.
 * The supply side of a wall switch is chosen by direction, so with three wires the wrong one may be the common one.

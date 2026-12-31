@@ -487,3 +487,7 @@ Wires lie on stairs, slabs and other uneven blocks. One click climbs one step. A
 ## [2026-12-31] docs | Player guide checked against the code, now also in Ukrainian
 
 Terminals were read from every block in a game test and match the `DEVICES` table. Added: input limits of the DC converters, fuse sizes, cold limits of every battery, switches that join all single wires, more in-game messages. Ukrainian pages are in `site/pages/uk`, their names and labels in `site/uk.json`. `site/build.py` stops with an error when the two languages differ in headings, tables, links or circuits, so change both together.
+
+## [2026-12-31] decision | Three branches of development: household, industrial grid, small electronics
+
+Phases 15 to 23 in the [[implementation-plan|plan]]. Loads stay in separate mods (rule 5); household loads are listed in [[ideas/consumer-mod|consumer mod]]. A trial calculation settled at up to 35 kV; what stands in the way of transmission is the one-way transformer that lags a tick, lines cut by unloaded chunks, fixed frequencies and the dense matrix. They are Phase 17 and come before any block of the grid branch.

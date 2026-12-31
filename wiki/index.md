@@ -15,7 +15,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 > `ElectricalTickDedupe.java`; `simulation/core/*`): legacy
 > `ElectricalGrid` / `GridNode` / `GridConductor` / `GridTopologyHelper` /
 > `ModifiedNodalAnalysis` / `ACSolver` / `api/energy/*` are deleted (empty legacy dir).
-> Status tags below: ✅ implemented · ⚠️ partial/stale · ❌ design-only (Phases 7 and 14).
+> Status tags below: ✅ implemented · ⚠️ partial/stale · ❌ design-only (none left from Phases 1–14; new ones are Phases 15–23 of the plan).
 
 ---
 
