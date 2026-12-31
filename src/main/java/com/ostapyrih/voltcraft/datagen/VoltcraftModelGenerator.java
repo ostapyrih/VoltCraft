@@ -106,7 +106,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         } else if (block instanceof BatteryBenchBlock) {
             horizontal(block, models().orientable(name, texture(name, "_side"), texture(name, "_front"), texture(name, "_top")));
         } else if (block instanceof BatteryChargerBlock) {
-            horizontal(block, directional(name, "_minus", "_plus"));
+            horizontal(block, chargerTray(name));
         } else if (block instanceof ThreePhaseRectifierBlock || block instanceof MainsChargerBlock || block instanceof FeInverterBlock) {
             horizontal(block, directional(name, "_right", "_left"));
         } else if (block instanceof CapacitorBankBlock) {
@@ -157,6 +157,20 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             .texture("particle", modLoc("block/fixture_side"))
             .element().from(x, y, 16 - depth).to(16 - x, 16 - y, 16)
             .allFaces((side, face) -> face.texture(side == Direction.NORTH ? "#front" : "#side")).end();
+    }
+
+    /** Low tray, open above, with a strip of lamps in front and the USB port behind. Cells and lamps are drawn by the client. */
+    private ModelFile chargerTray(String name) {
+        BlockModelBuilder model = models().withExistingParent(name, mcLoc("block/block"))
+            .texture("top", texture(name, "_top")).texture("side", texture(name, "_side")).texture("particle", texture(name, "_side"));
+        float[][] boxes = {{2, 0, 3.5F, 14, 1, 12.5F}, {2, 1, 3.5F, 14, 2.2F, 5.2F}, {2, 1, 11.3F, 14, 2.5F, 12.5F},
+            {2, 1, 5.2F, 2.6F, 2.2F, 11.3F}, {13.4F, 1, 5.2F, 14, 2.2F, 11.3F},
+            {5.1F, 1, 5.2F, 5.5F, 1.9F, 11.3F}, {7.8F, 1, 5.2F, 8.2F, 1.9F, 11.3F}, {10.5F, 1, 5.2F, 10.9F, 1.9F, 11.3F}};
+        for (float[] b : boxes) {
+            model.element().from(b[0], b[1], b[2]).to(b[3], b[4], b[5])
+                .allFaces((side, face) -> face.texture(side == Direction.UP ? "#top" : "#side")).end();
+        }
+        return model;
     }
 
     private static ConfiguredModel[] onWall(ModelFile model, Direction facing) {

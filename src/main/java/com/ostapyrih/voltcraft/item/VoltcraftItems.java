@@ -57,6 +57,8 @@ public class VoltcraftItems {
     public static final Item CORD_SCHUKO = registerItem("cord_schuko", s -> new CordItem(PlugType.SCHUKO, s));
     public static final Item CORD_CEE_16 = registerItem("cord_cee_16", s -> new CordItem(PlugType.CEE_16, s));
     public static final Item CORD_CEE_32 = registerItem("cord_cee_32", s -> new CordItem(PlugType.CEE_32, s));
+    public static final Item CORD_USB = registerItem("cord_usb", s -> new CordItem(PlugType.USB, s));
+    public static final Item ADAPTER_USB = registerItem("adapter_usb", UsbAdapterItem::new);
     public static final Item CABLE_ALUMINUM_TRANSMISSION = registerBlockItem("cable_aluminum_transmission", VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
     public static final Item CABLE_SILVER_PRECISION = registerItem("cable_silver_precision", s -> new WireItem(ConductorType.SILVER_PRECISION, s));
     public static final Item CABLE_GOLD_BUS = registerItem("cable_gold_bus", s -> new WireItem(ConductorType.GOLD_BUS, s));

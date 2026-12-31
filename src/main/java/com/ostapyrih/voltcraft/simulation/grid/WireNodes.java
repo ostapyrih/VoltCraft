@@ -15,6 +15,7 @@ public final class WireNodes {
     private static final int RUNS_PER_FACE = WireRun.LANES;
     static final int HOST_SLOT = 200;
     public static final int CORD_SLOT = 230;
+    private static final int ADAPTER_SLOT = 240;
     private static final int NEUTRAL_SLOT = 250;
     private static final int CASE_SLOT = 251;
     private static final int SOIL_SLOT = 252;
@@ -63,6 +64,11 @@ public final class WireNodes {
     /** Names the cord of an outlet when it burns through; not a node. */
     static BlockPos cord(BlockPos pos, int outlet) {
         return key(pos, CORD_SLOT + outlet);
+    }
+
+    /** Where the grid keeps an adapter that sits in an outlet; its pins are {@link #host} nodes of this place. */
+    public static BlockPos adapter(BlockPos pos, int outlet) {
+        return key(pos, ADAPTER_SLOT + outlet);
     }
 
     /** The metal case of a device or fixture, or the head of a ground rod: what a protective earth wire ends on. */

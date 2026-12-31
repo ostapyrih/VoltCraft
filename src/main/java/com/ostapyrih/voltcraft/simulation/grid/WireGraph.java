@@ -7,6 +7,7 @@ import com.ostapyrih.voltcraft.simulation.grid.GridManager.Branch;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import com.ostapyrih.voltcraft.simulation.wire.WireEnd;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
+import com.ostapyrih.voltcraft.device.UsbAdapter;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import com.ostapyrih.voltcraft.simulation.wire.WireHost;
 import com.ostapyrih.voltcraft.simulation.wire.WireRun;
@@ -110,6 +111,16 @@ final class WireGraph {
     /** @param terminals nodes of a device with sockets of its own; null for a fixture */
     private void addCords(List<Branch> out, OutletHost outlets, Map<BlockPos, KernelAttachedBlock> blocks, @Nullable BlockPos[] terminals) {
         BlockPos pos = outlets.getBlockPos();
+        for (UsbAdapter adapter : outlets.outletBank().adapters()) {
+            int outlet = outlets.outletBank().indexOf(adapter);
+            for (int pin = 0; pin < 2; pin++) {
+                int node = outlets.outletNode(outlet, pin);
+                BlockPos from = terminals != null ? terminals[node] : WireNodes.host(pos, node);
+                if (from != null) {
+                    out.add(new Branch(from, adapter.getTerminalPositions()[pin], PLUG_OHMS, null, from, 1.0));
+                }
+            }
+        }
         for (OutletBank.Cord cord : outlets.outletBank().cords()) {
             boolean present = hosts.containsKey(cord.device()) || blocks.containsKey(cord.device());
             // A device has one plug, whatever two outlets may claim.
@@ -122,9 +133,11 @@ final class WireGraph {
                 out.add(new Branch(WireNodes.enclosure(pos), WireNodes.enclosure(cord.device()), ohms, type,
                     WireNodes.cord(pos, cord.outlet()), cord.length(), Path.EARTH));
             }
+            UsbAdapter adapter = outlets.outletBank().adapter(cord.outlet());
             for (int pin = 0; pin <= cord.type().lines(); pin++) {
                 int node = outlets.outletNode(cord.outlet(), pin);
-                BlockPos from = terminals != null ? terminals[node] : WireNodes.host(pos, node);
+                BlockPos from = adapter != null ? adapter.getTerminalPositions()[2 + pin]
+                    : terminals != null ? terminals[node] : WireNodes.host(pos, node);
                 if (from != null) {
                     out.add(new Branch(from, WireNodes.host(cord.device(), pin),
                         ohms, type, WireNodes.cord(pos, cord.outlet()), cord.length()));
@@ -188,6 +201,8 @@ final class WireGraph {
 
     /** The screw that joins neutral and frame inside a source. */
     private static final double FRAME_OHMS = 0.005;
+    /** Two pins in an outlet. */
+    private static final double PLUG_OHMS = 0.005;
 
     private void earthBlock(List<Branch> out, BlockPos pos, WireRun run, Direction side, Map<BlockPos, ConductorType> cables,
                             BiPredicate<BlockPos, Direction> isOpen, Map<BlockPos, KernelAttachedBlock> blocks, EarthFacts facts) {

@@ -2,6 +2,7 @@ package com.ostapyrih.voltcraft.client;
 
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.api.device.PlugType;
+import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.BlockHitResult;
@@ -32,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Plugs in the outlets and the cords that hang from them. */
 final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEntityRenderer<T> {
-    private static final RenderType TYPE = RenderType.entitySolid(
+    static final RenderType TYPE = RenderType.entitySolid(
         ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "textures/block/wire.png"));
     private static final int SEGMENTS = 14;
     private static final int SIDES = 12;
@@ -43,6 +44,10 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
     private static final int DARK = 0xFF1C1C20;
     private static final int RED = 0xFFC22F2A;
     private static final int DARK_RED = 0xFF98221F;
+    private static final int WHITE = 0xFFE4E4DE;
+    static final int METAL = 0xFFB9BCC0;
+    /** How far an adapter sticks out of its outlet. */
+    private static final double ADAPTER = 0.17;
 
     /**
      * A ring around the axis of a plug; the skin runs from ring to ring.
@@ -52,7 +57,7 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
      * @param high half the height
      * @param color of the skin up to the next ring
      */
-    private record Ring(double along, double wide, double high, int color) {
+    record Ring(double along, double wide, double high, int color) {
         static Ring round(double along, double radius, int color) {
             return new Ring(along, radius, radius, color);
         }
@@ -75,6 +80,10 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
                         Ring.round(0.13 * l, 0.5 * r, DARK), Ring.round(0.2 * l, 0.024, DARK)},
                     new Ring[]{new Ring(0.0, 0.058, 0.042, BLACK), new Ring(0.09, 0.056, 0.04, BLACK),
                         new Ring(0.12, 0.03, 0.028, DARK), Ring.round(0.17, 0.022, DARK)});
+                case USB -> new Look(0.01,
+                    new Ring[]{new Ring(0.0, 0.03, 0.013, METAL), new Ring(0.02, 0.036, 0.018, BLACK), new Ring(0.09, 0.034, 0.018, DARK),
+                        Ring.round(0.12, 0.013, DARK)},
+                    new Ring[]{new Ring(0.0, 0.034, 0.018, BLACK), new Ring(0.06, 0.032, 0.018, DARK), Ring.round(0.09, 0.013, DARK)});
                 case CEE_16 -> cee(0.026, r, l);
                 case CEE_32 -> cee(0.036, r, l);
             };
@@ -101,12 +110,20 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
         Vec3 out = Vec3.atLowerCornerOf(socket.outletSide().getNormal());
         for (int i = 0; i < socket.outletBank().size(); i++) {
             BlockPos device = socket.outletBank().plug(i);
+            boolean adapter = socket.outletBank().adapter(i) != null;
+            Vec3 outlet = socket.outletPosition(i);
+            if (adapter && socket.getLevel() != null) {
+                BlockPos front = ((BlockEntity) socket).getBlockPos().offset(BlockPos.containing(outlet.add(out.scale(ADAPTER))));
+                int glow = LevelRenderer.getLightColor(socket.getLevel(), front);
+                tube(pose.last(), buffers.getBuffer(TYPE), outlet, outlet.add(out.scale(ADAPTER)), Math.min(0.13, socket.outletRadius(i)),
+                    WHITE, glow, glow);
+                outlet = outlet.add(out.scale(ADAPTER));
+            }
             if (device == null || socket.getLevel() == null) {
                 continue;
             }
             PlugType type = socket.outletBank().type(i);
-            Look look = Look.of(type != null ? type : socket.outletType(i), socket.outletRadius(i));
-            Vec3 outlet = socket.outletPosition(i);
+            Look look = Look.of(type != null ? type : OutletBank.openType(socket, i), socket.outletRadius(i));
             Vec3 start = outlet.add(out.scale(Look.length(look.plug())));
             Entry entry = entry(socket, device);
             Vec3 end = entry.point().add(entry.out().scale(entry.connector() ? Look.length(look.connector()) : 0.0));
@@ -181,7 +198,7 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
             (int) Math.round(LightTexture.sky(a) * (1 - t) + LightTexture.sky(b) * t));
     }
 
-    private static void tube(PoseStack.Pose pose, VertexConsumer buffer, Vec3 a, Vec3 b, double radius, int color, int lightA, int lightB) {
+    static void tube(PoseStack.Pose pose, VertexConsumer buffer, Vec3 a, Vec3 b, double radius, int color, int lightA, int lightB) {
         Vec3 along = b.subtract(a).normalize();
         Vec3 side = Math.abs(along.y) > 0.95 ? new Vec3(1, 0, 0) : along.cross(new Vec3(0, 1, 0)).normalize();
         Vec3 up = side.cross(along).normalize();
@@ -207,7 +224,7 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
     }
 
     /** A body of many sides through all rings, closed at both ends. */
-    private static void turned(PoseStack.Pose pose, VertexConsumer buffer, Vec3 base, Vec3 along, Ring[] rings, int light) {
+    static void turned(PoseStack.Pose pose, VertexConsumer buffer, Vec3 base, Vec3 along, Ring[] rings, int light) {
         Vec3 side = Math.abs(along.y) > 0.95 ? new Vec3(1, 0, 0) : along.cross(new Vec3(0, 1, 0)).normalize();
         Vec3 up = side.cross(along).normalize();
         for (int ring = 0; ring + 1 < rings.length; ring++) {

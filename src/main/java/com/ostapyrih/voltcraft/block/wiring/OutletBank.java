@@ -1,6 +1,9 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 import com.ostapyrih.voltcraft.api.device.PlugType;
+import com.ostapyrih.voltcraft.device.UsbAdapter;
+import com.ostapyrih.voltcraft.item.VoltcraftItems;
+import java.util.Objects;
 import com.ostapyrih.voltcraft.item.CordItem;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
@@ -50,11 +53,37 @@ public final class OutletBank {
     private final BlockPos[] plugs;
     /** Cord in every outlet; null for an extension lead, which has its own. */
     private final PlugType[] types;
+    /** Adapters that sit in the outlets; a cord then goes into the adapter. */
+    private final UsbAdapter[] adapters;
 
     public OutletBank(BlockEntity owner, int outlets) {
         this.owner = owner;
         this.plugs = new BlockPos[outlets];
         this.types = new PlugType[outlets];
+        this.adapters = new UsbAdapter[outlets];
+    }
+
+    @Nullable
+    public UsbAdapter adapter(int outlet) {
+        return adapters[outlet];
+    }
+
+    public List<UsbAdapter> adapters() {
+        return Arrays.stream(adapters).filter(Objects::nonNull).toList();
+    }
+
+    public int indexOf(UsbAdapter adapter) {
+        return Arrays.asList(adapters).indexOf(adapter);
+    }
+
+    /** What fits into an outlet of {@code host} now: its own plug, or that of the adapter in it. */
+    public static PlugType openType(OutletHost host, int outlet) {
+        return host.outletBank().adapters[outlet] != null ? PlugType.USB : host.outletType(outlet);
+    }
+
+    void setAdapter(int outlet, boolean present) {
+        adapters[outlet] = present ? new UsbAdapter(owner.getBlockPos(), outlet) : null;
+        changed();
     }
 
     public int size() {
@@ -86,6 +115,10 @@ public final class OutletBank {
     void setPlug(int outlet, @Nullable BlockPos device, @Nullable PlugType cord) {
         plugs[outlet] = device == null ? null : device.immutable();
         types[outlet] = device == null ? null : cord;
+        changed();
+    }
+
+    private void changed() {
         owner.setChanged();
         if (owner.getLevel() instanceof ServerLevel world) {
             GridManager.get(world).markTopologyDirty();
@@ -131,7 +164,7 @@ public final class OutletBank {
     private boolean holds(int outlet) {
         PlugType plug = type(outlet);
         return plug != null && (types[outlet] == null || cordsFor(owner.getLevel(), plugs[outlet]).contains(plug))
-            && (!(owner instanceof OutletHost host) || plug.fits(host.outletType(outlet)));
+            && (!(owner instanceof OutletHost host) || plug.fits(openType(host, outlet)));
     }
 
     public List<Cord> cords() {
@@ -163,6 +196,9 @@ public final class OutletBank {
         OutletHost host = hostAt(world, pos);
         for (int i = 0; host != null && i < host.outletBank().size(); i++) {
             Block.popResource(world, pos, host.outletBank().cordItem(i));
+            if (host.outletBank().adapter(i) != null) {
+                Block.popResource(world, pos, new ItemStack(VoltcraftItems.ADAPTER_USB));
+            }
         }
     }
 
@@ -190,6 +226,9 @@ public final class OutletBank {
 
     public void save(CompoundTag tag) {
         for (int i = 0; i < plugs.length; i++) {
+            if (adapters[i] != null) {
+                tag.putBoolean("adapter" + i, true);
+            }
             if (plugs[i] != null) {
                 tag.put("plug" + i, NbtUtils.writeBlockPos(plugs[i]));
                 if (types[i] != null) {
@@ -202,6 +241,8 @@ public final class OutletBank {
     public void load(CompoundTag tag) {
         for (int i = 0; i < plugs.length; i++) {
             plugs[i] = NbtUtils.readBlockPos(tag, "plug" + i).orElse(null);
+            // Kept while it stays, with what it measured.
+            adapters[i] = !tag.getBoolean("adapter" + i) ? null : adapters[i] != null ? adapters[i] : new UsbAdapter(owner.getBlockPos(), i);
             String cord = tag.getString("cord" + i);
             types[i] = Arrays.stream(PlugType.values()).filter(type -> type.name().equals(cord)).findFirst().orElse(null);
         }
@@ -222,7 +263,7 @@ public final class OutletBank {
     public static boolean use(BlockGetter level, BlockPos pos, Player player, BlockHitResult hit) {
         int outlet = outletAt(level, pos, hit.getDirection(), hit.getLocation());
         OutletHost host = outlet >= 0 && player instanceof ServerPlayer ? hostAt(level, pos) : null;
-        if (host == null || host.outletBank().plug(outlet) == null && !Plugs.isHolding(player)) {
+        if (host == null || host.outletBank().plug(outlet) == null && host.outletBank().adapter(outlet) == null && !Plugs.isHolding(player)) {
             return false;
         }
         Plugs.useOutlet((ServerPlayer) player, host, outlet);

@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-/** A mains cord: click a device and a socket, in either order. Pulling it out gives it back. */
+/** A mains cord or USB cable: click a device and a socket, in either order. Pulling it out gives it back. */
 public class CordItem extends Item {
     private final PlugType type;
 
@@ -36,6 +36,7 @@ public class CordItem extends Item {
             case SCHUKO -> VoltcraftItems.CORD_SCHUKO;
             case CEE_16 -> VoltcraftItems.CORD_CEE_16;
             case CEE_32 -> VoltcraftItems.CORD_CEE_32;
+            case USB -> VoltcraftItems.CORD_USB;
         };
     }
 
@@ -59,10 +60,10 @@ public class CordItem extends Item {
         super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("item.voltcraft.cord.rating", number(type.maxAmps()),
             number(ConductorType.cordOf(type).getMaxAmpacity())).withStyle(ChatFormatting.GRAY));
-        if (!type.isEarthed()) {
+        if (!type.isEarthed() && !type.isDc()) {
             tooltip.add(Component.translatable("item.voltcraft.cord.no_earth").withStyle(ChatFormatting.GRAY));
         }
-        tooltip.add(Component.translatable("item.voltcraft.cord.hint", OutletBank.DEVICE_CORD).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable(type.isDc() ? "item.voltcraft.cord_usb.hint" : "item.voltcraft.cord.hint", OutletBank.DEVICE_CORD).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private static String number(double value) {

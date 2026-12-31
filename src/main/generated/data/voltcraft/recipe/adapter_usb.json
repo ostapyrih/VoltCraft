@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "M": {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    },
+    "W": {
+      "item": "voltcraft:copper_magnet_wire"
+    }
+  },
+  "pattern": [
+    "N N",
+    "RMR",
+    "RWR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:adapter_usb"
+  }
+}

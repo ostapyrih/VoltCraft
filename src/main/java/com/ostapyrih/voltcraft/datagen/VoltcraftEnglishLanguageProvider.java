@@ -148,6 +148,13 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("voltcraft.plug.wrong_cord", "This cord does not fit the device");
         add("voltcraft.plug.own_cord", "An extension lead has its own cord: sneak + click it with an empty hand");
         add(VoltcraftItems.CORD_EURO, "Thin Mains Cord (flat plug, 2.5A)");
+        add(VoltcraftItems.CORD_USB, "USB Cable (5V)");
+        add(VoltcraftItems.ADAPTER_USB, "USB Adapter (230V to 5V, 2A)");
+        add("item.voltcraft.adapter_usb.hint", "Click a 230 V socket, then join a device to it with a USB cable");
+        add("item.voltcraft.cord_usb.hint", "Click a device and a USB adapter in a socket, up to %s blocks apart");
+        add("voltcraft.plug.adapter_in", "Adapter in the socket: now a USB cable fits");
+        add("voltcraft.plug.adapter_out", "Adapter pulled out");
+        add("voltcraft.plug.wrong_adapter", "The adapter does not fit that socket");
         add(VoltcraftItems.CORD_SCHUKO, "Mains Cord (earthed plug, 16A)");
         add(VoltcraftItems.CORD_CEE_16, "Three-Phase Cord (red plug, 16A)");
         add(VoltcraftItems.CORD_CEE_32, "Heavy Three-Phase Cord (large red plug, 32A)");
@@ -188,14 +195,11 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("block.voltcraft.battery_bench.volts", "V");
         add("block.voltcraft.battery_bench.charging", "Charging: %s A per cell, %s W");
         add("block.voltcraft.battery_bench.resting", "Not charging");
-        registerBlock("battery_charger", "Cell Charger (5-12V DC, 4 bays)");
+        registerBlock("battery_charger", "Cell Charger (USB, 4 bays)");
         registerBlock("capacitor_bank", "Capacitor Bank (100mF, 600V DC)");
         add("block.voltcraft.battery_charger.full", "Full");
-        add("block.voltcraft.battery_charger.no_supply", "No supply: needs 5-12 V DC");
-        add("block.voltcraft.battery_charger.undervoltage", "Voltage too low: needs 5 V");
-        add("block.voltcraft.battery_charger.overvoltage", "Voltage too high: 16 V at most");
-        add("block.voltcraft.battery_charger.reversed", "Plus and minus are swapped");
-        add("block.voltcraft.battery_charger.wrong_current", "Needs DC, not AC");
+        add("block.voltcraft.battery_charger.no_supply", "No supply: join it to a USB adapter");
+        add("block.voltcraft.battery_charger.undervoltage", "Voltage too low: the adapter is overloaded");
         registerBlock("battery_block_nimh", "NiMH Battery Pack Block (24V 50Ah)");
         registerBlock("battery_block_nicd", "NiCd Battery Pack Block (24V 30Ah)");
 

@@ -1065,6 +1065,11 @@ public class GridManager extends SavedData {
                 active.put(entry.getKey(), entry.getValue());
             }
         }
+        for (OutletHost host : outletHosts()) {
+            if (isChunkLoaded(host.getBlockPos())) {
+                host.outletBank().adapters().forEach(adapter -> active.put(adapter.getBlockPos(), adapter));
+            }
+        }
         return active;
     }
 

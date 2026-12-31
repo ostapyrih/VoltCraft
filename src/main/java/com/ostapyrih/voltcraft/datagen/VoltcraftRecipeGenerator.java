@@ -528,6 +528,28 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.CABLE_COPPER_INSULATED), has(VoltcraftItems.CABLE_COPPER_INSULATED))
             .save(output);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_USB, 2)
+            .pattern("NWN")
+            .pattern(" W ")
+            .pattern(" R ")
+            .define('N', Items.IRON_NUGGET)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftItems.COPPER_MAGNET_WIRE), has(VoltcraftItems.COPPER_MAGNET_WIRE))
+            .save(output);
+
+        // A small switching supply: transistor, tiny transformer, two pins, plastic case
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.ADAPTER_USB, 1)
+            .pattern("N N")
+            .pattern("RMR")
+            .pattern("RWR")
+            .define('N', Items.IRON_NUGGET)
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
+            .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_SCHUKO, 1)
             .pattern("CWC")
             .pattern("RWR")
@@ -899,7 +921,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
             .save(output);
 
-        // Charger for loose cells: a switching converter behind four spring-loaded bays
+        // Charger for loose cells on USB: a small converter behind four spring-loaded bays
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.BATTERY_CHARGER, 1)
             .pattern("NNN")
             .pattern("MBW")

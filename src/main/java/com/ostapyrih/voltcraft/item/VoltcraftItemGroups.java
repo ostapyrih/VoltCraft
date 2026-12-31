@@ -136,6 +136,8 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.SOCKET_DOUBLE);
                 entries.accept(VoltcraftBlocks.SOCKET_CEE_16);
                 entries.accept(VoltcraftBlocks.SOCKET_CEE_32);
+                entries.accept(VoltcraftItems.ADAPTER_USB);
+                entries.accept(VoltcraftItems.CORD_USB);
                 entries.accept(VoltcraftItems.CORD_EURO);
                 entries.accept(VoltcraftItems.CORD_SCHUKO);
                 entries.accept(VoltcraftItems.CORD_CEE_16);

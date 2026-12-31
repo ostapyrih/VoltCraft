@@ -245,7 +245,7 @@ public class VoltcraftBlocks {
         "battery_charger_mains", MainsChargerBlock::new, conversionSettings()
     );
     public static final Block BATTERY_CHARGER = register(
-        "battery_charger", BatteryChargerBlock::new, batterySettings()
+        "battery_charger", BatteryChargerBlock::new, fixtureSettings()
     );
     public static final Block BATTERY_BLOCK_NIMH = register(
         "battery_block_nimh", s -> new BatteryBlock(s, BatteryChemistry.NIMH, 20, 20), batterySettings()

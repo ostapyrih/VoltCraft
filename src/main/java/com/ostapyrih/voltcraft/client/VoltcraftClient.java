@@ -51,6 +51,7 @@ public class VoltcraftClient {
             event -> {
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.OUTLET, CordRenderer::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.FE_INVERTER, CordRenderer::new);
+                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.BATTERY_CHARGER_BLOCK_ENTITY, ChargerRenderer::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.ENERGY_METER, EnergyMeterRenderer::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.INVERTER_BLOCK_ENTITY, CordRenderer::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.PORTABLE_GENERATOR_BLOCK_ENTITY, CordRenderer::new);

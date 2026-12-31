@@ -65,6 +65,11 @@ public enum ConductorType {
         "cord_cee_32",
         0.0029, 0.00393, 21.0, 0.0845, 90.0, 1085.0, 32.0, true, false
     ),
+    /** USB cable, 2 x 0.5 mm2 for the power; gives in above about 4.4 A. */
+    CORD_USB(
+        "cord_usb",
+        0.0340, 0.00393, 1.7, 0.0120, 90.0, 1085.0, 4.4, true, false
+    ),
     SUPERCONDUCTOR_CONDUIT(
         "conduit_superconductor",
         1e-8, 0.0, 100.0, 1.0, 200.0, 1000.0, 100000.0, true, false
@@ -77,6 +82,7 @@ public enum ConductorType {
             case SCHUKO -> CORD;
             case CEE_16 -> CORD_CEE_16;
             case CEE_32 -> CORD_CEE_32;
+            case USB -> CORD_USB;
         };
     }
 

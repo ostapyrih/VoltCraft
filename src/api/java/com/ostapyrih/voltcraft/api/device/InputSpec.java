@@ -93,12 +93,15 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
             if (type.lines() != plugType.lines()) {
                 throw new IllegalArgumentException(type + " and " + plugType + " have not the same number of lines");
             }
+            if (type.isDc() != plugType.isDc()) {
+                throw new IllegalArgumentException(type + " and " + plugType + " do not carry the same current");
+            }
         }
-        if (plugged && (current != CurrentType.AC || moreLines.size() + 1 != plugType.lines())) {
-            throw new IllegalArgumentException(plugType + " is for AC with " + plugType.lines() + " line(s)");
+        if (plugged && (current != currentOf(plugType) || moreLines.size() + 1 != plugType.lines())) {
+            throw new IllegalArgumentException(plugType + " is for " + currentOf(plugType) + " with " + plugType.lines() + " line(s)");
         }
         if (cord != null && !plugged) {
-            throw new IllegalArgumentException("Only a device with a mains plug has a cord: call plug() before cordAt()");
+            throw new IllegalArgumentException("Only a device with a plug has a cord: call plug() before cordAt()");
         }
         if (!(nominalVolts > 0.0) || !(minVolts >= 0.0) || !(minVolts <= nominalVolts) || !(maxVolts >= nominalVolts)) {
             throw new IllegalArgumentException("Need 0 <= min <= nominal <= max volts, got " + minVolts + ", "
@@ -200,6 +203,8 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
      * {@link #plug()} for a device that takes one type of cord and refuses the others. With {@link PlugType#EURO} it
      * is double insulated. With {@link PlugType#CEE_16} or {@link PlugType#CEE_32} it takes three lines, as after
      * {@link #threePhase}. Since 1.3; before 1.5 every device came with its cord.
+     *
+     * <p>With {@link PlugType#USB} it runs on 5 V DC from a USB adapter; allow for at least 4.4 V. Since 1.7.</p>
      */
     public InputSpec plug(PlugType type) {
         return plugged(type, Set.of(type));
@@ -214,7 +219,11 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
     private InputSpec plugged(PlugType type, Set<PlugType> fitting) {
         List<RelativeSide> lines = type.lines() == 1 ? List.of()
             : moreLines.size() == 2 ? moreLines : List.of(RelativeSide.LEFT, RelativeSide.RIGHT);
-        return new InputSpec(load, demand, CurrentType.AC, nominalVolts, minVolts, maxVolts, plus, minus, starting, lines, true, cord, type, fitting);
+        return new InputSpec(load, demand, currentOf(type), nominalVolts, minVolts, maxVolts, plus, minus, starting, lines, true, cord, type, fitting);
+    }
+
+    private static CurrentType currentOf(PlugType type) {
+        return type.isDc() ? CurrentType.DC : CurrentType.AC;
     }
 
     /**

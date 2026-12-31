@@ -22,11 +22,16 @@ public final class CellCharger {
 
     /** Current a cell would take with enough supply; 0 when it is full, too cold or must not be charged. */
     public static double wantedAmps(BatteryChemistry chemistry, Cell cell) {
+        return wantedAmps(chemistry, cell, MAX_BAY_AMPS);
+    }
+
+    /** The same in a bay that gives {@code maxAmps} at most. */
+    public static double wantedAmps(BatteryChemistry chemistry, Cell cell, double maxAmps) {
         if (!chemistry.isRechargeable() || cell.charge() >= 1.0
             || cell.temperatureC() < chemistry.getMinChargeTempCelsius()) {
             return 0.0;
         }
-        double bulk = Math.min(MAX_BAY_AMPS, CHARGE_C_RATE * chemistry.getCapacityAmpHours());
+        double bulk = Math.min(maxAmps, CHARGE_C_RATE * chemistry.getCapacityAmpHours());
         double taper = (chemistry.getFullChargeVoltage() - chemistry.chargeVoltageAt(cell.charge())) / resistance(chemistry, cell);
         return taper <= END_CURRENT_SHARE * bulk ? 0.0 : Math.min(bulk, taper);
     }

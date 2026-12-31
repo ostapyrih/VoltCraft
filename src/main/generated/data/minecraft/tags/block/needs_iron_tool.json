@@ -12,7 +12,6 @@
     "voltcraft:battery_block_lead_acid",
     "voltcraft:battery_block_lto",
     "voltcraft:battery_rack_modular",
-    "voltcraft:battery_charger",
     "voltcraft:battery_charger_mains",
     "voltcraft:battery_bench",
     "voltcraft:capacitor_bank",

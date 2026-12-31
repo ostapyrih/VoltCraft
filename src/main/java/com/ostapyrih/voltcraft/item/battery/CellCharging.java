@@ -11,11 +11,16 @@ public final class CellCharging {
 
     /** Power all cells together would take. */
     public static double wantedWatts(List<ItemStack> cells) {
+        return wantedWatts(cells, CellCharger.MAX_BAY_AMPS);
+    }
+
+    /** The same with {@code maxAmps} per cell at most. */
+    public static double wantedWatts(List<ItemStack> cells, double maxAmps) {
         double watts = 0.0;
         for (ItemStack stack : cells) {
             if (stack.getItem() instanceof BatteryCellItem item) {
                 CellCharger.Cell cell = cellOf(stack);
-                watts += CellCharger.watts(item.getChemistry(), cell, CellCharger.wantedAmps(item.getChemistry(), cell));
+                watts += CellCharger.watts(item.getChemistry(), cell, CellCharger.wantedAmps(item.getChemistry(), cell, maxAmps));
             }
         }
         return watts;
@@ -23,12 +28,16 @@ public final class CellCharging {
 
     /** Charges one cell with {@code share} of the current it wants; returns that current. */
     public static double step(ItemStack stack, double share, double seconds, double airC, long now) {
+        return step(stack, share, seconds, airC, now, CellCharger.MAX_BAY_AMPS);
+    }
+
+    public static double step(ItemStack stack, double share, double seconds, double airC, long now, double maxAmps) {
         if (!(stack.getItem() instanceof BatteryCellItem item)) {
             return 0.0;
         }
         CellCare.settle(stack, now);
         CellCharger.Cell cell = cellOf(stack);
-        double amps = share * CellCharger.wantedAmps(item.getChemistry(), cell);
+        double amps = share * CellCharger.wantedAmps(item.getChemistry(), cell, maxAmps);
         CellCharger.Cell next = CellCharger.charge(item.getChemistry(), cell, amps, seconds, airC);
         if (amps > 0.0) {
             BatteryCellItem.setCharge(stack, next.charge());

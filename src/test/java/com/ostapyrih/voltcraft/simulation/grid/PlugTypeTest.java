@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
 import com.ostapyrih.voltcraft.api.device.InputSpec;
+import com.ostapyrih.voltcraft.api.device.CurrentType;
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import org.junit.jupiter.api.Test;
@@ -37,5 +38,8 @@ class PlugTypeTest {
         assertThrows(IllegalArgumentException.class, () -> plain.plug(PlugType.CEE_16).dc());
         assertTrue(PlugType.EURO.fits(PlugType.SCHUKO));
         assertFalse(PlugType.CEE_16.fits(PlugType.CEE_32));
+        assertEquals(CurrentType.DC, plain.plug(PlugType.USB).current());
+        assertFalse(PlugType.USB.fits(PlugType.SCHUKO));
+        assertThrows(IllegalArgumentException.class, () -> plain.plug(PlugType.EURO, PlugType.USB));
     }
 }

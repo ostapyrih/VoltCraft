@@ -110,7 +110,6 @@ public class VoltcraftBlockTagGenerator extends BlockTagsProvider {
             .add(VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID)
             .add(VoltcraftBlocks.BATTERY_BLOCK_LTO)
             .add(VoltcraftBlocks.BATTERY_RACK_MODULAR)
-            .add(VoltcraftBlocks.BATTERY_CHARGER)
             .add(VoltcraftBlocks.BATTERY_CHARGER_MAINS)
             .add(VoltcraftBlocks.BATTERY_BENCH)
             .add(VoltcraftBlocks.CAPACITOR_BANK)

@@ -3,6 +3,7 @@ package com.ostapyrih.voltcraft.block.wiring;
 
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.item.CordItem;
+import com.ostapyrih.voltcraft.item.VoltcraftItems;
 import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
@@ -121,6 +122,13 @@ public final class Plugs {
             take(player, plugged);
             return;
         }
+        if (socket.outletBank().adapter(outlet) != null && !isHolding(player)) {
+            socket.outletBank().setAdapter(outlet, false);
+            player.getInventory().placeItemBackInInventory(new ItemStack(VoltcraftItems.ADAPTER_USB));
+            VoltcraftSounds.play(level, socket.getBlockPos(), VoltcraftSounds.PLUG_OUT);
+            say(player, "adapter_out");
+            return;
+        }
         End held = isHolding(player) ? HELD.get(player) : null;
         BlockPos lead = held != null && held.at().dimension() == level.dimension() ? held.at().pos() : null;
         String problem = plugIn(level, socket, outlet, lead, null);
@@ -130,13 +138,36 @@ public final class Plugs {
         say(player, problem == null ? "in" : problem);
     }
 
+    public static void useAdapter(ServerPlayer player, ItemStack stack, BlockPos pos, int outlet) {
+        OutletHost socket = OutletBank.hostAt(player.serverLevel(), pos);
+        String problem = socket == null ? "none" : putAdapter(player.serverLevel(), socket, outlet);
+        if (problem == null) {
+            stack.consume(1, player);
+        }
+        say(player, problem == null ? "adapter_in" : problem);
+    }
+
+    /** Returns what is in the way, or null when the adapter sits in the outlet. */
+    @Nullable
+    public static String putAdapter(ServerLevel level, OutletHost socket, int outlet) {
+        if (socket.outletBank().plug(outlet) != null || socket.outletBank().adapter(outlet) != null) {
+            return "occupied";
+        }
+        if (!PlugType.EURO.fits(socket.outletType(outlet))) {
+            return "wrong_adapter";
+        }
+        socket.outletBank().setAdapter(outlet, true);
+        VoltcraftSounds.play(level, socket.getBlockPos(), VoltcraftSounds.PLUG_IN);
+        return null;
+    }
+
     /** A click with a cord on an outlet, or on a device when {@code outlet} is -1. The second end plugs it in. */
     public static void useCord(ServerPlayer player, ItemStack stack, PlugType cord, BlockPos pos, int outlet) {
         ServerLevel level = player.serverLevel();
         if (outlet >= 0) {
             OutletHost socket = OutletBank.hostAt(level, pos);
             String problem = socket.outletBank().plug(outlet) != null ? "occupied"
-                : !cord.fits(socket.outletType(outlet)) ? "wrong_socket" : null;
+                : !cord.fits(OutletBank.openType(socket, outlet)) ? "wrong_socket" : null;
             if (problem != null) {
                 say(player, problem);
                 return;
@@ -192,7 +223,7 @@ public final class Plugs {
         if (socket.outletBank().plug(outlet) != null) {
             return "occupied";
         }
-        if (!(cord != null ? cord : PlugType.SCHUKO).fits(socket.outletType(outlet))) {
+        if (!(cord != null ? cord : PlugType.SCHUKO).fits(OutletBank.openType(socket, outlet))) {
             return "wrong_socket";
         }
         if (!socket.outletBank().isInReach(device)) {
