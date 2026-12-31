@@ -496,6 +496,17 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftBlocks.CABLE_COPPER_BARE), has(VoltcraftBlocks.CABLE_COPPER_BARE))
             .save(output);
 
+        // Wall gland: two caps and the pipe between them
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.WALL_GLAND, 2)
+            .pattern("RIR")
+            .pattern("CCC")
+            .pattern("RIR")
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('I', Items.IRON_INGOT)
+            .define('C', VoltcraftItems.CABLE_COPPER_INSULATED)
+            .unlockedBy(getHasName(VoltcraftItems.CABLE_COPPER_INSULATED), has(VoltcraftItems.CABLE_COPPER_INSULATED))
+            .save(output);
+
         // House wiring
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CABLE_MAINS, 2)
             .pattern("CRC")

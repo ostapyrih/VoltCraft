@@ -3,6 +3,7 @@ package com.ostapyrih.voltcraft.client;
 import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import com.ostapyrih.voltcraft.client.screen.BatteryBenchScreen;
 import com.ostapyrih.voltcraft.client.screen.OscilloscopeScreen;
+import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
@@ -59,6 +60,7 @@ public class VoltcraftClient {
             ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "terminal_label"), TerminalLabel::render));
         modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAbove(VanillaGuiLayers.CROSSHAIR,
             ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "thermal_scale"), ThermalView::renderScale));
+        NeoForge.EVENT_BUS.addListener(RenderHighlightEvent.Block.class, WirePreview::render);
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, ThermalView::renderBlocks);
         modBus.addListener(RegisterMenuScreensEvent.class, event -> {
             event.register(VoltcraftScreenHandlers.CONVERTER_SCREEN_HANDLER, ConverterScreen::new);

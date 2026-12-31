@@ -28,7 +28,8 @@ Take the [[multimeter]] and right-click the device that is dead. Then find its m
 | No screw for a wire here | you clicked a side without screws, often the front of an inverter. [See where they are](terminals.html) |
 | This cable goes onto the L and N screws… | a mains cable does not fit plus and minus. Take single wires |
 | A 230 V cable branches in a junction box or a panel | put a [[junction_box]] there |
-| Something is in the way of the wire here | go around, or clear the block |
+| Something is in the way of the wire here | go around, or clear the block. A torch, a fence or a flower does not hold a wire |
+| It needs a solid wall of at most 4 blocks… | the [[wall_gland]] needs whole blocks all the way and free space behind them |
 | New wire, not joined to anything yet | you started away from the end. Click the loose end of the old wire first |
 
 ## The plug does not go in

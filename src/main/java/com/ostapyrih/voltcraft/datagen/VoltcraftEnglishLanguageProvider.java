@@ -80,6 +80,9 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("junction_box", "Junction Box");
         registerBlock("wiring", "Wiring");
         registerBlock("light_switch", "Wall Switch");
+        registerBlock("wall_gland", "Wall Cable Gland");
+        add("block.voltcraft.wall_gland.hint", "Takes wires through a wall of up to %s blocks. Click the wall: the other side appears by itself");
+        add("block.voltcraft.wall_gland.blocked", "It needs a solid wall of at most %s blocks and free space behind it");
         registerBlock("socket_single", "Wall Socket");
         registerBlock("socket_double", "Double Wall Socket");
         registerBlock("socket_cee_16", "Three-Phase Socket 16 A");
@@ -97,7 +100,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.wire.colored", "%s (%s)");
         add("item.voltcraft.wire.hint.color", "Sneak + right-click in the air: another colour");
         add("item.voltcraft.wire.hint.lead", "Click a terminal, lead the wire click by click, click the other terminal");
-        add("item.voltcraft.wire.hint.lay", "It joins only what you click. Click a wire to go on from it or to branch it, whatever its colour and size");
+        add("item.voltcraft.wire.hint.lay", "The outline shows the next piece: green goes on from your wire, white begins a new one. It joins only what you click. Click a wire to go on from it or to branch it, whatever its colour and size");
         add("voltcraft.lead.start", "Wire fixed. Lead it on, then click the terminal it goes to");
         add("voltcraft.lead.start_at", "Wire fixed to %s. Lead it on, then click the terminal it goes to");
         add("voltcraft.lead.done", "Connected");

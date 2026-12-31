@@ -22,6 +22,23 @@ socket_double ; in=cable @any edge ; out=plug ; note=230 V, 16 A
 
 > A small house needs no panel: one cable from the inverter to a socket already works. The panel saves the cable when somebody plugs in too much.
 
+## Through a wall
+
+The panel can hang outside and the sockets inside, with no hole in the wall.
+
+1. Take a [[wall_gland]] and click the wall. The other side appears by itself.
+2. Lead a cable to it on one side and go on from it on the other. All wires go through: L, N, all three phases and earth.
+
+![Outside: a panel and a cable that goes into the wall](images/gland-outside.png)
+
+![Inside: the same cable goes on to a socket](images/gland-inside.png)
+
+- The wall may be up to **4 blocks** thick, of solid blocks, with free space behind it.
+- It is a junction box too, so a mains cable may branch there.
+- Break one side and both come off. You get one item back.
+
+@recipe wall_gland
+
 ## What each part does
 
 | Part | What for |
@@ -29,6 +46,7 @@ socket_double ; in=cable @any edge ; out=plug ; note=230 V, 16 A
 | [[distribution_panel]] | splits the supply into three groups and switches off the one that is overloaded. Click a lever to switch it by hand |
 | [[energy_meter]] | goes before the panel and counts the kWh. Supply on top, the house on any other edge. Right-click it to read what is used now |
 | [[junction_box]] | the place where a mains cable branches |
+| [[wall_gland]] | takes cables through a wall |
 | [[light_switch]] | switches everything behind it |
 | [[socket_single]], [[socket_double]] | for plugs up to 16 A |
 | [[extension_lead_5]], [[extension_lead_10]] | four outlets on a cord. It burns if you draw more than 20 A for long |

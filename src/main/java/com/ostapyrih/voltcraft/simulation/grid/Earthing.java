@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.block.wiring.WallGlandBlock;
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.simulation.core.PointReading;
 import net.minecraft.server.level.ServerLevel;
@@ -148,6 +149,10 @@ public final class Earthing {
                     out.add(Node.of(host.getBlockPos(), run));
                 }
             }
+        }
+        WireHost throughWall = WallGlandBlock.otherSide(pos, grid::wireHost);
+        if (throughWall != null) {
+            out.add(Node.of(throughWall.getBlockPos()));
         }
         KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(pos));
         OutletHost outlets = grid.wireHost(pos) instanceof OutletHost own ? own : device != null ? device.outlets() : null;

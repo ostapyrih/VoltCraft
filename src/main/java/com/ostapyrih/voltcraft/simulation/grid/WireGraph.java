@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.block.wiring.WallGlandBlock;
 import com.ostapyrih.voltcraft.simulation.grid.CableConductorAdapter.Path;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager.Branch;
@@ -86,6 +87,15 @@ final class WireGraph {
             wired.add(branch.a());
             wired.add(branch.b());
         });
+        throughWalls((pos, other, blocksApart) -> {
+            for (WireColor core : WireColor.values()) {
+                BlockPos a = WireNodes.host(pos, core.ordinal());
+                BlockPos b = WireNodes.host(other, core.ordinal());
+                if (core != WireColor.EARTH && wired.contains(a) && wired.contains(b)) {
+                    out.add(new Branch(a, b, wallOhms(blocksApart), null, a, 1.0));
+                }
+            }
+        });
         hosts.forEach((pos, host) -> {
             for (WireHost.Joint joint : host.joints()) {
                 BlockPos a = WireNodes.host(pos, joint.a());
@@ -141,6 +151,8 @@ final class WireGraph {
                 }
             }
         }
+        throughWalls((pos, other, blocksApart) -> out.add(new Branch(WireNodes.enclosure(pos), WireNodes.enclosure(other),
+            wallOhms(blocksApart), null, null, 1.0, Path.EARTH)));
         facts.bonds().forEach((pos, terminal) -> {
             BlockPos[] nodes = terminalNodes.get(blocks.get(pos));
             if (nodes != null && nodes[terminal] != null) {
@@ -153,6 +165,25 @@ final class WireGraph {
                 out.add(new Branch(nodes[terminal], WireNodes.enclosure(pos), ShockHazard.LEAK_OHMS, null, null, 1.0, Path.LEAK));
             }
         });
+    }
+
+    private interface WallPair {
+        void join(BlockPos pos, BlockPos other, int blocksApart);
+    }
+
+    /** Both ends of every wire that goes through a wall, once. */
+    private void throughWalls(WallPair pair) {
+        hosts.forEach((pos, host) -> {
+            WireHost other = WallGlandBlock.otherSide(pos, hosts::get);
+            if (other != null && GridManager.POS_ORDER.compare(pos, other.getBlockPos()) < 0) {
+                pair.join(pos, other.getBlockPos(), pos.distManhattan(other.getBlockPos()));
+            }
+        });
+    }
+
+    /** Thick wires, so that those outside the wall are always the first to burn. */
+    private static double wallOhms(int blocks) {
+        return ConductorType.HEAVY_COPPER.getBaseResistance() * blocks;
     }
 
     /** The screw that joins neutral and frame inside a source. */

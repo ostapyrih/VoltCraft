@@ -53,6 +53,11 @@ public class FixtureBlockEntity extends BlockEntity implements WireHost {
     }
 
     @Override
+    public boolean leadsThroughWall() {
+        return block() instanceof WallGlandBlock;
+    }
+
+    @Override
     public BlockPos[] probeNodes(@Nullable Vec3 hit) {
         return Arrays.stream(block().probes(getBlockState(), worldPosition, hit))
             .mapToObj(node -> WireNodes.host(worldPosition, node)).toArray(BlockPos[]::new);

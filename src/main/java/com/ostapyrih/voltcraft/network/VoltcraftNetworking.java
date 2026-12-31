@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.network;
 
+import com.ostapyrih.voltcraft.block.wiring.WireLeading;
 import com.ostapyrih.voltcraft.item.tool.ThermalImage;
 import com.ostapyrih.voltcraft.block.entity.conversion.AbstractPowerConverterBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeGeneratorBlockEntity;
@@ -33,6 +34,8 @@ public final class VoltcraftNetworking {
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(ThermalImagePayload.ID, ThermalImagePayload.CODEC, (payload, context) -> ThermalImage.show(payload.image()));
+        registrar.playToClient(WireLeadPayload.ID, WireLeadPayload.CODEC,
+            (payload, context) -> WireLeading.show(context.player(), payload.lead().orElse(null)));
         registerC2S(registrar, SetConverterVoltagePayload.ID, SetConverterVoltagePayload.CODEC, (payload, player) ->
             onScreenAction(player, payload.pos(), ConverterScreenHandler.class, AbstractPowerConverterBlockEntity.class,
                 (handler, converter) -> {

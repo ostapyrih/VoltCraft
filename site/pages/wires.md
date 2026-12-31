@@ -10,6 +10,12 @@ A wire goes only where you click and joins only what you click. It never connect
 
 ![Wires joined to the screws of a device](images/terminals.png)
 
+While you hold a wire, an outline shows the piece you would lay: **green** goes on from your wire, **white** begins a new one.
+
+![A wire led up the stairs, with the outline of the next piece](images/stairs.png)
+
+- **Stairs and slabs:** click step after step. The wire follows the step by itself, up or down one block at a time, and that takes two pieces.
+- **Through a wall:** use a [[wall_gland]]. See [Through a wall](house.html#through-a-wall).
 - **Go on later:** click the loose end of the wire, then the next block.
 - **Branch:** click the middle of a wire, or a screw that already has one, and lead the new wire away.
 - **Change the size on the way:** take another wire and go on from the end. The thinner part gets hot first.

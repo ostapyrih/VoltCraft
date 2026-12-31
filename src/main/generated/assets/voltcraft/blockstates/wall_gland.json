@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "voltcraft:block/wall_gland",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "voltcraft:block/wall_gland",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "voltcraft:block/wall_gland"
+    },
+    "facing=south": {
+      "model": "voltcraft:block/wall_gland",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "voltcraft:block/wall_gland",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "voltcraft:block/wall_gland",
+      "y": 270
+    }
+  }
+}

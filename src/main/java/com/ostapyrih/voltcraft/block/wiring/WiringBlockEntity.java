@@ -59,6 +59,7 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
     private final Set<Integer> cuts = new TreeSet<>();
     @Nullable
     private VoxelShape shape;
+    private List<WireShapes.Laid> shaped = List.of();
 
     public WiringBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.WIRING, pos, state);
@@ -117,8 +118,11 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
     }
 
     VoxelShape shape() {
-        if (shape == null) {
-            shape = WireShapes.shape(runs.stream().map(run -> WireShapes.laid(level, worldPosition, run)).toList());
+        // The blocks around may have changed since.
+        List<WireShapes.Laid> now = runs.stream().map(run -> WireShapes.laid(level, worldPosition, run)).toList();
+        if (shape == null || !now.equals(shaped)) {
+            shaped = now;
+            shape = WireShapes.shape(now);
         }
         return shape;
     }

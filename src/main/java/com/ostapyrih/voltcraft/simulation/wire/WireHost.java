@@ -58,6 +58,11 @@ public interface WireHost {
         return List.of();
     }
 
+    /** Whether its clamps go on to those of a fixture like it on the other side of the wall. */
+    default boolean leadsThroughWall() {
+        return false;
+    }
+
     /** Something here burned through; {@code slot} is the {@link WireNodes#slot} of its key. */
     default void burn(ServerLevel world, int slot) {
     }

@@ -78,27 +78,34 @@ public class WireItem extends Item {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
+    /** A face of a block space that a wire can lie on. */
+    public record Surface(BlockPos pos, Direction face) {
+    }
+
+    /** Where a click lays a wire. @param looking the way the player looks */
+    public static Surface surface(Level level, BlockPos clicked, Direction side, Vec3 hit, Direction looking) {
+        BlockState state = level.getBlockState(clicked);
+        if (level.getBlockEntity(clicked) instanceof WiringBlockEntity wiring && !wiring.runs().isEmpty()) {
+            return new Surface(clicked, wiring.runAt(hit).face());
+        }
+        if (state.getBlock() instanceof FixtureBlock) {
+            Direction face = state.getValue(FixtureBlock.FACING).getOpposite();
+            return new Surface(clicked.relative(side.getAxis() == face.getAxis() ? edge(clicked, hit, face) : side), face);
+        }
+        if (state.getBlock() instanceof GroundRodBlock) {
+            return new Surface(clicked.relative(side.getAxis().isVertical() ? looking.getOpposite() : side), Direction.DOWN);
+        }
+        return state.canBeReplaced() ? new Surface(clicked, Direction.DOWN) : new Surface(clicked.relative(side), side.getOpposite());
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos clicked = context.getClickedPos();
         Direction side = context.getClickedFace();
-        BlockState state = level.getBlockState(clicked);
-        BlockPos pos = clicked.relative(side);
-        Direction face = side.getOpposite();
-        if (level.getBlockEntity(clicked) instanceof WiringBlockEntity wiring && !wiring.runs().isEmpty()) {
-            pos = clicked;
-            face = wiring.runAt(context.getClickLocation()).face();
-        } else if (state.getBlock() instanceof FixtureBlock) {
-            face = state.getValue(FixtureBlock.FACING).getOpposite();
-            pos = clicked.relative(side.getAxis() == face.getAxis() ? edge(clicked, context.getClickLocation(), face) : side);
-        } else if (state.getBlock() instanceof GroundRodBlock) {
-            pos = clicked.relative(side.getAxis().isVertical() ? context.getHorizontalDirection().getOpposite() : side);
-            face = Direction.DOWN;
-        } else if (state.canBeReplaced()) {
-            pos = clicked;
-            face = Direction.DOWN;
-        }
+        Surface surface = surface(level, clicked, side, context.getClickLocation(), context.getHorizontalDirection());
+        BlockPos pos = surface.pos();
+        Direction face = surface.face();
         Player player = context.getPlayer();
         ItemStack stack = context.getItemInHand();
         if (player != null && !player.mayUseItemAt(pos, side, stack)) {

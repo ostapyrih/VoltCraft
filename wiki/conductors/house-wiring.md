@@ -14,6 +14,9 @@
 * A click on a wall socket, switch or panel chooses the clamp for a single wire: left half L, right half N. A junction box and three-phase sockets have four from the left: L1, L2, L3, N.
 * A whole-block cable on a face with several screws touches all of them: a short circuit, see section 6.
 * A wire falls when the wall behind it goes; its neighbours keep a loose end.
+* **Uneven blocks:** a wire lies on anything with a surface half as big as the face or a whole edge: stairs, slabs, paths, carpets, chests. It follows the real surface. Torches, fences and plants do not hold it. A click one step up or down lays the riser too (two pieces).
+* **Outline:** the server tells the client which end is led (`WireLeadPayload`), and both use the same `WireLeading.plan`, so the outline is exactly what a click lays. Green goes on, white begins a new wire.
+* **Through a wall:** `wall_gland` puts a cap on each side of 1 to 4 solid blocks. Each cap is a junction box; the same clamps of both are joined with the resistance of heavy copper, earth included. The caps are placed and removed together.
 * **Branches:** a single wire branches anywhere, up to one way per side of its block: click the wire, or click a terminal that already has one. So a battery that feeds an inverter also takes the wires of a charge controller. A mains cable branches only in a junction box or panel.
 
 ## 2. Mains cable

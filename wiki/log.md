@@ -479,3 +479,7 @@ Common `c:` tags for seven metals, also used by our recipes. `ElectricalGrid.swi
 ## [2026-12-30] feature | Energy bridge from FE to 230 V, new FE rate (0.9)
 
 1 FE per tick is now 100 W instead of 25: one coal gives about 40,000 FE, close to other mods. New block `converter_fe`, 3 kW. See [[conversion/power-converters|Power converters]], sections 4.3 and 4.4.
+
+## [2026-12-31] feature | Wires on stairs and through walls (0.10)
+
+Wires lie on stairs, slabs and other uneven blocks. One click climbs one step. An outline shows the next piece. New block `wall_gland` takes all cores through a wall of up to 4 blocks. See [[conductors/house-wiring|House wiring]].

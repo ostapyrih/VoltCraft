@@ -188,6 +188,7 @@ public class VoltcraftBlocks {
     public static final Block JUNCTION_BOX = register(
         "junction_box", WireBoxBlock::new, fixtureSettings()
     );
+    public static final Block WALL_GLAND = register("wall_gland", WallGlandBlock::new, fixtureSettings());
     /** Holds the thin wires; the wires themselves are items. */
     public static final Block WIRING = register("wiring", WiringBlock::new, BlockBehaviour.Properties.of()
         .mapColor(MapColor.NONE).strength(0.2f).noCollission().noOcclusion().noLootTable()

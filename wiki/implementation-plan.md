@@ -50,6 +50,7 @@ is not simulated yet.
 | `cable_gold_bus` | Contacts and connectors, not power lines | Works as a part: BMS board, LTO battery, energy bridge. As a wire it is worse than copper |
 | `conduit_superconductor` | No losses at all | Works: end-game, no cooling needed yet |
 | `copper_busbar`, `junction_box` | Joining many circuits | Works; the box has a clamp each for L1, L2, L3 and N |
+| `wall_gland` | Cables through a wall that stays whole | Works: up to 4 blocks, all cores and earth |
 | `light_switch`, `socket_single`, `socket_double`, `extension_lead_5`, `extension_lead_10` | Light and plugs in a house | Works: flat on the wall |
 | `distribution_panel` | Splits a house into groups | Works: 32 A main breaker, three 16 A groups |
 | `energy_meter` | Tells what a house used | Works: kWh on a dial, never goes back, read through the API |

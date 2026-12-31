@@ -130,6 +130,7 @@ public class VoltcraftItemGroups {
                 // Switchgear & Safety Hardware
                 entries.accept(VoltcraftBlocks.COPPER_BUSBAR);
                 entries.accept(VoltcraftBlocks.JUNCTION_BOX);
+                entries.accept(VoltcraftBlocks.WALL_GLAND);
                 entries.accept(VoltcraftBlocks.LIGHT_SWITCH);
                 entries.accept(VoltcraftBlocks.SOCKET_SINGLE);
                 entries.accept(VoltcraftBlocks.SOCKET_DOUBLE);

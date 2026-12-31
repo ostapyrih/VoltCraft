@@ -340,4 +340,52 @@ public class WireLeadingGameTests {
         }
         context.succeed();
     }
+
+    /** One click to a step: the wire takes the riser by itself, up and down, over stairs and over a slab. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public void testWireClimbsStairs(GameTestHelper context) {
+        room(context);
+        for (int z = 2; z <= 4; z++) {
+            context.setBlock(at(2, 1, z), Blocks.OAK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.EAST));
+            context.setBlock(at(3, 2, z), Blocks.OAK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.EAST));
+            context.setBlock(at(4, 2, z), Blocks.SMOOTH_STONE);
+            context.setBlock(at(5, 2, z), Blocks.SMOOTH_STONE);
+        }
+        source(context, at(0, 1, 3), 48.0, 0.0);
+        CreativeLoadBlockEntity load = load(context, at(5, 3, 3));
+        for (Direction side : new Direction[]{S, N}) {
+            int z = side == S ? 4 : 2;
+            Player player = player(context, wire(WireColor.RED));
+            boolean up = side == S;
+            BlockPos[] path = {at(1, 1, z), at(2, 2, z), at(3, 3, z), at(4, 3, z)};
+            context.assertTrue(device(context, player, up ? at(0, 1, 3) : at(5, 3, 3), side, 0.0), "Starts at a screw");
+            for (int i = 0; i < path.length; i++) {
+                context.assertTrue(lead(context, player, path[up ? i : path.length - 1 - i], DOWN), "Step " + i + " at z " + z);
+            }
+            context.assertTrue(device(context, player, up ? at(5, 3, 3) : at(0, 1, 3), side, 0.0), "Ends at a screw");
+            context.assertTrue(player.getMainHandItem().getCount() == 56, "Eight pieces of wire, left " + player.getMainHandItem().getCount());
+        }
+        var shape = context.getBlockState(at(2, 2, 4)).getShape(context.getLevel(), context.absolutePos(at(2, 2, 4)));
+        context.assertTrue(shape.max(Direction.Axis.X) > 1.4 && shape.min(Direction.Axis.X) >= 0.4, "It lies on the step, not in front of it: " + shape.bounds());
+        context.startSequence().thenIdle(20).thenExecute(() -> context.assertTrue(Math.abs(load.getLastDeliveredCurrent() - 4.8) < 0.1,
+            "amps in the load upstairs: " + load.getLastDeliveredCurrent())).thenSucceed();
+    }
+
+    /** Slabs, paths, carpets and the side of a stair hold a wire; a torch and a flower do not. */
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public void testWireLiesOnUnevenBlocks(GameTestHelper context) {
+        room(context);
+        var uneven = new net.minecraft.world.level.block.Block[]{Blocks.OAK_SLAB, Blocks.DIRT_PATH, Blocks.WHITE_CARPET, Blocks.OAK_STAIRS, Blocks.FARMLAND};
+        double[] height = {0.5, 0.9375, 0.0625, 0.5, 0.9375}; // lowest point
+        for (int x = 0; x < uneven.length; x++) {
+            context.setBlock(at(x, 1, 3), uneven[x]);
+            context.assertTrue(lead(context, player(context, wire(WireColor.RED)), at(x, 2, 3), DOWN), "A wire on " + uneven[x]);
+            double low = context.getBlockState(at(x, 2, 3)).getShape(context.getLevel(), context.absolutePos(at(x, 2, 3))).min(Direction.Axis.Y);
+            context.assertTrue(Math.abs(low - (height[x] - 1.0)) < 0.01, uneven[x] + " holds it at " + height[x] + ", the wire lies at " + (low + 1.0));
+        }
+        context.setBlock(at(6, 1, 3), Blocks.TORCH);
+        context.assertTrue(!com.ostapyrih.voltcraft.block.wiring.WireLaying.lay(context.getLevel(), context.absolutePos(at(6, 2, 3)), DOWN,
+            com.ostapyrih.voltcraft.block.cable.ConductorType.INSULATED_COPPER, WireColor.RED, false), "Not on a torch");
+        context.succeed();
+    }
 }

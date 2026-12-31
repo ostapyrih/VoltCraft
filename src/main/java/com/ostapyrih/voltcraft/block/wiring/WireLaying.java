@@ -64,7 +64,8 @@ public final class WireLaying {
         BlockPos support = pos.relative(face);
         BlockState state = level.getBlockState(support);
         return state.isFaceSturdy(level, support, face.getOpposite(), SupportType.CENTER)
-            || state.getBlock() instanceof AbstractGridBlock || GridDevices.of(level.getBlockEntity(support)) != null;
+            || state.getBlock() instanceof AbstractGridBlock || GridDevices.of(level.getBlockEntity(support)) != null
+            || Relief.holds(level, pos, face);
     }
 
     /**

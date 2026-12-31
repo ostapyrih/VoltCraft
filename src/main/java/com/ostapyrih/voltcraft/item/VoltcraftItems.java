@@ -67,6 +67,7 @@ public class VoltcraftItems {
     // --- Switchgear & Safety Hardware ---
     public static final Item COPPER_BUSBAR = registerBlockItem("copper_busbar", VoltcraftBlocks.COPPER_BUSBAR);
     public static final Item JUNCTION_BOX = registerBlockItem("junction_box", VoltcraftBlocks.JUNCTION_BOX);
+    public static final Item WALL_GLAND = registerBlockItem("wall_gland", VoltcraftBlocks.WALL_GLAND);
     public static final Item LIGHT_SWITCH = registerBlockItem("light_switch", VoltcraftBlocks.LIGHT_SWITCH);
     public static final Item SOCKET_SINGLE = registerBlockItem("socket_single", VoltcraftBlocks.SOCKET_SINGLE);
     public static final Item SOCKET_DOUBLE = registerBlockItem("socket_double", VoltcraftBlocks.SOCKET_DOUBLE);
