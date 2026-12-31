@@ -519,3 +519,7 @@ In the [[implementation-plan|plan]]: the folding panel is 20 W for phones, not 1
 ## [2026-12-31] decision | Folding panels of 25, 50 and 100 W
 
 The two larger ones also charge a power station. Work on Phase 14b of the [[implementation-plan|plan]] started with the cell charger and the generators.
+
+## [2026-12-31] decision | Small things first, in portions
+
+The [[implementation-plan|plan]] is cut into portions from the foundation up: USB adapter, cable and cell charger; other low voltages; small loads; pocket power; stations; then the new look of older devices. The cell charger runs on USB 5 V, not on a mains cord.

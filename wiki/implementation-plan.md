@@ -25,9 +25,9 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 12 | Power quality | Ripple | ✅ Done |
 | 12b | House wiring: thin wires, mains cable, sockets, panel, plugs | — | ✅ Done |
 | 14 | Shock protection, water, remaining instruments, tools, bench | Live wires in water, gloves, residual-current breaker | ✅ Done |
-| 14b | New look: real shape, size and connection for every device | — | Next |
-| 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Planned |
+| 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | In work, portion 1 |
 | 15b | E1b: power banks, portable stations, folding panels | Power that is carried | Planned |
+| 14b | New look: real shape, size and connection for every older device | — | Planned, after the small things |
 | 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Planned |
 | 16b | H1b: household sources | Power without coal and without a field of panels | Planned |
 | 17 | G0: foundations of a large grid | Distance, shared frequency, reactive power | Planned |
@@ -55,13 +55,28 @@ useful without the ones after it.
 
 New figures below are *proposed* (rule 4) unless a source or a calculation stands beside them.
 
+### Portions: small first, foundation first
+
+Set by the user on 2026-12-31. Each portion stands on the one before it, is played once and can be released alone.
+Everything new comes with its own model and real connection from the start.
+
+| Portion | What is made | Why at this place | Phase |
+| --- | --- | --- | --- |
+| **1. Foundation of 5 V** | USB adapter that sits in a socket, USB cable, USB plug in the API; the cell charger as a small tray on USB | Every small device needs these; the charger proves them | 15 |
+| **2. The rest of low voltage** | Adapters 12 and 24 V, USB socket for the wall, car adapter, thin two-core cable, USB-C with a choice of voltage | Same parts as portion 1 with other voltages | 15 |
+| **3. First small loads** | LED strip, desk lamp, electric lock with bell, fan | Show that portion 2 is enough; in a mod of their own (rule 5) | consumer mod |
+| **4. Power in the pocket** | Folding panels 25, 50 and 100 W, two power banks | Sources and stores for the same USB cable | 15b |
+| **5. Power stations** | 256, 1024 and 3600 Wh | Joins sockets, USB, 12 V and panels of portions 1–4 in one block | 15b |
+| **6–9. New look** | Sources, batteries, conversion, switchgear: one pack each | Older devices already work, only their shape is missing | 14b |
+| then | Panel of modules, household sources, large grid | Kilowatts after watts | 16 on |
+
 ### Order
 
 | Phase | Branch | Scope | Needs |
 | --- | --- | --- | --- |
-| 14b | all | A shape for every device block | — |
 | 15 | E1 | Power adapters, USB, thin low-voltage cable | — |
 | 15b | E1b | Portable power: power banks, stations, folding panels | 15 |
+| 14b | all | A shape for every older device block | — |
 | 16 | H1 | A panel built from modules, voltage relay, switching comfort | — |
 | 16b | H1b | Household sources: small wind, stream, balcony solar, standby generator | — |
 | 17 | G0 | Foundations of the grid: two-way transformer, long lines, unloaded chunks, common frequency, speed | — |
@@ -101,7 +116,7 @@ inverter, rectifier, transformer, breaker and switch. Only the things of a house
 be told from an inverter by its colour only (seen by the user 2026-12-31).
 
 **Rules**
-* One block is one metre: a device is as large as the real one, not as large as its block.
+* One block is one metre: a device is as large as the real one, not as large as its block. What would be smaller than about half a block is enlarged until it can be recognised and clicked, as the sockets are.
 * It is recognised by its outline from ten blocks away, without its colour.
 * The screws stay where they are, so no circuit has to be rebuilt. A smaller body gets a short lead or a terminal strip out to the screw.
 * What moves in life moves here: fan, flywheel, pull cord, crank, lever, lamp, needle. Only while the device runs.
@@ -118,7 +133,6 @@ be told from an inverter by its colour only (seen by the user 2026-12-31).
 | | `battery_block_lifepo4`, `battery_block_lto` | Metal rack module with handles and a row of charge lamps |
 | | `battery_block_nicd`, `battery_block_nimh` | Row of separate cells in a steel tray |
 | | `battery_rack_modular`, `battery_bench` | Cells are seen in their places; the bench stays as large as a table |
-| | **`battery_charger`** | First of this pack, see below |
 | **3. Conversion** | five inverters | Flat case with cooling fins, screen and fan; may hang on a wall |
 | | `charge_controller_mppt`, `battery_charger_mains` | Small wall case with fins and a screen |
 | | four DC converters | Small finned brick on a mounting plate |
@@ -127,13 +141,7 @@ be told from an inverter by its colour only (seen by the user 2026-12-31).
 | **4. Switchgear** | `circuit_breaker`, `residual_current_breaker`, `fuse_box` | Small box on the wall or floor with a lever or a cartridge behind glass |
 | | `knife_switch`, `contactor_relay`, `copper_busbar` | Open copper blades that move; contactor on a rail; bar on insulators |
 
-**The cell charger** is the worst of all: a block of one metre that wants 12 V on screws. Real four-bay chargers measure
-[14 × 10 × 4 cm](https://www.bhphotovideo.com/c/product/1059972-REG/nitecore_d4_4_slots_digital_charger.html) and take
-230 V, 12 V from a car, or [USB](https://www.nitecore.com/product/ums4).
-
-* A flat tray on a table, a floor or a shelf, with four bays, the cells in them visible, and a lamp per bay: red charges, green full.
-* **230 V by a thin cord into any socket**, nothing to wire. From Phase 15 also USB 5 V and the car adapter; the two screws go away then.
-* Up to 2 A for one cell, 0.5 A each for four, as the real ones; now it is 2 A in every bay.
+**The cell charger** was the worst of all, a block of one metre that wants 12 V on screws. It moved to portion 1, see Phase 15.
 
 **Sizes to aim at** (usual ones, width × depth × height in cm; each to be checked against a data sheet before its model):
 
@@ -151,7 +159,7 @@ be told from an inverter by its colour only (seen by the user 2026-12-31).
 
 A device this small still takes its whole block, but it sits on the floor, a wall or another block, and one can walk past it.
 
-* **Order:** pack 1 first, then 2, 3, 4. Each is a release of its own.
+* **Order:** after the small things (portions 1–5); pack 1 first, then 2, 3, 4. Each is a release of its own.
 * **Who:** models and movement in code, textures by the artist from `docs/assets.md`, because every model needs a new layout of its texture.
 * Bare cables stay full blocks for now: their size is what joins them to every neighbour.
 
@@ -173,6 +181,15 @@ A device this small still takes its whole block, but it sits on the floor, a wal
 | USB socket for the wall | Charging without an adapter | 230 V in, two ports, 5 V 3 A together; takes the wires of a socket |
 | Car adapter | USB from a 12 V or 24 V battery without an inverter | 9–32 V in, 5 V 3 A |
 | Two-core cable 2 × 0.5 mm² | Bells, LED strips, sensors | 0.034 Ω per block and core, 3 A |
+
+**The cell charger** is the first device on USB. Real four-bay chargers measure
+[14 × 10 × 4 cm](https://www.bhphotovideo.com/c/product/1059972-REG/nitecore_d4_4_slots_digital_charger.html) and newer ones
+[take USB](https://www.nitecore.com/product/ums4).
+
+* A flat tray on the floor or a table with four bays, the cells in them visible, and a lamp per bay: red charges, green full.
+* **5 V by a USB cable** from the adapter, not a mains cord of its own (decided by the user 2026-12-31). The screws are gone.
+* 2 A for one cell, 0.5 A each for four, as the real ones; before it was 2 A in every bay.
+* The adapter gives 10 W, so four large cells charge a little slower than 0.5 A.
 
 * An adapter draws a little with nothing connected (at most 0.1 W, the EU limit for this size) and leaves ripple: 1–2% for a good one.
 * **Why 24 V exists**, calculated for 24 W over 10 blocks of 2 × 0.5 mm²: at 12 V the drop is 1.36 V (11%), at 24 V 0.68 V (3%).
