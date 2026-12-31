@@ -21,7 +21,7 @@ public class OutletBlockEntity extends FixtureBlockEntity implements OutletHost 
 
     public OutletBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.OUTLET, pos, state);
-        this.bank = new OutletBank(this, outletBlock().outlets());
+        this.bank = new OutletBank(this, outletBlock().outlets(), outletBlock().supply());
     }
 
     public final OutletBlock outletBlock() {
@@ -41,6 +41,12 @@ public class OutletBlockEntity extends FixtureBlockEntity implements OutletHost 
     @Override
     public PlugType outletType(int outlet) {
         return outletBlock().type();
+    }
+
+    /** The ports of a USB socket hang on the output of the supply inside. */
+    @Override
+    public int outletNode(int outlet, int pin) {
+        return outletBlock().supply() != null ? 2 + pin : pin;
     }
 
     @Override

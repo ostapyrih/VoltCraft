@@ -37,6 +37,9 @@ public class CordItem extends Item {
             case CEE_16 -> VoltcraftItems.CORD_CEE_16;
             case CEE_32 -> VoltcraftItems.CORD_CEE_32;
             case USB -> VoltcraftItems.CORD_USB;
+            case USB_C -> VoltcraftItems.CORD_USB_C;
+            case DC_12 -> VoltcraftItems.CORD_DC_12;
+            case DC_24 -> VoltcraftItems.CORD_DC_24;
         };
     }
 
@@ -63,7 +66,7 @@ public class CordItem extends Item {
         if (!type.isEarthed() && !type.isDc()) {
             tooltip.add(Component.translatable("item.voltcraft.cord.no_earth").withStyle(ChatFormatting.GRAY));
         }
-        tooltip.add(Component.translatable(type.isDc() ? "item.voltcraft.cord_usb.hint" : "item.voltcraft.cord.hint", OutletBank.DEVICE_CORD).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable(type.isDc() ? "item.voltcraft.cord.hint_dc" : "item.voltcraft.cord.hint", OutletBank.DEVICE_CORD).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private static String number(double value) {

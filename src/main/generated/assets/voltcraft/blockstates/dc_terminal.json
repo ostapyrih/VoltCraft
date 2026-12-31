@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "voltcraft:block/dc_terminal",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "voltcraft:block/dc_terminal",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "voltcraft:block/dc_terminal"
+    },
+    "facing=south": {
+      "model": "voltcraft:block/dc_terminal",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "voltcraft:block/dc_terminal",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "voltcraft:block/dc_terminal",
+      "y": 270
+    }
+  }
+}

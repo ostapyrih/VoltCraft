@@ -17,6 +17,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
 import com.ostapyrih.voltcraft.block.wiring.OutletBlock;
+import com.ostapyrih.voltcraft.block.wiring.DcTerminalBlock;
+import com.ostapyrih.voltcraft.device.PowerAdapter;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -46,8 +48,7 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
     private static final int DARK_RED = 0xFF98221F;
     private static final int WHITE = 0xFFE4E4DE;
     static final int METAL = 0xFFB9BCC0;
-    /** How far an adapter sticks out of its outlet. */
-    private static final double ADAPTER = 0.17;
+    private static final int YELLOW = 0xFFE0B62C;
 
     /**
      * A ring around the axis of a plug; the skin runs from ring to ring.
@@ -65,6 +66,11 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
 
     /** Half the thickness of the cord, the plug in the socket and the connector on the device, in blocks. */
     private record Look(double cord, Ring[] plug, Ring[] connector) {
+        /** The cord has the colour of the sleeve it leaves its plug by. */
+        int sheath() {
+            return connector[connector.length - 1].color() == WHITE ? WHITE : BLACK;
+        }
+
         /** @param r half the size of the outlet: the plug fills it, whatever the scale of the picture */
         static Look of(PlugType type, double r) {
             double l = Math.clamp(Math.sqrt(r / 0.12), 0.9, 1.4);
@@ -84,9 +90,22 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
                     new Ring[]{new Ring(0.0, 0.03, 0.013, METAL), new Ring(0.02, 0.036, 0.018, BLACK), new Ring(0.09, 0.034, 0.018, DARK),
                         Ring.round(0.12, 0.013, DARK)},
                     new Ring[]{new Ring(0.0, 0.034, 0.018, BLACK), new Ring(0.06, 0.032, 0.018, DARK), Ring.round(0.09, 0.013, DARK)});
+                case USB_C -> new Look(0.014,
+                    new Ring[]{new Ring(0.0, 0.024, 0.01, METAL), new Ring(0.02, 0.032, 0.018, WHITE), new Ring(0.09, 0.03, 0.018, WHITE),
+                        Ring.round(0.12, 0.016, WHITE)},
+                    new Ring[]{new Ring(0.0, 0.032, 0.018, WHITE), new Ring(0.07, 0.03, 0.018, WHITE), Ring.round(0.1, 0.016, WHITE)});
+                // Only the ring tells one voltage from the other.
+                case DC_12 -> barrel(METAL);
+                case DC_24 -> barrel(YELLOW);
                 case CEE_16 -> cee(0.026, r, l);
                 case CEE_32 -> cee(0.036, r, l);
             };
+        }
+
+        private static Look barrel(int ring) {
+            Ring[] plug = {Ring.round(0.0, 0.02, METAL), Ring.round(0.015, 0.03, ring), Ring.round(0.03, 0.03, BLACK), Ring.round(0.09, 0.026, DARK),
+                Ring.round(0.13, 0.014, DARK)};
+            return new Look(0.011, plug, plug);
         }
 
         /** A collar over the socket, a red grip and a black gland where the cord leaves. */
@@ -102,6 +121,17 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
         }
     }
 
+    /** The case of an adapter. @param depth how far it sticks out of its outlet */
+    private record Body(double depth, int color) {
+        static Body of(PowerAdapter.Kind kind) {
+            return switch (kind) {
+                case USB_C -> new Body(0.26, WHITE);
+                case DC_12, DC_24 -> new Body(0.22, BLACK);
+                default -> new Body(0.17, WHITE);
+            };
+        }
+    }
+
     CordRenderer(BlockEntityRendererProvider.Context context) {
     }
 
@@ -110,14 +140,15 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
         Vec3 out = Vec3.atLowerCornerOf(socket.outletSide().getNormal());
         for (int i = 0; i < socket.outletBank().size(); i++) {
             BlockPos device = socket.outletBank().plug(i);
-            boolean adapter = socket.outletBank().adapter(i) != null;
+            PowerAdapter adapter = socket.outletBank().adapter(i);
             Vec3 outlet = socket.outletPosition(i);
-            if (adapter && socket.getLevel() != null) {
-                BlockPos front = ((BlockEntity) socket).getBlockPos().offset(BlockPos.containing(outlet.add(out.scale(ADAPTER))));
+            if (adapter != null && socket.getLevel() != null) {
+                Body body = Body.of(adapter.kind());
+                BlockPos front = ((BlockEntity) socket).getBlockPos().offset(BlockPos.containing(outlet.add(out.scale(body.depth()))));
                 int glow = LevelRenderer.getLightColor(socket.getLevel(), front);
-                tube(pose.last(), buffers.getBuffer(TYPE), outlet, outlet.add(out.scale(ADAPTER)), Math.min(0.13, socket.outletRadius(i)),
-                    WHITE, glow, glow);
-                outlet = outlet.add(out.scale(ADAPTER));
+                tube(pose.last(), buffers.getBuffer(TYPE), outlet, outlet.add(out.scale(body.depth())), Math.min(0.13, socket.outletRadius(i)),
+                    body.color(), glow, glow);
+                outlet = outlet.add(out.scale(body.depth()));
             }
             if (device == null || socket.getLevel() == null) {
                 continue;
@@ -150,7 +181,7 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
                 Vec3 to = s == SEGMENTS ? end : hang(socket.getLevel(), origin, taut, 4.0 * sag * t * (1.0 - t), look.cord());
                 // A little longer, so that no gap opens on the outside of a bend.
                 Vec3 more = to.subtract(from).normalize().scale(0.4 * look.cord());
-                tube(pose.last(), buffer, from.subtract(more), to.add(more), look.cord(), BLACK, mix(near, far, t), mix(near, far, t));
+                tube(pose.last(), buffer, from.subtract(more), to.add(more), look.cord(), look.sheath(), mix(near, far, t), mix(near, far, t));
                 from = to;
             }
         }
@@ -181,6 +212,10 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
             Direction facing = state.getValue(FixtureBlock.FACING);
             Vec3 left = Vec3.atLowerCornerOf(FixtureBlock.right(facing).getNormal()).reverse();
             return new Entry(centre.add(Vec3.atLowerCornerOf(facing.getNormal()).scale(-0.4)).add(left.scale(0.43)), left, false);
+        }
+        if (state.getBlock() instanceof DcTerminalBlock) {
+            Vec3 front = Vec3.atLowerCornerOf(state.getValue(FixtureBlock.FACING).getNormal());
+            return new Entry(centre.add(front.scale(DcTerminalBlock.DEPTH / 16.0 - 0.5)), front, true);
         }
         if (GridDevices.of(socket.getLevel().getBlockEntity(device)) instanceof DeviceAdapter adapter && adapter.inlet() != null) {
             DeviceAdapter.Inlet inlet = adapter.inlet();

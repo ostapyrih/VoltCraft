@@ -39,7 +39,7 @@ What these figures lead to (one night is 10 minutes of play, 4 hours of use):
 
 ## Small loads, 5 to 24 V
 
-Listed with their figures in Phase 15 of the [[../implementation-plan|plan]]. First set: LED strip, desk lamp, electric lock with bell, fan.
+Listed with their figures at the end of the [[../implementation-plan|plan]]. First set: LED strip, desk lamp, electric lock with bell, fan.
 
 ## Household loads
 

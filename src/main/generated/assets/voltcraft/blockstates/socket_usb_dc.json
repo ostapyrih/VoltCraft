@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "voltcraft:block/socket_usb_dc",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "voltcraft:block/socket_usb_dc",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "voltcraft:block/socket_usb_dc"
+    },
+    "facing=south": {
+      "model": "voltcraft:block/socket_usb_dc",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "voltcraft:block/socket_usb_dc",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "voltcraft:block/socket_usb_dc",
+      "y": 270
+    }
+  }
+}

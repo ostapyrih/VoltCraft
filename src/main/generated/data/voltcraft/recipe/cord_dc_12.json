@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "K": {
+      "item": "minecraft:black_dye"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    },
+    "W": {
+      "item": "voltcraft:copper_magnet_wire"
+    }
+  },
+  "pattern": [
+    "NWN",
+    " W ",
+    "KR "
+  ],
+  "result": {
+    "count": 2,
+    "id": "voltcraft:cord_dc_12"
+  }
+}

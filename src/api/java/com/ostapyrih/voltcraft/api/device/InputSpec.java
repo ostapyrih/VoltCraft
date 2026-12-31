@@ -100,6 +100,9 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
         if (plugged && (current != currentOf(plugType) || moreLines.size() + 1 != plugType.lines())) {
             throw new IllegalArgumentException(plugType + " is for " + currentOf(plugType) + " with " + plugType.lines() + " line(s)");
         }
+        if (plugType == PlugType.USB_C && !USB_C_VOLTS.contains(nominalVolts)) {
+            throw new IllegalArgumentException("A USB-C charger gives " + USB_C_VOLTS + " V, not " + nominalVolts);
+        }
         if (cord != null && !plugged) {
             throw new IllegalArgumentException("Only a device with a plug has a cord: call plug() before cordAt()");
         }
@@ -184,6 +187,9 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
         return new InputSpec(load, demand, current, nominalVolts, minVolts, maxVolts, plusOrLive, minusOrNeutral, starting, moreLines, plugged, cord, plugType, cords);
     }
 
+    /** What a USB-C device may ask for, its nominal voltage. Since 1.7. */
+    public static final Set<Double> USB_C_VOLTS = Set.of(5.0, 9.0, 15.0, 20.0);
+
     /** Every cord for one line. */
     private static final Set<PlugType> ANY_CORD = Set.of(PlugType.EURO, PlugType.SCHUKO);
 
@@ -204,7 +210,10 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
      * is double insulated. With {@link PlugType#CEE_16} or {@link PlugType#CEE_32} it takes three lines, as after
      * {@link #threePhase}. Since 1.3; before 1.5 every device came with its cord.
      *
-     * <p>With {@link PlugType#USB} it runs on 5 V DC from a USB adapter; allow for at least 4.4 V. Since 1.7.</p>
+     * <p>With {@link PlugType#USB} it runs on 5 V DC from a USB adapter; allow for at least 4.4 V.
+     * {@link PlugType#DC_12} and {@link PlugType#DC_24} take the adapters of those voltages. With
+     * {@link PlugType#USB_C} the charger gives the nominal voltage of the device, one of {@link #USB_C_VOLTS};
+     * {@code plug(USB_C, USB)} with a {@link #range} from 4.4 V also takes a simple adapter, which gives 5 V. Since 1.7.</p>
      */
     public InputSpec plug(PlugType type) {
         return plugged(type, Set.of(type));

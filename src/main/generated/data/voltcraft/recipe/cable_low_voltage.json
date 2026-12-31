@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    },
+    "W": {
+      "item": "voltcraft:copper_magnet_wire"
+    }
+  },
+  "pattern": [
+    "WRW"
+  ],
+  "result": {
+    "count": 4,
+    "id": "voltcraft:cable_low_voltage"
+  }
+}

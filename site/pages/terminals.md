@@ -53,6 +53,8 @@ They sit in line: one end at the front, the other at the back.
 | Block | Where the wires go |
 |---|---|
 | [[socket_single]], [[socket_double]], [[light_switch]] | any edge; a mains cable needs one click. Single wires: left half L, right half N |
+| [[socket_usb]] | the same as a socket |
+| [[socket_usb_dc]], [[dc_terminal]] | any edge; a low-voltage cable needs one click. Single wires: left half **+**, right half **−** |
 | [[junction_box]] | any edge. Single wires, from the left: L1, L2, L3, N |
 | [[socket_cee_16]], [[socket_cee_32]] | any edge. Single wires, from the left: L1, L2, L3, N |
 | [[distribution_panel]] | supply on top; group 1 left, group 2 below, group 3 right |

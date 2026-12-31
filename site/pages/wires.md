@@ -42,13 +42,15 @@ The colour is only for you. A whole circuit may be black. The usual choice, as i
 | [[cable_copper_insulated]] | 32 A | 380 W | 1.5 kW | 7.3 kW |
 | [[cable_copper_heavy]] | 120 A | 1.4 kW | 5.7 kW | 27 kW |
 | [[cable_mains]] | 25 A | – | – | 5.7 kW |
+| [[cable_low_voltage]] | 3 A | 36 W | – | – |
 
 - **From battery to inverter** take the heavy wire. An inverter at 5 kW draws more than 100 A from 48 V.
 - **In the house** take the mains cable. It holds L, N and earth in one.
+- **For small things on 5 to 24 V** take the low-voltage cable. It holds plus and minus. Over 10 blocks 24 W lose 11% at 12 V, but only 3% at 24 V.
 - A wire that carries too much heats up and burns through. Look at it with the [[thermal_imaging_camera]].
 - A long thin wire loses voltage on the way. Keep the low-voltage side short.
 
-@recipe cable_copper_insulated cable_copper_heavy cable_mains
+@recipe cable_copper_insulated cable_copper_heavy cable_mains cable_low_voltage
 
 ## Mains cable
 

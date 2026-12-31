@@ -53,9 +53,9 @@ public class VoltcraftBlockEntityTypes {
 
     public static final BlockEntityType<WiringBlockEntity> WIRING = register("wiring", WiringBlockEntity::new, VoltcraftBlocks.WIRING);
     public static final BlockEntityType<FixtureBlockEntity> FIXTURE = register("fixture", FixtureBlockEntity::new,
-        VoltcraftBlocks.JUNCTION_BOX, VoltcraftBlocks.LIGHT_SWITCH, VoltcraftBlocks.WALL_GLAND);
+        VoltcraftBlocks.JUNCTION_BOX, VoltcraftBlocks.LIGHT_SWITCH, VoltcraftBlocks.WALL_GLAND, VoltcraftBlocks.DC_TERMINAL);
     public static final BlockEntityType<OutletBlockEntity> OUTLET = register("outlet", OutletBlockEntity::new,
-        VoltcraftBlocks.SOCKET_SINGLE, VoltcraftBlocks.SOCKET_DOUBLE, VoltcraftBlocks.SOCKET_CEE_16, VoltcraftBlocks.SOCKET_CEE_32, VoltcraftBlocks.EXTENSION_LEAD_5, VoltcraftBlocks.EXTENSION_LEAD_10);
+        VoltcraftBlocks.SOCKET_SINGLE, VoltcraftBlocks.SOCKET_DOUBLE, VoltcraftBlocks.SOCKET_USB, VoltcraftBlocks.SOCKET_USB_DC, VoltcraftBlocks.SOCKET_CEE_16, VoltcraftBlocks.SOCKET_CEE_32, VoltcraftBlocks.EXTENSION_LEAD_5, VoltcraftBlocks.EXTENSION_LEAD_10);
     public static final BlockEntityType<EnergyMeterBlockEntity> ENERGY_METER = register("energy_meter", EnergyMeterBlockEntity::new, VoltcraftBlocks.ENERGY_METER);
     public static final BlockEntityType<PanelBlockEntity> PANEL = register("panel", PanelBlockEntity::new, VoltcraftBlocks.DISTRIBUTION_PANEL);
 

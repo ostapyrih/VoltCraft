@@ -71,7 +71,7 @@ public final class WireLaying {
     /**
      * Lays one block of wire on {@code face} of {@code pos}.
      *
-     * @param color null for a mains cable
+     * @param color null for a cable
      * @param automatic whether it joins what waits around it
      * @return false when there is no room or nothing to hold it
      */
@@ -198,9 +198,9 @@ public final class WireLaying {
         return out;
     }
 
-    /** Mains cables, earth wires and other single wires each keep to their own kind. */
+    /** Each sort of cable, earth wires and other single wires keep to their own kind. */
     static boolean canJoin(WireRun a, WireRun b) {
-        return a.isMains() == b.isMains() && Earthing.isEarth(a) == Earthing.isEarth(b);
+        return a.isCable() == b.isCable() && (!a.isCable() || a.type() == b.type()) && Earthing.isEarth(a) == Earthing.isEarth(b);
     }
 
     /**
@@ -212,7 +212,7 @@ public final class WireLaying {
         WireEnd end = new WireEnd(side, Reach.BLOCK);
         BlockPos target = pos.relative(side);
         BlockEntity entity = level.getBlockEntity(target);
-        if (!run.isMains() && !Earthing.isEarth(run) && side != run.face().getOpposite()) {
+        if (!run.isCable() && !Earthing.isEarth(run) && side != run.face().getOpposite()) {
             if (entity instanceof WireHost fixture && fixture.fixtureFace() != null) {
                 List<WireColor> clamps = fixture.clamps();
                 Direction right = FixtureBlock.right(fixture.fixtureFace().getOpposite());
@@ -265,25 +265,25 @@ public final class WireLaying {
         if (entity instanceof WireHost fixture) {
             Direction from = side.getOpposite();
             WireEnd end = run.endOnBlock(side);
-            WireColor core = end != null && end.to() >= 0 && !run.isMains() ? WireColor.values()[end.to()] : run.cores().getFirst();
+            WireColor core = end != null && end.to() >= 0 && !run.isCable() ? WireColor.values()[end.to()] : run.cores().getFirst();
             return fixture.fixtureFace() == run.face()
                 && fixture.contact(from, EnumSet.of(from), core) >= 0 ? Contact.MATCH : Contact.NONE;
         }
         KernelAttachedBlock device = GridDevices.of(entity);
         if (device != null) {
-            int terminal = run.isMains() ? Arrays.asList(device.getTerminalPositions()).indexOf(pos)
+            int terminal = run.isCable() ? Arrays.asList(device.getTerminalPositions()).indexOf(pos)
                 : Terminals.forRun(device, pos, run);
             TerminalRole role = terminal >= 0 ? device.getTerminalRoles()[terminal] : TerminalRole.ENERGY;
-            if (role == TerminalRole.ENERGY || run.isMains() && !role.isAc()) {
+            if (role == TerminalRole.ENERGY || run.isCable() && !(run.isMains() ? role.isAc() : role.isDc())) {
                 return Contact.NONE;
             }
-            return run.isMains() || run.color().fits(role) ? Contact.MATCH : Contact.BY_HAND;
+            return run.isCable() || run.color().fits(role) ? Contact.MATCH : Contact.BY_HAND;
         }
         Block block = level.getBlockState(target).getBlock();
         if (block instanceof KnifeSwitchBlock || block instanceof ContactorRelayBlock) {
             return Contact.MATCH;
         }
-        if (run.isMains()) {
+        if (run.isCable()) {
             return Contact.NONE;
         }
         if (Earthing.isEarth(run)) {

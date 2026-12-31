@@ -76,6 +76,9 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         dropSelf(VoltcraftBlocks.WALL_GLAND);
         dropSelf(VoltcraftBlocks.SOCKET_SINGLE);
         dropSelf(VoltcraftBlocks.SOCKET_DOUBLE);
+        dropSelf(VoltcraftBlocks.SOCKET_USB);
+        dropSelf(VoltcraftBlocks.SOCKET_USB_DC);
+        dropSelf(VoltcraftBlocks.DC_TERMINAL);
         dropSelf(VoltcraftBlocks.SOCKET_CEE_16);
         dropSelf(VoltcraftBlocks.SOCKET_CEE_32);
         dropSelf(VoltcraftBlocks.EXTENSION_LEAD_5);

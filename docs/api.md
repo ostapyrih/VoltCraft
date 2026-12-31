@@ -101,6 +101,8 @@ You decide which cords fit:
 .plug(PlugType.SCHUKO)                        // only this one
 .plug(PlugType.SCHUKO, PlugType.EURO)         // this one, or these as well (since 1.5.0)
 .plug(PlugType.USB)                           // 5 V DC from a USB adapter (since 1.7.0)
+.plug(PlugType.USB_C, PlugType.USB)           // the nominal voltage from a USB-C charger, 5 V from a simple one (since 1.7.0)
+.plug(PlugType.DC_12)                         // 12 V DC from an adapter; DC_24 for 24 V (since 1.7.0)
 ```
 
 A device refuses any other cord and tells the player which it needs. The first type is that of the inlet: with `EURO` the
@@ -113,6 +115,8 @@ device is double insulated. All types of one device must have the same number of
 | `CEE_16` | 3 x 16 A, 400 V | 21 A | machines up to 11 kW |
 | `CEE_32` | 3 x 32 A, 400 V | 40 A | machines up to 22 kW |
 | `USB` | 3 A, 5 V DC | 4.4 A | phones, small chargers, lamps |
+| `USB_C` | 5 A, 5 to 20 V DC | 6.5 A | laptops, fast charging |
+| `DC_12`, `DC_24` | 5 A, 12 or 24 V DC | 6.5 A | routers, light strips, soldering irons |
 
 A flat plug also fits the common socket. With a red `CEE` cord the device takes three phases, with the demand and readings
 described above.
@@ -122,7 +126,7 @@ device.input(InputSpec.constantPower(230, () -> 30).plug(PlugType.EURO));
 device.input(InputSpec.constantPower(230, () -> 4000).plug(PlugType.CEE_16));   // 4 kW from three lines
 ```
 
-**USB (since 1.7.0).** The player puts a USB adapter into a 230 V outlet and joins your device to it with a USB cable.
+**Low voltage (since 1.7.0).** The player puts a USB adapter into a 230 V outlet and joins your device to it with a USB cable.
 You store nothing here either:
 
 ```java
@@ -132,8 +136,19 @@ device.input(InputSpec.constantPower(5.0, () -> watts).range(4.2, 5.6).plug(Plug
 * The adapter gives 5.1 V and 2 A at most. Ask for 8.5 W or less: the cable takes its share, 0.07 ohm per block for both
   cores. Above that the voltage falls, and after a short circuit the adapter switches off and tries again every 2 seconds.
 * Give a range: at the end of a long cable about 4.6 V arrive.
-* USB is DC, the other plugs are AC, so one input takes either USB or mains cords, not both.
-* Since the first adapter there are DC plugs in `PlugType`. Use `isDc()` instead of listing the types.
+* The adapters for 12 V give 2 A, those for 24 V 1 A. Their cords do not fit each other. A `DC_12` device can also be made
+  for a wire instead: leave `plug` out and the player joins the thin two-core cable to its terminals.
+* **USB-C:** the nominal voltage of your input is what the device asks the charger for. It must be 5, 9, 15 or 20 V. The
+  charger gives 3 A up to 15 V and 5 A at 20 V, 100 W at most. To run on a simple 5 V adapter too, name both plugs, give a
+  range from 4.4 V and take less power there:
+
+```java
+device.input(InputSpec.constantPower(20.0, () -> reading().volts() > 15.0 ? 60.0 : 8.0)
+    .range(4.4, 21.0).plug(PlugType.USB_C, PlugType.USB));
+```
+
+* These plugs are DC and those of the mains AC, so one input takes either low-voltage or mains cords, not both.
+* Since 1.7.0 there are DC plugs in `PlugType`. Use `isDc()` instead of listing the types.
 
 The cord enters the middle of the side nearest to the socket. To lead it to the power inlet of your model, give the point
 in pixels of the block model facing north, as Blockbench shows them (since 1.2.0):

@@ -71,6 +71,8 @@ battery_charger ; in=plug @back ; note=5 V by a USB cable, four bays
 
 One cell gets up to 2 A, four cells share it, 0.5 A each. The adapter gives 2 A at most, and one device fits on it. To take it out, click it with an empty hand: first comes the cable, then the adapter.
 
+No mains nearby? A [[socket_usb_dc]] on a 12 or 24 V battery feeds the charger as well.
+
 The [[battery_bench]] charges cells too and plugs straight into 230 V.
 
 ## 230 V to machines of other mods (FE)

@@ -52,6 +52,16 @@
   },
   "names": {
     "adapter_usb": "USB-блочок 5 В",
+    "adapter_dc_12": "Блочок 12 В",
+    "adapter_dc_24": "Блочок 24 В",
+    "adapter_usb_c": "Зарядка USB-C, 100 Вт",
+    "cable_low_voltage": "Тонкий кабель 2 × 0,5 мм²",
+    "cord_dc_12": "Шнур 12 В",
+    "cord_dc_24": "Шнур 24 В",
+    "cord_usb_c": "Кабель USB-C",
+    "dc_terminal": "Клемна коробка 12/24 В",
+    "socket_usb": "USB-розетка в стіну",
+    "socket_usb_dc": "USB-розетка для батарей",
     "aluminum_ingot": "Алюмінієвий злиток",
     "battery_18650_li_ion": "Літій-іонний елемент 18650",
     "battery_21700_high_drain": "Потужний літій-іонний елемент 21700",
@@ -182,6 +192,8 @@
     "zinc_ingot": "Цинковий злиток"
   },
   "minecraft": {
+    "Black dye": "Чорний барвник",
+    "Yellow dye": "Жовтий барвник",
     "Blast furnace": "Домна",
     "Blaze powder": "Порох пломеня",
     "Chest": "Скриня",

@@ -550,6 +550,113 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
             .save(output);
 
+        // Low voltage: more smoothing for 12 and 24 V, two transistors for USB-C
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.ADAPTER_DC_12, 1)
+            .pattern("N N")
+            .pattern("RMR")
+            .pattern("WCW")
+            .define('C', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('N', Items.IRON_NUGGET)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.ADAPTER_DC_24, 1)
+            .pattern("N N")
+            .pattern("RMR")
+            .pattern("CWC")
+            .define('C', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('N', Items.IRON_NUGGET)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.ADAPTER_USB_C, 1)
+            .pattern("N N")
+            .pattern("MCM")
+            .pattern("RWR")
+            .define('C', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('N', Items.IRON_NUGGET)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_DC_12, 2)
+            .pattern("NWN")
+            .pattern(" W ")
+            .pattern("KR ")
+            .define('K', Items.BLACK_DYE)
+            .define('N', Items.IRON_NUGGET)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.COPPER_MAGNET_WIRE), has(VoltcraftItems.COPPER_MAGNET_WIRE))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_DC_24, 2)
+            .pattern("NWN")
+            .pattern(" W ")
+            .pattern("YR ")
+            .define('N', Items.IRON_NUGGET)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .define('Y', Items.YELLOW_DYE)
+            .unlockedBy(getHasName(VoltcraftItems.COPPER_MAGNET_WIRE), has(VoltcraftItems.COPPER_MAGNET_WIRE))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_USB_C, 2)
+            .pattern("NWN")
+            .pattern("NWN")
+            .pattern(" R ")
+            .define('N', Items.IRON_NUGGET)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.COPPER_MAGNET_WIRE), has(VoltcraftItems.COPPER_MAGNET_WIRE))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CABLE_LOW_VOLTAGE, 4)
+            .pattern("WRW")
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.COPPER_MAGNET_WIRE), has(VoltcraftItems.COPPER_MAGNET_WIRE))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOCKET_USB, 1)
+            .pattern("NSN")
+            .pattern(" A ")
+            .define('A', VoltcraftItems.ADAPTER_USB)
+            .define('N', Items.IRON_NUGGET)
+            .define('S', VoltcraftBlocks.SOCKET_SINGLE)
+            .unlockedBy(getHasName(VoltcraftItems.ADAPTER_USB), has(VoltcraftItems.ADAPTER_USB))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOCKET_USB_DC, 1)
+            .pattern("NTN")
+            .pattern("RMR")
+            .pattern("RWR")
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('N', Items.IRON_NUGGET)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('T', Items.TERRACOTTA)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.DC_TERMINAL, 2)
+            .pattern("NTN")
+            .pattern("WRW")
+            .define('N', Items.IRON_NUGGET)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('T', Items.TERRACOTTA)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.COPPER_MAGNET_WIRE), has(VoltcraftItems.COPPER_MAGNET_WIRE))
+            .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_SCHUKO, 1)
             .pattern("CWC")
             .pattern("RWR")

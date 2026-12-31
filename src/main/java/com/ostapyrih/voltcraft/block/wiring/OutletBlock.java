@@ -2,6 +2,7 @@ package com.ostapyrih.voltcraft.block.wiring;
 
 
 import com.ostapyrih.voltcraft.api.device.PlugType;
+import com.ostapyrih.voltcraft.device.PowerAdapter;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import java.util.List;
 import java.util.Set;
@@ -29,6 +30,17 @@ public class OutletBlock extends FixtureBlock {
     private final int outlets;
     private final int leadLength;
     private final PlugType type;
+    @Nullable
+    private final PowerAdapter.Kind supply;
+
+    /** A USB socket with two ports and the supply for them inside. */
+    public OutletBlock(Properties settings, PowerAdapter.Kind supply) {
+        super(settings, 10.0, 10.0, 2.0);
+        this.outlets = 2;
+        this.leadLength = 0;
+        this.type = supply.plug();
+        this.supply = supply;
+    }
 
     /** A wall socket for three phases. */
     public OutletBlock(Properties settings, PlugType type) {
@@ -36,6 +48,7 @@ public class OutletBlock extends FixtureBlock {
         this.outlets = 1;
         this.leadLength = 0;
         this.type = type;
+        this.supply = null;
     }
 
     /** @param leadLength blocks of cord of an extension lead; 0 for a wall socket */
@@ -44,6 +57,19 @@ public class OutletBlock extends FixtureBlock {
         this.outlets = outlets;
         this.leadLength = leadLength;
         this.type = PlugType.SCHUKO;
+        this.supply = null;
+    }
+
+    /** What turns the voltage of the wires into that of the ports; null for a plain socket. */
+    @Nullable
+    public PowerAdapter.Kind supply() {
+        return supply;
+    }
+
+    /** At a USB port first the output, then the wires behind it. */
+    @Override
+    protected int[] probes(BlockState state, BlockPos pos, @Nullable Vec3 hit) {
+        return supply != null ? new int[]{2, 3, 0, 1} : super.probes(state, pos, hit);
     }
 
     public PlugType type() {
@@ -64,13 +90,17 @@ public class OutletBlock extends FixtureBlock {
 
     @Override
     protected List<WireColor> clamps() {
-        return type.lines() == 3 ? List.of(WireColor.BROWN, WireColor.BLACK, WireColor.GREY, WireColor.BLUE) : super.clamps();
+        return type.lines() == 3 ? List.of(WireColor.BROWN, WireColor.BLACK, WireColor.GREY, WireColor.BLUE)
+            : supply != null && supply.isFedByDc() ? List.of(WireColor.RED, WireColor.BLACK) : super.clamps();
     }
 
     @Override
     protected int contact(BlockState state, Direction side, Set<Direction> sides, WireColor core) {
         if (isLead()) {
             return -1;
+        }
+        if (supply != null && supply.isFedByDc()) {
+            return core == WireColor.RED ? 0 : core == WireColor.BLACK ? 1 : -1;
         }
         return switch (core) {
             case BROWN -> 0;
@@ -86,7 +116,7 @@ public class OutletBlock extends FixtureBlock {
         return switch (outlets) {
             case 1 -> 0.0;
             // The picture is 14 pixels wide, so its two sockets cannot be symmetrical.
-            case 2 -> (outlet == 0 ? -3.0 : 4.0) / 16.0;
+            case 2 -> supply != null ? (outlet == 0 ? -2.5 : 2.5) / 16.0 : (outlet == 0 ? -3.0 : 4.0) / 16.0;
             default -> 3.0 * (outlet - (outlets - 1) / 2.0) / 16.0;
         };
     }
@@ -96,6 +126,7 @@ public class OutletBlock extends FixtureBlock {
         return (switch (type) {
             case CEE_32 -> 5.8;
             case CEE_16 -> 4.7;
+            case USB -> 1.2;
             default -> isLead() ? 1.45 : 2.85;
         }) / 16.0;
     }
@@ -136,7 +167,7 @@ public class OutletBlock extends FixtureBlock {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(Component.translatable(isLead() ? "block.voltcraft.extension_lead.hint"
+        tooltip.add(Component.translatable(supply != null ? (supply.isFedByDc() ? "block.voltcraft.socket_usb_dc.hint" : "block.voltcraft.socket_usb.hint") : isLead() ? "block.voltcraft.extension_lead.hint"
             : type.lines() == 3 ? "block.voltcraft.socket_three_phase.hint" : "block.voltcraft.socket.hint", isLead() ? leadLength : (int) type.maxAmps()).withStyle(ChatFormatting.GRAY));
     }
 }

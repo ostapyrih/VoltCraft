@@ -527,3 +527,11 @@ The [[implementation-plan|plan]] is cut into portions from the foundation up: US
 ## [2026-12-31] feature | USB adapter, USB cable, cell charger as a tray (API 1.7.0)
 
 Portion 1 of the [[implementation-plan|plan]]. The adapter sits in an outlet and is a device of the grid with nodes of its own; `PlugType.USB` is the first DC plug. The charger lost its screws, runs on 5 V, shares 2 A and shows its cells and lamps. Found on the way: two adapters side by side shared nodes and shorted the mains; each now has four of its own.
+
+## [2026-12-31] decision | Small loads are out of scope
+
+The [[implementation-plan|plan]] keeps them only as an idea for another mod, at its end; portions renumbered.
+
+## [2026-12-31] feature | Low voltage: 12 V, 24 V, USB-C, USB sockets, thin cable
+
+Portion 2 of the [[implementation-plan|plan]]: three more adapters and cords, `socket_usb`, `socket_usb_dc`, `dc_terminal`, `cable_low_voltage`; `PlugType.USB_C`, `DC_12`, `DC_24` in API 1.7.0. Found on the way: both cores of the new cable shared a grid node and shorted it (`WireNodes.run`).

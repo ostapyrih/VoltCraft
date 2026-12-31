@@ -28,6 +28,7 @@ import com.ostapyrih.voltcraft.block.storage.BatteryBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryRackBlock;
 import com.ostapyrih.voltcraft.block.switchgear.*;
 import com.ostapyrih.voltcraft.block.wiring.*;
+import com.ostapyrih.voltcraft.device.PowerAdapter;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
 import com.ostapyrih.voltcraft.simulation.conversion.ConverterType;
 import com.ostapyrih.voltcraft.simulation.conversion.InverterType;
@@ -196,6 +197,9 @@ public class VoltcraftBlocks {
     public static final Block LIGHT_SWITCH = register("light_switch", LightSwitchBlock::new, fixtureSettings());
     public static final Block SOCKET_SINGLE = register("socket_single", s -> new OutletBlock(s, 1, 0), fixtureSettings());
     public static final Block SOCKET_DOUBLE = register("socket_double", s -> new OutletBlock(s, 2, 0), fixtureSettings());
+    public static final Block SOCKET_USB = register("socket_usb", s -> new OutletBlock(s, PowerAdapter.Kind.USB_SOCKET), fixtureSettings());
+    public static final Block SOCKET_USB_DC = register("socket_usb_dc", s -> new OutletBlock(s, PowerAdapter.Kind.USB_SOCKET_DC), fixtureSettings());
+    public static final Block DC_TERMINAL = register("dc_terminal", DcTerminalBlock::new, fixtureSettings());
     public static final Block SOCKET_CEE_16 = register("socket_cee_16", s -> new OutletBlock(s, PlugType.CEE_16), fixtureSettings());
     public static final Block SOCKET_CEE_32 = register("socket_cee_32", s -> new OutletBlock(s, PlugType.CEE_32), fixtureSettings());
     public static final Block EXTENSION_LEAD_5 = register("extension_lead_5", s -> new OutletBlock(s, 4, 5), fixtureSettings());

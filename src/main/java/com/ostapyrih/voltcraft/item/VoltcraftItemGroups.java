@@ -119,6 +119,7 @@ public class VoltcraftItemGroups {
                     entries.accept(((WireItem) VoltcraftItems.CABLE_COPPER_INSULATED).of(color));
                 }
                 entries.accept(VoltcraftItems.CABLE_MAINS);
+                entries.accept(VoltcraftItems.CABLE_LOW_VOLTAGE);
                 entries.accept(VoltcraftItems.CABLE_COPPER_HEAVY);
                 entries.accept(VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
                 entries.accept(VoltcraftItems.CABLE_SILVER_PRECISION);
@@ -136,8 +137,17 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.SOCKET_DOUBLE);
                 entries.accept(VoltcraftBlocks.SOCKET_CEE_16);
                 entries.accept(VoltcraftBlocks.SOCKET_CEE_32);
+                entries.accept(VoltcraftBlocks.SOCKET_USB);
+                entries.accept(VoltcraftBlocks.SOCKET_USB_DC);
+                entries.accept(VoltcraftBlocks.DC_TERMINAL);
                 entries.accept(VoltcraftItems.ADAPTER_USB);
+                entries.accept(VoltcraftItems.ADAPTER_USB_C);
+                entries.accept(VoltcraftItems.ADAPTER_DC_12);
+                entries.accept(VoltcraftItems.ADAPTER_DC_24);
                 entries.accept(VoltcraftItems.CORD_USB);
+                entries.accept(VoltcraftItems.CORD_USB_C);
+                entries.accept(VoltcraftItems.CORD_DC_12);
+                entries.accept(VoltcraftItems.CORD_DC_24);
                 entries.accept(VoltcraftItems.CORD_EURO);
                 entries.accept(VoltcraftItems.CORD_SCHUKO);
                 entries.accept(VoltcraftItems.CORD_CEE_16);

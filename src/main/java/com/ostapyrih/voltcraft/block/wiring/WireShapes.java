@@ -41,11 +41,11 @@ public final class WireShapes {
     }
 
     private static double halfWidth(WireRun run) {
-        return run.isMains() ? 1.5 : run.type() == ConductorType.HEAVY_COPPER ? 1.0 : 0.6;
+        return run.isMains() ? 1.5 : run.isCable() ? 0.9 : run.type() == ConductorType.HEAVY_COPPER ? 1.0 : 0.6;
     }
 
     private static double height(WireRun run) {
-        return run.isMains() ? 2.0 : 2.0 * halfWidth(run);
+        return run.isMains() ? 2.0 : run.isCable() ? 1.1 : 2.0 * halfWidth(run);
     }
 
     /** @param core null for the outside of the run itself, else the bare core of a mains cable */
@@ -179,7 +179,7 @@ public final class WireShapes {
             start[up.ordinal()] = run.face().getAxisDirection() == Direction.AxisDirection.POSITIVE ? 16.0 - w : w;
             first = other(side.getAxis(), up);
         }
-        if (!run.isMains()) {
+        if (!run.isCable()) {
             // Slightly different thickness, so crossing wires do not flicker.
             path(out, null, side, 2.0 * w + 0.04 * run.lane(), w, start, first, screws.getFirst().at());
             return;

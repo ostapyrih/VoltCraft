@@ -2,6 +2,7 @@ package com.ostapyrih.voltcraft.item;
 
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.block.wiring.Plugs;
+import com.ostapyrih.voltcraft.device.PowerAdapter;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -14,10 +15,27 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
-/** 230 V in, 5 V out: goes into an outlet and takes a USB cable. */
-public class UsbAdapterItem extends Item {
-    public UsbAdapterItem(Properties settings) {
+/** 230 V in, 5 to 24 V out: goes into an outlet and takes the cord of a device. */
+public class AdapterItem extends Item {
+    private final PowerAdapter.Kind kind;
+
+    public AdapterItem(PowerAdapter.Kind kind, Properties settings) {
         super(settings);
+        this.kind = kind;
+    }
+
+    public PowerAdapter.Kind kind() {
+        return kind;
+    }
+
+    public static Item of(PowerAdapter.Kind kind) {
+        return switch (kind) {
+            case USB -> VoltcraftItems.ADAPTER_USB;
+            case DC_12 -> VoltcraftItems.ADAPTER_DC_12;
+            case DC_24 -> VoltcraftItems.ADAPTER_DC_24;
+            case USB_C -> VoltcraftItems.ADAPTER_USB_C;
+            case USB_SOCKET, USB_SOCKET_DC -> throw new IllegalArgumentException(kind + " is part of a socket");
+        };
     }
 
     @Override
@@ -29,7 +47,7 @@ public class UsbAdapterItem extends Item {
             return InteractionResult.PASS;
         }
         if (context.getPlayer() instanceof ServerPlayer player) {
-            Plugs.useAdapter(player, stack, pos, outlet);
+            Plugs.useAdapter(player, stack, kind, pos, outlet);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -37,6 +55,6 @@ public class UsbAdapterItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(Component.translatable("item.voltcraft.adapter_usb.hint").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.voltcraft.adapter.hint", CordItem.of(kind.plug()).getDescription()).withStyle(ChatFormatting.GRAY));
     }
 }

@@ -224,6 +224,11 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
         return inputSpec != null ? inputSpec.plugType() : null;
     }
 
+    /** What it is made for, and so what it asks a USB-C charger for; 0 without an input. */
+    public double nominalVolts() {
+        return inputSpec != null ? inputSpec.nominalVolts() : 0.0;
+    }
+
     @Override
     public java.util.Set<PlugType> cordTypes() {
         return inputSpec != null ? inputSpec.cords() : java.util.Set.of();

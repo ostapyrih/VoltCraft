@@ -3,7 +3,8 @@ package com.ostapyrih.voltcraft.block.wiring;
 
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.item.CordItem;
-import com.ostapyrih.voltcraft.item.VoltcraftItems;
+import com.ostapyrih.voltcraft.item.AdapterItem;
+import com.ostapyrih.voltcraft.device.PowerAdapter;
 import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
@@ -123,8 +124,8 @@ public final class Plugs {
             return;
         }
         if (socket.outletBank().adapter(outlet) != null && !isHolding(player)) {
-            socket.outletBank().setAdapter(outlet, false);
-            player.getInventory().placeItemBackInInventory(new ItemStack(VoltcraftItems.ADAPTER_USB));
+            player.getInventory().placeItemBackInInventory(new ItemStack(AdapterItem.of(socket.outletBank().adapter(outlet).kind())));
+            socket.outletBank().setAdapter(outlet, null);
             VoltcraftSounds.play(level, socket.getBlockPos(), VoltcraftSounds.PLUG_OUT);
             say(player, "adapter_out");
             return;
@@ -138,9 +139,9 @@ public final class Plugs {
         say(player, problem == null ? "in" : problem);
     }
 
-    public static void useAdapter(ServerPlayer player, ItemStack stack, BlockPos pos, int outlet) {
+    public static void useAdapter(ServerPlayer player, ItemStack stack, PowerAdapter.Kind kind, BlockPos pos, int outlet) {
         OutletHost socket = OutletBank.hostAt(player.serverLevel(), pos);
-        String problem = socket == null ? "none" : putAdapter(player.serverLevel(), socket, outlet);
+        String problem = socket == null ? "none" : putAdapter(player.serverLevel(), socket, outlet, kind);
         if (problem == null) {
             stack.consume(1, player);
         }
@@ -149,14 +150,14 @@ public final class Plugs {
 
     /** Returns what is in the way, or null when the adapter sits in the outlet. */
     @Nullable
-    public static String putAdapter(ServerLevel level, OutletHost socket, int outlet) {
+    public static String putAdapter(ServerLevel level, OutletHost socket, int outlet, PowerAdapter.Kind kind) {
         if (socket.outletBank().plug(outlet) != null || socket.outletBank().adapter(outlet) != null) {
             return "occupied";
         }
         if (!PlugType.EURO.fits(socket.outletType(outlet))) {
             return "wrong_adapter";
         }
-        socket.outletBank().setAdapter(outlet, true);
+        socket.outletBank().setAdapter(outlet, kind);
         VoltcraftSounds.play(level, socket.getBlockPos(), VoltcraftSounds.PLUG_IN);
         return null;
     }

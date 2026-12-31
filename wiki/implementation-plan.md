@@ -25,7 +25,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 12 | Power quality | Ripple | ✅ Done |
 | 12b | House wiring: thin wires, mains cable, sockets, panel, plugs | — | ✅ Done |
 | 14 | Shock protection, water, remaining instruments, tools, bench | Live wires in water, gloves, residual-current breaker | ✅ Done |
-| 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Portion 1 done in code 2026-12-31, not released |
+| 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Done in code 2026-12-31 (portions 1 and 2), not released |
 | 15b | E1b: power banks, portable stations, folding panels | Power that is carried | Planned |
 | 14b | New look: real shape, size and connection for every older device | — | Planned, after the small things |
 | 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Planned |
@@ -63,11 +63,10 @@ Everything new comes with its own model and real connection from the start.
 | Portion | What is made | Why at this place | Phase |
 | --- | --- | --- | --- |
 | **1. Foundation of 5 V** | USB adapter that sits in a socket, USB cable, USB plug in the API; the cell charger as a small tray on USB. **Done in code 2026-12-31, not released; own textures wait for the artist** | Every small device needs these; the charger proves them | 15 |
-| **2. The rest of low voltage** | Adapters 12 and 24 V, USB socket for the wall, car adapter, thin two-core cable, USB-C with a choice of voltage | Same parts as portion 1 with other voltages | 15 |
-| **3. First small loads** | LED strip, desk lamp, electric lock with bell, fan | Show that portion 2 is enough; in a mod of their own (rule 5) | consumer mod |
-| **4. Power in the pocket** | Folding panels 25, 50 and 100 W, two power banks | Sources and stores for the same USB cable | 15b |
-| **5. Power stations** | 256, 1024 and 3600 Wh | Joins sockets, USB, 12 V and panels of portions 1–4 in one block | 15b |
-| **6–9. New look** | Sources, batteries, conversion, switchgear: one pack each | Older devices already work, only their shape is missing | 14b |
+| **2. The rest of low voltage** | Adapters 12 and 24 V, USB socket for the wall, car adapter, thin two-core cable, USB-C with a choice of voltage. **Done in code 2026-12-31, not released; own textures wait for the artist** | Same parts as portion 1 with other voltages | 15 |
+| **3. Power in the pocket** | Folding panels 25, 50 and 100 W, two power banks | Sources and stores for the same USB cable | 15b |
+| **4. Power stations** | 256, 1024 and 3600 Wh | Joins sockets, USB, 12 V and panels of portions 1–3 in one block | 15b |
+| **5–8. New look** | Sources, batteries, conversion, switchgear: one pack each | Older devices already work, only their shape is missing | 14b |
 | then | Panel of modules, household sources, large grid | Kilowatts after watts | 16 on |
 
 ### Order
@@ -173,7 +172,9 @@ A device this small still takes its whole block, but it sits on the floor, a wal
 
 **Missing effect:** 5 V and 12 V exist only behind a full-size converter block that has to be wired and set.
 
-| Block or item | Job in real life | Proposed figures |
+**Status:** done in code 2026-12-31. The car adapter is a wall socket for a battery (`socket_usb_dc`); a DC terminal was added, so that an adapter can feed the thin cable. Details: [[conductors/house-wiring|House Wiring]].
+
+| Block or item | Job in real life | Figures |
 | --- | --- | --- |
 | Wall adapter 5 V | Charges phones, runs small devices | 230 V in, 5 V 2 A, 10 W; sits in a socket |
 | Wall adapter 12 V, 24 V | Routers, LED strips, small tools | 24 W each |
@@ -201,30 +202,6 @@ A device this small still takes its whole block, but it sits on the floor, a wal
 * the drops above hold within 5%;
 * overload switches the adapter off, it does not burn;
 * a USB-C device gets 20 V from a USB-C charger and 5 V from a simple one.
-
-### What plugs in: small loads
-
-Loads belong to mods on the API (rule 5). They are listed here because they decide which adapters are worth making.
-Usual figures of such devices, *proposed*.
-
-| Device | Supply | Power | Why it is interesting |
-| --- | --- | --- | --- |
-| Phone, radio set | USB 5 V | 10 W while charging | Has a battery of its own; planned for TactCraft |
-| Laptop | USB-C 20 V | 65 W | Refuses a weak charger or charges slowly |
-| Desk lamp, night light | USB 5 V | 5 W, 1 W | Light without wiring a room |
-| LED strip | 12 V or 24 V | 4.8 W per block | Dims at the far end at 12 V, hardly at 24 V |
-| Router, repeater | 12 V | 8 W | Runs day and night; drops out in a brownout |
-| Camera, motion sensor | 12 V | 5 W, 0.5 W | A long thin cable to the yard |
-| Electric lock, bell | 12 V | 6 W, 3 W for a moment | Door opens by a button or by failure of the supply |
-| Speaker | USB or 12 V | 10 W | Hums on a bare rectifier |
-| Fan | 12 V | 3 W | Cools computers and inverters |
-| Soldering iron | 24 V | 60 W | Tool for a workbench of electronics |
-| Camping fridge, small pump | 12 V | 45 W, 40 W | Straight from a car battery, no inverter |
-| Clock, thermometer, remote | CR2032 or AAA | below 1 mW | Years on one cell |
-
-* Everything small in a house together, a strip of 5 blocks, router, camera and a phone, takes 47 W: 0.38 kWh in a Minecraft day, nearly all that **one** mono panel gives (0.43 kWh before the losses of controller and battery).
-* A lead-acid block of 1.44 kWh lights that strip for 2.5 hours of play.
-* **First set for the consumer mod:** LED strip, desk lamp, electric lock with bell, fan. Together they use 5, 12 and 24 V, a long cable, a short peak and ripple.
 
 ## Phase 15b (E1b): Portable power
 
@@ -671,3 +648,28 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * The energy meter is for one phase; it has no dial for energy fed back (Phases 18 and 22).
 * A socket has 230 V only by custom: it passes on whatever its cable carries.
 * The supply side of a wall switch is chosen by direction, so with three wires the wrong one may be the common one.
+
+## Idea for another mod: small loads
+
+**Not part of VoltCraft** (rule 5, confirmed by the user on 2026-12-31): loads belong to mods on the API. The list stays only as an
+idea for such a mod and as a check of which adapters are worth making. Usual figures of such devices, *proposed*.
+More of it: [[ideas/consumer-mod|Idea: a consumer mod]].
+
+| Device | Supply | Power | Why it is interesting |
+| --- | --- | --- | --- |
+| Phone, radio set | USB 5 V | 10 W while charging | Has a battery of its own; planned for TactCraft |
+| Laptop | USB-C 20 V | 65 W | Refuses a weak charger or charges slowly |
+| Desk lamp, night light | USB 5 V | 5 W, 1 W | Light without wiring a room |
+| LED strip | 12 V or 24 V | 4.8 W per block | Dims at the far end at 12 V, hardly at 24 V |
+| Router, repeater | 12 V | 8 W | Runs day and night; drops out in a brownout |
+| Camera, motion sensor | 12 V | 5 W, 0.5 W | A long thin cable to the yard |
+| Electric lock, bell | 12 V | 6 W, 3 W for a moment | Door opens by a button or by failure of the supply |
+| Speaker | USB or 12 V | 10 W | Hums on a bare rectifier |
+| Fan | 12 V | 3 W | Cools computers and inverters |
+| Soldering iron | 24 V | 60 W | Tool for a workbench of electronics |
+| Camping fridge, small pump | 12 V | 45 W, 40 W | Straight from a car battery, no inverter |
+| Clock, thermometer, remote | CR2032 or AAA | below 1 mW | Years on one cell |
+
+* Everything small in a house together, a strip of 5 blocks, router, camera and a phone, takes 47 W: 0.38 kWh in a Minecraft day, nearly all that **one** mono panel gives (0.43 kWh before the losses of controller and battery).
+* A lead-acid block of 1.44 kWh lights that strip for 2.5 hours of play.
+* **First set for the consumer mod:** LED strip, desk lamp, electric lock with bell, fan. Together they use 5, 12 and 24 V, a long cable, a short peak and ripple.

@@ -73,7 +73,7 @@ public class WiringBlockEntity extends BlockEntity implements WireHost {
     /** A few single wires to a face, or one mains cable. */
     public boolean hasRoom(Direction face, int lane) {
         return runs.stream().filter(run -> run.face() == face).count() < MAX_WIRES && runs.stream().noneMatch(run -> run.face() == face
-            && (run.lane() == lane || run.isMains() || lane == WireRun.MAINS_LANE));
+            && (run.lane() == lane || run.isCable() || lane == WireRun.MAINS_LANE));
     }
 
     /** Puts {@code run} in the place of the wire on the same face and lane, if any. */

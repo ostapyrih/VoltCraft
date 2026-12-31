@@ -27,6 +27,11 @@ public enum TerminalRole {
         return this != POSITIVE && this != NEGATIVE && this != ENERGY;
     }
 
+    /** Whether a low-voltage cable may end here. */
+    public boolean isDc() {
+        return this == POSITIVE || this == NEGATIVE || this == POSITIVE_OR_LIVE || this == NEGATIVE_OR_NEUTRAL || this == CONTACT;
+    }
+
     public static TerminalRole plus(CurrentType current) {
         return switch (current) {
             case DC -> POSITIVE;

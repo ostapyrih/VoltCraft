@@ -38,7 +38,7 @@ public class WireItem extends Item {
     private final ConductorType type;
 
     public WireItem(ConductorType type, Properties settings) {
-        super(type == ConductorType.MAINS_CABLE ? settings : settings.component(VoltcraftDataComponents.WIRE_COLOR, WireColor.RED));
+        super(isCable(type) ? settings : settings.component(VoltcraftDataComponents.WIRE_COLOR, WireColor.RED));
         this.type = type;
         BY_TYPE.put(type, this);
     }
@@ -47,18 +47,22 @@ public class WireItem extends Item {
         return type;
     }
 
-    public boolean isMains() {
-        return type == ConductorType.MAINS_CABLE;
+    public boolean isCable() {
+        return isCable(type);
     }
 
-    /** Null for a mains cable. */
+    private static boolean isCable(ConductorType type) {
+        return type == ConductorType.MAINS_CABLE || type == ConductorType.LOW_VOLTAGE_CABLE;
+    }
+
+    /** Null for a cable. */
     public WireColor color(ItemStack stack) {
-        return isMains() ? null : stack.getOrDefault(VoltcraftDataComponents.WIRE_COLOR, WireColor.RED);
+        return isCable() ? null : stack.getOrDefault(VoltcraftDataComponents.WIRE_COLOR, WireColor.RED);
     }
 
     public ItemStack of(WireColor color) {
         ItemStack stack = new ItemStack(this);
-        if (!isMains()) {
+        if (!isCable()) {
             stack.set(VoltcraftDataComponents.WIRE_COLOR, color);
         }
         return stack;
@@ -71,7 +75,7 @@ public class WireItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (isMains() || !player.isShiftKeyDown()) {
+        if (isCable() || !player.isShiftKeyDown()) {
             return InteractionResultHolder.pass(stack);
         }
         stack.set(VoltcraftDataComponents.WIRE_COLOR, COLORS.get((COLORS.indexOf(color(stack)) + 1) % COLORS.size()));
@@ -137,18 +141,18 @@ public class WireItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        return isMains() ? super.getName(stack) : Component.translatable("item.voltcraft.wire.colored", super.getName(stack),
+        return isCable() ? super.getName(stack) : Component.translatable("item.voltcraft.wire.colored", super.getName(stack),
             Component.translatable("voltcraft.wire." + color(stack).getSerializedName()));
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        if (!isMains()) {
+        if (!isCable()) {
             tooltip.add(Component.translatable("voltcraft.wire." + color(stack).getSerializedName() + ".use").withStyle(ChatFormatting.GRAY));
             tooltip.add(Component.translatable("item.voltcraft.wire.hint.color").withStyle(ChatFormatting.DARK_GRAY));
         } else {
-            tooltip.add(Component.translatable("item.voltcraft.cable_mains.hint").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("item.voltcraft." + type.getId() + ".hint").withStyle(ChatFormatting.GRAY));
         }
         tooltip.add(Component.translatable("item.voltcraft.wire.hint.lead").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("item.voltcraft.wire.hint.lay").withStyle(ChatFormatting.DARK_GRAY));

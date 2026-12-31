@@ -1,8 +1,9 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 import com.ostapyrih.voltcraft.api.device.PlugType;
-import com.ostapyrih.voltcraft.device.UsbAdapter;
-import com.ostapyrih.voltcraft.item.VoltcraftItems;
+import com.ostapyrih.voltcraft.device.DeviceAdapter;
+import com.ostapyrih.voltcraft.device.PowerAdapter;
+import com.ostapyrih.voltcraft.item.AdapterItem;
 import java.util.Objects;
 import com.ostapyrih.voltcraft.item.CordItem;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
@@ -31,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Knows which device is plugged into which outlet, so the devices of other mods need to store nothing. */
 public final class OutletBank {
@@ -54,36 +56,62 @@ public final class OutletBank {
     /** Cord in every outlet; null for an extension lead, which has its own. */
     private final PlugType[] types;
     /** Adapters that sit in the outlets; a cord then goes into the adapter. */
-    private final UsbAdapter[] adapters;
+    private final PowerAdapter[] adapters;
+    /** Feeds all outlets of a USB socket; null for others. */
+    @Nullable
+    private final PowerAdapter builtIn;
 
     public OutletBank(BlockEntity owner, int outlets) {
+        this(owner, outlets, null);
+    }
+
+    /** @param builtIn the supply inside a USB socket, null for an outlet of the mains */
+    public OutletBank(BlockEntity owner, int outlets, @Nullable PowerAdapter.Kind builtIn) {
         this.owner = owner;
         this.plugs = new BlockPos[outlets];
         this.types = new PlugType[outlets];
-        this.adapters = new UsbAdapter[outlets];
+        this.adapters = new PowerAdapter[outlets];
+        this.builtIn = builtIn != null ? PowerAdapter.builtInto(owner.getBlockPos(), builtIn) : null;
     }
 
     @Nullable
-    public UsbAdapter adapter(int outlet) {
+    public PowerAdapter adapter(int outlet) {
         return adapters[outlet];
     }
 
-    public List<UsbAdapter> adapters() {
-        return Arrays.stream(adapters).filter(Objects::nonNull).toList();
+    @Nullable
+    public PowerAdapter builtIn() {
+        return builtIn;
     }
 
-    public int indexOf(UsbAdapter adapter) {
+    /** All that sit in outlets, and the one inside a USB socket. */
+    public List<PowerAdapter> adapters() {
+        return Stream.concat(Arrays.stream(adapters), Stream.of(builtIn).filter(Objects::nonNull)).filter(Objects::nonNull).toList();
+    }
+
+    /** -1 for the one inside a USB socket. */
+    public int indexOf(PowerAdapter adapter) {
         return Arrays.asList(adapters).indexOf(adapter);
     }
 
     /** What fits into an outlet of {@code host} now: its own plug, or that of the adapter in it. */
     public static PlugType openType(OutletHost host, int outlet) {
-        return host.outletBank().adapters[outlet] != null ? PlugType.USB : host.outletType(outlet);
+        return host.outletBank().adapters[outlet] != null ? host.outletBank().adapters[outlet].kind().plug() : host.outletType(outlet);
     }
 
-    void setAdapter(int outlet, boolean present) {
-        adapters[outlet] = present ? new UsbAdapter(owner.getBlockPos(), outlet) : null;
+    void setAdapter(int outlet, @Nullable PowerAdapter.Kind kind) {
+        adapters[outlet] = kind != null ? create(outlet, kind) : null;
         changed();
+    }
+
+    private PowerAdapter create(int outlet, PowerAdapter.Kind kind) {
+        return PowerAdapter.in(owner.getBlockPos(), outlet, kind, () -> wantedVolts(outlet));
+    }
+
+    private double wantedVolts(int outlet) {
+        BlockPos device = plugs[outlet];
+        return device != null && owner.getLevel() != null && owner.getLevel().isLoaded(device)
+            && GridDevices.of(owner.getLevel().getBlockEntity(device)) instanceof DeviceAdapter adapter ? adapter.nominalVolts() : 0.0;
     }
 
     public int size() {
@@ -136,12 +164,18 @@ public final class OutletBank {
         if (level.getBlockState(pos).getBlock() instanceof OutletBlock outlet) {
             return outlet.isLead() ? PlugType.SCHUKO : null;
         }
+        if (level.getBlockState(pos).getBlock() instanceof DcTerminalBlock) {
+            return PlugType.DC_12;
+        }
         KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(pos));
         return device != null ? device.plugType() : null;
     }
 
     /** The crafted cords that fit the inlet at {@code pos}; none for an extension lead. */
     public static Set<PlugType> cordsFor(BlockGetter level, BlockPos pos) {
+        if (level.getBlockState(pos).getBlock() instanceof DcTerminalBlock) {
+            return DcTerminalBlock.CORDS;
+        }
         KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(pos));
         return device != null ? device.cordTypes() : Set.of();
     }
@@ -197,7 +231,7 @@ public final class OutletBank {
         for (int i = 0; host != null && i < host.outletBank().size(); i++) {
             Block.popResource(world, pos, host.outletBank().cordItem(i));
             if (host.outletBank().adapter(i) != null) {
-                Block.popResource(world, pos, new ItemStack(VoltcraftItems.ADAPTER_USB));
+                Block.popResource(world, pos, new ItemStack(AdapterItem.of(host.outletBank().adapter(i).kind())));
             }
         }
     }
@@ -227,7 +261,7 @@ public final class OutletBank {
     public void save(CompoundTag tag) {
         for (int i = 0; i < plugs.length; i++) {
             if (adapters[i] != null) {
-                tag.putBoolean("adapter" + i, true);
+                tag.putString("adapter" + i, adapters[i].kind().name());
             }
             if (plugs[i] != null) {
                 tag.put("plug" + i, NbtUtils.writeBlockPos(plugs[i]));
@@ -242,7 +276,9 @@ public final class OutletBank {
         for (int i = 0; i < plugs.length; i++) {
             plugs[i] = NbtUtils.readBlockPos(tag, "plug" + i).orElse(null);
             // Kept while it stays, with what it measured.
-            adapters[i] = !tag.getBoolean("adapter" + i) ? null : adapters[i] != null ? adapters[i] : new UsbAdapter(owner.getBlockPos(), i);
+            String adapter = tag.getString("adapter" + i);
+            PowerAdapter.Kind kind = Arrays.stream(PowerAdapter.Kind.values()).filter(k -> k.name().equals(adapter)).findFirst().orElse(null);
+            adapters[i] = kind == null ? null : adapters[i] != null && adapters[i].kind() == kind ? adapters[i] : create(i, kind);
             String cord = tag.getString("cord" + i);
             types[i] = Arrays.stream(PlugType.values()).filter(type -> type.name().equals(cord)).findFirst().orElse(null);
         }

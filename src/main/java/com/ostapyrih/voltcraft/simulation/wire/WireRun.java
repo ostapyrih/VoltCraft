@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * One wire across one face of a block space.
  *
- * @param color null for a mains cable, which has a live and a neutral core of its own
+ * @param color null for a cable, which has two cores of its own
  * @param face the side of the block space it is fixed to
  * @param a null while this end is loose
  * @param more branches of a single wire beyond its two ends
@@ -38,6 +38,7 @@ public record WireRun(ConductorType type, @Nullable WireColor color, Direction f
     public static final int FIRST_SPARE_LANE = MAINS_LANE + 3;
     public static final int LANES = 16;
     private static final List<WireColor> MAINS_CORES = List.of(WireColor.BROWN, WireColor.BLUE);
+    private static final List<WireColor> LOW_VOLTAGE_CORES = List.of(WireColor.RED, WireColor.BLACK);
 
     public static final Codec<WireRun> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Codec.STRING.xmap(ConductorType::valueOf, ConductorType::name).fieldOf("type").forGetter(WireRun::type),
@@ -71,8 +72,19 @@ public record WireRun(ConductorType type, @Nullable WireColor color, Direction f
         return ends().stream().allMatch(end -> end.side().getAxis() == axis);
     }
 
-    public boolean isMains() {
+    /** Two cores in one sheath, for the mains or for low voltage. */
+    public boolean isCable() {
         return color == null;
+    }
+
+    /** Whether it is the cable with live, neutral and earth. */
+    public boolean isMains() {
+        return type == ConductorType.MAINS_CABLE;
+    }
+
+    /** Whether {@code core} is the neutral or minus of a cable. */
+    public boolean isReturn(WireColor core) {
+        return color == null && core == cores().getLast();
     }
 
     /** Usual lane of a colour. */
@@ -98,7 +110,7 @@ public record WireRun(ConductorType type, @Nullable WireColor color, Direction f
 
     /** The conductors inside, by the colour of their insulation. */
     public List<WireColor> cores() {
-        return color == null ? MAINS_CORES : List.of(color);
+        return color != null ? List.of(color) : isMains() ? MAINS_CORES : LOW_VOLTAGE_CORES;
     }
 
     public List<WireEnd> ends() {

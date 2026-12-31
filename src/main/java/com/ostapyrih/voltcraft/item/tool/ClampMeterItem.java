@@ -104,7 +104,7 @@ public class ClampMeterItem extends InstrumentItem {
                 || wiring.run(clamped.run.face(), clamped.run.lane()) == null) {
                 return -1.0;
             }
-            if (clamped.run.isMains()) {
+            if (clamped.run.isCable()) {
                 return 0.0;
             }
             if (Earthing.isEarth(clamped.run)) {
@@ -156,7 +156,7 @@ public class ClampMeterItem extends InstrumentItem {
             return;
         }
         if (clamped.ticks++ % DISPLAY_TICKS == 0) {
-            boolean mains = clamped.run != null && clamped.run.isMains();
+            boolean mains = clamped.run != null && clamped.run.isCable();
             PointReading reading = GridManager.get(world).readingAt(clamped.node);
             player.displayClientMessage(mains ? Component.translatable(OWN + "mains").withStyle(ChatFormatting.GOLD)
                 : Component.translatable(OWN + "reading", MultimeterItem.number(amps[0]),

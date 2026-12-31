@@ -41,7 +41,7 @@ Take the [[multimeter]] and right-click the device that is dead. Then find its m
 | The cord is too short | it reaches 3 blocks. Use an extension lead |
 | This device needs: … | it accepts only the cord named there |
 | This socket is taken | pull the other cord out with an empty hand |
-| This cord does not fit that socket | red plugs need a red socket of the same size, a USB cable needs a [[adapter_usb]] in the socket |
+| This cord does not fit that socket | red plugs need a red socket of the same size, a cable for 5 to 24 V needs [its own adapter](house.html#small-devices-on-5-to-24-v) in the socket |
 | An extension lead has its own cord | put yours away, Shift + right-click the lead with an empty hand and click a socket |
 
 ## Other surprises

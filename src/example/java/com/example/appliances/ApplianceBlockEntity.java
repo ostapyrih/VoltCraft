@@ -51,6 +51,10 @@ public class ApplianceBlockEntity extends ElectricalBlockEntity {
             ? Math.min(15.0, item.chargingWatts(phone) / CHARGER_EFFICIENCY) : 0.0;
     }
 
+    double laptopDemand() {
+        return getElectricalDevice().input().reading().volts() > 15.0 ? 60.0 : 8.0;
+    }
+
     double supplyDemand() {
         return 2.0 + getElectricalDevice().output().reading().watts() / 0.88;
     }

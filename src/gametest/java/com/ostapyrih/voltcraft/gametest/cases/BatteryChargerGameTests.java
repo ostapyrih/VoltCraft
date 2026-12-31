@@ -13,7 +13,7 @@ import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
 import com.ostapyrih.voltcraft.block.wiring.OutletBlockEntity;
 import com.ostapyrih.voltcraft.block.wiring.Plugs;
-import com.ostapyrih.voltcraft.device.UsbAdapter;
+import com.ostapyrih.voltcraft.device.PowerAdapter;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryChargerBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryRackBlockEntity;
 import com.ostapyrih.voltcraft.item.VoltcraftItems;
@@ -36,11 +36,11 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("voltcrafttest")
 @PrefixGameTestTemplate(false)
 public class BatteryChargerGameTests {
-    private static final BlockPos SOCKET = new BlockPos(2, 1, 6);
+    static final BlockPos SOCKET = new BlockPos(2, 1, 6);
     private static final BlockPos CHARGER = new BlockPos(2, 1, 4);
 
     /** A live socket and a charger beside it, not joined yet. */
-    private static BatteryChargerBlockEntity charger(GameTestHelper context) {
+    static BatteryChargerBlockEntity charger(GameTestHelper context) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 context.setBlock(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
@@ -58,7 +58,7 @@ public class BatteryChargerGameTests {
         return (BatteryChargerBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(CHARGER));
     }
 
-    private static OutletBlockEntity socket(GameTestHelper context) {
+    static OutletBlockEntity socket(GameTestHelper context) {
         return (OutletBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(SOCKET));
     }
 
@@ -68,7 +68,7 @@ public class BatteryChargerGameTests {
 
     private static BatteryChargerBlockEntity plugged(GameTestHelper context) {
         BatteryChargerBlockEntity charger = charger(context);
-        context.assertTrue(Plugs.putAdapter(context.getLevel(), socket(context), 0) == null, "the adapter goes in");
+        context.assertTrue(Plugs.putAdapter(context.getLevel(), socket(context), 0, PowerAdapter.Kind.USB) == null, "the adapter goes in");
         String problem = cable(context, PlugType.USB);
         context.assertTrue(problem == null, "cable: " + problem);
         return charger;
@@ -90,7 +90,7 @@ public class BatteryChargerGameTests {
         return charger.getElectricalDevice().input().reading();
     }
 
-    private static void between(GameTestHelper context, double low, double high, double actual, String what) {
+    static void between(GameTestHelper context, double low, double high, double actual, String what) {
         context.assertTrue(actual >= low && actual <= high, what + ": expected " + low + " to " + high + ", got " + actual);
     }
 
@@ -102,10 +102,10 @@ public class BatteryChargerGameTests {
         context.runAfterDelay(80, () -> {
             between(context, 4.5, 4.8, reading(charger).volts(), "volts at the end of the cable");
             between(context, 7.0, 8.6, reading(charger).watts(), "watts");
-            UsbAdapter adapter = socket(context).outletBank().adapter(0);
+            PowerAdapter adapter = socket(context).outletBank().adapter(0);
             between(context, 1.5, 2.0, adapter.outputAmps(), "amps from the adapter");
-            between(context, 0.98, 1.02, adapter.watts() * UsbAdapter.EFFICIENCY
-                / (adapter.outputVolts() * adapter.outputAmps() + UsbAdapter.IDLE_WATTS * UsbAdapter.EFFICIENCY), "energy from the mains");
+            between(context, 0.98, 1.02, adapter.watts() * PowerAdapter.Kind.USB.efficiency()
+                / (adapter.outputVolts() * adapter.outputAmps() + PowerAdapter.Kind.USB.idleWatts() * PowerAdapter.Kind.USB.efficiency()), "energy from the mains");
             for (int i = 0; i < 4; i++) {
                 between(context, 0.45, 0.501, charger.getBayAmps(i), "a quarter of 2 A in bay " + i);
                 context.assertTrue(charger.getLamp(i) == BatteryChargerBlockEntity.Lamp.CHARGING, "red lamp " + i);
@@ -155,8 +155,8 @@ public class BatteryChargerGameTests {
         fill(charger, VoltcraftItems.BATTERY_CELL_NIMH, 0.2);
         context.assertTrue("wrong_socket".equals(cable(context, PlugType.USB)), "no USB cable into 230 V");
         context.assertTrue("wrong_cord".equals(cable(context, PlugType.EURO)), "no mains cord into the charger");
-        context.assertTrue(Plugs.putAdapter(context.getLevel(), socket(context), 0) == null, "the adapter goes in");
-        context.assertTrue("occupied".equals(Plugs.putAdapter(context.getLevel(), socket(context), 0)), "but only one");
+        context.assertTrue(Plugs.putAdapter(context.getLevel(), socket(context), 0, PowerAdapter.Kind.USB) == null, "the adapter goes in");
+        context.assertTrue("occupied".equals(Plugs.putAdapter(context.getLevel(), socket(context), 0, PowerAdapter.Kind.USB)), "but only one");
         context.runAfterDelay(40, () -> {
             between(context, 0.2, 0.2, BatteryCellItem.getCharge(charger.getItem(0)), "no charge without a cable");
             context.assertTrue(cable(context, PlugType.USB) == null, "the cable fits the adapter");
@@ -185,8 +185,8 @@ public class BatteryChargerGameTests {
     @GameTest(template = "empty", timeoutTicks = 200)
     public void testAdapterSurvivesOverload(GameTestHelper context) {
         charger(context);
-        Plugs.putAdapter(context.getLevel(), socket(context), 0);
-        UsbAdapter adapter = socket(context).outletBank().adapter(0);
+        Plugs.putAdapter(context.getLevel(), socket(context), 0, PowerAdapter.Kind.USB);
+        PowerAdapter adapter = socket(context).outletBank().adapter(0);
         gadget(context, Appliance.USB_HEATER);
         double[] most = new double[1];
         for (int t = 20; t < 100; t++) {
@@ -210,8 +210,8 @@ public class BatteryChargerGameTests {
     @GameTest(template = "empty", timeoutTicks = 260)
     public void testAdapterSwitchesOffOnAShort(GameTestHelper context) {
         charger(context);
-        Plugs.putAdapter(context.getLevel(), socket(context), 0);
-        UsbAdapter adapter = socket(context).outletBank().adapter(0);
+        Plugs.putAdapter(context.getLevel(), socket(context), 0, PowerAdapter.Kind.USB);
+        PowerAdapter adapter = socket(context).outletBank().adapter(0);
         gadget(context, Appliance.USB_SHORTED);
         int[] off = new int[1];
         for (int t = 20; t < 120; t++) {
@@ -249,12 +249,12 @@ public class BatteryChargerGameTests {
         OutletHost[] hosts = {generator, lead};
         for (int outlet = 0; outlet < lead.outletBank().size(); outlet++) {
             if (outlet != 1) {
-                Plugs.putAdapter(context.getLevel(), lead, outlet);
+                Plugs.putAdapter(context.getLevel(), lead, outlet, PowerAdapter.Kind.USB);
             }
         }
         for (int i = 0; i < 2; i++) {
             context.setBlock(lamps[i], ExampleMod.APPLIANCES.get(Appliance.USB_LAMP).get());
-            context.assertTrue(Plugs.putAdapter(context.getLevel(), hosts[i], 1) == null, "adapter " + i);
+            context.assertTrue(Plugs.putAdapter(context.getLevel(), hosts[i], 1, PowerAdapter.Kind.USB) == null, "adapter " + i);
             String problem = Plugs.plugIn(context.getLevel(), hosts[i], 1, context.absolutePos(lamps[i]), PlugType.USB);
             context.assertTrue(problem == null, "cable " + i + ": " + problem);
         }

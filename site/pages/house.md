@@ -73,8 +73,27 @@ Devices come without a cord. Craft one, and the one you use is the one you get.
 | [[cord_cee_16]] | 16 A | 21 A | [[socket_cee_16]] |
 | [[cord_cee_32]] | 32 A | 40 A | [[socket_cee_32]] |
 
-**Small devices on 5 V** do not go into the wall directly. Put a [[adapter_usb]] in the socket and join the device to it with a [[cord_usb]].
+@recipe cord_euro cord_schuko cord_cee_16 cord_cee_32
 
-@recipe cord_euro cord_schuko cord_cee_16 cord_cee_32 adapter_usb cord_usb
+## Small devices on 5 to 24 V
+
+They do not go into the wall directly. Click a socket with an adapter, then join the device to the adapter with its cable.
+
+| Adapter | Gives | Cable |
+|---|---|---|
+| [[adapter_usb]] | 5 V, 2 A | [[cord_usb]] |
+| [[adapter_usb_c]] | 5, 9, 15 or 20 V, 100 W at most | [[cord_usb_c]] |
+| [[adapter_dc_12]] | 12 V, 2 A | [[cord_dc_12]] |
+| [[adapter_dc_24]] | 24 V, 1 A | [[cord_dc_24]] |
+
+- The device picks the voltage of a USB-C charger by itself. With nothing connected the charger gives 0 V.
+- A 12 V cord has a metal ring, a 24 V one a yellow ring. One does not fit the adapter of the other.
+- To take an adapter out, click it with an empty hand: first comes the cable, then the adapter.
+
+**USB without an adapter.** A [[socket_usb]] goes on the wall and takes a [[cable_mains]], like any socket. It has two ports of 5 V, 3 A together. A [[socket_usb_dc]] does the same from a battery of 12 or 24 V: **+** on the left half, **−** on the right.
+
+**Further than a cord reaches.** Plug the cord of a 12 or 24 V adapter into a [[dc_terminal]] and lead a [[cable_low_voltage]] on from there.
+
+@recipe adapter_usb adapter_usb_c adapter_dc_12 adapter_dc_24 cord_usb cord_usb_c cord_dc_12 cord_dc_24 socket_usb socket_usb_dc dc_terminal cable_low_voltage
 
 Now make it safe: [Earth and protection](safety.html).

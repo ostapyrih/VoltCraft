@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_adapter_usb": {
+      "conditions": {
+        "items": [
+          {
+            "items": "voltcraft:adapter_usb"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "voltcraft:socket_usb"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_adapter_usb"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "voltcraft:socket_usb"
+    ]
+  }
+}

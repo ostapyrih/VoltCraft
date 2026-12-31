@@ -8,6 +8,8 @@ import com.ostapyrih.voltcraft.simulation.grid.DeviceTerminal;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.simulation.grid.Terminals;
+import com.ostapyrih.voltcraft.simulation.grid.TerminalRole;
+import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import com.ostapyrih.voltcraft.simulation.wire.WireEnd;
 import com.ostapyrih.voltcraft.simulation.wire.WireEnd.Reach;
@@ -154,7 +156,7 @@ public final class WireLeading {
 
     /** A single wire can branch anywhere, a mains cable only in a box. */
     private static boolean canGrow(WireRun run) {
-        return run.hasLooseEnd() || !run.isMains();
+        return run.hasLooseEnd() || !run.isCable();
     }
 
     /** A wire on {@code face} that is on the same screw already, so that another one can branch off it. */
@@ -185,7 +187,9 @@ public final class WireLeading {
         BlockEntity entity = level.getBlockEntity(pos.relative(screw.side()));
         KernelAttachedBlock device = entity instanceof WireHost ? null : GridDevices.of(entity);
         Component name = screw.to() < 0 ? null : device != null ? device.getTerminalRoles()[screw.to()].text()
-            : Component.translatable("voltcraft.clamp." + WireColor.values()[screw.to()].getSerializedName());
+            : entity instanceof WireHost fixture && fixture.clamps().contains(WireColor.RED)
+                ? (screw.to() == WireColor.RED.ordinal() ? TerminalRole.POSITIVE : TerminalRole.NEGATIVE).text()
+                : Component.translatable("voltcraft.clamp." + WireColor.values()[screw.to()].getSerializedName());
         if (name == null) {
             return say(player, key, style);
         }
@@ -291,13 +295,13 @@ public final class WireLeading {
                 return say(level, player, "start", ChatFormatting.AQUA, pos, screw);
             }
         }
-        return refuse(player, terminal ? "no_room" : wire.isMains() ? "no_mains_terminal" : "no_terminal");
+        return refuse(player, terminal ? "no_room" : wire.type() == ConductorType.LOW_VOLTAGE_CABLE ? "no_dc_terminal" : wire.isCable() ? "no_mains_terminal" : "no_terminal");
     }
 
     /** Leads the end of {@code run} to the block over {@code in}: straight to its screw where the wire can still be moved. */
     private static WireRun onto(ServerLevel level, BlockPos pos, WireRun run, WireEnd in) {
         KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(pos.relative(in.side())));
-        List<Terminals.Screw> screws = device == null || run.isMains() || run.color() == WireColor.EARTH ? List.of()
+        List<Terminals.Screw> screws = device == null || run.isCable() || run.color() == WireColor.EARTH ? List.of()
             : Terminals.screwsFor(level, device, pos, in.side(), run.joined(in));
         WireRun out = run;
         if (!screws.isEmpty()) {
@@ -391,7 +395,7 @@ public final class WireLeading {
         WireEnd.Partner place = way.partner(pos, tail.face());
         Direction.Axis across = across(tail, way);
         int line = tail.at(across);
-        if (!tail.isMains() && !tail.ends().isEmpty() && tail.isFreeAlong(across)) {
+        if (!tail.isCable() && !tail.ends().isEmpty() && tail.isFreeAlong(across)) {
             line = freeLine(level, place.pos(), place.face(), pos, tail, across, click.get(across));
             tail = tail.moved(across, line);
         }

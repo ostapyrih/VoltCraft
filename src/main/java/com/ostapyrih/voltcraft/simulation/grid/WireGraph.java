@@ -7,7 +7,7 @@ import com.ostapyrih.voltcraft.simulation.grid.GridManager.Branch;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import com.ostapyrih.voltcraft.simulation.wire.WireEnd;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
-import com.ostapyrih.voltcraft.device.UsbAdapter;
+import com.ostapyrih.voltcraft.device.PowerAdapter;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import com.ostapyrih.voltcraft.simulation.wire.WireHost;
 import com.ostapyrih.voltcraft.simulation.wire.WireRun;
@@ -111,8 +111,11 @@ final class WireGraph {
     /** @param terminals nodes of a device with sockets of its own; null for a fixture */
     private void addCords(List<Branch> out, OutletHost outlets, Map<BlockPos, KernelAttachedBlock> blocks, @Nullable BlockPos[] terminals) {
         BlockPos pos = outlets.getBlockPos();
-        for (UsbAdapter adapter : outlets.outletBank().adapters()) {
+        for (PowerAdapter adapter : outlets.outletBank().adapters()) {
             int outlet = outlets.outletBank().indexOf(adapter);
+            if (outlet < 0) {
+                continue; // Built into the socket: the clamps are its pins.
+            }
             for (int pin = 0; pin < 2; pin++) {
                 int node = outlets.outletNode(outlet, pin);
                 BlockPos from = terminals != null ? terminals[node] : WireNodes.host(pos, node);
@@ -133,7 +136,7 @@ final class WireGraph {
                 out.add(new Branch(WireNodes.enclosure(pos), WireNodes.enclosure(cord.device()), ohms, type,
                     WireNodes.cord(pos, cord.outlet()), cord.length(), Path.EARTH));
             }
-            UsbAdapter adapter = outlets.outletBank().adapter(cord.outlet());
+            PowerAdapter adapter = outlets.outletBank().adapter(cord.outlet());
             for (int pin = 0; pin <= cord.type().lines(); pin++) {
                 int node = outlets.outletNode(cord.outlet(), pin);
                 BlockPos from = adapter != null ? adapter.getTerminalPositions()[2 + pin]
@@ -254,7 +257,7 @@ final class WireGraph {
                 BlockPos[] nodes = terminalNodes.get(device);
                 int terminal = nodes != null ? terminalFor(device, pos, run, core) : -1;
                 node = terminal >= 0 ? nodes[terminal] : terminal == THROUGH ? WireNodes.neutral(target) : null;
-            } else if (run.isMains() && core == WireColor.BLUE) {
+            } else if (run.isReturn(core)) {
                 node = WireNodes.neutral(target);
             } else if (cables.containsKey(target) && isOpen.test(target, from)) {
                 node = target.immutable();
@@ -268,14 +271,14 @@ final class WireGraph {
 
     /** The core a clamp is meant for, whatever the colour of the wire in it. */
     static WireColor clampOf(WireRun run, WireEnd end, WireColor core) {
-        return end.to() >= 0 && !run.isMains() ? WireColor.values()[end.to()] : core;
+        return end.to() >= 0 && !run.isCable() ? WireColor.values()[end.to()] : core;
     }
 
     private static final int THROUGH = -2;
 
     /** Terminal of the device for a core of the wire at {@code pos}: -1 for none, {@link #THROUGH} past a breaker. */
     static int terminalFor(KernelAttachedBlock device, BlockPos pos, WireRun run, WireColor core) {
-        if (!run.isMains()) {
+        if (!run.isCable()) {
             return Terminals.forRun(device, pos, run);
         }
         int touched = Arrays.asList(device.getTerminalPositions()).indexOf(pos);
@@ -284,13 +287,13 @@ final class WireGraph {
         }
         TerminalRole[] roles = device.getTerminalRoles();
         if (roles[touched] == TerminalRole.CONTACT) {
-            return core == WireColor.BLUE ? THROUGH : touched;
+            return run.isReturn(core) ? THROUGH : touched;
         }
-        if (!roles[touched].isAc()) {
+        if (!(run.isMains() ? roles[touched].isAc() : roles[touched].isDc())) {
             return -1;
         }
         int first = touched & ~1;
         boolean returnFirst = roles[first].isReturn();
-        return first + ((core == WireColor.BLUE) == returnFirst ? 0 : 1);
+        return first + (run.isReturn(core) == returnFirst ? 0 : 1);
     }
 }

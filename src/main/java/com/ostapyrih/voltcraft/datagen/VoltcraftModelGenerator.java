@@ -7,6 +7,7 @@ import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.ostapyrih.voltcraft.item.WireItem;
+import com.ostapyrih.voltcraft.block.wiring.DcTerminalBlock;
 import com.ostapyrih.voltcraft.block.wiring.OutletBlock;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
 import com.ostapyrih.voltcraft.block.wiring.LightSwitchBlock;
@@ -60,7 +61,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
     protected void registerStatesAndModels() {
         VoltcraftBlocks.ALL_BLOCKS.forEach((id, block) -> registerBlock(id.getPath(), block));
         VoltcraftItems.ALL_ITEMS.values().forEach(item -> {
-            if (item instanceof WireItem wire && !wire.isMains()) {
+            if (item instanceof WireItem wire && !wire.isCable()) {
                 // The coil takes the colour of the insulation, the bare ends show the metal.
                 String name = BuiltInRegistries.ITEM.getKey(item).getPath();
                 itemModels().withExistingParent(name, "item/generated").texture("layer0", modLoc("item/wire_coil"))
@@ -96,7 +97,8 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             boolean lead = block instanceof OutletBlock outlet && outlet.isLead();
             ModelFile model = lead ? plate(name, "extension_lead", 14, 6, 3)
                 : block instanceof OutletBlock outlet && outlet.type().lines() == 3 ? plate(name, name, 12, 12, 4)
-                : block instanceof OutletBlock outlet ? plate(name, name, outlet.outlets() == 1 ? 10 : 14, 10, 2)
+                : block instanceof OutletBlock outlet ? plate(name, name, outlet.outlets() == 1 || outlet.supply() != null ? 10 : 14, 10, 2)
+                : block instanceof DcTerminalBlock ? plate(name, name, 10, 10, (int) DcTerminalBlock.DEPTH)
                 : plate(name, name, 10, 10, 4);
             getVariantBuilder(block).forAllStates(state -> onWall(model, state.getValue(FixtureBlock.FACING)));
             simpleBlockItem(block, model);

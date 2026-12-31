@@ -42,4 +42,13 @@ class PlugTypeTest {
         assertFalse(PlugType.USB.fits(PlugType.SCHUKO));
         assertThrows(IllegalArgumentException.class, () -> plain.plug(PlugType.EURO, PlugType.USB));
     }
+
+    @Test
+    void lowVoltagePlugsKeepApart() {
+        assertFalse(PlugType.DC_12.fits(PlugType.DC_24));
+        assertFalse(PlugType.DC_24.fits(PlugType.DC_12));
+        assertFalse(PlugType.USB.fits(PlugType.USB_C));
+        assertEquals(CurrentType.DC, InputSpec.constantPower(20.0, () -> 60.0).plug(PlugType.USB_C, PlugType.USB).current());
+        assertThrows(IllegalArgumentException.class, () -> InputSpec.constantPower(12.0, () -> 5.0).plug(PlugType.USB_C));
+    }
 }

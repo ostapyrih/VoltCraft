@@ -69,16 +69,19 @@ final class WiringModel extends BakedModelWrapper<BakedModel> {
             WireColor color = piece.core() != null ? piece.core() : run.color();
             int tint = color == null ? -1 : color.ordinal();
             TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                .apply(ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, color == null ? "block/cable_mains" : "block/wire"));
+                .apply(ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, color != null ? "block/wire" : "block/" + run.type().getId()));
             double[] size = {box.getXsize(), box.getYsize(), box.getZsize()};
             for (Direction face : Direction.values()) {
                 // The texture runs along the wire: u is the longer edge of the face.
-                double u = size[(face.getAxis().ordinal() + 1) % 3];
-                double v = size[(face.getAxis().ordinal() + 2) % 3];
+                double u = size[face.getAxis() == Direction.Axis.X ? 2 : 0];
+                Direction.Axis upright = face.getAxis() == Direction.Axis.Y ? Direction.Axis.Z : Direction.Axis.Y;
+                double v = size[upright.ordinal()];
+                // The middle of a straight wire is a square and has to go on like its ends.
+                boolean turned = Math.abs(u - v) > 0.01 ? v > u : !run.ends().isEmpty() && run.isFreeAlong(upright);
                 float[] uv = {0.0F, 0.0F, (float) Math.min(16.0, Math.max(0.5, Math.max(u, v))), 2.0F};
                 quads.add(BAKERY.bakeQuad(new Vector3f((float) box.minX, (float) box.minY, (float) box.minZ),
                     new Vector3f((float) box.maxX, (float) box.maxY, (float) box.maxZ),
-                    new BlockElementFace(null, tint, "", new BlockFaceUV(uv, 0)), sprite, face, BlockModelRotation.X0_Y0, null, true));
+                    new BlockElementFace(null, tint, "", new BlockFaceUV(uv, turned ? 90 : 0)), sprite, face, BlockModelRotation.X0_Y0, null, true));
             }
         }
         return quads;

@@ -42,7 +42,7 @@ public final class WireNodes {
     }
 
     public static BlockPos run(BlockPos pos, WireRun run, WireColor core) {
-        int lane = run.isMains() ? WireRun.MAINS_LANE + (core == WireColor.BLUE ? 1 : core == WireColor.EARTH ? 2 : 0) : run.lane();
+        int lane = run.isCable() ? WireRun.MAINS_LANE + (run.isReturn(core) ? 1 : core == WireColor.EARTH ? 2 : 0) : run.lane();
         return key(pos, RUN_SLOT + run.face().get3DDataValue() * RUNS_PER_FACE + lane);
     }
 
