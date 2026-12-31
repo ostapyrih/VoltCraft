@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.block;
 
+import com.ostapyrih.voltcraft.block.generation.FoldingPanelBlock;
+import com.ostapyrih.voltcraft.block.portable.PortablePower;
+import com.ostapyrih.voltcraft.block.portable.PortablePowerBlock;
 import com.ostapyrih.voltcraft.block.conversion.FeInverterBlock;
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.block.storage.BatteryBenchBlock;
@@ -113,6 +116,16 @@ public class VoltcraftBlocks {
             .requiresCorrectToolForDrops()
             .strength(3.5f, 6.0f)
             .sound(SoundType.METAL);
+    }
+
+    /** Things from the backpack: picked up with one stroke of the hand. */
+    private static BlockBehaviour.Properties portableSettings(SoundType sound) {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.NONE)
+            .instabreak()
+            .noOcclusion()
+            .pushReaction(PushReaction.DESTROY)
+            .sound(sound);
     }
 
     // Power conversion hardware settings
@@ -340,6 +353,23 @@ public class VoltcraftBlocks {
 
     public static final Block GENERATOR_THREE_PHASE = register(
         "generator_three_phase", ThreePhaseGeneratorBlock::new, generatorSettings()
+    );
+
+    // --- Portable power ---
+    public static final Block SOLAR_PANEL_FOLDING_25 = register(
+        "solar_panel_folding_25", s -> new FoldingPanelBlock(s, 25, 6.0, 9.0), portableSettings(SoundType.WOOL)
+    );
+    public static final Block SOLAR_PANEL_FOLDING_50 = register(
+        "solar_panel_folding_50", s -> new FoldingPanelBlock(s, 50, 8.0, 12.0), portableSettings(SoundType.WOOL)
+    );
+    public static final Block SOLAR_PANEL_FOLDING_100 = register(
+        "solar_panel_folding_100", s -> new FoldingPanelBlock(s, 100, 10.0, 15.0), portableSettings(SoundType.WOOL)
+    );
+    public static final PortablePowerBlock POWER_BANK_37 = (PortablePowerBlock) register(
+        "power_bank_37", s -> new PortablePowerBlock(s, PortablePower.BANK_SMALL), portableSettings(SoundType.METAL)
+    );
+    public static final PortablePowerBlock POWER_BANK_74 = (PortablePowerBlock) register(
+        "power_bank_74", s -> new PortablePowerBlock(s, PortablePower.BANK_LARGE), portableSettings(SoundType.METAL)
     );
 
     // --- Testing & Creative Hardware ---

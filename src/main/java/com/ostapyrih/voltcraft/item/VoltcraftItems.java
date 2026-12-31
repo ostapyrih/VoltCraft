@@ -66,6 +66,12 @@ public class VoltcraftItems {
     public static final Item CORD_USB_C = registerItem("cord_usb_c", s -> new CordItem(PlugType.USB_C, s));
     public static final Item CORD_DC_12 = registerItem("cord_dc_12", s -> new CordItem(PlugType.DC_12, s));
     public static final Item CORD_DC_24 = registerItem("cord_dc_24", s -> new CordItem(PlugType.DC_24, s));
+    public static final Item CORD_SOLAR = registerItem("cord_solar", s -> new CordItem(PlugType.SOLAR, s));
+    public static final Item SOLAR_PANEL_FOLDING_25 = registerBlockItem("solar_panel_folding_25", VoltcraftBlocks.SOLAR_PANEL_FOLDING_25);
+    public static final Item SOLAR_PANEL_FOLDING_50 = registerBlockItem("solar_panel_folding_50", VoltcraftBlocks.SOLAR_PANEL_FOLDING_50);
+    public static final Item SOLAR_PANEL_FOLDING_100 = registerBlockItem("solar_panel_folding_100", VoltcraftBlocks.SOLAR_PANEL_FOLDING_100);
+    public static final Item POWER_BANK_37 = registerItem("power_bank_37", s -> new PowerBankItem(VoltcraftBlocks.POWER_BANK_37, s));
+    public static final Item POWER_BANK_74 = registerItem("power_bank_74", s -> new PowerBankItem(VoltcraftBlocks.POWER_BANK_74, s));
     public static final Item CABLE_LOW_VOLTAGE = registerItem("cable_low_voltage", s -> new WireItem(ConductorType.LOW_VOLTAGE_CABLE, s));
     public static final Item CABLE_ALUMINUM_TRANSMISSION = registerBlockItem("cable_aluminum_transmission", VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
     public static final Item CABLE_SILVER_PRECISION = registerItem("cable_silver_precision", s -> new WireItem(ConductorType.SILVER_PRECISION, s));

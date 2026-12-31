@@ -123,7 +123,7 @@ public final class PowerAdapter implements KernelAttachedBlock {
     }
 
     /** The highest step that is not above what the device asks for. */
-    static double usbC(double wanted) {
+    public static double usbC(double wanted) {
         for (double step : USB_C_STEPS) {
             if (step <= wanted) {
                 return step;

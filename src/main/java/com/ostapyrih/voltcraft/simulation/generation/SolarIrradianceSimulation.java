@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.generation;
 
+import com.ostapyrih.voltcraft.block.generation.FoldingPanelBlock;
 import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -66,7 +67,7 @@ public class SolarIrradianceSimulation {
         int top = world.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
         BlockPos.MutableBlockPos cursor = pos.mutable();
         for (int y = pos.getY() + 1; y < top; y++) {
-            if (world.getBlockState(cursor.setY(y)).getBlock() instanceof SolarPanelBlock) {
+            if (world.getBlockState(cursor.setY(y)).getBlock() instanceof SolarPanelBlock || world.getBlockState(cursor).getBlock() instanceof FoldingPanelBlock) {
                 return true;
             }
         }

@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.entity;
 
+import com.ostapyrih.voltcraft.block.generation.FoldingPanelBlockEntity;
+import com.ostapyrih.voltcraft.block.portable.PortablePowerBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.conversion.FeInverterBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryBenchBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.MainsChargerBlockEntity;
@@ -131,6 +133,11 @@ public class VoltcraftBlockEntityTypes {
         VoltcraftBlocks.SOLAR_PANEL_THIN_FILM,
         VoltcraftBlocks.SOLAR_PANEL_CONCENTRATOR
     );
+
+    public static final BlockEntityType<FoldingPanelBlockEntity> FOLDING_PANEL = register("folding_panel", FoldingPanelBlockEntity::new,
+        VoltcraftBlocks.SOLAR_PANEL_FOLDING_25, VoltcraftBlocks.SOLAR_PANEL_FOLDING_50, VoltcraftBlocks.SOLAR_PANEL_FOLDING_100);
+    public static final BlockEntityType<PortablePowerBlockEntity> PORTABLE_POWER = register("portable_power", PortablePowerBlockEntity::new,
+        VoltcraftBlocks.POWER_BANK_37, VoltcraftBlocks.POWER_BANK_74);
 
     public static final BlockEntityType<ChargeControllerBlockEntity> CHARGE_CONTROLLER_BLOCK_ENTITY = register(
         "charge_controller_block_entity",

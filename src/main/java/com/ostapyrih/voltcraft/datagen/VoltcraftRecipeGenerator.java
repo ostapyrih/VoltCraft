@@ -1028,6 +1028,68 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
             .save(output);
 
+        // Portable power: cells on cloth with a small converter for USB; loose cells with a protection board
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_SOLAR, 1)
+            .pattern("YWY")
+            .pattern(" W ")
+            .pattern(" R ")
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('W', VoltcraftItems.CABLE_COPPER_INSULATED)
+            .define('Y', Items.YELLOW_DYE)
+            .unlockedBy(getHasName(VoltcraftItems.CABLE_COPPER_INSULATED), has(VoltcraftItems.CABLE_COPPER_INSULATED))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOLAR_PANEL_FOLDING_25, 2)
+            .pattern("LPL")
+            .pattern("WMW")
+            .define('L', ItemTags.WOOL)
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('P', VoltcraftItems.PHOTOVOLTAIC_CELL)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.PHOTOVOLTAIC_CELL), has(VoltcraftItems.PHOTOVOLTAIC_CELL))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOLAR_PANEL_FOLDING_50, 1)
+            .pattern("LPL")
+            .pattern("WMW")
+            .pattern("L L")
+            .define('L', ItemTags.WOOL)
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('P', VoltcraftItems.PHOTOVOLTAIC_CELL)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.PHOTOVOLTAIC_CELL), has(VoltcraftItems.PHOTOVOLTAIC_CELL))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOLAR_PANEL_FOLDING_100, 1)
+            .pattern("LPL")
+            .pattern("WMW")
+            .pattern("LPL")
+            .define('L', ItemTags.WOOL)
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('P', VoltcraftItems.PHOTOVOLTAIC_CELL)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.PHOTOVOLTAIC_CELL), has(VoltcraftItems.PHOTOVOLTAIC_CELL))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.POWER_BANK_37, 1)
+            .pattern("RCR")
+            .pattern("CMC")
+            .pattern("RCR")
+            .define('C', VoltcraftItems.BATTERY_18650_LI_ION)
+            .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.POWER_BANK_74, 1)
+            .pattern("CCC")
+            .pattern("CMC")
+            .pattern("CCC")
+            .define('C', VoltcraftItems.BATTERY_18650_LI_ION)
+            .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
+            .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
+            .save(output);
+
         // Charger for loose cells on USB: a small converter behind four spring-loaded bays
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.BATTERY_CHARGER, 1)
             .pattern("NNN")

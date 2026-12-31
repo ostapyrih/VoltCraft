@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "voltcraft:battery_18650_li_ion"
+    },
+    "M": {
+      "item": "voltcraft:bms_logic_board"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    }
+  },
+  "pattern": [
+    "RCR",
+    "CMC",
+    "RCR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:power_bank_37"
+  }
+}

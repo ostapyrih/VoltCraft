@@ -1,5 +1,9 @@
 package com.ostapyrih.voltcraft.datagen;
 
+import com.ostapyrih.voltcraft.api.device.PlugType;
+import com.ostapyrih.voltcraft.block.generation.FoldingPanelBlock;
+import com.ostapyrih.voltcraft.block.portable.PortablePower;
+import com.ostapyrih.voltcraft.block.portable.PortablePowerBlock;
 import com.ostapyrih.voltcraft.block.conversion.FeInverterBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryBenchBlock;
 import com.ostapyrih.voltcraft.block.storage.MainsChargerBlock;
@@ -24,6 +28,7 @@ import com.ostapyrih.voltcraft.block.switchgear.FuseBoxBlock;
 import com.ostapyrih.voltcraft.block.switchgear.KnifeSwitchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import java.util.Locale;
 import java.util.function.Function;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
@@ -42,6 +47,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
@@ -109,6 +115,10 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             horizontal(block, models().orientable(name, texture(name, "_side"), texture(name, "_front"), texture(name, "_top")));
         } else if (block instanceof BatteryChargerBlock) {
             horizontal(block, chargerTray(name));
+        } else if (block instanceof PortablePowerBlock power) {
+            portable(block, powerBank(name, power.model()), 1.9F, 0.6F);
+        } else if (block instanceof FoldingPanelBlock panel) {
+            portable(block, foldingPanel(name, panel), (float) (7.5 / panel.halfLength()), 0.4F);
         } else if (block instanceof ThreePhaseRectifierBlock || block instanceof MainsChargerBlock || block instanceof FeInverterBlock) {
             horizontal(block, directional(name, "_right", "_left"));
         } else if (block instanceof CapacitorBankBlock) {
@@ -171,6 +181,85 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         for (float[] b : boxes) {
             model.element().from(b[0], b[1], b[2]).to(b[3], b[4], b[5])
                 .allFaces((side, face) -> face.texture(side == Direction.UP ? "#top" : "#side")).end();
+        }
+        return model;
+    }
+
+    /** A low thing on the ground. In the inventory it is drawn larger, and in the middle. */
+    private void portable(Block block, ModelFile model, float size, float middle) {
+        horizontal(block, state -> model);
+        float down = 8.0F - middle;
+        itemModels().withExistingParent(BuiltInRegistries.BLOCK.getKey(block).getPath(), model.getLocation()).transforms()
+            .transform(ItemDisplayContext.GUI).rotation(30, 225, 0).translation(0, 0.87F * down * size, 0).scale(size).end()
+            .transform(ItemDisplayContext.GROUND).translation(0, 3 + 0.5F * down * size, 0).scale(0.5F * size).end()
+            .transform(ItemDisplayContext.FIXED).rotation(90, 0, 0).translation(0, 0, down * size).scale(size).end()
+            .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).rotation(75, 45, 0).translation(0, 2.5F, 0.4F * down * size).scale(0.4F * size).end()
+            .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).rotation(0, 45, 0).translation(0, 0.4F * down * size, 0).scale(0.45F * size).end();
+    }
+
+    private BlockModelBuilder boxes(String name, String side, String top) {
+        return models().withExistingParent(name, mcLoc("block/block")).texture("side", modLoc("block/" + side))
+            .texture("top", modLoc("block/" + top)).texture("particle", modLoc("block/" + side));
+    }
+
+    private static void box(BlockModelBuilder model, double x1, double y1, double z1, double x2, double y2, double z2) {
+        model.element().from((float) x1, (float) y1, (float) z1).to((float) x2, (float) y2, (float) z2)
+            .allFaces((side, face) -> face.texture(side == Direction.UP ? "#top" : "#side")).end();
+    }
+
+    /** Opening of a port on the front ({@code z} of the case), or on the back. */
+    private void port(BlockModelBuilder model, PlugType type, double x, double y, double z, boolean behind) {
+        String picture = "port_" + type.name().toLowerCase(Locale.ROOT);
+        double halfWidth = switch (type) {
+            case SCHUKO -> 1.4;
+            case USB_C -> 0.35;
+            case USB -> 0.5;
+            default -> 0.6;
+        };
+        double halfHeight = type == PlugType.USB ? 0.25 : type == PlugType.USB_C ? 0.15 : type == PlugType.SOLAR ? 0.35 : halfWidth;
+        model.texture(picture, modLoc("block/" + picture));
+        model.element().from((float) (x - halfWidth), (float) (y - halfHeight), (float) (behind ? z : z - 0.04))
+            .to((float) (x + halfWidth), (float) (y + halfHeight), (float) (behind ? z + 0.04 : z))
+            .allFaces((side, face) -> face.uvs(0, 0, 16, 16).texture("#" + picture)).end();
+    }
+
+    private void ports(BlockModelBuilder model, PortablePower power) {
+        power.ports().forEach(port -> port(model, port.type(), port.x(), port.y(), port.isBehind() ? power.to()[2] : power.from()[2], port.isBehind()));
+    }
+
+    private ModelFile powerBank(String name, PortablePower power) {
+        BlockModelBuilder model = boxes(name, "power_bank_side", "power_bank_top");
+        double[] a = power.from();
+        double[] b = power.to();
+        box(model, a[0], a[1], a[2], b[0], b[1], b[2]);
+        ports(model, power);
+        port(model, PlugType.USB_C, 8.0, 0.5 * b[1], b[2], true);
+        return model;
+    }
+
+    /** Leaves of cloth with cells, and a pocket with the ports in front. */
+    private ModelFile foldingPanel(String name, FoldingPanelBlock panel) {
+        BlockModelBuilder model = boxes(name, "solar_panel_folding_cloth", "solar_panel_folding_cells");
+        double w = panel.halfWidth();
+        double l = panel.halfLength();
+        double pocket = 1.8;
+        int leaves = panel.watts() == 25 ? 2 : panel.watts() == 50 ? 3 : 4;
+        double length = (2.0 * l - pocket) / leaves;
+        for (int i = 0; i < leaves; i++) {
+            double from = 8.0 - l + pocket + i * length;
+            model.element().from((float) (8.0 - w), 0, (float) from).to((float) (8.0 + w), (float) FoldingPanelBlock.LEAF, (float) (from + length - 0.25))
+                .allFaces((side, face) -> face.texture(side == Direction.UP ? "#top" : "#side").uvs(0, 0, 16, side.getAxis().isVertical() ? 16 : 1)).end();
+        }
+        // The seams that hold the leaves together.
+        model.element().from((float) (8.0 - w + 0.5), 0, (float) (8.0 - l + pocket)).to((float) (8.0 + w - 0.5), 0.3F, (float) (8.0 + l - 0.3))
+            .allFaces((side, face) -> face.texture("#side")).end();
+        model.element().from((float) (8.0 - w), 0, (float) (8.0 - l)).to((float) (8.0 + w), (float) FoldingPanelBlock.POCKET, (float) (8.0 - l + pocket))
+            .allFaces((side, face) -> face.texture("#side")).end();
+        for (int i = 0; i < 2; i++) {
+            port(model, PlugType.USB, 8.0 + w - 1.2 - 1.6 * i, FoldingPanelBlock.POCKET / 2.0, 8.0 - l, false);
+        }
+        if (panel.hasLead()) {
+            port(model, PlugType.SOLAR, 8.0 - w + 1.2, FoldingPanelBlock.POCKET / 2.0, 8.0 - l, false);
         }
         return model;
     }

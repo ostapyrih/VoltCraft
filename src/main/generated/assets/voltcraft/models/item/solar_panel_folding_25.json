@@ -1,0 +1,85 @@
+{
+  "parent": "voltcraft:block/solar_panel_folding_25",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.74999994,
+        0.74999994,
+        0.74999994
+      ],
+      "translation": [
+        0,
+        5.0666666,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "scale": [
+        1.6666666,
+        1.6666666,
+        1.6666666
+      ],
+      "translation": [
+        0,
+        0,
+        12.666666
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.8333333,
+        0.8333333,
+        0.8333333
+      ],
+      "translation": [
+        0,
+        9.333333,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        1.6666666,
+        1.6666666,
+        1.6666666
+      ],
+      "translation": [
+        0,
+        11.0199995,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "scale": [
+        0.6666667,
+        0.6666667,
+        0.6666667
+      ],
+      "translation": [
+        0,
+        2.5,
+        5.0666666
+      ]
+    }
+  }
+}

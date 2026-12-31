@@ -3,9 +3,11 @@ package com.ostapyrih.voltcraft.item.battery;
 import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 import com.ostapyrih.voltcraft.api.item.BatteryPowered;
 import com.ostapyrih.voltcraft.api.item.RechargeableItem;
+import com.ostapyrih.voltcraft.block.portable.PortablePowerBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryBlock;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import com.ostapyrih.voltcraft.device.PackPhysics;
+import com.ostapyrih.voltcraft.item.PowerStationItem;
 import com.ostapyrih.voltcraft.item.tool.BatteryBay;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
 import com.ostapyrih.voltcraft.simulation.grid.AmbientTemperature;
@@ -13,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jetbrains.annotations.Nullable;
@@ -59,7 +62,8 @@ public final class CellCare {
             }
         } else {
             settle(stack, level.getGameTime());
-            if (stack.getItem() instanceof BatteryCellItem || stack.getItem() instanceof RechargeableItem) {
+            if (stack.getItem() instanceof BatteryCellItem || stack.getItem() instanceof RechargeableItem
+                || stack.getItem() instanceof PowerStationItem) {
                 followAir(stack, airC);
             }
         }
@@ -73,8 +77,9 @@ public final class CellCare {
         if (stack.getItem() instanceof RechargeableItem item) {
             return PackPhysics.cell(item.builtInBattery());
         }
-        return stack.getItem() instanceof BlockItem block && block.getBlock() instanceof BatteryBlock battery
-            ? battery.getChemistry() : null;
+        Block block = stack.getItem() instanceof BlockItem item ? item.getBlock() : null;
+        return block instanceof BatteryBlock battery ? battery.getChemistry()
+            : block instanceof PortablePowerBlock station ? station.model().chemistry() : null;
     }
 
     /** Takes off what the cell has lost by itself up to now. True when the stack changed. */

@@ -40,6 +40,7 @@ public class CordItem extends Item {
             case USB_C -> VoltcraftItems.CORD_USB_C;
             case DC_12 -> VoltcraftItems.CORD_DC_12;
             case DC_24 -> VoltcraftItems.CORD_DC_24;
+            case SOLAR -> VoltcraftItems.CORD_SOLAR;
         };
     }
 
@@ -51,6 +52,10 @@ public class CordItem extends Item {
         int outlet = OutletBank.outletAt(level, pos, context.getClickedFace(), context.getClickLocation());
         if (outlet < 0 && !OutletBank.hasPlug(level, pos)) {
             return InteractionResult.PASS;
+        }
+        // Beside an outlet for something else there may be the inlet this cord is for.
+        if (outlet >= 0 && OutletBank.cordsFor(level, pos).contains(type) && !OutletBank.takes(level, pos, outlet, type)) {
+            outlet = -1;
         }
         if (context.getPlayer() instanceof ServerPlayer player) {
             Plugs.useCord(player, stack, type, pos, outlet);

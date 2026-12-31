@@ -41,6 +41,8 @@ public final class OutletBank {
     /** Height of the sockets in the front of a device, in blocks. */
     private static final double FRONT_HEIGHT = 10.0 / 16.0;
     private static final double CLICK_RADIUS = 2.6 / 16.0;
+    /** How far beside an outlet a click still counts. */
+    private static final double CLICK_MARGIN = 0.8 / 16.0;
 
     /**
      * A cord from an outlet to a device with a plug.
@@ -99,6 +101,11 @@ public final class OutletBank {
         return host.outletBank().adapters[outlet] != null ? host.outletBank().adapters[outlet].kind().plug() : host.outletType(outlet);
     }
 
+    public static boolean takes(BlockGetter level, BlockPos pos, int outlet, PlugType cord) {
+        OutletHost host = hostAt(level, pos);
+        return host != null && cord.fits(openType(host, outlet));
+    }
+
     void setAdapter(int outlet, @Nullable PowerAdapter.Kind kind) {
         adapters[outlet] = kind != null ? create(outlet, kind) : null;
         changed();
@@ -108,7 +115,8 @@ public final class OutletBank {
         return PowerAdapter.in(owner.getBlockPos(), outlet, kind, () -> wantedVolts(outlet));
     }
 
-    private double wantedVolts(int outlet) {
+    /** Voltage the device on the cord asks a USB-C port for; 0 without one. */
+    public double wantedVolts(int outlet) {
         BlockPos device = plugs[outlet];
         return device != null && owner.getLevel() != null && owner.getLevel().isLoaded(device)
             && GridDevices.of(owner.getLevel().getBlockEntity(device)) instanceof DeviceAdapter adapter ? adapter.nominalVolts() : 0.0;
@@ -313,16 +321,23 @@ public final class OutletBank {
             return outlet.outletAt(state, pos, hit);
         }
         OutletHost host = hostAt(level, pos);
-        if (host == null || side != host.outletSide()) {
+        if (host == null) {
             return -1;
         }
         Vec3 at = hit.subtract(Vec3.atLowerCornerOf(pos));
+        int nearest = -1;
+        double least = CLICK_RADIUS;
         for (int i = 0; i < host.outletBank().size(); i++) {
+            if (side != host.outletSide(i) && !host.isClickedFromAnySide()) {
+                continue;
+            }
             Vec3 away = at.subtract(host.outletPosition(i));
-            if (Math.max(Math.abs(away.y), Math.max(Math.abs(away.x), Math.abs(away.z))) <= CLICK_RADIUS) {
-                return i;
+            double distance = Math.max(Math.abs(away.y), Math.max(Math.abs(away.x), Math.abs(away.z)));
+            if (distance <= least && distance <= host.outletRadius(i) + CLICK_MARGIN) {
+                nearest = i;
+                least = distance;
             }
         }
-        return -1;
+        return nearest;
     }
 }

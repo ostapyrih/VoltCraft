@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "voltcraft:block/solar_panel_folding_50",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "voltcraft:block/solar_panel_folding_50"
+    },
+    "facing=south": {
+      "model": "voltcraft:block/solar_panel_folding_50",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "voltcraft:block/solar_panel_folding_50",
+      "y": 270
+    }
+  }
+}

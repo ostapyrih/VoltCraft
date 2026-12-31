@@ -6,6 +6,7 @@ import java.util.List;
 import com.ostapyrih.voltcraft.simulation.core.GridConstants;
 import com.ostapyrih.voltcraft.api.device.InputSpec;
 import com.ostapyrih.voltcraft.api.device.OutputSpec;
+import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.api.device.PortStatus;
 import com.ostapyrih.voltcraft.simulation.core.Complex;
 import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
@@ -35,7 +36,19 @@ final class DeviceElement implements ElectricalElement {
     @Nullable
     private final OutputSpec output;
 
+    /** A USB device takes less when its supply sags, waits, and then tries for more again. */
+    private static final double SAG_MARGIN = 1.03;
+    private static final double BACK_OFF = 0.95;
+    private static final double TRY_MORE = 1.002;
+    private static final int SETTLE_TICKS = 200;
+    private static final double LEAST_WATTS = 0.05;
+
     private double conductance;
+    /** What the supply turned out to give; infinite while it gives everything. */
+    private double suppliedWatts = Double.POSITIVE_INFINITY;
+    private double healthyVolts;
+    private int settleTicks;
+    private boolean sagged;
     private int restartTicks;
     private boolean surged;
     /** How long the load has been running; a motor starts from standstill. */
@@ -94,6 +107,7 @@ final class DeviceElement implements ElectricalElement {
         }
         if (volts < DEAD_VOLTS) {
             restartTicks = 0;
+            suppliedWatts = Double.POSITIVE_INFINITY;
             return PortStatus.NO_POWER;
         }
         if (!input.current().accepts(inputHz)) {
@@ -104,6 +118,9 @@ final class DeviceElement implements ElectricalElement {
         }
         if (volts > SURGE_MARGIN * input.maxVolts()) {
             return PortStatus.SURGE;
+        }
+        if (adaptsToSupply() && ridesOutSag(volts)) {
+            return PortStatus.NOMINAL;
         }
         // Motors ride through the dip they cause themselves.
         boolean isStarting = runningSeconds > 0.0 && runningSeconds < input.starting().seconds();
@@ -116,6 +133,23 @@ final class DeviceElement implements ElectricalElement {
             return PortStatus.BROWNOUT;
         }
         return volts > input.maxVolts() ? PortStatus.OVERVOLTAGE : PortStatus.NOMINAL;
+    }
+
+    private boolean adaptsToSupply() {
+        return input.load() == InputSpec.Load.POWER && (input.plugType() == PlugType.USB || input.plugType() == PlugType.USB_C);
+    }
+
+    /** Notes a sag of the supply. True for the one tick its own capacitors bridge. */
+    private boolean ridesOutSag(double volts) {
+        boolean before = sagged;
+        sagged = volts < SAG_MARGIN * input.minVolts() && conductance > 0.0 && suppliedWatts > LEAST_WATTS;
+        if (sagged) {
+            suppliedWatts = BACK_OFF * Math.min(suppliedWatts, in.amps() * SAG_MARGIN * input.minVolts());
+            settleTicks = SETTLE_TICKS;
+        } else {
+            healthyVolts = volts;
+        }
+        return sagged && !before && healthyVolts > input.minVolts();
     }
 
     /** Status of one line of a connected three-phase input. */
@@ -138,6 +172,15 @@ final class DeviceElement implements ElectricalElement {
         }
         if (volts < DEAD_VOLTS) {
             runningSeconds = 0.0;
+        }
+        if (adaptsToSupply()) {
+            if (settleTicks > 0) {
+                settleTicks--;
+            } else if (suppliedWatts < demand) {
+                suppliedWatts *= TRY_MORE;
+            }
+            demand = Math.min(demand, suppliedWatts);
+            volts = sagged ? Math.max(volts, healthyVolts) : volts;
         }
         double starting = input.starting().at(runningSeconds);
         runningSeconds += GridConstants.DT;

@@ -234,23 +234,22 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
         return inputSpec != null ? inputSpec.cords() : java.util.Set.of();
     }
 
-    /** The power inlet in the world's directions, relative to the corner of the block. */
-    public record Inlet(Vec3 point, Direction side) {
-    }
-
     /** Null when the mod did not say where the cord goes. */
     @Nullable
+    @Override
     public Inlet inlet() {
         InputSpec.Cord cord = inputSpec != null ? inputSpec.cord() : null;
         if (cord == null) {
             return null;
         }
         Direction facing = facing();
-        Vec3 point = new Vec3(0.5, 0.5, 0.5)
-            .add(along(RelativeSide.RIGHT, facing, cord.x()))
-            .add(along(RelativeSide.TOP, facing, cord.y()))
-            .add(along(RelativeSide.BACK, facing, cord.z()));
-        return new Inlet(point, cord.side().resolve(facing));
+        return new Inlet(modelPoint(facing, cord.x(), cord.y(), cord.z()), cord.side().resolve(facing));
+    }
+
+    /** A point in pixels of the block model facing north, turned with the block. */
+    public static Vec3 modelPoint(Direction facing, double x, double y, double z) {
+        return new Vec3(0.5, 0.5, 0.5).add(along(RelativeSide.RIGHT, facing, x)).add(along(RelativeSide.TOP, facing, y))
+            .add(along(RelativeSide.BACK, facing, z));
     }
 
     private static Vec3 along(RelativeSide side, Direction facing, double pixels) {

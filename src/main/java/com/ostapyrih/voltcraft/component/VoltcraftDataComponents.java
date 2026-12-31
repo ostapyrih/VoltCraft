@@ -54,6 +54,11 @@ public class VoltcraftDataComponents {
             .networkSynchronized(ByteBufCodecs.fromCodec(BlockPos.CODEC).cast()) // Nodes of thin wires lie outside the usual range.
     );
 
+    /** A power bank that gives to the devices of its owner; absent while it is off. */
+    public static final DataComponentType<Boolean> SWITCHED_ON = register("switched_on",
+        builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL.cast())
+    );
+
     /** Insulation colour of a thin wire. */
     public static final DataComponentType<WireColor> WIRE_COLOR = register("wire_color",
         builder -> builder.persistent(WireColor.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(WireColor.CODEC).cast())

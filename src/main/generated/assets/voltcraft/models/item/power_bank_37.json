@@ -1,0 +1,85 @@
+{
+  "parent": "voltcraft:block/power_bank_37",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.85499996,
+        0.85499996,
+        0.85499996
+      ],
+      "translation": [
+        0,
+        5.624,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "scale": [
+        1.9,
+        1.9,
+        1.9
+      ],
+      "translation": [
+        0,
+        0,
+        14.06
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ],
+      "translation": [
+        0,
+        10.030001,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        1.9,
+        1.9,
+        1.9
+      ],
+      "translation": [
+        0,
+        12.232201,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "scale": [
+        0.76,
+        0.76,
+        0.76
+      ],
+      "translation": [
+        0,
+        2.5,
+        5.624
+      ]
+    }
+  }
+}

@@ -9,7 +9,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ClipContext;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
-import com.ostapyrih.voltcraft.device.DeviceAdapter;
+import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -97,6 +97,8 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
                 // Only the ring tells one voltage from the other.
                 case DC_12 -> barrel(METAL);
                 case DC_24 -> barrel(YELLOW);
+                // Flat yellow two-pole connectors on a thick black lead.
+                case SOLAR -> new Look(0.017, twoPole(), twoPole());
                 case CEE_16 -> cee(0.026, r, l);
                 case CEE_32 -> cee(0.036, r, l);
             };
@@ -106,6 +108,11 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
             Ring[] plug = {Ring.round(0.0, 0.02, METAL), Ring.round(0.015, 0.03, ring), Ring.round(0.03, 0.03, BLACK), Ring.round(0.09, 0.026, DARK),
                 Ring.round(0.13, 0.014, DARK)};
             return new Look(0.011, plug, plug);
+        }
+
+        private static Ring[] twoPole() {
+            return new Ring[]{new Ring(0.0, 0.036, 0.02, YELLOW), new Ring(0.06, 0.036, 0.02, BLACK), new Ring(0.085, 0.03, 0.018, DARK),
+                Ring.round(0.12, 0.018, DARK)};
         }
 
         /** A collar over the socket, a red grip and a black gland where the cord leaves. */
@@ -137,8 +144,8 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
 
     @Override
     public void render(T socket, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        Vec3 out = Vec3.atLowerCornerOf(socket.outletSide().getNormal());
         for (int i = 0; i < socket.outletBank().size(); i++) {
+            Vec3 out = Vec3.atLowerCornerOf(socket.outletSide(i).getNormal());
             BlockPos device = socket.outletBank().plug(i);
             PowerAdapter adapter = socket.outletBank().adapter(i);
             Vec3 outlet = socket.outletPosition(i);
@@ -217,8 +224,9 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
             Vec3 front = Vec3.atLowerCornerOf(state.getValue(FixtureBlock.FACING).getNormal());
             return new Entry(centre.add(front.scale(DcTerminalBlock.DEPTH / 16.0 - 0.5)), front, true);
         }
-        if (GridDevices.of(socket.getLevel().getBlockEntity(device)) instanceof DeviceAdapter adapter && adapter.inlet() != null) {
-            DeviceAdapter.Inlet inlet = adapter.inlet();
+        KernelAttachedBlock plugged = GridDevices.of(socket.getLevel().getBlockEntity(device));
+        KernelAttachedBlock.Inlet inlet = plugged != null ? plugged.inlet() : null;
+        if (inlet != null) {
             return new Entry(corner.add(inlet.point()), Vec3.atLowerCornerOf(inlet.side().getNormal()), true);
         }
         Vec3 way = new Vec3(0.5, 0.5, 0.5).subtract(centre);

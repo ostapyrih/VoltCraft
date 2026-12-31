@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    },
+    "W": {
+      "item": "voltcraft:cable_copper_insulated"
+    },
+    "Y": {
+      "item": "minecraft:yellow_dye"
+    }
+  },
+  "pattern": [
+    "YWY",
+    " W ",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:cord_solar"
+  }
+}

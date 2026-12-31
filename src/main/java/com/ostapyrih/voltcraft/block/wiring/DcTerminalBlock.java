@@ -15,9 +15,9 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-/** Takes the plug of a 12 or 24 V adapter and hands plus and minus on to wires. */
+/** Joins the plug of a 12 or 24 V adapter, or the lead of a power station, with wires for plus and minus. */
 public class DcTerminalBlock extends FixtureBlock {
-    static final Set<PlugType> CORDS = EnumSet.of(PlugType.DC_12, PlugType.DC_24);
+    static final Set<PlugType> CORDS = EnumSet.of(PlugType.DC_12, PlugType.DC_24, PlugType.SOLAR);
     public static final double DEPTH = 3.0;
 
     public DcTerminalBlock(Properties settings) {

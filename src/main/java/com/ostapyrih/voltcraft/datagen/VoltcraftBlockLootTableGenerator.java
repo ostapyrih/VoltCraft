@@ -43,7 +43,8 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         add(block, b -> LootTable.lootTable().withPool(applyExplosionCondition(b, LootPool.lootPool()
             .add(LootItem.lootTableItem(b).apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                 .include(VoltcraftDataComponents.BATTERY_CHARGE)
-                .include(VoltcraftDataComponents.BATTERY_HEALTH))))));
+                .include(VoltcraftDataComponents.BATTERY_HEALTH)
+                .include(VoltcraftDataComponents.BATTERY_TEMPERATURE))))));
     }
 
     @Override
@@ -79,6 +80,11 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         dropSelf(VoltcraftBlocks.SOCKET_USB);
         dropSelf(VoltcraftBlocks.SOCKET_USB_DC);
         dropSelf(VoltcraftBlocks.DC_TERMINAL);
+        dropSelf(VoltcraftBlocks.SOLAR_PANEL_FOLDING_25);
+        dropSelf(VoltcraftBlocks.SOLAR_PANEL_FOLDING_50);
+        dropSelf(VoltcraftBlocks.SOLAR_PANEL_FOLDING_100);
+        dropPack(VoltcraftBlocks.POWER_BANK_37);
+        dropPack(VoltcraftBlocks.POWER_BANK_74);
         dropSelf(VoltcraftBlocks.SOCKET_CEE_16);
         dropSelf(VoltcraftBlocks.SOCKET_CEE_32);
         dropSelf(VoltcraftBlocks.EXTENSION_LEAD_5);

@@ -7,7 +7,9 @@ import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
 import com.ostapyrih.voltcraft.api.electrical.Waveform;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -86,6 +88,16 @@ public interface KernelAttachedBlock extends RippleFilter {
     /** The plug whose pins its first terminals are, instead of screws on its sides; null without one. */
     @Nullable
     default PlugType plugType() {
+        return null;
+    }
+
+    /** The power inlet in the world's directions, relative to the corner of the block. */
+    record Inlet(Vec3 point, Direction side) {
+    }
+
+    /** Null when it is not said where the cord goes. */
+    @Nullable
+    default Inlet inlet() {
         return null;
     }
 

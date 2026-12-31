@@ -27,11 +27,15 @@ public final class CellCharger {
 
     /** The same in a bay that gives {@code maxAmps} at most. */
     public static double wantedAmps(BatteryChemistry chemistry, Cell cell, double maxAmps) {
+        return wantedAmpsOf(chemistry, cell, Math.min(maxAmps, CHARGE_C_RATE * chemistry.getCapacityAmpHours()));
+    }
+
+    /** The same for a pack whose maker allows {@code bulk} amps per cell. */
+    public static double wantedAmpsOf(BatteryChemistry chemistry, Cell cell, double bulk) {
         if (!chemistry.isRechargeable() || cell.charge() >= 1.0
             || cell.temperatureC() < chemistry.getMinChargeTempCelsius()) {
             return 0.0;
         }
-        double bulk = Math.min(maxAmps, CHARGE_C_RATE * chemistry.getCapacityAmpHours());
         double taper = (chemistry.getFullChargeVoltage() - chemistry.chargeVoltageAt(cell.charge())) / resistance(chemistry, cell);
         return taper <= END_CURRENT_SHARE * bulk ? 0.0 : Math.min(bulk, taper);
     }

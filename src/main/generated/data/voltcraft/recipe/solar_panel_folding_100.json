@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "L": {
+      "tag": "minecraft:wool"
+    },
+    "M": {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    "P": {
+      "item": "voltcraft:photovoltaic_cell"
+    },
+    "W": {
+      "item": "voltcraft:copper_magnet_wire"
+    }
+  },
+  "pattern": [
+    "LPL",
+    "WMW",
+    "LPL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:solar_panel_folding_100"
+  }
+}

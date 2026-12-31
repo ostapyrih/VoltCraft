@@ -29,7 +29,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class LowVoltageGameTests {
     private static final BlockPos DEVICE = new BlockPos(2, 1, 4);
 
-    private static ApplianceBlockEntity put(GameTestHelper context, BlockPos pos, Appliance kind, Direction facing) {
+    static ApplianceBlockEntity put(GameTestHelper context, BlockPos pos, Appliance kind, Direction facing) {
         context.setBlock(pos, ExampleMod.APPLIANCES.get(kind).get().defaultBlockState().setValue(ApplianceBlock.FACING, facing));
         return (ApplianceBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(pos));
     }

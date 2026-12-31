@@ -16,7 +16,8 @@
               "function": "minecraft:copy_components",
               "include": [
                 "voltcraft:battery_charge",
-                "voltcraft:battery_health"
+                "voltcraft:battery_health",
+                "voltcraft:battery_temperature"
               ],
               "source": "block_entity"
             }

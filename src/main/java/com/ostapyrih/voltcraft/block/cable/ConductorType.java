@@ -84,7 +84,7 @@ public enum ConductorType {
     public static ConductorType cordOf(PlugType plug) {
         return switch (plug) {
             case EURO, USB_C, DC_12, DC_24 -> CORD_FLAT;
-            case SCHUKO -> CORD;
+            case SCHUKO, SOLAR -> CORD;
             case CEE_16 -> CORD_CEE_16;
             case CEE_32 -> CORD_CEE_32;
             case USB -> CORD_USB;

@@ -117,8 +117,7 @@ final class WireGraph {
                 continue; // Built into the socket: the clamps are its pins.
             }
             for (int pin = 0; pin < 2; pin++) {
-                int node = outlets.outletNode(outlet, pin);
-                BlockPos from = terminals != null ? terminals[node] : WireNodes.host(pos, node);
+                BlockPos from = pinOf(outlets, outlet, pin, terminals);
                 if (from != null) {
                     out.add(new Branch(from, adapter.getTerminalPositions()[pin], PLUG_OHMS, null, from, 1.0));
                 }
@@ -138,15 +137,20 @@ final class WireGraph {
             }
             PowerAdapter adapter = outlets.outletBank().adapter(cord.outlet());
             for (int pin = 0; pin <= cord.type().lines(); pin++) {
-                int node = outlets.outletNode(cord.outlet(), pin);
-                BlockPos from = adapter != null ? adapter.getTerminalPositions()[2 + pin]
-                    : terminals != null ? terminals[node] : WireNodes.host(pos, node);
+                BlockPos from = adapter != null ? adapter.getTerminalPositions()[2 + pin] : pinOf(outlets, cord.outlet(), pin, terminals);
                 if (from != null) {
                     out.add(new Branch(from, WireNodes.host(cord.device(), pin),
                         ohms, type, WireNodes.cord(pos, cord.outlet()), cord.length()));
                 }
             }
         }
+    }
+
+    @Nullable
+    private static BlockPos pinOf(OutletHost outlets, int outlet, int pin, @Nullable BlockPos[] terminals) {
+        BlockPos part = outlets.partPin(outlet, pin);
+        int node = part == null ? outlets.outletNode(outlet, pin) : -1;
+        return part != null ? part : terminals != null ? terminals[node] : WireNodes.host(outlets.getBlockPos(), node);
     }
 
     /** Earth wires, the earth cores of mains cables, leaking devices and the frames of AC sources. */

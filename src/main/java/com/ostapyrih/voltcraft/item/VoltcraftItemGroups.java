@@ -148,6 +148,7 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftItems.CORD_USB_C);
                 entries.accept(VoltcraftItems.CORD_DC_12);
                 entries.accept(VoltcraftItems.CORD_DC_24);
+                entries.accept(VoltcraftItems.CORD_SOLAR);
                 entries.accept(VoltcraftItems.CORD_EURO);
                 entries.accept(VoltcraftItems.CORD_SCHUKO);
                 entries.accept(VoltcraftItems.CORD_CEE_16);
@@ -207,6 +208,11 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.SOLAR_PANEL_POLYCRYSTALLINE);
                 entries.accept(VoltcraftBlocks.SOLAR_PANEL_THIN_FILM);
                 entries.accept(VoltcraftBlocks.SOLAR_PANEL_CONCENTRATOR);
+                entries.accept(VoltcraftBlocks.SOLAR_PANEL_FOLDING_25);
+                entries.accept(VoltcraftBlocks.SOLAR_PANEL_FOLDING_50);
+                entries.accept(VoltcraftBlocks.SOLAR_PANEL_FOLDING_100);
+                entries.accept(VoltcraftBlocks.POWER_BANK_37);
+                entries.accept(VoltcraftBlocks.POWER_BANK_74);
                 entries.accept(VoltcraftBlocks.CHARGE_CONTROLLER_MPPT);
                 entries.accept(VoltcraftBlocks.GENERATOR_HAND_CRANK);
                 entries.accept(VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER);
