@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
 import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
@@ -29,7 +30,6 @@ public class KnifeSwitchBlock extends AbstractGridBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
 
-    private static final VoxelShape BASE_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 6.0, 14.0);
 
     public KnifeSwitchBlock(Properties settings) {
         super(settings);
@@ -45,12 +45,17 @@ public class KnifeSwitchBlock extends AbstractGridBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection());
+        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite()); // The handle towards the player
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return (state.getValue(OPEN) ? DeviceOutlines.KNIFE_OPEN : DeviceOutlines.KNIFE_CLOSED).of(state.getValue(FACING));
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return BASE_SHAPE;
+        return getShape(state, world, pos, context);
     }
 
     @Override

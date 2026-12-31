@@ -1,9 +1,13 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
+import com.ostapyrih.voltcraft.block.entity.generation.Motion;
+import com.ostapyrih.voltcraft.device.DeviceAdapter;
 import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import com.ostapyrih.voltcraft.simulation.electrical.ShortCircuit;
 import com.ostapyrih.voltcraft.simulation.grid.Terminals;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -35,7 +39,7 @@ import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
  * Block entity for DC-AC inverters (square, modified-sine, pure-sine, grid-tie, hybrid).
  * Overload protection latches TRIPPED with a cooldown before auto-retry.
  */
-public class InverterBlockEntity extends AbstractPowerConverterBlockEntity implements LoopingDevice, OutletHost {
+public class InverterBlockEntity extends AbstractPowerConverterBlockEntity implements LoopingDevice, OutletHost, Motion.Moving {
     private static final double FAN_LOAD_SHARE = 0.1;
 
 
@@ -76,6 +80,8 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
     private int cooldownTicks = 0;
 
     private final OutletBank outlets;
+    private final Motion motion = new Motion();
+    private boolean running;
 
     public InverterBlockEntity(BlockPos pos, BlockState state, InverterType inverterType) {
         super(VoltcraftBlockEntityTypes.INVERTER_BLOCK_ENTITY, pos, state);
@@ -138,6 +144,21 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
         if (inverterType.isGridTie()) {
             followGrid(world);
         }
+        boolean on = outputVoltageEmf > 1.0 || gridPresent && inverterType.hasAutomaticTransferSwitch();
+        if (on != running && world != null) {
+            running = on;
+            world.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Whether the fan turns; known to the client too. */
+    public boolean isRunning() {
+        return running;
+    }
+
+    @Override
+    public Motion motion() {
+        return motion;
     }
 
     /**
@@ -373,6 +394,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
     protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.loadAdditional(view, registries);
         outlets.load(view);
+        this.running = view.getBoolean("running");
         this.nominalInputVoltage = NbtAccess.getDouble(view, "nominal_input_voltage", 48.0);
         this.inverterTripped = NbtAccess.getBoolean(view, "inverter_tripped", false);
         this.cooldownTicks = NbtAccess.getInt(view, "cooldown_ticks", 0);
@@ -383,6 +405,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
     protected void saveAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.saveAdditional(view, registries);
         outlets.save(view);
+        view.putBoolean("running", running);
         view.putDouble("nominal_input_voltage", this.nominalInputVoltage);
         view.putBoolean("inverter_tripped", this.inverterTripped);
         view.putInt("cooldown_ticks", this.cooldownTicks);
@@ -412,7 +435,8 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
 
     @Override
     public Vec3 outletPosition(int outlet) {
-        return OutletBank.frontPosition(outletSide(), outlet, outlets.size());
+        return DeviceAdapter.modelPoint(outletSide(),
+            DeviceOutlines.socketAcross(outlet, outlets.size()), DeviceOutlines.SOCKET_HEIGHT, DeviceOutlines.INVERTER_FRONT);
     }
 
     @Override

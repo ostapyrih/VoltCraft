@@ -58,7 +58,7 @@ public class VoltcraftClient {
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.BATTERY_BLOCK_ENTITY, BatteryRenderer.Lamps::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.BATTERY_RACK_BLOCK_ENTITY, BatteryRenderer.Rack::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.ENERGY_METER, EnergyMeterRenderer::new);
-                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.INVERTER_BLOCK_ENTITY, CordRenderer::new);
+                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.INVERTER_BLOCK_ENTITY, MovingPartsRenderer.Fan::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.PORTABLE_GENERATOR_BLOCK_ENTITY,
                     context -> new MovingPartsRenderer.Engine<>(context, new Vec3(2.8, 4.5, 8.3), 1.9, new Vec3(2.6, 7.4, 6.0), -1));
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.THREE_PHASE_GENERATOR_BLOCK_ENTITY,

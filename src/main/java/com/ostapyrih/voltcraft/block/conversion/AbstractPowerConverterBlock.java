@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.conversion;
 
+import com.ostapyrih.voltcraft.block.TurnedShape;
 import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
@@ -25,6 +26,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Base block for all multi-port conversion hardware (DC-DC converters, AC transformers, rectifiers, inverters).
@@ -101,5 +104,17 @@ public abstract class AbstractPowerConverterBlock extends AbstractGridBlock {
                 converter.tickElectrical((ServerLevel) w);
             }
         };
+    }
+
+    protected abstract TurnedShape outline();
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return outline().of(state.getValue(FACING));
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return getShape(state, world, pos, context);
     }
 }

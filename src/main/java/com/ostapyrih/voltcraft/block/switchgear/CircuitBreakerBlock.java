@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
+import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.entity.switchgear.CircuitBreakerBlockEntity;
@@ -33,7 +35,6 @@ public class CircuitBreakerBlock extends AbstractGridBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty TRIPPED = BooleanProperty.create("tripped");
 
-    private static final VoxelShape SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 10.0, 13.0);
 
     public CircuitBreakerBlock(Properties settings) {
         super(settings);
@@ -53,8 +54,13 @@ public class CircuitBreakerBlock extends AbstractGridBlock {
     }
 
     @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return (state.is(VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER) ? DeviceOutlines.RESIDUAL_BREAKER : DeviceOutlines.BREAKER).of(state.getValue(FACING));
+    }
+
+    @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return getShape(state, world, pos, context);
     }
 
     /** Series device: cables attach only at its two terminals (front and back). */

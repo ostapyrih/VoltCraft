@@ -3,6 +3,8 @@ package com.ostapyrih.voltcraft.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
+import com.ostapyrih.voltcraft.block.entity.conversion.InverterBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.generation.Motion;
 import com.ostapyrih.voltcraft.block.generation.HandCrankGeneratorBlock;
 import com.ostapyrih.voltcraft.block.generation.PortableGeneratorBlock;
@@ -45,6 +47,37 @@ final class MovingPartsRenderer {
     /** {@code length} away from the middle of a wheel whose axle lies along x. */
     private static Vec3 rim(Vec3 middle, double angle, double length) {
         return middle.add(0.0, Math.sin(angle) * length, Math.cos(angle) * length);
+    }
+
+    /** An inverter with cords in its sockets and a fan in its front. */
+    static final class Fan implements BlockEntityRenderer<InverterBlockEntity> {
+        private static final int BLADES = 5;
+        private static final double RADIUS = 1.75;
+        private static final double RATE = 1.5;
+        private final CordRenderer<InverterBlockEntity> cords;
+
+        Fan(BlockEntityRendererProvider.Context context) {
+            this.cords = new CordRenderer<>(context);
+        }
+
+        @Override
+        public void render(InverterBlockEntity inverter, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            cords.render(inverter, partialTick, pose, buffers, light, overlay);
+            double angle = inverter.motion().advance(time(inverter, partialTick), inverter.isRunning() ? 1.0 : 0.0, RATE);
+            enter(pose, inverter);
+            VertexConsumer buffer = buffers.getBuffer(CordRenderer.TYPE);
+            Vec3 hub = new Vec3(5.1, 9.8, DeviceOutlines.INVERTER_FRONT - 0.2);
+            for (int i = 0; i < BLADES; i++) {
+                double at = angle + 2.0 * Math.PI * i / BLADES;
+                CordRenderer.tube(pose.last(), buffer, hub, hub.add(RADIUS * Math.cos(at), RADIUS * Math.sin(at), 0.0), 0.3, STEEL, light, light);
+            }
+            pose.popPose();
+        }
+
+        @Override
+        public AABB getRenderBoundingBox(InverterBlockEntity inverter) {
+            return cords.getRenderBoundingBox(inverter);
+        }
     }
 
     static final class Crank<T extends BlockEntity & Motion.Moving> implements BlockEntityRenderer<T> {

@@ -114,7 +114,7 @@ are in [[ideas/consumer-mod|consumer mod]].
 inverter, rectifier, transformer, breaker and switch. Only the things of a house wall (sockets, panel, meter) have a shape. A generator can
 be told from an inverter by its colour only (seen by the user 2026-12-31).
 
-**Status:** pack 1 ✅ built 2026-12-31 (released in 0.11; the frame rate with 100 running devices is not measured yet); pack 2 ✅ built 2026-12-31 (textures are temporary). Packs 3 and 4 open.
+**Status:** pack 1 ✅ built 2026-12-31 (released in 0.11; the frame rate with 100 running devices is not measured yet); packs 2, 3 and 4 ✅ built 2026-12-31 (their textures are temporary). Inverters and controllers stand on the floor: their battery screws are behind, where a wall would be.
 
 **Rules**
 * One block is one metre: a device is as large as the real one, not as large as its block. What would be smaller than about half a block is enlarged until it can be recognised and clicked, as the sockets are.
@@ -134,7 +134,7 @@ be told from an inverter by its colour only (seen by the user 2026-12-31).
 | | `battery_block_lifepo4`, `battery_block_lto` | Metal rack module with handles and a row of charge lamps |
 | | `battery_block_nicd`, `battery_block_nimh` | Row of separate cells in a steel tray |
 | | `battery_rack_modular`, `battery_bench` | Cells are seen in their places; the bench stays as large as a table |
-| **3. Conversion** | five inverters | Flat case with cooling fins, screen and fan; may hang on a wall |
+| **3. Conversion** | five inverters | Flat case with cooling fins, screen and fan; stands on the floor |
 | | `charge_controller_mppt`, `battery_charger_mains` | Small wall case with fins and a screen |
 | | four DC converters | Small finned brick on a mounting plate |
 | | three rectifiers, two transformers | Diodes on a heat sink; iron core with two copper coils |

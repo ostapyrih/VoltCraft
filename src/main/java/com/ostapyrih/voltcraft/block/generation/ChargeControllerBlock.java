@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.generation;
 
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
+import com.ostapyrih.voltcraft.block.TurnedShape;
 import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
 import com.ostapyrih.voltcraft.block.entity.generation.ChargeControllerBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -35,5 +37,10 @@ public class ChargeControllerBlock extends AbstractPowerConverterBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new ChargeControllerBlockEntity(pos, state);
+    }
+
+    @Override
+    protected TurnedShape outline() {
+        return DeviceOutlines.CONTROLLER;
     }
 }

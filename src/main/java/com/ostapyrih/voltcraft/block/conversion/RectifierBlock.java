@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.conversion;
 
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
+import com.ostapyrih.voltcraft.block.TurnedShape;
 import com.ostapyrih.voltcraft.block.entity.conversion.RectifierBlockEntity;
 import com.ostapyrih.voltcraft.simulation.conversion.RectifierType;
 import net.minecraft.core.BlockPos;
@@ -32,5 +34,10 @@ public class RectifierBlock extends AbstractPowerConverterBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new RectifierBlockEntity(pos, state, rectifierType);
+    }
+
+    @Override
+    protected TurnedShape outline() {
+        return DeviceOutlines.HEAT_SINK;
     }
 }

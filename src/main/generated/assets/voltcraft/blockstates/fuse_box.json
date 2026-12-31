@@ -1,10 +1,12 @@
 {
   "variants": {
     "blown=false,facing=east,has_fuse=false": {
-      "model": "voltcraft:block/fuse_box_empty"
+      "model": "voltcraft:block/fuse_box_empty",
+      "y": 90
     },
     "blown=false,facing=east,has_fuse=true": {
-      "model": "voltcraft:block/fuse_box"
+      "model": "voltcraft:block/fuse_box",
+      "y": 90
     },
     "blown=false,facing=north,has_fuse=false": {
       "model": "voltcraft:block/fuse_box_empty"
@@ -13,22 +15,28 @@
       "model": "voltcraft:block/fuse_box"
     },
     "blown=false,facing=south,has_fuse=false": {
-      "model": "voltcraft:block/fuse_box_empty"
+      "model": "voltcraft:block/fuse_box_empty",
+      "y": 180
     },
     "blown=false,facing=south,has_fuse=true": {
-      "model": "voltcraft:block/fuse_box"
+      "model": "voltcraft:block/fuse_box",
+      "y": 180
     },
     "blown=false,facing=west,has_fuse=false": {
-      "model": "voltcraft:block/fuse_box_empty"
+      "model": "voltcraft:block/fuse_box_empty",
+      "y": 270
     },
     "blown=false,facing=west,has_fuse=true": {
-      "model": "voltcraft:block/fuse_box"
+      "model": "voltcraft:block/fuse_box",
+      "y": 270
     },
     "blown=true,facing=east,has_fuse=false": {
-      "model": "voltcraft:block/fuse_box_empty"
+      "model": "voltcraft:block/fuse_box_empty",
+      "y": 90
     },
     "blown=true,facing=east,has_fuse=true": {
-      "model": "voltcraft:block/fuse_box_blown"
+      "model": "voltcraft:block/fuse_box_blown",
+      "y": 90
     },
     "blown=true,facing=north,has_fuse=false": {
       "model": "voltcraft:block/fuse_box_empty"
@@ -37,16 +45,20 @@
       "model": "voltcraft:block/fuse_box_blown"
     },
     "blown=true,facing=south,has_fuse=false": {
-      "model": "voltcraft:block/fuse_box_empty"
+      "model": "voltcraft:block/fuse_box_empty",
+      "y": 180
     },
     "blown=true,facing=south,has_fuse=true": {
-      "model": "voltcraft:block/fuse_box_blown"
+      "model": "voltcraft:block/fuse_box_blown",
+      "y": 180
     },
     "blown=true,facing=west,has_fuse=false": {
-      "model": "voltcraft:block/fuse_box_empty"
+      "model": "voltcraft:block/fuse_box_empty",
+      "y": 270
     },
     "blown=true,facing=west,has_fuse=true": {
-      "model": "voltcraft:block/fuse_box_blown"
+      "model": "voltcraft:block/fuse_box_blown",
+      "y": 270
     }
   }
 }

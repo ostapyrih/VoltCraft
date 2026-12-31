@@ -1,10 +1,12 @@
 {
   "variants": {
     "facing=east,tripped=false": {
-      "model": "voltcraft:block/residual_current_breaker"
+      "model": "voltcraft:block/residual_current_breaker",
+      "y": 90
     },
     "facing=east,tripped=true": {
-      "model": "voltcraft:block/residual_current_breaker_tripped"
+      "model": "voltcraft:block/residual_current_breaker_tripped",
+      "y": 90
     },
     "facing=north,tripped=false": {
       "model": "voltcraft:block/residual_current_breaker"
@@ -13,16 +15,20 @@
       "model": "voltcraft:block/residual_current_breaker_tripped"
     },
     "facing=south,tripped=false": {
-      "model": "voltcraft:block/residual_current_breaker"
+      "model": "voltcraft:block/residual_current_breaker",
+      "y": 180
     },
     "facing=south,tripped=true": {
-      "model": "voltcraft:block/residual_current_breaker_tripped"
+      "model": "voltcraft:block/residual_current_breaker_tripped",
+      "y": 180
     },
     "facing=west,tripped=false": {
-      "model": "voltcraft:block/residual_current_breaker"
+      "model": "voltcraft:block/residual_current_breaker",
+      "y": 270
     },
     "facing=west,tripped=true": {
-      "model": "voltcraft:block/residual_current_breaker_tripped"
+      "model": "voltcraft:block/residual_current_breaker_tripped",
+      "y": 270
     }
   }
 }

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
 import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
@@ -25,7 +26,6 @@ public class ContactorRelayBlock extends AbstractGridBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty CLOSED = BooleanProperty.create("closed");
 
-    private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
 
     public ContactorRelayBlock(Properties settings) {
         super(settings);
@@ -47,8 +47,13 @@ public class ContactorRelayBlock extends AbstractGridBlock {
     }
 
     @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return DeviceOutlines.CONTACTOR.of(Direction.NORTH);
+    }
+
+    @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return getShape(state, world, pos, context);
     }
 
     @Override

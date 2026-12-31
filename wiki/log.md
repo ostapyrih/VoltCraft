@@ -567,3 +567,7 @@ The user saw them swell from socket to socket like parachutes. Plugs and adapter
 ## [2026-12-31] feat | Batteries, rack and bench with a real shape
 
 Pack 2 of Phase 14b: lead-acid case, metal modules with charge lamps, nickel cells in a tray, a rack that is a dense 4 × 4 pack of visible cells with nickel strips, a table for the bench. Terminals stay where they were. New textures are temporary (`docs/assets.md`, 3.20).
+
+## [2026-12-31] feat | Converters and switchgear with a real shape
+
+Packs 3 and 4 of Phase 14b: 23 more blocks are no cubes. Outlines in `DeviceOutlines`, models in `DeviceModels`. The fan of an inverter turns while it runs. Terminals stay where they were. New textures are temporary (`docs/assets.md`, 3.21).

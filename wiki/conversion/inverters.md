@@ -134,3 +134,10 @@ H = heavy Cu, L = core, N = insulated Cu):
 * **Back:** battery + and −. **Side** (`facing.getClockWise()`): L and N for house wiring. See [[power-converters|Power Converters]], section 6.
 * **Front:** sockets for plugs, in parallel with the screws: square wave 1, modified sine 2, pure sine 2, hybrid 3. The grid-tie inverter has none, since it does not run without a grid.
 
+## Look
+
+An upright case with cooling fins behind, a display and a fan in front, and the sockets below. `DeviceOutlines.INVERTER` is the outline, `DeviceModels.inverter` the model.
+
+* **Fan:** `MovingPartsRenderer.Fan` turns it while `InverterBlockEntity.isRunning()`; the server tells the clients only when that changes.
+* **Screws** stay behind (battery) and at the right (L, N). Strips lead them out to the edge of the block, 2 to 6 pixels above the ground, where wires end.
+* It stands on the floor. On a wall the battery screws would be inside the wall.

@@ -4,9 +4,8 @@ import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.block.generation.FoldingPanelBlock;
 import com.ostapyrih.voltcraft.block.portable.PortablePower;
 import com.ostapyrih.voltcraft.block.portable.PortablePowerBlock;
-import com.ostapyrih.voltcraft.block.conversion.FeInverterBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryBenchBlock;
-import com.ostapyrih.voltcraft.block.storage.MainsChargerBlock;
+import com.ostapyrih.voltcraft.block.switchgear.CopperBusbarBlock;
 import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,23 +17,18 @@ import com.ostapyrih.voltcraft.block.wiring.LightSwitchBlock;
 import com.ostapyrih.voltcraft.block.wiring.EnergyMeterBlock;
 import com.ostapyrih.voltcraft.block.wiring.PanelBlock;
 import com.ostapyrih.voltcraft.block.wiring.WiringBlock;
-import com.ostapyrih.voltcraft.block.storage.CapacitorBankBlock;
 import com.ostapyrih.voltcraft.block.generation.ThreePhaseGeneratorBlock;
-import com.ostapyrih.voltcraft.block.conversion.ThreePhaseRectifierBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryChargerBlock;
 import com.ostapyrih.voltcraft.block.switchgear.CircuitBreakerBlock;
 import com.ostapyrih.voltcraft.block.switchgear.ContactorRelayBlock;
 import com.ostapyrih.voltcraft.block.switchgear.FuseBoxBlock;
 import com.ostapyrih.voltcraft.block.switchgear.KnifeSwitchBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import java.util.Locale;
 import java.util.function.Function;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.cable.InsulatedCableBlock;
-import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
-import com.ostapyrih.voltcraft.block.conversion.EuConverterBlock;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
 import com.ostapyrih.voltcraft.block.creative.CreativeLoadBlock;
 import com.ostapyrih.voltcraft.block.generation.HandCrankGeneratorBlock;
@@ -58,6 +52,8 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /** Generates blockstates, block models and item models from the voltcraft textures. */
 public class VoltcraftModelGenerator extends BlockStateProvider {
+
+    private final DeviceModels devices = new DeviceModels(this);
 
     public VoltcraftModelGenerator(PackOutput output, ExistingFileHelper existingFiles) {
         super(output, Voltcraft.MOD_ID, existingFiles);
@@ -104,9 +100,8 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
                 : block instanceof DcTerminalBlock ? dcTerminal(name) : plate(name, name, 10, 10, 4);
             getVariantBuilder(block).forAllStates(state -> onWall(model, state.getValue(FixtureBlock.FACING)));
             simpleBlockItem(block, model);
-        } else if (block instanceof AbstractPowerConverterBlock || block instanceof EuConverterBlock) {
-            // North = output pair and sockets, south = input pair, east = AC pair of an inverter.
-            horizontal(block, directional(name, "_right", "_left"));
+        } else if (devices.has(block)) {
+            horizontal(block, devices.model(name, block));
         } else if (block instanceof BatteryBenchBlock) {
             horizontal(block, bench(name));
         } else if (block instanceof BatteryChargerBlock) {
@@ -116,10 +111,6 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             portable(block, station ? powerStation(name, power.model()) : powerBank(name, power.model()), station ? 0.72F : 1.9F, station ? 5.0F : 0.6F);
         } else if (block instanceof FoldingPanelBlock panel) {
             portable(block, foldingPanel(name, panel), (float) (7.5 / panel.halfLength()), 0.4F);
-        } else if (block instanceof ThreePhaseRectifierBlock || block instanceof MainsChargerBlock || block instanceof FeInverterBlock) {
-            horizontal(block, directional(name, "_right", "_left"));
-        } else if (block instanceof CapacitorBankBlock) {
-            horizontal(block, directional(name, "_side", "_side"));
         } else if (block instanceof PortableGeneratorBlock || block instanceof ThreePhaseGeneratorBlock) {
             ModelFile stopped = block instanceof PortableGeneratorBlock ? portableGenerator(name) : threePhaseGenerator(name);
             ModelFile running = models().withExistingParent(name + "_running", modLoc("block/" + name))
@@ -127,19 +118,29 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             horizontal(block, state -> state.getValue(PortableGeneratorBlock.RUNNING) ? running : stopped);
             simpleBlockItem(block, stopped);
         } else if (block instanceof KnifeSwitchBlock) {
-            twoStates(name, block, KnifeSwitchBlock.OPEN, "_open");
+            ModelFile closed = devices.knifeSwitch(name, false);
+            ModelFile open = devices.knifeSwitch(name + "_open", true);
+            horizontal(block, state -> state.getValue(KnifeSwitchBlock.OPEN) ? open : closed);
+            simpleBlockItem(block, closed);
         } else if (block instanceof ContactorRelayBlock) {
-            twoStates(name, block, ContactorRelayBlock.CLOSED, "_closed");
+            ModelFile open = devices.contactor(name, false);
+            ModelFile closed = devices.contactor(name + "_closed", true);
+            getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder().modelFile(state.getValue(ContactorRelayBlock.CLOSED) ? closed : open).build());
+            simpleBlockItem(block, open);
+        } else if (block instanceof CopperBusbarBlock) {
+            horizontal(block, devices.busbar(name));
         } else if (block instanceof CircuitBreakerBlock) {
-            twoStates(name, block, CircuitBreakerBlock.TRIPPED, "_tripped");
+            boolean residual = block == VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER;
+            ModelFile on = devices.breaker(name, residual, false);
+            ModelFile tripped = devices.breaker(name + "_tripped", residual, true);
+            horizontal(block, state -> state.getValue(CircuitBreakerBlock.TRIPPED) ? tripped : on);
+            simpleBlockItem(block, on);
         } else if (block instanceof FuseBoxBlock) {
-            ModelFile good = cubeAll(block);
-            ModelFile blown = models().cubeAll(name + "_blown", texture(name, "_blown"));
-            ModelFile empty = models().cubeAll(name + "_empty", texture(name, "_empty"));
-            getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
-                .modelFile(!state.getValue(FuseBoxBlock.HAS_FUSE) ? empty : state.getValue(FuseBoxBlock.BLOWN) ? blown : good)
-                .build());
-            simpleBlockItem(block, empty);
+            ModelFile good = devices.fuse(name, true, false);
+            ModelFile blown = devices.fuse(name + "_blown", true, true);
+            ModelFile empty = devices.fuse(name + "_empty", false, false);
+            horizontal(block, state -> !state.getValue(FuseBoxBlock.HAS_FUSE) ? empty : state.getValue(FuseBoxBlock.BLOWN) ? blown : good);
+            simpleBlockItem(block, good);
         } else if (block instanceof HandCrankGeneratorBlock) {
             // The game turns the crank; only the item has it in its model.
             ModelFile body = handCrank(name, false);
@@ -169,7 +170,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             .texture("particle", modLoc("block/" + body)).renderType("minecraft:cutout");
     }
 
-    private static void solid(BlockModelBuilder model, String texture, double x1, double y1, double z1, double x2, double y2, double z2) {
+    static void solid(BlockModelBuilder model, String texture, double x1, double y1, double z1, double x2, double y2, double z2) {
         model.element().from((float) x1, (float) y1, (float) z1).to((float) x2, (float) y2, (float) z2)
             .allFaces((side, face) -> face.texture("#" + texture)).end();
     }
@@ -183,7 +184,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
     }
 
     /** A pipe of eight sides that sticks out of the wall, open in front. */
-    private static void pipe(BlockModelBuilder model, String texture, double x, double y, double inner, double wall, double front, double back) {
+    static void pipe(BlockModelBuilder model, String texture, double x, double y, double inner, double wall, double front, double back) {
         double outer = inner + wall;
         double half = outer * Math.tan(Math.PI / 8.0);
         for (int turn = 0; turn < 2; turn++) {
@@ -353,7 +354,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
     }
 
     /** Opening of a port on the front ({@code z} of the case), or on the back. */
-    private void port(BlockModelBuilder model, PlugType type, double x, double y, double z, boolean behind) {
+    void port(BlockModelBuilder model, PlugType type, double x, double y, double z, boolean behind) {
         double halfWidth = switch (type) {
             case SCHUKO -> 1.4;
             case USB_C -> 0.35;
@@ -365,7 +366,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
     }
 
     /** A thin plate on the front or back of a case that shows the whole texture. */
-    private void picture(BlockModelBuilder model, String picture, double x, double y, double z, double halfWidth, double halfHeight,
+    void picture(BlockModelBuilder model, String picture, double x, double y, double z, double halfWidth, double halfHeight,
                          double depth, boolean behind) {
         model.texture(picture, modLoc("block/" + picture)).renderType("minecraft:cutout");
         model.element().from((float) (x - halfWidth), (float) (y - halfHeight), (float) (behind ? z : z - depth))
@@ -522,14 +523,6 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             .texture("face", texture).texture("particle", texture)
             .element().from(0, 0, 0).to(16, 16, 16)
             .face(Direction.NORTH).texture("#face").cullface(Direction.NORTH).end().end();
-    }
-
-    private ModelFile directional(String name, String east, String west) {
-        return models().cube(name,
-                texture(name, "_bottom"), texture(name, "_top"),
-                texture(name, "_front"), texture(name, "_back"),
-                texture(name, east), texture(name, west))
-            .texture("particle", texture(name, "_front"));
     }
 
     /** One model turned to the block's horizontal facing, with the model facing north. */
@@ -816,16 +809,6 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             .modelFile(model.apply(state))
             .rotationY(((int) state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot() + 180) % 360)
             .build());
-    }
-
-    /** One texture on all faces, and another one ({@code name + suffix}) while {@code property} is set. */
-    private void twoStates(String name, Block block, BooleanProperty property, String suffix) {
-        ModelFile off = cubeAll(block);
-        ModelFile on = models().cubeAll(name + suffix, texture(name, suffix));
-        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
-            .modelFile(state.getValue(property) ? on : off)
-            .build());
-        simpleBlockItem(block, off);
     }
 
     private ResourceLocation texture(String name, String suffix) {

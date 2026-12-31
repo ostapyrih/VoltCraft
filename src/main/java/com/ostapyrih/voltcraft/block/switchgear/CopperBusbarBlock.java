@@ -1,6 +1,7 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
 import com.ostapyrih.voltcraft.block.AbstractGridBlock;
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,8 +21,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class CopperBusbarBlock extends AbstractGridBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final VoxelShape SHAPE_NS = Block.box(6.0, 6.0, 0.0, 10.0, 10.0, 16.0);
-    private static final VoxelShape SHAPE_EW = Block.box(0.0, 6.0, 6.0, 16.0, 10.0, 10.0);
 
     public CopperBusbarBlock(Properties settings) {
         super(settings);
@@ -39,9 +38,13 @@ public class CopperBusbarBlock extends AbstractGridBlock {
     }
 
     @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return DeviceOutlines.BUSBAR.of(state.getValue(FACING));
+    }
+
+    @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        Direction dir = state.getValue(FACING);
-        return (dir == Direction.NORTH || dir == Direction.SOUTH) ? SHAPE_NS : SHAPE_EW;
+        return getShape(state, world, pos, context);
     }
 
     @Override

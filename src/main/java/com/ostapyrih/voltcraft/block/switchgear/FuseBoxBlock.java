@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.switchgear;
 
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
 import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -44,7 +45,6 @@ public class FuseBoxBlock extends AbstractGridBlock {
     public static final BooleanProperty HAS_FUSE = BooleanProperty.create("has_fuse");
     public static final BooleanProperty BLOWN = BooleanProperty.create("blown");
 
-    private static final VoxelShape SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 8.0, 13.0);
 
     public FuseBoxBlock(Properties settings) {
         super(settings);
@@ -65,8 +65,13 @@ public class FuseBoxBlock extends AbstractGridBlock {
     }
 
     @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return DeviceOutlines.FUSE.of(state.getValue(FACING));
+    }
+
+    @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return getShape(state, world, pos, context);
     }
 
     /** Series device: cables attach only at its two terminals (front and back). */

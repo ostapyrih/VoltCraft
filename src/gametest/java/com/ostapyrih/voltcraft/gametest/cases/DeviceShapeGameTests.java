@@ -1,9 +1,13 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
+import com.ostapyrih.voltcraft.block.cable.ConductorType;
+import com.ostapyrih.voltcraft.block.entity.conversion.InverterBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.generation.SolarPanelBlockEntity;
 import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
+import com.ostapyrih.voltcraft.gametest.framework.TestWires;
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,7 +42,8 @@ public class DeviceShapeGameTests {
     public void testSocketsOfGeneratorsCanBeHit(GameTestHelper context) {
         PortablePowerGameTests.floor(context);
         BlockPos pos = context.absolutePos(PLACE);
-        for (Block block : new Block[]{VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER, VoltcraftBlocks.GENERATOR_THREE_PHASE}) {
+        for (Block block : new Block[]{VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER, VoltcraftBlocks.GENERATOR_THREE_PHASE,
+            VoltcraftBlocks.INVERTER_SQUARE_WAVE, VoltcraftBlocks.INVERTER_PURE_SINE, VoltcraftBlocks.INVERTER_HYBRID_ESS, VoltcraftBlocks.CONVERTER_FE}) {
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 BlockState state = place(context, block, facing);
                 OutletHost host = (OutletHost) context.getLevel().getBlockEntity(pos);
@@ -72,6 +77,55 @@ public class DeviceShapeGameTests {
             }
         }
         context.succeed();
+    }
+
+    /** Every converter and switch: no cube, and the outline reaches the edge where its screws are. */
+    @GameTest(template = "empty")
+    public void testScrewsOfConvertersAndSwitchgearAreAtTheEdge(GameTestHelper context) {
+        PortablePowerGameTests.floor(context);
+        BlockPos pos = context.absolutePos(PLACE);
+        for (Block block : new Block[]{VoltcraftBlocks.INVERTER_SQUARE_WAVE, VoltcraftBlocks.INVERTER_MODIFIED_SINE, VoltcraftBlocks.INVERTER_PURE_SINE,
+            VoltcraftBlocks.INVERTER_GRID_TIE, VoltcraftBlocks.INVERTER_HYBRID_ESS, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT, VoltcraftBlocks.BATTERY_CHARGER_MAINS,
+            VoltcraftBlocks.CONVERTER_DC_BUCK, VoltcraftBlocks.CONVERTER_DC_BOOST, VoltcraftBlocks.CONVERTER_DC_BUCK_BOOST, VoltcraftBlocks.REGULATOR_LINEAR_LDO,
+            VoltcraftBlocks.RECTIFIER_BRIDGE, VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS, VoltcraftBlocks.RECTIFIER_THREE_PHASE,
+            VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN, VoltcraftBlocks.TRANSFORMER_AC_STEP_UP, VoltcraftBlocks.CAPACITOR_BANK, VoltcraftBlocks.CONVERTER_FE,
+            VoltcraftBlocks.CONVERTER_EU, VoltcraftBlocks.CIRCUIT_BREAKER, VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER, VoltcraftBlocks.FUSE_BOX}) {
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockState state = place(context, block, facing);
+                VoxelShape shape = state.getShape(context.getLevel(), pos);
+                context.assertFalse(state.isCollisionShapeFullBlock(context.getLevel(), pos), block + " is a cube");
+                for (BlockPos outside : GridDevices.of(context.getLevel().getBlockEntity(pos)).getTerminalPositions()) {
+                    Direction side = Direction.fromDelta(outside.getX() - pos.getX(), outside.getY() - pos.getY(), outside.getZ() - pos.getZ());
+                    if (side == null || side.getAxis().isVertical()) {
+                        continue; // The pins of a cord have no screws.
+                    }
+                    Vec3 from = Vec3.atLowerCornerOf(pos).add(0.5, 0.18, 0.5).add(Vec3.atLowerCornerOf(side.getNormal()));
+                    BlockHitResult hit = shape.clip(from, from.subtract(Vec3.atLowerCornerOf(side.getNormal()).scale(0.6)), pos);
+                    context.assertTrue(hit != null && hit.getDirection() == side, block + " " + facing + ": nothing at the screws of " + side);
+                }
+                context.setBlock(PLACE, Blocks.AIR);
+            }
+        }
+        context.succeed();
+    }
+
+    /** The client learns from the block entity whether the fan turns. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public void testFanTurnsWhileTheInverterRuns(GameTestHelper context) {
+        PortablePowerGameTests.floor(context);
+        BlockPos battery = new BlockPos(3, 1, 6);
+        place(context, VoltcraftBlocks.INVERTER_PURE_SINE, Direction.NORTH);
+        var inverter = (InverterBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(PLACE));
+        context.assertFalse(inverter.isRunning(), "runs without a battery");
+        context.setBlock(battery, VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        TestWires.lead(context, ConductorType.HEAVY_COPPER, PLACE, 1, new BlockPos(3, 1, 4), new BlockPos(3, 1, 5), battery);
+        TestWires.lead(context, ConductorType.HEAVY_COPPER, PLACE, 0, new BlockPos(3, 1, 4), new BlockPos(2, 1, 4), new BlockPos(2, 1, 5),
+            new BlockPos(2, 1, 6), new BlockPos(2, 1, 7), new BlockPos(3, 1, 7), battery);
+        context.runAfterDelay(40, () -> {
+            context.assertTrue(inverter.isRunning(), "stands still with a battery");
+            context.assertTrue(inverter.getUpdateTag(context.getLevel().registryAccess()).getBoolean("running"), "the client is not told");
+            context.succeed();
+        });
     }
 
     /** In the morning a panel that leans to the east beats a flat one, and leaning keeps it on its wires. */

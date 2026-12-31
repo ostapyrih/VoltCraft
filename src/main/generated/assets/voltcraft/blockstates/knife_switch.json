@@ -1,10 +1,12 @@
 {
   "variants": {
     "facing=east,open=false": {
-      "model": "voltcraft:block/knife_switch"
+      "model": "voltcraft:block/knife_switch",
+      "y": 90
     },
     "facing=east,open=true": {
-      "model": "voltcraft:block/knife_switch_open"
+      "model": "voltcraft:block/knife_switch_open",
+      "y": 90
     },
     "facing=north,open=false": {
       "model": "voltcraft:block/knife_switch"
@@ -13,16 +15,20 @@
       "model": "voltcraft:block/knife_switch_open"
     },
     "facing=south,open=false": {
-      "model": "voltcraft:block/knife_switch"
+      "model": "voltcraft:block/knife_switch",
+      "y": 180
     },
     "facing=south,open=true": {
-      "model": "voltcraft:block/knife_switch_open"
+      "model": "voltcraft:block/knife_switch_open",
+      "y": 180
     },
     "facing=west,open=false": {
-      "model": "voltcraft:block/knife_switch"
+      "model": "voltcraft:block/knife_switch",
+      "y": 270
     },
     "facing=west,open=true": {
-      "model": "voltcraft:block/knife_switch_open"
+      "model": "voltcraft:block/knife_switch_open",
+      "y": 270
     }
   }
 }

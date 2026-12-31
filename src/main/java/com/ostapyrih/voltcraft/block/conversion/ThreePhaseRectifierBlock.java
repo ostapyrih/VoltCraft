@@ -2,18 +2,22 @@ package com.ostapyrih.voltcraft.block.conversion;
 
 import com.ostapyrih.voltcraft.api.device.PortReading;
 import com.ostapyrih.voltcraft.block.DeviceBlock;
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
 import com.ostapyrih.voltcraft.block.entity.conversion.ThreePhaseRectifierBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.Locale;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Six diodes. Lines at the back, left and right, plus at the front, minus on top; the neutral below may stay open. */
 public class ThreePhaseRectifierBlock extends DeviceBlock {
@@ -43,5 +47,15 @@ public class ThreePhaseRectifierBlock extends DeviceBlock {
                 .withStyle(rectifier.missesLine() ? ChatFormatting.GOLD : ChatFormatting.AQUA), false);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return DeviceOutlines.HEAT_SINK.of(state.getValue(FACING));
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return getShape(state, world, pos, context);
     }
 }

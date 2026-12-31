@@ -90,3 +90,13 @@ Switchgear hardware controls current flow, isolates network partitions, and prot
   [ Terracotta         ] [ Redstone Repeater  ] [ Terracotta         ]
   ==> Yields: 1x Contactor Relay
   ```
+
+## Look
+
+Models are in `DeviceModels`, outlines in `DeviceOutlines`.
+
+* **Breakers** lie on a piece of rail. The lever is at the end while on and in the middle when tripped, and a small flag is green or red. The residual current breaker is wider and has a yellow test button.
+* **Fuse holder:** two clips on porcelain with the cartridge between them. A blown cartridge has a black band, an empty holder shows the bare clips.
+* **Knife switch:** the blade lies between two jaws, or stands at 45° when open.
+* **Contactor:** the plunger on top goes in and a lamp is lit while closed.
+* **Busbar:** a flat copper bar on two red insulators.

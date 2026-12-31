@@ -1,12 +1,311 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        2,
+        0.6,
+        4
+      ],
+      "to": [
+        14,
+        10.6,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        }
+      },
+      "from": [
+        2.6,
+        0,
+        4.6
+      ],
+      "to": [
+        13.4,
+        0.6,
+        12.4
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#strip_south"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        }
+      },
+      "from": [
+        3,
+        2,
+        13
+      ],
+      "to": [
+        13,
+        6,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#core"
+        },
+        "east": {
+          "texture": "#core"
+        },
+        "north": {
+          "texture": "#core"
+        },
+        "south": {
+          "texture": "#core"
+        },
+        "up": {
+          "texture": "#core"
+        },
+        "west": {
+          "texture": "#core"
+        }
+      },
+      "from": [
+        3,
+        10.6,
+        6
+      ],
+      "to": [
+        4.4,
+        14.6,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#core"
+        },
+        "east": {
+          "texture": "#core"
+        },
+        "north": {
+          "texture": "#core"
+        },
+        "south": {
+          "texture": "#core"
+        },
+        "up": {
+          "texture": "#core"
+        },
+        "west": {
+          "texture": "#core"
+        }
+      },
+      "from": [
+        11.6,
+        10.6,
+        6
+      ],
+      "to": [
+        13,
+        14.6,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#coil"
+        },
+        "east": {
+          "texture": "#coil"
+        },
+        "north": {
+          "texture": "#coil"
+        },
+        "south": {
+          "texture": "#coil"
+        },
+        "up": {
+          "texture": "#coil"
+        },
+        "west": {
+          "texture": "#coil"
+        }
+      },
+      "from": [
+        4.4,
+        10.9,
+        6.4
+      ],
+      "to": [
+        11.6,
+        14.3,
+        10.6
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#side_port"
+        },
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#side_port"
+        }
+      },
+      "from": [
+        0,
+        5,
+        4.5
+      ],
+      "to": [
+        16,
+        10.5,
+        11.5
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#label",
+          "uv": [
+            2.0,
+            9.0,
+            14.0,
+            13.0
+          ]
+        }
+      },
+      "from": [
+        4.4,
+        7.2,
+        3.95
+      ],
+      "to": [
+        11.6,
+        9.6,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_schuko",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        8.3,
+        3,
+        3.96
+      ],
+      "to": [
+        11.1,
+        5.8,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_schuko",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        4.9,
+        3,
+        3.96
+      ],
+      "to": [
+        7.7,
+        5.8,
+        4
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "down": "voltcraft:block/converter_fe_bottom",
-    "east": "voltcraft:block/converter_fe_right",
-    "north": "voltcraft:block/converter_fe_front",
-    "particle": "voltcraft:block/converter_fe_front",
-    "south": "voltcraft:block/converter_fe_back",
-    "up": "voltcraft:block/converter_fe_top",
-    "west": "voltcraft:block/converter_fe_left"
+    "body": "voltcraft:block/converter_fe_case",
+    "coil": "voltcraft:block/coil_copper",
+    "core": "voltcraft:block/core_iron",
+    "dark": "voltcraft:block/generator_dark",
+    "label": "voltcraft:block/converter_fe_front",
+    "particle": "voltcraft:block/converter_fe_case",
+    "port_schuko": "voltcraft:block/port_schuko",
+    "side_port": "voltcraft:block/converter_fe_left",
+    "steel": "voltcraft:block/battery_steel",
+    "strip_south": "voltcraft:block/converter_fe_back"
   }
 }

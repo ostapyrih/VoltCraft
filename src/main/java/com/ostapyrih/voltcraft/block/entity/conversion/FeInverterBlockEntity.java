@@ -5,8 +5,10 @@ import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
 import com.ostapyrih.voltcraft.api.device.OutputSpec;
 import com.ostapyrih.voltcraft.api.device.RelativeSide;
 import com.ostapyrih.voltcraft.block.DeviceBlock;
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
+import com.ostapyrih.voltcraft.device.DeviceAdapter;
 import com.ostapyrih.voltcraft.simulation.conversion.EuConverterLogic;
 import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import java.util.Locale;
@@ -150,7 +152,8 @@ public class FeInverterBlockEntity extends ElectricalBlockEntity implements Outl
 
     @Override
     public Vec3 outletPosition(int outlet) {
-        return OutletBank.frontPosition(outletSide(), outlet, outlets.size());
+        return DeviceAdapter.modelPoint(outletSide(),
+            DeviceOutlines.socketAcross(outlet, outlets.size()), DeviceOutlines.SOCKET_HEIGHT, DeviceOutlines.BRIDGE_FRONT);
     }
 
     @Override

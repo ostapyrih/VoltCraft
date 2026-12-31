@@ -238,3 +238,16 @@ To prevent accidental misconfiguration of AC inverters or transformers, the stan
 * **DC-DC Converters (Buck, Boost, Buck-Boost):** Display DC logic presets:
   `[5V]`, `[12V]`, `[24V]`, `[48V]`
 * **AC Inverters & Pure Sine Converters:** Presets are omitted to prevent hazardous DC rail voltages on AC appliances; fine-step tuning buttons (`[-10V]`, `[-1V]`, `[+1V]`, `[+10V]`) and direct text entry are provided instead.
+
+## Look
+
+Outlines are in `DeviceOutlines`, models in `DeviceModels`. Strips lead the screws out to the edge of the block.
+
+| Outline | Blocks | Shape |
+| --- | --- | --- |
+| `BRICK` | buck, boost, buck-boost | flat finned case on a mounting plate |
+| `HEAT_SINK` | linear regulator, three rectifiers | finned sink with one chip, four diodes, four transistors or six diodes |
+| `TRANSFORMER` | step-down, step-up | closed iron core with two coils of unlike size, which swap places between the two blocks |
+| `CONTROLLER`, `CHARGER` | solar controller, battery charger | upright case with fins; low case with a handle and a cord |
+| `CANS` | capacitor bank | six cans with two bars |
+| `FE_BRIDGE`, `EU_BRIDGE` | energy bridges | case with a lying or a standing coil on top |

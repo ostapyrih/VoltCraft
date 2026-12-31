@@ -33,6 +33,8 @@ ground_rod ; in=E @top ; note=At least 3 blocks deep in soil
 | [[knife_switch]] | nothing, it is a switch | right-click |
 | [[contactor_relay]] | nothing, it closes on a redstone signal | – |
 
+You see the state from outside: a tripped breaker shows a **red** mark beside its lever, a working one green. A blown fuse has a **black** band. The blade of an open [[knife_switch]] stands up.
+
 Put the breaker **between the source and the wire** it has to protect, in the L or plus line. A mains cable goes in at one end and out at the other, and N passes through by itself.
 
 A [[knife_switch]] or a [[contactor_relay]] joins every single wire that touches it. Lead only plus or only L through it, never both wires. A mains cable is fine: L and N stay apart there.

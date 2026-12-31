@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.conversion;
 
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
+import com.ostapyrih.voltcraft.block.TurnedShape;
 import com.ostapyrih.voltcraft.block.entity.conversion.TransformerBlockEntity;
 import com.ostapyrih.voltcraft.simulation.conversion.TransformerType;
 import net.minecraft.core.BlockPos;
@@ -32,5 +34,10 @@ public class TransformerBlock extends AbstractPowerConverterBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TransformerBlockEntity(pos, state, transformerType);
+    }
+
+    @Override
+    protected TurnedShape outline() {
+        return DeviceOutlines.TRANSFORMER;
     }
 }

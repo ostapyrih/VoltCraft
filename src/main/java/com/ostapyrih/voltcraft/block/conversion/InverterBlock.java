@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.block.conversion;
 
+import com.ostapyrih.voltcraft.block.DeviceOutlines;
+import com.ostapyrih.voltcraft.block.TurnedShape;
 import com.ostapyrih.voltcraft.block.entity.conversion.InverterBlockEntity;
 import com.ostapyrih.voltcraft.simulation.conversion.InverterType;
 import net.minecraft.core.BlockPos;
@@ -32,5 +34,10 @@ public class InverterBlock extends AbstractPowerConverterBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new InverterBlockEntity(pos, state, inverterType);
+    }
+
+    @Override
+    protected TurnedShape outline() {
+        return DeviceOutlines.INVERTER;
     }
 }
