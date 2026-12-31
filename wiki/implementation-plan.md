@@ -31,9 +31,9 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Planned |
 | 16b | H1b: household sources | Power without coal and without a field of panels | Planned |
 | 17 | G0: foundations of a large grid | Distance, shared frequency, reactive power | Planned |
-| 18 | G1: 400 V industry | More than 22 kW | Planned |
+| 18 | G1: 400 V industry, first two stations (water, steam) | More than 22 kW | Planned |
 | 19 | G2: 10 kV lines and substations | Losses over distance | Planned |
-| 20 | G3: power stations | Sources above 6 kW | Planned |
+| 20 | G3: wind, sun, engine, 500 kW, grid battery | A mix of sources | Planned |
 | 21 | E2: 24 V control wiring | Automation without redstone | Planned |
 | 22 | H2: backup supply, both-way meter | Failure of the grid | Planned |
 | 23 | G4: running a grid | Shortage and black start | Planned |
@@ -65,9 +65,9 @@ New figures below are *proposed* (rule 4) unless a source or a calculation stand
 | 16 | H1 | A panel built from modules, voltage relay, switching comfort | — |
 | 16b | H1b | Household sources: small wind, stream, balcony solar, standby generator | — |
 | 17 | G0 | Foundations of the grid: two-way transformer, long lines, unloaded chunks, common frequency, speed | — |
-| 18 | G1 | 400 V industry | 17 |
+| 18 | G1 | 400 V industry, with the water and steam station of 30 and 100 kW | 16b, 17 |
 | 19 | G2 | 10 kV lines and substations | 17, 18 |
-| 20 | G3 | Power stations | 17, 18 |
+| 20 | G3 | The other stations | 18, 19 |
 | 21 | E2 | Control wiring, 24 V | 15 |
 | 22 | H2 | Backup supply and selling back | 16; three-phase part 18 |
 | 23 | G4 | Running a grid | 19, 20 |
@@ -179,7 +179,7 @@ Usual figures of such devices, *proposed*.
 | Camping fridge, small pump | 12 V | 45 W, 40 W | Straight from a car battery, no inverter |
 | Clock, thermometer, remote | CR2032 or AAA | below 1 mW | Years on one cell |
 
-* Everything small in a house together, a strip of 5 blocks, router, camera and a phone, takes 47 W: 0.38 kWh in a Minecraft day, just what **one** mono panel gives.
+* Everything small in a house together, a strip of 5 blocks, router, camera and a phone, takes 47 W: 0.38 kWh in a Minecraft day, nearly all that **one** mono panel gives (0.43 kWh before the losses of controller and battery).
 * A lead-acid block of 1.44 kWh lights that strip for 2.5 hours of play.
 * **First set for the consumer mod:** LED strip, desk lamp, electric lock with bell, fan. Together they use 5, 12 and 24 V, a long cable, a short peak and ripple.
 
@@ -248,8 +248,10 @@ There already: hand crank 100 W, portable generator 1.8 kW, three-phase generato
 | Small wind turbine on a mast | Charges a battery at night and in storms, when panels do not | rotor of 2 m: 70 W at 5 m/s, 300 W at 8 m/s, 1000 W at 12 m/s; 48 V DC with its own regulator |
 | Stream turbine | The same power day and night | 10 l/s over 5 blocks at 60%: 290 W, 48 V DC. One Minecraft day gives 2.4 kWh, as much as 5 or 6 mono panels |
 | Balcony inverter | Four panels, one plug, no battery | 800 W; feeds a line that already lives, goes off with it |
-| Standby generator | Starts by itself when the grid fails | 3 kW, 230 V, the large size of a portable inverter generator (the small one gives 1.5 to 2 kW; 8 kW would be a machine on wheels, user 2026-12-31); electric starter from a 12 V battery; at 20% efficiency one coal lasts 78 s at full load. It carries the fridge, light and one large device, not the whole house. Works with the transfer switch of Phase 22, by redstone before it |
+| Standby generator | Starts by itself when the grid fails | 3 kW, 230 V, the large size of a portable inverter generator (the small one gives 1.5 to 2 kW; 8 kW would be a machine on wheels, user 2026-12-31); electric starter from a 12 V battery; at 20% efficiency one coal lasts 78 s at full load. It carries the fridge, light and one large device, not the whole house. Works with the transfer switch below |
+| Transfer switch | Chooses mains or generator, never both | 40 A, one phase; by hand or by itself |
 
+* The three-phase generator of 6 kW runs at 25% now; real ones reach about 22%. To correct here, so efficiency rises with size: 18, 20, 22%.
 * The two turbines belong to the battery, like panels: they never hold the voltage of a house themselves.
 * They use the same wind and the same rule for water as the stations of Phase 20, so both are settled **here**, on small blocks.
 * Rooftop solar needs nothing new: panels, controller, battery, inverter.
@@ -287,7 +289,7 @@ Hardly any new blocks. Checked in the code and with a trial calculation on 2026-
 
 | Block or item | Job in real life | Proposed figures |
 | --- | --- | --- |
-| Heavy three-phase cable | Between cabinet and machine | 4 × 35 mm² copper, 0.0005 Ω per block and core, 125 A |
+| Heavy three-phase cable | Between cabinet and machine | 4 × 35 mm² copper, 0.0005 Ω per block and core, 125 A (87 kW); 4 × 70 mm², 0.00027 Ω, 195 A (135 kW) |
 | Power cabinet with moulded-case breaker | Feeds a workshop | 100, 160 and 250 A |
 | Three-phase panel and meter | Splits and counts three lines | the one-phase `energy_meter` for three lines, counts both ways |
 | Three-phase transformer | One block instead of three | 400 V to 24 V or 230 V, 25 kVA |
@@ -297,7 +299,9 @@ Hardly any new blocks. Checked in the code and with a trial calculation on 2026-
 
 * **Who uses 100 kW?** Machines of other mods: 1 FE per tick is 100 W, so 1000 FE per tick are 100 kW. That is the reason for this branch even before a mod with big motors exists.
 
-**Done when** a workshop with 100 kW of loads runs from one cabinet, one shorted machine trips alone, and the three-phase
+* **The first stations come with this phase** (generator of 30 and 100 kW, hydro and steam drive, described in Phase 20). Without them nothing but the creative source could feed a workshop.
+
+**Done when** a workshop with 100 kW of loads runs from a steam station through one cabinet, one shorted machine trips alone, and the three-phase
 meter agrees with the sum of the loads within 1%.
 
 ## Phase 19 (G2): 10 kV lines and substations
@@ -332,27 +336,27 @@ lightning destroys an unprotected transformer and spares a protected one.
 
 ## Phase 20 (G3): Power stations
 
-**Missing effect:** the largest source gives 6 kW.
+**Missing effect:** the largest source gives 6 kW. The generator and the first two drives are built in Phase 18, the rest here.
 
 **Drive and generator are separate blocks**, joined by a shaft, as in life: steam, water and wind turn the same kind of
 machine (agreed 2026-12-31).
 
-* **Generator**: synchronous, 400 V three-phase, 30, 100 and 500 kW. A transformer beside it makes 10 kV.
+* **Generator**: synchronous, three-phase. 30 and 100 kW at 400 V (144 A for 100 kW). 500 kW gives 10 kV directly: 29 A, against 722 A at 400 V, which no cable here carries.
 * **Drive**: gives torque to the shaft and follows the frequency. A new source needs a new drive only.
 * **API**: the shaft is open, so machines of other mods (Create, for one) can turn a generator.
 * The sun has no shaft: a large inverter takes its place.
 
 | Drive or source | Works on | Proposed figures | Role in the grid |
 | --- | --- | --- | --- |
-| Steam: boiler and turbine | Coal, charcoal, wood, and water | 100 to 500 kW, 28% efficiency: 2.2 kWh or 65,000 FE per coal. **One coal every 3.3 s** at 100 kW | Steady load; minutes to start |
-| Hydro turbine | Height of falling water | 0.5 m³/s over 10 blocks at 85%: 42 kW | Follows changes best |
+| Steam: boiler and turbine | Coal, charcoal, wood, and water | 100 kW at 18%: 1.4 kWh or 41,850 FE per coal, **one coal every 2.1 s**; 500 kW at 22%. Real condensing plants of this size reach 15–25% | Steady load; minutes to start |
+| Hydro turbine | Height of falling water | 0.5 m³/s over 10 blocks at 85%: 42 kW. Takes **50 source blocks** at 10 l/s each, so a reservoir | Follows changes best |
 | Wind turbine | Height and weather | rotor of 10 m: 9 kW at 8 m/s, 29 kW at 12 m/s | Cheap, but at its own time |
 | Solar park with string inverter | Sun | panels in series up to 1000 V, 30 kW on three phases, 140 panels | Day only |
-| Engine | Biofuel from farms, or fuel of other mods by tag | 30 to 100 kW, 35% efficiency | Quick reserve |
+| Engine | Biofuel from farms, or fuel of other mods by tag | 30 kW at 29%, 100 kW at 34%, as real diesel sets | Quick reserve |
 | Grid battery | Evens out the rest | cabinets of LiFePO₄, 50 kW | Takes over within a tick |
 
-* Order of building: water and steam first, they already make a full grid; then wind and sun; the engine last.
-* 100 kW feed about 50 machines of other mods at 20 FE per tick, so one coal in 3.3 s is a mine or a tree farm, not a chest.
+* Order of building: water and steam (Phase 18), then wind and sun, the engine last.
+* 100 kW feed about 50 machines of other mods at 20 FE per tick, but burn 574 coal in a Minecraft day, nine stacks: a mine or a tree farm, not a chest. Coal blocks and charcoal must be accepted.
 * Nuclear power is left to other mods, through the shaft or `OutputSpec`.
 
 **Done when** each source gives its figure within 5%, all of them run on one line and share a changing load, a foreign mod
@@ -371,8 +375,8 @@ turns a generator through the API, and losing the largest station does not switc
 
 ## Phase 22 (H2): Backup and selling back
 
-* **Transfer switch:** grid, then generator. Never both at once; by hand, or by itself with a generator that starts on a signal (electric starter, 12 V battery).
-* **Uninterruptible supply** for computers: 230 V, 600 W, takes over within one tick, lasts minutes.
+* **Three-phase transfer switch**; the one-phase one comes with the standby generator in Phase 16b.
+* No separate uninterruptible supply: the power stations of Phase 15b do that job.
 * **Hybrid inverter** charges its battery from the grid, on a schedule.
 * **Meter for both directions**; the one-phase meter gets a second dial. Money and tariffs stay with integrations.
 * A house on three phases: loads spread over the lines, a broken neutral raises the voltage on the weakly loaded one, and the voltage relay of Phase 16 saves the devices.
@@ -395,7 +399,7 @@ turns a generator through the API, and losing the largest station does not switc
 | 17 | May a power station keep chunks loaded? | Yes, only its own, limit in the server config, off by default on servers |
 | 19 | Is a block one metre on a line too? | Yes, as everywhere. A 10 kV line then pays off from some hundred blocks |
 | 16b | Where does wind come from? | Height above sea level and weather, one value per region of the map |
-| 16b | How is endless water limited? | One source block for one turbine, and only the height counts |
+| 16b | How is endless water limited? | One source block gives 10 l/s to one turbine only: a stream turbine needs 1, the 42 kW one 50 |
 | 20 | How much energy is in a bucket of biofuel? | Open: a real cubic metre would run a station for days |
 
 ---

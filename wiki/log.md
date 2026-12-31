@@ -503,3 +503,7 @@ One synchronous generator, five sources: steam, water, wind, sun, engine. Househ
 ## [2026-12-31] decision | Portable power gets a phase of its own
 
 Phase 15b of the [[implementation-plan|plan]]: power banks, three power stations and folding solar panels, asked for by the user.
+
+## [2026-12-31] lint | The whole plan checked for order, balance and figures
+
+Changed in the [[implementation-plan|plan]]: steam from 28% to 18–22%, hydro needs 50 source blocks, first stations moved to Phase 18, 500 kW at 10 kV, heavier 400 V cable, one-phase transfer switch in Phase 16b, no separate UPS.
