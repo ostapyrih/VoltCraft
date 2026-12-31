@@ -32,14 +32,18 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 | A generator earthed with a ground rod | Three phases on the oscilloscope |
 | ![Warm wires in the thermal camera](docs/images/thermal.png) | **All of it is calculated.** The figures in these pictures come from the running simulation. |
 | Wires at 27 A through the thermal camera | |
+| ![A portable and a three-phase generator, a hand dynamo and solar panels](docs/images/sources.png) | ![Folding panels charge cells and a power bank over USB](docs/images/portable.png) |
+| Generators, a hand dynamo and solar panels | Folding panels charge cells and a power bank over USB |
 
 ## What works
 
 - **Cables** of copper, aluminium, silver, gold, steel, nichrome and superconductor, with real resistance, heating and melting. Thin insulated wires run along walls, up to six on one face; the colour is up to you, and sizes can be mixed.
 - **House wiring:** mains cable, junction boxes, wall glands, wall switches, sockets, a distribution panel with breakers, an energy meter, crafted cords and extension leads. Four types of cord from a flat 2.5 A one to a red three-phase 32 A one, each with its own socket. Inverters and generators have sockets of their own.
 - **Switchgear:** busbar, junction box, knife switch, contactor, circuit breaker, fuse box.
-- **Batteries:** LiFePO₄, lead-acid, LTO, NiMH and NiCd blocks, a rack for 18650 cells, loose AA, AAA, 18650, 21700 and coin cells, and chargers for them: a 230 V one for the blocks and a small one for loose cells. Each chemistry has its own voltage curve, wear and temperature limits.
-- **Generation:** four kinds of solar panels with an MPPT charge controller, a hand crank, a fuel generator.
+- **Batteries:** LiFePO₄, lead-acid, LTO, NiMH and NiCd blocks, a rack for 18650 cells, loose AA, AAA, 18650, 21700 and coin cells, and chargers for them: a 230 V one for the blocks and a small USB one for loose cells. Each chemistry has its own voltage curve, wear and temperature limits.
+- **Generation:** four kinds of solar panels that can be tilted and shade each other, an MPPT charge controller, a hand crank, a portable and a three-phase fuel generator.
+- **Low voltage:** adapters for 5 V, 12 V, 24 V and USB-C that sit in a socket, USB sockets for the wall, and a thin two-core cable.
+- **Portable power:** folding solar panels of 25, 50 and 100 W, power banks, and power stations of 256, 1024 and 3600 Wh with sockets, USB and 12 V.
 - **Conversion:** DC-DC converters, transformers, rectifiers, and inverters from square wave to pure sine. The waveform matters: a rectifier after a square wave gives less voltage, and a transformer runs hotter.
 - **Safety:** short circuits trip or burn what is not protected, bare live wires shock, also through water. Gloves and a residual-current breaker protect you.
 - **Earthing:** ground rods, earth wires and the soil are part of the circuit. A live wire on an earthed case trips the breaker, and a supply without earth floats, as in real life.
@@ -52,7 +56,7 @@ VoltCraft makes, stores, carries and measures electricity. Lamps, furnaces and c
 
 ## State
 
-The household part of the [plan](wiki/implementation-plan.md) is done. Next come small 5–24 V supplies, a smarter house panel, and an industrial grid with 10 kV lines and power stations. Not simulated yet:
+The household part of the [plan](wiki/implementation-plan.md) and small 5–24 V supplies are done. Next come real shapes for batteries, converters and switchgear, a smarter house panel, and an industrial grid with 10 kV lines and power stations. Not simulated yet:
 
 - reactive power of motors and long cables
 - fires from overheated cables

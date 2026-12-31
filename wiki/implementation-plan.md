@@ -25,7 +25,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 12 | Power quality | Ripple | ✅ Done |
 | 12b | House wiring: thin wires, mains cable, sockets, panel, plugs | — | ✅ Done |
 | 14 | Shock protection, water, remaining instruments, tools, bench | Live wires in water, gloves, residual-current breaker | ✅ Done |
-| 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Done in code 2026-12-31 (portions 1 and 2), not released |
+| 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Done 2026-12-31, released in 0.11 |
 | 15b | E1b: power banks, portable stations, folding panels | Power that is carried | Planned |
 | 14b | New look: real shape, size and connection for every older device | — | Planned, after the small things |
 | 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Planned |
@@ -62,10 +62,10 @@ Everything new comes with its own model and real connection from the start.
 
 | Portion | What is made | Why at this place | Phase |
 | --- | --- | --- | --- |
-| **1. Foundation of 5 V** | USB adapter that sits in a socket, USB cable, USB plug in the API; the cell charger as a small tray on USB. **Done in code 2026-12-31, not released; own textures wait for the artist** | Every small device needs these; the charger proves them | 15 |
-| **2. The rest of low voltage** | Adapters 12 and 24 V, USB socket for the wall, car adapter, thin two-core cable, USB-C with a choice of voltage. **Done in code 2026-12-31, not released; own textures wait for the artist** | Same parts as portion 1 with other voltages | 15 |
-| **3. Power in the pocket** | Folding panels 25, 50 and 100 W, two power banks. **Done in code 2026-12-31, not released; own textures wait for the artist** | Sources and stores for the same USB cable | 15b |
-| **4. Power stations** | 256, 1024 and 3600 Wh. **Done in code 2026-12-31, not released; own textures wait for the artist** | Joins sockets, USB, 12 V and panels of portions 1–3 in one block | 15b |
+| **1. Foundation of 5 V** | USB adapter that sits in a socket, USB cable, USB plug in the API; the cell charger as a small tray on USB. **Done in code 2026-12-31, released in 0.11** | Every small device needs these; the charger proves them | 15 |
+| **2. The rest of low voltage** | Adapters 12 and 24 V, USB socket for the wall, car adapter, thin two-core cable, USB-C with a choice of voltage. **Done in code 2026-12-31, released in 0.11** | Same parts as portion 1 with other voltages | 15 |
+| **3. Power in the pocket** | Folding panels 25, 50 and 100 W, two power banks. **Done in code 2026-12-31, released in 0.11** | Sources and stores for the same USB cable | 15b |
+| **4. Power stations** | 256, 1024 and 3600 Wh. **Done in code 2026-12-31, released in 0.11** | Joins sockets, USB, 12 V and panels of portions 1–3 in one block | 15b |
 | **5–8. New look** | Sources (**done in code 2026-12-31**, with shade between panels), batteries, conversion, switchgear: one pack each | Older devices already work, only their shape is missing | 14b |
 | then | Panel of modules, household sources, large grid | Kilowatts after watts | 16 on |
 
@@ -114,7 +114,7 @@ are in [[ideas/consumer-mod|consumer mod]].
 inverter, rectifier, transformer, breaker and switch. Only the things of a house wall (sockets, panel, meter) have a shape. A generator can
 be told from an inverter by its colour only (seen by the user 2026-12-31).
 
-**Status:** pack 1 ✅ built 2026-12-31 (textures by the artist still to come; the frame rate with 100 running devices is not measured yet). Packs 2–4 open.
+**Status:** pack 1 ✅ built 2026-12-31 (released in 0.11; the frame rate with 100 running devices is not measured yet). Packs 2–4 open.
 
 **Rules**
 * One block is one metre: a device is as large as the real one, not as large as its block. What would be smaller than about half a block is enlarged until it can be recognised and clicked, as the sockets are.

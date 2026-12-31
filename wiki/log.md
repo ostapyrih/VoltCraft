@@ -547,3 +547,7 @@ Portion 5 of the [[implementation-plan|plan]], pack 1 of the new look: portable 
 ## [2026-12-31] feature | Shade between solar panels
 
 Panels, walls and trees to the east and west now take the direct sun from a panel (`PanelShade`), see [[generation/solar-panels|solar panels]].
+
+## [2026-12-31] release | 0.11: low voltage, portable power, sources with a shape of their own
+
+Textures of 47 files by the artist. API 1.7.0.
