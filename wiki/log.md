@@ -507,3 +507,7 @@ Phase 15b of the [[implementation-plan|plan]]: power banks, three power stations
 ## [2026-12-31] lint | The whole plan checked for order, balance and figures
 
 Changed in the [[implementation-plan|plan]]: steam from 28% to 18–22%, hydro needs 50 source blocks, first stations moved to Phase 18, 500 kW at 10 kV, heavier 400 V cable, one-phase transfer switch in Phase 16b, no separate UPS.
+
+## [2026-12-31] decision | No new fuels for now
+
+The engine drive and biofuel leave the [[implementation-plan|plan]]. Sources burn what a furnace burns.

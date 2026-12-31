@@ -33,7 +33,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 17 | G0: foundations of a large grid | Distance, shared frequency, reactive power | Planned |
 | 18 | G1: 400 V industry, first two stations (water, steam) | More than 22 kW | Planned |
 | 19 | G2: 10 kV lines and substations | Losses over distance | Planned |
-| 20 | G3: wind, sun, engine, 500 kW, grid battery | A mix of sources | Planned |
+| 20 | G3: wind, sun, 500 kW, grid battery | A mix of sources | Planned |
 | 21 | E2: 24 V control wiring | Automation without redstone | Planned |
 | 22 | H2: backup supply, both-way meter | Failure of the grid | Planned |
 | 23 | G4: running a grid | Shortage and black start | Planned |
@@ -348,14 +348,14 @@ machine (agreed 2026-12-31).
 
 | Drive or source | Works on | Proposed figures | Role in the grid |
 | --- | --- | --- | --- |
-| Steam: boiler and turbine | Coal, charcoal, wood, and water | 100 kW at 18%: 1.4 kWh or 41,850 FE per coal, **one coal every 2.1 s**; 500 kW at 22%. Real condensing plants of this size reach 15–25% | Steady load; minutes to start |
+| Steam: boiler and turbine | Any furnace fuel, and water | 100 kW at 18%: 1.4 kWh or 41,850 FE per coal, **one coal every 2.1 s**; 500 kW at 22%. Real condensing plants of this size reach 15–25% | Steady load; minutes to start |
 | Hydro turbine | Height of falling water | 0.5 m³/s over 10 blocks at 85%: 42 kW. Takes **50 source blocks** at 10 l/s each, so a reservoir | Follows changes best |
 | Wind turbine | Height and weather | rotor of 10 m: 9 kW at 8 m/s, 29 kW at 12 m/s | Cheap, but at its own time |
 | Solar park with string inverter | Sun | panels in series up to 1000 V, 30 kW on three phases, 140 panels | Day only |
-| Engine | Biofuel from farms, or fuel of other mods by tag | 30 kW at 29%, 100 kW at 34%, as real diesel sets | Quick reserve |
 | Grid battery | Evens out the rest | cabinets of LiFePO₄, 50 kW | Takes over within a tick |
 
-* Order of building: water and steam (Phase 18), then wind and sun, the engine last.
+* Order of building: water and steam (Phase 18), then wind and sun.
+* **No new fuels for now** (user, 2026-12-31): everything that burns uses the fuels of a furnace, as the generators do today. No biofuel, no diesel, no engine drive.
 * 100 kW feed about 50 machines of other mods at 20 FE per tick, but burn 574 coal in a Minecraft day, nine stacks: a mine or a tree farm, not a chest. Coal blocks and charcoal must be accepted.
 * Nuclear power is left to other mods, through the shaft or `OutputSpec`.
 
@@ -400,7 +400,6 @@ turns a generator through the API, and losing the largest station does not switc
 | 19 | Is a block one metre on a line too? | Yes, as everywhere. A 10 kV line then pays off from some hundred blocks |
 | 16b | Where does wind come from? | Height above sea level and weather, one value per region of the map |
 | 16b | How is endless water limited? | One source block gives 10 l/s to one turbine only: a stream turbine needs 1, the 42 kW one 50 |
-| 20 | How much energy is in a bucket of biofuel? | Open: a real cubic metre would run a station for days |
 
 ---
 
