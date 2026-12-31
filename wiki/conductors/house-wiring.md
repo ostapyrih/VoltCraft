@@ -71,4 +71,10 @@ The multimeter says "Short circuit". Fire is not simulated.
 
 ## Look
 
-Since 2026-12-31 sockets, the light switch, the extension lead and the 12 V terminal are built of parts (`VoltcraftModelGenerator`: `outlet`, `usbSocket`, `threePhaseSocket`, `dcTerminal`, `rocker`): a stepped frame, an insert and a well of eight sides behind a round hole in the picture. Both outlets of a double socket lie 3.5 pixels from the middle. `CordRenderer` draws adapters as cases with rounded corners and a real opening; a red band means 12 V, a yellow one 24 V.
+Since 2026-12-31 sockets, the light switch, the extension lead and the 12 V terminal are built of parts (`VoltcraftModelGenerator`: `outlet`, `usbSocket`, `threePhaseSocket`, `dcTerminal`, `rocker`): a stepped frame, an insert and a well of eight sides behind a round hole in the picture. Both outlets of a double socket lie 3.5 pixels from the middle. `CordRenderer` draws adapters. Those with USB are white cases with rounded corners and the port in front. Those for 12 and 24 V are upright black bricks with a grey label and a red (12 V) or yellow (24 V) stripe; their cable leaves from below.
+
+**Cords** are one round skin of eight sides along 28 pieces. A cord leaves both plugs straight, hangs down, never sinks into the floor and lies there in a gentle bow. The path is kept for a second, so the floor is not felt for in every frame. Each plug has its own body and a smooth sleeve.
+
+**Plugs and adapters have one size everywhere** (1 cm is about 0.047 blocks): 2.8 pixels across for the common plug, 4.2 and 5.3 for the red ones, whatever socket they are in. The sockets follow the plugs: a well of radius 2.1 pixels in the wall, 1.45 on an extension lead, collars of 2.9 and 3.5. Until 2026-12-31 a plug was drawn to fill its socket and so came out up to twice as large in the wall as on a lead. Do not scale plugs by `outletRadius`; it is for clicks only.
+
+**Laid wires** (`WiringModel`) are octagons, baked into the chunk. Pieces in one line are joined to one, an end that meets another wire goes on to its middle, a free end has cut edges. Outlines and clicks still use the boxes of `WireShapes`.

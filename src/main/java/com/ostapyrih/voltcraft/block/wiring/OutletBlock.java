@@ -46,7 +46,7 @@ public class OutletBlock extends FixtureBlock {
 
     /** A wall socket for three phases. */
     public OutletBlock(Properties settings, PlugType type) {
-        super(settings, 12.0, 12.0, 4.0);
+        super(settings, threePhaseWidth(type), threePhaseWidth(type), 4.0);
         this.outlets = 1;
         this.leadLength = 0;
         this.type = type;
@@ -125,11 +125,21 @@ public class OutletBlock extends FixtureBlock {
     /** Half the size of an outlet in the picture. */
     public double radius() {
         return (switch (type) {
-            case CEE_32 -> 5.8;
-            case CEE_16 -> 4.7;
+            case CEE_32 -> 3.5;
+            case CEE_16 -> 2.9;
             case USB -> 1.2;
-            default -> isLead() ? 1.45 : 2.85;
+            default -> isLead() ? 1.45 : 2.1;
         }) / 16.0;
+    }
+
+    /** Pixels from side to side of the box behind a three-phase socket. */
+    public static double threePhaseWidth(PlugType type) {
+        return type == PlugType.CEE_32 ? 11.0 : 9.6;
+    }
+
+    /** Half the size of the hole a plug goes into, in blocks. The collar of a three-phase socket stands around it. */
+    public double wellRadius() {
+        return radius() - (type.lines() == 3 ? 0.7 / 16.0 : 0.0);
     }
 
     int outletAt(BlockState state, BlockPos pos, Vec3 hit) {

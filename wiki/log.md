@@ -555,3 +555,11 @@ Textures of 47 files by the artist. API 1.7.0.
 ## [2026-12-31] feature | Sockets and adapters with a real shape
 
 Asked for by the user after 0.11: a flat picture on a plate and a square bar looked poor. Positions of the wires did not move.
+
+## [2026-12-31] feature | Round wires and cords, 12 and 24 V adapters as bricks
+
+Asked for by the user: adapters that are not USB look different in life, and the cables still looked poor. Only the look changed; positions, outlines and figures did not.
+
+## [2026-12-31] fix | Plugs keep one size
+
+The user saw them swell from socket to socket like parachutes. Plugs and adapters now have fixed sizes after real ones, and the wells and collars of wall sockets were made smaller to match.

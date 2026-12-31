@@ -215,6 +215,9 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         boolean isDouble = block.outlets() == 2;
         frame(model, isDouble ? OutletBlock.DOUBLE_WIDTH : 10.0, 10.0);
         double half = isDouble ? 3.45 : 3.7;
+        double well = 16.0 * block.radius();
+        // The hole in the picture has a radius of 5.65 of its 16 units.
+        double shown = 8.0 * well / 5.65;
         model.texture("groove", modLoc("block/fixture_groove"));
         double wide = isDouble ? 7.05 : 3.85;
         solid(model, "groove", 8 - wide, 4.15, 14.85, 8 + wide, 11.85, 14.95);
@@ -222,11 +225,14 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         for (int i = 0; i < block.outlets(); i++) {
             double x = 8.0 - 16.0 * block.offset(i);
             // The front has a round hole in its picture; the pipe is the wall of the well behind it.
-            model.element().from((float) (x - half), 4.3F, 14.0F).to((float) (x + half), 11.7F, 14.9F)
-                .allFacesExcept((side, face) -> face.texture("#body"), java.util.Set.of(Direction.NORTH, Direction.SOUTH))
-                .face(Direction.NORTH).texture("#insert").uvs((float) (8.0 - 2.0 * half), 0.6F, (float) (8.0 + 2.0 * half), 15.4F).end().end();
-            pipe(model, "body", x, 8.0, 2.85, 0.3, 14.02, 14.85);
-            model.element().from((float) (x - 2.85), 5.15F, 14.8F).to((float) (x + 2.85), 10.85F, 14.85F)
+            solid(model, "body", x - half, 8 + shown, 14, x + half, 11.7, 14.9);
+            solid(model, "body", x - half, 4.3, 14, x + half, 8 - shown, 14.9);
+            solid(model, "body", x - half, 8 - shown, 14, x - shown, 8 + shown, 14.9);
+            solid(model, "body", x + shown, 8 - shown, 14, x + half, 8 + shown, 14.9);
+            model.element().from((float) (x - shown), (float) (8 - shown), 14.0F).to((float) (x + shown), (float) (8 + shown), 14.9F)
+                .face(Direction.NORTH).uvs(0, 0, 16, 16).texture("#insert").end().end();
+            pipe(model, "body", x, 8.0, well, 0.3, 14.02, 14.85);
+            model.element().from((float) (x - well), (float) (8 - well), 14.8F).to((float) (x + well), (float) (8 + well), 14.85F)
                 .face(Direction.NORTH).uvs(0, 0, 16, 16).texture("#port").end().end();
         }
         return model;
@@ -255,13 +261,15 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
     /** A grey box with a red collar and its lid held open. */
     private ModelFile threePhaseSocket(String name, OutletBlock block) {
         BlockModelBuilder model = fixture(name, "cee_grey").texture("red", modLoc("block/cee_red"));
-        double r = 16.0 * block.radius() - 0.7;
-        solid(model, "body", 2, 2, 14.2, 14, 14, 16);
-        solid(model, "body", 2.5, 2.5, 13.6, 13.5, 13.5, 14.2);
+        double r = 16.0 * block.wellRadius();
+        double box = 0.5 * OutletBlock.threePhaseWidth(block.type());
+        solid(model, "body", 8 - box, 8 - box, 14.2, 8 + box, 8 + box, 16);
+        solid(model, "body", 8.4 - box, 8.4 - box, 13.6, 7.6 + box, 7.6 + box, 14.2);
         pipe(model, "red", 8, 8, r, 0.7, 12.0, 13.6);
-        picture(model, "port_cee_16", 8, 8, 13.4, r, r, 0.05, false);
-        double top = Math.min(14.0, 8.7 + r);
-        solid(model, "body", 6, top, 13.0, 10, top + 0.7, 14.2);
+        // Up into the corners of the collar, which is not quite round.
+        picture(model, "port_cee_16", 8, 8, 13.4, 1.082 * r, 1.082 * r, 0.05, false);
+        double top = 8.7 + r;
+        solid(model, "body", 7, top, 13.0, 9, top + 0.7, 14.2);
         model.element().from((float) (8.7 - r), (float) top, 7.5F).to((float) (7.3 + r), (float) top + 0.6F, 13.0F)
             .rotation().origin(8, (float) top, 13).axis(Direction.Axis.X).angle(22.5F).end()
             .allFaces((side, face) -> face.texture("#red")).end();
