@@ -20,6 +20,8 @@
 
 ## Inverters
 
+![From the left: a battery charger, a solar controller, then the hybrid, grid-tie, pure sine, modified sine and square wave inverters](images/converters.png)
+
 | Inverter | Power | Wave | Sockets |
 |---|---|---|---|
 | [[inverter_square_wave]] | 1.5 kW | square: transformers run hotter, rectifiers give less | 1 |
@@ -28,6 +30,7 @@
 | [[inverter_hybrid_ess]] | 8 kW | clean; waits while a generator runs, takes over when it stops | 3 |
 | [[inverter_grid_tie]] | 6 kW | clean; only helps a line that something else keeps alive | none |
 
+- The fan turns while the inverter runs.
 - Battery **+** and **−** on the back, L and N on the left side, sockets on the front.
 - Right-click and choose **12V In**, **24V In** or **48V In**. It starts at 48 V.
 - An overloaded inverter switches off within 3 seconds and tries again 10 seconds later. Switch something off, or take a bigger one.

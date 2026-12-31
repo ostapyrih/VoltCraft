@@ -1,5 +1,7 @@
 # Generators and solar
 
+![Generators, a hand dynamo and solar panels, flat and leaning](images/sources.png)
+
 ## Fuel generator
 
 [[generator_portable_inverter]]: 230 V, up to 1800 W. Two sockets on the front, L and N screws on the back.
@@ -37,6 +39,8 @@ A panel is one square metre, and the figures are those of real panels.
 ## Folding panels
 
 For the way: folded they take one slot, a click lays them on the ground under the open sky.
+
+![Folding panels charge cells and a power bank over USB](images/portable.png)
 
 | Panel | At noon | Ports |
 |---|---|---|

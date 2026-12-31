@@ -2,6 +2,8 @@
 
 ## Battery blocks
 
+![From the left: the bench, a cell rack, NiMH, NiCd, LTO, LiFePO₄ and lead-acid](images/batteries.png)
+
 | Battery | Volts | Energy | Set controller and inverter to |
 |---|---|---|---|
 | [[battery_block_lifepo4]] | 48 V | 4.8 kWh | 48 V |
@@ -72,6 +74,8 @@ The [[battery_rack_modular]] makes one battery from up to 16 cells of one kind.
 ## Power stations
 
 A battery, an inverter, a solar controller and a charger in one case. Put it down and plug devices in: not a single wire to lay.
+
+![The large, medium and small station, the small one on a folding panel](images/stations.png)
 
 | Station | Energy | Sockets together | Small things of a house, 47 W | Fills from a socket in |
 |---|---|---|---|---|

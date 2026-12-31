@@ -2,19 +2,11 @@
 
 Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architectural specifications, physical simulation models, electrical component definitions, crafting recipes, and gameplay mechanics across modular category folders.
 
-> **Code audit 2026-10-03 (implemented vs spec, grid-rehaul):** 56 blocks (`VoltcraftBlocks.ALL_BLOCKS`),
-> 91 items (56 block-items + 35 standalone in `VoltcraftItems`), 15 `BlockEntityType`s
-> (`VoltcraftBlockEntityTypes`: battery, rack, converter, transformer, rectifier, inverter,
-> EU converter, solar, charge controller, hand crank, portable generator, creative
-> generator/load, breaker, fuse box),
-> 103 generated recipes (`src/main/generated/data/voltcraft/recipe/*.json`: 57 shaped, 10 shapeless,
-> 18 smelting + 18 blasting), 3 creative tabs, 5 `DataComponentTypes`.
-> All recipes are **generated** by `src/main/java/com/ostapyrih/voltcraft/datagen/VoltcraftRecipeGenerator.java` — no hand-written JSON.
-> Simulation core is the kernel-island subsystem (`simulation/grid/ElectricalKernel.java`,
-> `GridManager.java`, `IslandContext.java`, `CableConductorAdapter.java`,
-> `ElectricalTickDedupe.java`; `simulation/core/*`): legacy
-> `ElectricalGrid` / `GridNode` / `GridConductor` / `GridTopologyHelper` /
-> `ModifiedNodalAnalysis` / `ACSolver` / `api/energy/*` are deleted (empty legacy dir).
+> **State of the code, 2027-01-01 (0.12):** 83 blocks (`VoltcraftBlocks`), 161 generated recipes (109 shaped, 16 shapeless,
+> 18 smelting, 18 blasting). Models, recipes, loot tables and language files are **generated** (`datagen/`, `./gradlew runData`).
+> The simulation is in `simulation/grid` (`GridManager`, `ElectricalKernel`), its solver in `simulation/core`; the public API
+> has its own source set `src/api`. Block shapes are in `block/DeviceOutlines.java`, their models in `datagen/DeviceModels.java`.
+> The player guide is separate: `site/pages` (English) and `site/pages/uk` (Ukrainian), kept in step.
 > Status tags below: ✅ implemented · ⚠️ partial/stale · ❌ design-only (none left from Phases 1–14; new ones are Phases 15–23 of the plan).
 
 ---
@@ -33,8 +25,8 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 
 ## ⚡ Conductors & Distribution (`wiki/conductors/`) ✅
 * [[conductors/cables|Cables & Conductor Metallurgy]] ✅ — Exact `ConductorType` constants ($R_0$/block, $\alpha$, $I_{\text{max}}$, insulation/melt temps, shock flags, thermal mass/cooling) and generated recipe yields (bare Cu 6x single-row). Superconductor = $100\text{ kA}$ / Nether Star recipe; fuse cartridges & graphite blocks are design-only.
-* [[conductors/house-wiring|House Wiring]] ✅ — Coloured thin wires (up to four in a block), mains cable, junction box, wall switch, sockets, distribution panel, plugs, extension leads, adapters for 5–24 V, solar lead, USB sockets, thin low-voltage cable.
-* [[conductors/switchgear|Switchgear & Protection Hardware]] ✅ — All 6 blocks implemented (breaker and fuse box measure current in a BlockEntity, the rest are passive nodes); fuse box consumes `fuse_alloy_ingot` (no `fuse_cartridge_*` items exist); breaker 32 A, fuse 30 A.
+* [[conductors/house-wiring|House Wiring]] ✅ — Coloured thin wires (up to six on one face), mains cable, junction box, wall switch, sockets, distribution panel, plugs, extension leads, adapters for 5–24 V, solar lead, USB sockets, thin low-voltage cable.
+* [[conductors/switchgear|Switchgear & Protection Hardware]] ✅ — Circuit breaker 32 A, residual-current breaker, fuse box with cartridges of 10, 16, 32 and 64 A, knife switch, contactor, busbar. Breakers and the fuse box measure current in a block entity, the rest are passive nodes.
 
 ---
 
@@ -53,7 +45,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 
 ## ☀️ Power Generation (`wiki/generation/`) ✅
 * [[generation/solar-panels|Solar Panels & Photovoltaic Generation]] ✅ — Exact `SolarPanelType` STC values (thin-film corrected to 70 V/3.57 A/88 V/4.0 A, poly $I_{\text{sc}} = 10.1\text{ A}$), exact weather factors (CPV 0 in rain), MPPT P&O + Bulk/Absorption ($14.4\text{ V}$/12 V)/Float ($13.6\text{ V}$/12 V) constants, 60 A / 98% / 15–150 V ratings.
-* [[generation/generators|Fuel Generators, Dynamos & Renewables]] ✅ — Hand crank exact ($+0.35$/crank, $\times 0.97$ decay, EMF $= v \times 13.8\text{ V}$, $0.15\,\Omega$, back-EMF damping, 0.3 exhaustion); portable generator uses generic `FuelRegistry` ticks (not hardcoded), $0.15\,\Omega$, eco-throttle $0.25 + 0.75 \cdot P/1800$.
+* [[generation/generators|Fuel Generators, Dynamos & Renewables]] ✅ — Hand crank exact ($+0.35$/crank, $\times 0.97$ decay, EMF $= v \times 13.8\text{ V}$, $0.15\,\Omega$, back-EMF damping, 0.3 exhaustion); portable and three-phase generators burn any furnace fuel and start by hand, $0.15\,\Omega$, eco-throttle $0.25 + 0.75 \cdot P/1800$.
 
 ---
 

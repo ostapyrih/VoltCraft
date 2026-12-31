@@ -571,3 +571,7 @@ Pack 2 of Phase 14b: lead-acid case, metal modules with charge lamps, nickel cel
 ## [2026-12-31] feat | Converters and switchgear with a real shape
 
 Packs 3 and 4 of Phase 14b: 25 more blocks are no cubes. Outlines in `DeviceOutlines`, models in `DeviceModels`. The fan of an inverter turns while it runs. Terminals stay where they were. New textures are temporary (`docs/assets.md`, 3.21).
+
+## [2027-01-01] docs | README and player guide for 0.12
+
+All pictures were taken again with the present shapes; the guide has seven more, in both languages. README, the index of this wiki and the roadmap follow the code again.

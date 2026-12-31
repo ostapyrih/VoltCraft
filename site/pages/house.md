@@ -77,6 +77,8 @@ Devices come without a cord. Craft one, and the one you use is the one you get.
 
 ## Small devices on 5 to 24 V
 
+![A USB socket, then adapters for 12 V, 24 V, USB and USB-C](images/adapters.png)
+
 They do not go into the wall directly. Click a socket with an adapter, then join the device to the adapter with its cable.
 
 | Adapter | Gives | Cable |
