@@ -499,3 +499,7 @@ One synchronous generator, five sources: steam, water, wind, sun, engine. Househ
 ## [2026-12-31] decision | Devices get shapes of their own, small loads listed
 
 36 device blocks are plain cubes; Phase 14b of the [[implementation-plan|plan]] gives them the size and outline of the real device in four packs, sources first. Household sources of Phase 16b agreed. Small 5–24 V loads are listed in Phase 15.
+
+## [2026-12-31] decision | Portable power gets a phase of its own
+
+Phase 15b of the [[implementation-plan|plan]]: power banks, three power stations and folding solar panels, asked for by the user.

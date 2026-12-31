@@ -27,6 +27,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 14 | Shock protection, water, remaining instruments, tools, bench | Live wires in water, gloves, residual-current breaker | ✅ Done |
 | 14b | New look: devices with a shape of their own instead of cubes | — | Next |
 | 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Planned |
+| 15b | E1b: power banks, portable stations, folding panels | Power that is carried | Planned |
 | 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Planned |
 | 16b | H1b: household sources | Power without coal and without a field of panels | Planned |
 | 17 | G0: foundations of a large grid | Distance, shared frequency, reactive power | Planned |
@@ -60,6 +61,7 @@ New figures below are *proposed* (rule 4) unless a source or a calculation stand
 | --- | --- | --- | --- |
 | 14b | all | A shape for every device block | — |
 | 15 | E1 | Power adapters, USB, thin low-voltage cable | — |
+| 15b | E1b | Portable power: power banks, stations, folding panels | 15 |
 | 16 | H1 | A panel built from modules, voltage relay, switching comfort | — |
 | 16b | H1b | Household sources: small wind, stream, balcony solar, standby generator | — |
 | 17 | G0 | Foundations of the grid: two-way transformer, long lines, unloaded chunks, common frequency, speed | — |
@@ -144,7 +146,6 @@ be told from an inverter by its colour only (seen by the user 2026-12-31).
 | USB-C charger | Laptops and fast charging | 5, 9, 15 or 20 V, at most 5 A, 100 W; the device asks for the voltage |
 | USB socket for the wall | Charging without an adapter | 230 V in, two ports, 5 V 3 A together; takes the wires of a socket |
 | Car adapter | USB from a 12 V or 24 V battery without an inverter | 9–32 V in, 5 V 3 A |
-| Power bank | USB away from home | Takes 18650 cells, so it obeys law 4 |
 | Two-core cable 2 × 0.5 mm² | Bells, LED strips, sensors | 0.034 Ω per block and core, 3 A |
 
 * An adapter draws a little with nothing connected (at most 0.1 W, the EU limit for this size) and leaves ripple: 1–2% for a good one.
@@ -181,6 +182,34 @@ Usual figures of such devices, *proposed*.
 * Everything small in a house together, a strip of 5 blocks, router, camera and a phone, takes 47 W: 0.38 kWh in a Minecraft day, just what **one** mono panel gives.
 * A lead-acid block of 1.44 kWh lights that strip for 2.5 hours of play.
 * **First set for the consumer mod:** LED strip, desk lamp, electric lock with bell, fan. Together they use 5, 12 and 24 V, a long cable, a short peak and ripple.
+
+## Phase 15b (E1b): Portable power
+
+**Missing effect:** all power is built in place. For a camp, a mine or the first night there is only the generator with its noise and coal.
+
+| Item or block | Job in real life | Figures |
+| --- | --- | --- |
+| Power bank, small and large | Phone and tools on the way | *Proposed:* 37 Wh and 74 Wh, USB-A 10 W, USB-C 20 and 65 W. Charges a 15 Wh phone 2 or 4 times. An item; works from the inventory |
+| Power station, small | Camp | 256 Wh; *proposed* 300 W; sun up to 110 W at 11–30 V |
+| Power station, medium | A room in an outage, tools on a site | 1024 Wh, 1800 W; sun up to 500 W at 11–60 V |
+| Power station, large, on wheels | Fridge and light for a day | 3600 Wh, *proposed* 3600 W; sun up to 1600 W at 11–150 V |
+| Folding solar panel | Charges the station anywhere | *Proposed:* 110 W and 220 W; unfolds by a click, folds into an item |
+
+(Energy, medium output and solar limits are those of real stations of these three sizes.)
+
+* **All in one block:** battery, inverter, solar controller, charger. Sockets, USB and a 12 V car socket in front; 230 V cord, panel and car input behind. No wire has to be laid.
+* **Carried as an item** with its charge inside, like a mined battery block. One in a slot; the large one slows the player down.
+* **Backup:** plugged in between socket and device it passes the mains through and takes over within one tick when they fail. So a computer survives an outage before Phase 22.
+* Everything small in a house (47 W) runs 12 minutes of play on the small one, 46 on the medium, 163 on the large one.
+* A 220 W folding panel fills the medium one in 2.3 Minecraft days. From a socket at 1200 W it takes 2 minutes.
+* **Why it does not replace a built system:** it costs more per kWh than a battery block, cannot feed the wires of a house, and its output is limited. The medium one will not boil a 2000 W kettle.
+* Law 4 divides item cells from battery blocks. A station is a block that is carried, a power bank an item with 18650 cells inside.
+
+**Done when**
+* a player starts with a station and a folding panel and has light and a charged phone without one wire;
+* charge, wear and temperature survive picking up, placing and a restart;
+* a computer behind a station does not restart when the mains fail;
+* station to station or its own socket never gains energy.
 
 ## Phase 16 (H1): A house that protects itself
 
