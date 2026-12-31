@@ -77,7 +77,7 @@ hardly a block and is the largest risk, so no block of G is drawn before it pass
 | --- | --- | --- |
 | Building it | One block, ready to use | A drive and a generator joined by a shaft |
 | Output | 230 V, or DC into a battery | 400 V three-phase, through a transformer to 10 kV |
-| Power | 0.3 to 8 kW | 30 to 500 kW |
+| Power | 0.3 to 3 kW, 6 kW for a workshop | 30 to 500 kW |
 | Joined to others | Through the battery and the inverter | On one line, sharing load by frequency (Phase 17) |
 
 A house must never need a shaft, and a power station must never be ten portable generators in a row.
@@ -152,7 +152,7 @@ There already: hand crank 100 W, portable generator 1.8 kW, three-phase generato
 | Small wind turbine on a mast | Charges a battery at night and in storms, when panels do not | rotor of 2 m: 70 W at 5 m/s, 300 W at 8 m/s, 1000 W at 12 m/s; 48 V DC with its own regulator |
 | Stream turbine | The same power day and night | 10 l/s over 5 blocks at 60%: 290 W, 48 V DC. One Minecraft day gives 2.4 kWh, as much as 5 or 6 mono panels |
 | Balcony inverter | Four panels, one plug, no battery | 800 W; feeds a line that already lives, goes off with it |
-| Standby generator | Starts by itself when the grid fails | 8 kW, 230 V, electric starter from a 12 V battery; one coal lasts 36 s at full load. Works with the transfer switch of Phase 22, by redstone before it |
+| Standby generator | Starts by itself when the grid fails | 3 kW, 230 V, the large size of a portable inverter generator (the small one gives 1.5 to 2 kW; 8 kW would be a machine on wheels, user 2026-12-31); electric starter from a 12 V battery; at 20% efficiency one coal lasts 78 s at full load. It carries the fridge, light and one large device, not the whole house. Works with the transfer switch of Phase 22, by redstone before it |
 
 * The two turbines belong to the battery, like panels: they never hold the voltage of a house themselves.
 * They use the same wind and the same rule for water as the stations of Phase 20, so both are settled **here**, on small blocks.
