@@ -27,6 +27,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 14 | Shock protection, water, remaining instruments, tools, bench | Live wires in water, gloves, residual-current breaker | ✅ Done |
 | 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Next |
 | 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Planned |
+| 16b | H1b: household sources | Power without coal and without a field of panels | Planned |
 | 17 | G0: foundations of a large grid | Distance, shared frequency, reactive power | Planned |
 | 18 | G1: 400 V industry | More than 22 kW | Planned |
 | 19 | G2: 10 kV lines and substations | Losses over distance | Planned |
@@ -58,6 +59,7 @@ New figures below are *proposed* (rule 4) unless a source or a calculation stand
 | --- | --- | --- | --- |
 | 15 | E1 | Power adapters, USB, thin low-voltage cable | — |
 | 16 | H1 | A panel built from modules, voltage relay, switching comfort | — |
+| 16b | H1b | Household sources: small wind, stream, balcony solar, standby generator | — |
 | 17 | G0 | Foundations of the grid: two-way transformer, long lines, unloaded chunks, common frequency, speed | — |
 | 18 | G1 | 400 V industry | 17 |
 | 19 | G2 | 10 kV lines and substations | 17, 18 |
@@ -68,6 +70,17 @@ New figures below are *proposed* (rule 4) unless a source or a calculation stand
 
 Small things first: phases 15 and 16 need nothing new from the solver, and TactCraft can use 15 at once. Phase 17 adds
 hardly a block and is the largest risk, so no block of G is drawn before it passes.
+
+### Two families of sources
+
+| | Household (Phase 16b) | Industrial (Phase 20) |
+| --- | --- | --- |
+| Building it | One block, ready to use | A drive and a generator joined by a shaft |
+| Output | 230 V, or DC into a battery | 400 V three-phase, through a transformer to 10 kV |
+| Power | 0.3 to 8 kW | 30 to 500 kW |
+| Joined to others | Through the battery and the inverter | On one line, sharing load by frequency (Phase 17) |
+
+A house must never need a shaft, and a power station must never be ten portable generators in a row.
 
 ### Where the loads live
 
@@ -127,6 +140,29 @@ are in [[ideas/consumer-mod|consumer mod]].
 * the relay disconnects at 150 V and at 280 V, and the load survives;
 * one lamp works from three switches;
 * a survival player can rebuild an old house panel without cutting its cables.
+
+## Phase 16b (H1b): Household sources
+
+**Missing effect:** a house lives on coal or on sun. In the rain or at night there is no choice but the generator.
+
+There already: hand crank 100 W, portable generator 1.8 kW, three-phase generator 6 kW (farm, workshop), solar panels.
+
+| New block | Job in real life | Proposed figures |
+| --- | --- | --- |
+| Small wind turbine on a mast | Charges a battery at night and in storms, when panels do not | rotor of 2 m: 70 W at 5 m/s, 300 W at 8 m/s, 1000 W at 12 m/s; 48 V DC with its own regulator |
+| Stream turbine | The same power day and night | 10 l/s over 5 blocks at 60%: 290 W, 48 V DC. One Minecraft day gives 2.4 kWh, as much as 5 or 6 mono panels |
+| Balcony inverter | Four panels, one plug, no battery | 800 W; feeds a line that already lives, goes off with it |
+| Standby generator | Starts by itself when the grid fails | 8 kW, 230 V, electric starter from a 12 V battery; one coal lasts 36 s at full load. Works with the transfer switch of Phase 22, by redstone before it |
+
+* The two turbines belong to the battery, like panels: they never hold the voltage of a house themselves.
+* They use the same wind and the same rule for water as the stations of Phase 20, so both are settled **here**, on small blocks.
+* Rooftop solar needs nothing new: panels, controller, battery, inverter.
+
+**Done when**
+* a house with a battery gets through a rainy Minecraft day on wind or a stream alone;
+* each source gives its figure within 5%;
+* the balcony inverter stops within 2 ticks when the line fails;
+* a second turbine on the same water source gives nothing.
 
 ## Phase 17 (G0): Foundations of a large grid
 
@@ -202,21 +238,29 @@ lightning destroys an unprotected transformer and spares a protected one.
 
 **Missing effect:** the largest source gives 6 kW.
 
-| Station | Works on | Proposed figures |
-| --- | --- | --- |
-| Coal and steam: boiler, turbine, generator | Coal, charcoal, water | 100 kW, 28% efficiency: 2.2 kWh or 65,000 FE per coal. **One coal every 3.3 s** at full load |
-| Hydro turbine | Height of falling water | 0.5 m³/s over 10 blocks at 85%: 42 kW |
-| Wind turbine | Wind, stronger with height and in storms | rotor of 10 m: 9 kW at 8 m/s, 29 kW at 12 m/s |
-| Solar park with string inverter | Sun | panels in series up to 1000 V, 30 kW on three phases, 140 panels |
-| Grid battery | Evens out the rest | cabinets of LiFePO₄, 50 kW |
+**Drive and generator are separate blocks**, joined by a shaft, as in life: steam, water and wind turn the same kind of
+machine (agreed 2026-12-31).
 
-* Each is a different decision: coal is steady but eats a mine, hydro needs a place, wind and sun need storage.
-* Water in Minecraft is endless, so a turbine counts the height and one water source works for one turbine only. To be settled before the phase.
-* A steam station needs minutes to start: it carries the base load, the battery and hydro follow the changes.
-* No oil or nuclear power: they need fuels the mod does not have. Other mods can add them through `OutputSpec`.
+* **Generator**: synchronous, 400 V three-phase, 30, 100 and 500 kW. A transformer beside it makes 10 kV.
+* **Drive**: gives torque to the shaft and follows the frequency. A new source needs a new drive only.
+* **API**: the shaft is open, so machines of other mods (Create, for one) can turn a generator.
+* The sun has no shaft: a large inverter takes its place.
 
-**Done when** each station gives its figure within 5%, all four run on one line and share a changing load, and losing the
-largest one does not switch the others off as long as the rest can carry it.
+| Drive or source | Works on | Proposed figures | Role in the grid |
+| --- | --- | --- | --- |
+| Steam: boiler and turbine | Coal, charcoal, wood, and water | 100 to 500 kW, 28% efficiency: 2.2 kWh or 65,000 FE per coal. **One coal every 3.3 s** at 100 kW | Steady load; minutes to start |
+| Hydro turbine | Height of falling water | 0.5 m³/s over 10 blocks at 85%: 42 kW | Follows changes best |
+| Wind turbine | Height and weather | rotor of 10 m: 9 kW at 8 m/s, 29 kW at 12 m/s | Cheap, but at its own time |
+| Solar park with string inverter | Sun | panels in series up to 1000 V, 30 kW on three phases, 140 panels | Day only |
+| Engine | Biofuel from farms, or fuel of other mods by tag | 30 to 100 kW, 35% efficiency | Quick reserve |
+| Grid battery | Evens out the rest | cabinets of LiFePO₄, 50 kW | Takes over within a tick |
+
+* Order of building: water and steam first, they already make a full grid; then wind and sun; the engine last.
+* 100 kW feed about 50 machines of other mods at 20 FE per tick, so one coal in 3.3 s is a mine or a tree farm, not a chest.
+* Nuclear power is left to other mods, through the shaft or `OutputSpec`.
+
+**Done when** each source gives its figure within 5%, all of them run on one line and share a changing load, a foreign mod
+turns a generator through the API, and losing the largest station does not switch the others off as long as the rest can carry it.
 
 ## Phase 21 (E2): Control wiring
 
@@ -254,8 +298,9 @@ largest one does not switch the others off as long as the rest can carry it.
 | --- | --- | --- |
 | 17 | May a power station keep chunks loaded? | Yes, only its own, limit in the server config, off by default on servers |
 | 19 | Is a block one metre on a line too? | Yes, as everywhere. A 10 kV line then pays off from some hundred blocks |
-| 20 | Where does wind come from? | Height above sea level and weather, one value per region of the map |
-| 20 | How is endless water limited? | One source block for one turbine |
+| 16b | Where does wind come from? | Height above sea level and weather, one value per region of the map |
+| 16b | How is endless water limited? | One source block for one turbine, and only the height counts |
+| 20 | How much energy is in a bucket of biofuel? | Open: a real cubic metre would run a station for days |
 
 ---
 

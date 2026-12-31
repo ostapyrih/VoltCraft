@@ -491,3 +491,7 @@ Terminals were read from every block in a game test and match the `DEVICES` tabl
 ## [2026-12-31] decision | Three branches of development: household, industrial grid, small electronics
 
 Phases 15 to 23 in the [[implementation-plan|plan]]. Loads stay in separate mods (rule 5); household loads are listed in [[ideas/consumer-mod|consumer mod]]. A trial calculation settled at up to 35 kV; what stands in the way of transmission is the one-way transformer that lags a tick, lines cut by unloaded chunks, fixed frequencies and the dense matrix. They are Phase 17 and come before any block of the grid branch.
+
+## [2026-12-31] decision | Industrial generators and their drives are separate blocks
+
+One synchronous generator, five sources: steam, water, wind, sun, engine. Household sources stay single blocks and get a phase of their own, 16b (proposed). See the [[implementation-plan|plan]].
