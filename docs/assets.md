@@ -736,6 +736,26 @@
 
 **Можна видалити**, моделі їх більше не беруть: `block/socket_single`, `block/socket_double`, `block/socket_usb`, `block/socket_usb_dc`, `block/socket_cee_16`, `block/socket_cee_32`, `block/extension_lead`, `block/dc_terminal`, `block/light_switch`, `block/light_switch_on`.
 
+### 3.20. Новий вигляд батарей, стійки й верстака
+
+Ці прилади теж складені з деталей, тому майже всі текстури це **рівний матеріал без малюнка, рамки й тіней по краях**. Файли зараз мої тимчасові. Лампочки заряду, елементи в стійці й перемички між ними малює гра.
+
+| Файл | Розмір | Що намалювати |
+|---|---|---|
+| `block/battery_block_lead_acid_case.png` | 16×16 | чорний матовий пластик свинцевого акумулятора |
+| `block/battery_block_lifepo4_case.png` | 16×16 | синій фарбований метал модуля LiFePO₄ |
+| `block/battery_block_lto_case.png` | 16×16 | кремово-білий фарбований метал модуля LTO |
+| `block/battery_block_nicd_case.png` | 16×16 | помаранчевий пластик елемента NiCd |
+| `block/battery_block_nimh_case.png` | 16×16 | зелений пластик елемента NiMH |
+| `block/battery_steel.png` | 16×16 | сіра сталь: лоток, кутики стійки, тумба верстака, ручки |
+| `block/battery_post.png` | 16×16 | світлий свинець або луджена мідь: клеми й перемички |
+| `block/battery_label.png` | 32×16 | наклейка батареї: зверху жовта смуга, під нею дрібний текст рисками, справа знак плюс. Видно цілком |
+| `block/battery_bench_wood.png` | 16×16 | світле дерево стільниці й шухляд, волокна горизонтальні |
+
+**Лишаються в роботі:** `battery_bench_top.png` (стільниця), `generator_dark`, `generator_dial`, `cee_grey`, `power_station_vent`, `screw_plus`, `screw_minus`.
+
+**Можна видалити**, моделі їх більше не беруть: `block/battery_block_*_side`, `_top` і `_bottom` пʼяти батарей, три `block/battery_rack_modular_*`, `block/battery_bench_front`, `block/battery_bench_side`. Перед видаленням запусти `./gradlew runData`: якщо якась ще потрібна, він скаже.
+
 ## 4. ✅ Видалено зайві (25 файлів)
 
 Жодна модель їх не використовує. Видаляти лише файли з цього списку. Нові файли з розділу 3.2 теж не використовуються, але їх **не** видаляти.

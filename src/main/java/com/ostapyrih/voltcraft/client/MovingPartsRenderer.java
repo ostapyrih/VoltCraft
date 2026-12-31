@@ -30,7 +30,7 @@ final class MovingPartsRenderer {
     }
 
     /** From here on in pixels of the block model that looks north. */
-    private static void enter(PoseStack pose, BlockEntity device) {
+    static void enter(PoseStack pose, BlockEntity device) {
         pose.pushPose();
         pose.translate(0.5F, 0.0F, 0.5F);
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - device.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot()));

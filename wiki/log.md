@@ -563,3 +563,7 @@ Asked for by the user: adapters that are not USB look different in life, and the
 ## [2026-12-31] fix | Plugs keep one size
 
 The user saw them swell from socket to socket like parachutes. Plugs and adapters now have fixed sizes after real ones, and the wells and collars of wall sockets were made smaller to match.
+
+## [2026-12-31] feat | Batteries, rack and bench with a real shape
+
+Pack 2 of Phase 14b: lead-acid case, metal modules with charge lamps, nickel cells in a tray, a rack that is a dense 4 × 4 pack of visible cells with nickel strips, a table for the bench. Terminals stay where they were. New textures are temporary (`docs/assets.md`, 3.20).

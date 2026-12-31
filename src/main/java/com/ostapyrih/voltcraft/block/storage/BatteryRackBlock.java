@@ -29,6 +29,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import com.ostapyrih.voltcraft.block.TurnedShape;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -41,6 +44,9 @@ public class BatteryRackBlock extends AbstractGridBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
+    private static final TurnedShape SHAPE = new TurnedShape(new double[]{1.4, 0, 1.4, 14.6, 11.4, 14.6}, new double[]{7, 11.4, 2, 9, 12.8, 4},
+        new double[]{7, 11.4, 12, 9, 12.8, 14});
+
     public BatteryRackBlock(Properties settings) {
         super(settings);
         registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
@@ -49,6 +55,16 @@ public class BatteryRackBlock extends AbstractGridBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return SHAPE.of(state.getValue(FACING));
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return getShape(state, world, pos, context);
     }
 
     @Override

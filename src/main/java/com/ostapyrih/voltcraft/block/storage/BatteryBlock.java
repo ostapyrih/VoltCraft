@@ -25,6 +25,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import com.ostapyrih.voltcraft.block.TurnedShape;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -34,6 +37,29 @@ import org.jetbrains.annotations.Nullable;
 public class BatteryBlock extends AbstractGridBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+    /** What the battery is built like. The posts are the highest part, for the wires end at the top of the outline. */
+    public enum Build {
+        /** A plastic case with six caps. */
+        CASE(10.6, new double[]{3.2, 0, 0.5, 12.8, 9.4, 15.5}),
+        /** A flat metal unit for a rack, with handles and charge lamps in front. */
+        MODULE(9.7, new double[]{0.8, 0, 0.5, 15.2, 8.7, 15.5}),
+        /** Single cells in a steel tray. */
+        TRAY(9.7, new double[]{2, 0, 0.5, 14, 8.5, 15.5});
+
+        private final double top;
+        private final TurnedShape shape;
+
+        Build(double top, double[] body) {
+            this.top = top;
+            this.shape = new TurnedShape(body, new double[]{7, body[4], 2, 9, top, 4}, new double[]{7, body[4], 12, 9, top, 14});
+        }
+
+        /** Upper end of the posts, in pixels. */
+        public double top() {
+            return top;
+        }
+    }
 
     private final BatteryChemistry chemistry;
     private final int seriesCount;
@@ -53,6 +79,16 @@ public class BatteryBlock extends AbstractGridBlock {
     }
 
     @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return build().shape.of(state.getValue(FACING));
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return getShape(state, world, pos, context);
+    }
+
+    @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
@@ -62,6 +98,14 @@ public class BatteryBlock extends AbstractGridBlock {
         super.appendHoverText(stack, context, tooltip, flag);
         double charge = stack.getOrDefault(VoltcraftDataComponents.BATTERY_CHARGE, chemistry.getFactoryCharge());
         tooltip.add(Component.literal(String.format("State of Charge: %.1f%%", charge * 100.0)).withStyle(ChatFormatting.GREEN));
+    }
+
+    public Build build() {
+        return switch (chemistry) {
+            case LEAD_ACID -> Build.CASE;
+            case NICD, NIMH -> Build.TRAY;
+            default -> Build.MODULE;
+        };
     }
 
     public BatteryChemistry getChemistry() {

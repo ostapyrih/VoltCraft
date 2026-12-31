@@ -8,6 +8,10 @@ import net.minecraft.core.component.DataComponentMap;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
 import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
@@ -43,6 +47,9 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
     private final double[] stateArray = BatteryElement.newStateArray();
     private final double[] telemetryCell = new double[]{Double.NaN, Double.NaN};
     private boolean bmsOpen;
+    public static final int LAMPS = 5;
+    /** Lamps lit when the clients were last told; -1 when cut off by the protection. */
+    private int toldLamps = Integer.MIN_VALUE;
     private final PackShortGuard shortGuard = new PackShortGuard();
     /** Game time up to which self-discharge is taken off; -1 before the first tick. */
     private long agedAt = -1L;
@@ -244,6 +251,25 @@ public class BatteryBlockEntity extends BlockEntity implements KernelAttachedBlo
             bmsOpen = next;
             setChanged();
         }
+        if (world != null && lamps() != toldLamps) {
+            toldLamps = lamps();
+            world.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Charge lamps that are lit, up to {@link #LAMPS}; -1 when the protection has cut the battery off. */
+    public int lamps() {
+        return bmsOpen ? -1 : (int) Math.ceil(LAMPS * stateArray[BatteryElement.STATE_SOC] - 0.01);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     /** Catches up with the time since the last call, also when the chunk was not loaded. */

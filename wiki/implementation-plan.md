@@ -114,7 +114,7 @@ are in [[ideas/consumer-mod|consumer mod]].
 inverter, rectifier, transformer, breaker and switch. Only the things of a house wall (sockets, panel, meter) have a shape. A generator can
 be told from an inverter by its colour only (seen by the user 2026-12-31).
 
-**Status:** pack 1 ✅ built 2026-12-31 (released in 0.11; the frame rate with 100 running devices is not measured yet). Packs 2–4 open.
+**Status:** pack 1 ✅ built 2026-12-31 (released in 0.11; the frame rate with 100 running devices is not measured yet); pack 2 ✅ built 2026-12-31 (textures are temporary). Packs 3 and 4 open.
 
 **Rules**
 * One block is one metre: a device is as large as the real one, not as large as its block. What would be smaller than about half a block is enlarged until it can be recognised and clicked, as the sockets are.

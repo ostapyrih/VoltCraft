@@ -115,6 +115,7 @@ public class VoltcraftBlocks {
             .mapColor(MapColor.METAL)
             .requiresCorrectToolForDrops()
             .strength(3.5f, 6.0f)
+            .noOcclusion()
             .sound(SoundType.METAL);
     }
 

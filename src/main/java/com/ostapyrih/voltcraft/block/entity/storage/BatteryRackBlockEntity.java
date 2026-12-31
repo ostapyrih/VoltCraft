@@ -7,6 +7,10 @@ import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
 import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
@@ -153,7 +157,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
 
     public void toggleWiringMode() {
         this.wiringMode = (this.wiringMode == RackWiringMode.SERIES) ? RackWiringMode.PARALLEL : RackWiringMode.SERIES;
-        setChanged();
+        showCells();
     }
 
     public boolean isBmsOpen() {
@@ -380,7 +384,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         writePackStateToCells();
         ItemStack result = ContainerHelper.removeItem(inventory, slot, amount);
         readPackStateFromCells();
-        if (!result.isEmpty()) setChanged();
+        if (!result.isEmpty()) showCells();
         return result;
     }
 
@@ -389,7 +393,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         writePackStateToCells();
         ItemStack result = ContainerHelper.takeItem(inventory, slot);
         readPackStateFromCells();
-        if (!result.isEmpty()) setChanged();
+        if (!result.isEmpty()) showCells();
         return result;
     }
 
@@ -398,7 +402,25 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
         writePackStateToCells();
         inventory.set(slot, stack);
         readPackStateFromCells();
+        showCells();
+    }
+
+    /** The cells are seen in their places. */
+    private void showCells() {
         setChanged();
+        if (level instanceof ServerLevel) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
@@ -428,7 +450,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     public void clearContent() {
         inventory.clear();
         readPackStateFromCells();
-        setChanged();
+        showCells();
     }
 
     public void writeStateData(CompoundTag view) {
@@ -455,6 +477,7 @@ public class BatteryRackBlockEntity extends BlockEntity implements KernelAttache
     @Override
     protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.loadAdditional(view, registries);
+        inventory.clear();
         ContainerHelper.loadAllItems(view, this.inventory, registries);
         readStateData(view);
         readPackStateFromCells(); // the cells are the source of truth

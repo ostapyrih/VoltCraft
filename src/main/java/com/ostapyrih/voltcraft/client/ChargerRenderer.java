@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -20,17 +19,6 @@ final class ChargerRenderer implements BlockEntityRenderer<BatteryChargerBlockEn
     private static final int LAMP_GREEN = 0xFF3BE36A;
 
     ChargerRenderer(BlockEntityRendererProvider.Context context) {
-    }
-
-    /** Size in pixels and colour of the wrap. */
-    private record Look(double length, double radius, int color) {
-        static Look of(ItemStack stack) {
-            String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-            int color = name.contains("nicd") ? 0xFFBF9E33 : name.contains("nimh") ? 0xFF4E9149
-                : name.contains("21700") ? 0xFF874DA0 : 0xFF339995;
-            return name.contains("21700") ? new Look(5.6, 1.05, color) : name.contains("18650") ? new Look(5.2, 0.92, color)
-                : name.contains("aaa") ? new Look(3.7, 0.58, color) : new Look(4.2, 0.75, color);
-        }
     }
 
     @Override
@@ -56,14 +44,9 @@ final class ChargerRenderer implements BlockEntityRenderer<BatteryChargerBlockEn
             if (cell.isEmpty()) {
                 continue;
             }
-            Look look = Look.of(cell);
-            double r = look.radius();
-            double l = look.length();
             // Plus towards the lamps, minus on the spring at the back.
-            CordRenderer.turned(pose.last(), buffer, new Vec3(x, 1.0 + r, 11.2), new Vec3(0.0, 0.0, -1.0), new CordRenderer.Ring[]{
-                CordRenderer.Ring.round(0.0, 0.9 * r, CordRenderer.METAL), CordRenderer.Ring.round(0.1, r, look.color()),
-                CordRenderer.Ring.round(0.86 * l, r, CordRenderer.METAL), CordRenderer.Ring.round(0.94 * l, 0.9 * r, CordRenderer.METAL),
-                CordRenderer.Ring.round(0.94 * l, 0.4 * r, CordRenderer.METAL), CordRenderer.Ring.round(l, 0.4 * r, CordRenderer.METAL)}, light);
+            CellLook look = CellLook.of(cell);
+            look.draw(pose.last(), buffer, new Vec3(x, 1.0 + look.radius(), 11.2), new Vec3(0.0, 0.0, -1.0), light);
         }
         pose.popPose();
     }

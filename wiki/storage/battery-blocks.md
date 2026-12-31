@@ -156,3 +156,20 @@ Built on the public API (`MainsChargerBlockEntity`). Ratings are those of a 1.5 
 * Overload for 40 ticks or a short opens the sockets until the player resets them. The inverter takes 8 W idle.
 * Solar input: `SunInput`, perturb and observe, off outside its voltage range and with swapped poles.
 * The item keeps charge, health and temperature.
+
+---
+
+## Look
+
+`BatteryBlock.Build` decides the shape by chemistry; models are in `VoltcraftModelGenerator.battery`, `rack` and `bench`.
+
+| Build | Blocks | Shape |
+| --- | --- | --- |
+| `CASE` | lead-acid | plastic case, six caps in a row, label on both long sides |
+| `MODULE` | LiFePO₄, LTO | flat unit with handles; five charge lamps in front |
+| `TRAY` | NiCd, NiMH | ten cells with links in a steel tray |
+
+* **Posts:** minus in front, plus behind, in the same place as before. They are the highest part of the outline, because thin wires end at its top. A strap leads from each post to the edge of the block, where a thick cable meets it.
+* **Lamps:** one per fifth of the charge. A single red one means the last fifth, or that the protection has cut the battery off. The server tells the clients only when the number of lamps changes.
+* **Rack:** four by four cells close together in black holders, as in a real 18650 pack (the first version, an open shelf with thin cells, was rejected by the user on 2026-12-31). Bays go to and fro from the front left. In series every second cell stands on its head and nickel strips join them in pairs; in parallel all stand alike and each row has one strip. Cells are drawn from the inventory, which the server sends when a cell is put in or taken out or the wiring is changed.
+* Sizes are larger than real ones (a 120 Ah lead-acid battery is 41 × 18 × 24 cm), so that they can be recognised and clicked.

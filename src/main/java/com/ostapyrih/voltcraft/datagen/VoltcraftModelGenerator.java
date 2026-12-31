@@ -108,7 +108,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             // North = output pair and sockets, south = input pair, east = AC pair of an inverter.
             horizontal(block, directional(name, "_right", "_left"));
         } else if (block instanceof BatteryBenchBlock) {
-            horizontal(block, models().orientable(name, texture(name, "_side"), texture(name, "_front"), texture(name, "_top")));
+            horizontal(block, bench(name));
         } else if (block instanceof BatteryChargerBlock) {
             horizontal(block, chargerTray(name));
         } else if (block instanceof PortablePowerBlock power) {
@@ -149,8 +149,11 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             ModelFile[] tilts = {solarPanel(name, name, 0), solarPanel(name, name + "_tilt_1", 1), solarPanel(name, name + "_tilt_2", 2)};
             horizontal(block, state -> tilts[state.getValue(SolarPanelBlock.TILT)]);
             simpleBlockItem(block, tilts[0]);
-        } else if (block instanceof BatteryBlock || block instanceof BatteryRackBlock
-            || block instanceof CreativeGeneratorBlock || block instanceof CreativeLoadBlock) {
+        } else if (block instanceof BatteryBlock battery) {
+            horizontal(block, battery(name, battery));
+        } else if (block instanceof BatteryRackBlock) {
+            horizontal(block, rack(name));
+        } else if (block instanceof CreativeGeneratorBlock || block instanceof CreativeLoadBlock) {
             horizontal(block, models().cubeBottomTop(name,
                 texture(name, "_side"), texture(name, "_bottom"), texture(name, "_top")));
         } else if (block instanceof InsulatedCableBlock) {
@@ -550,6 +553,134 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
     }
 
     /** A case with a handle: sockets in front, pull cord at the right, exhaust at the left. */
+    private BlockModelBuilder batteryBase(String name, String body) {
+        return models().withExistingParent(name, mcLoc("block/block")).texture("body", modLoc("block/" + body)).texture("particle", modLoc("block/" + body))
+            .texture("dark", modLoc("block/generator_dark")).texture("steel", modLoc("block/battery_steel")).texture("lead", modLoc("block/battery_post"));
+    }
+
+    /** Both posts with their straps to the edge of the block, where a thick cable meets them. Minus is in front. */
+    private void posts(BlockModelBuilder model, double foot, double top) {
+        for (int i = 0; i < 2; i++) {
+            double z = i == 0 ? 3.0 : 13.0;
+            double strap = foot + 0.45 * (top - foot);
+            solid(model, "lead", 7.1, foot, z - 0.9, 8.9, top - 0.05, z + 0.9);
+            solid(model, "lead", 7.3, strap - 0.4, i == 0 ? 0.0 : z + 0.9, 8.7, strap, i == 0 ? z - 0.9 : 16.0);
+            solid(model, "lead", 7.3, strap - 3.4, i == 0 ? 0.0 : 15.7, 8.7, strap - 0.4, i == 0 ? 0.3 : 16.0);
+            String screw = i == 0 ? "screw_minus" : "screw_plus";
+            model.texture(screw, modLoc("block/" + screw)).renderType("minecraft:cutout");
+            model.element().from(6.8F, (float) top - 0.05F, (float) z - 1.2F).to(9.2F, (float) top, (float) z + 1.2F)
+                .face(Direction.UP).uvs(0, 0, 16, 16).texture("#" + screw).end().end();
+        }
+    }
+
+    /** A picture on the left and right side of a case. */
+    private void sidePictures(BlockModelBuilder model, String picture, double left, double right, double y, double z, double halfWidth, double halfHeight) {
+        model.texture(picture, modLoc("block/" + picture));
+        model.element().from((float) left - 0.04F, (float) (y - halfHeight), (float) (z - halfWidth)).to((float) right + 0.04F, (float) (y + halfHeight), (float) (z + halfWidth))
+            .face(Direction.WEST).uvs(0, 0, 16, 16).texture("#" + picture).end()
+            .face(Direction.EAST).uvs(0, 0, 16, 16).texture("#" + picture).end().end();
+    }
+
+    private ModelFile battery(String name, BatteryBlock block) {
+        BlockModelBuilder model = batteryBase(name, name + "_case");
+        switch (block.build()) {
+            case CASE -> {
+                model.texture("caps", modLoc("block/cee_grey"));
+                solid(model, "body", 3.5, 0, 0.8, 12.5, 8.2, 15.2);
+                solid(model, "body", 3.2, 8.2, 0.5, 12.8, 9.4, 15.5);
+                for (int i = 0; i < 6; i++) {
+                    double z = 8.0 + 1.25 * (i - 2.5);
+                    solid(model, "caps", 7.5, 9.4, z - 0.45, 8.5, 9.8, z + 0.45);
+                }
+                // Grips at both ends.
+                solid(model, "dark", 5.0, 5.6, 0.4, 11.0, 6.4, 0.8);
+                solid(model, "dark", 5.0, 5.6, 15.2, 11.0, 6.4, 15.6);
+                sidePictures(model, "battery_label", 3.5, 12.5, 4.3, 8.0, 4.4, 2.2);
+            }
+            case MODULE -> {
+                solid(model, "body", 1.5, 0.4, 1.0, 14.5, 8.5, 15.5);
+                solid(model, "dark", 2.5, 0, 2.0, 13.5, 0.4, 14.5);
+                solid(model, "body", 0.8, 0.2, 0.5, 15.2, 8.7, 1.0);
+                for (double x : new double[]{1.8, 13.6}) {
+                    solid(model, "steel", x, 1.6, 0.0, x + 0.6, 7.2, 0.3);
+                    solid(model, "steel", x, 1.6, 0.3, x + 0.6, 2.2, 0.5);
+                    solid(model, "steel", x, 6.6, 0.3, x + 0.6, 7.2, 0.5);
+                }
+                solid(model, "dark", 8.8, 6.4, 0.4, 12.8, 7.4, 0.5);
+                picture(model, "battery_label", 10.8, 3.6, 0.5, 1.9, 0.95, 0.04, false);
+                picture(model, "power_station_vent", 5.0, 3.6, 0.5, 1.9, 1.9, 0.04, false);
+            }
+            case TRAY -> {
+                solid(model, "steel", 2, 0, 0.5, 14, 0.6, 15.5);
+                solid(model, "steel", 2, 0.6, 0.5, 14, 3.2, 0.9);
+                solid(model, "steel", 2, 0.6, 15.1, 14, 3.2, 15.5);
+                solid(model, "steel", 2, 0.6, 0.9, 2.4, 3.2, 15.1);
+                solid(model, "steel", 13.6, 0.6, 0.9, 14, 3.2, 15.1);
+                for (int row = 0; row < 5; row++) {
+                    double z = 1.0 + 2.82 * row;
+                    for (double x : new double[]{2.6, 8.2}) {
+                        solid(model, "body", x, 0.6, z, x + 5.2, 7.8, z + 2.62);
+                        solid(model, "dark", x + (x < 8 ? 0.8 : 3.4), 7.8, z + 0.8, x + (x < 8 ? 1.8 : 4.4), 8.4, z + 1.8);
+                    }
+                    solid(model, "lead", 6.2, 7.8, z + 0.9, 9.8, 8.1, z + 1.7);
+                }
+            }
+        }
+        double foot = block.build() == BatteryBlock.Build.CASE ? 9.4 : block.build() == BatteryBlock.Build.MODULE ? 8.5 : 7.8;
+        posts(model, foot, block.build().top());
+        return model;
+    }
+
+    /** Holders for four by four cells, open above and at the sides; the cells are drawn by the client. */
+    private ModelFile rack(String name) {
+        BlockModelBuilder model = batteryBase(name, "generator_dark");
+        solid(model, "body", 1.4, 0, 1.4, 14.6, 0.8, 14.6);
+        for (double y : new double[]{0.8, 9.0}) {
+            double top = y + 1.4;
+            for (int i = 0; i <= 4; i++) {
+                double at = 2.0 + 3.0 * i;
+                double half = i % 4 == 0 ? 0.3 : 0.12;
+                double middle = i == 0 ? 1.7 : i == 4 ? 14.3 : at;
+                solid(model, "body", middle - half, y, 1.4, middle + half, top, 14.6);
+                solid(model, "body", 1.4, y, middle - half, 14.6, top - 0.02, middle + half);
+            }
+        }
+        for (double x : new double[]{1.4, 13.8}) {
+            for (double z : new double[]{1.4, 13.8}) {
+                solid(model, "steel", x, 0.8, z, x + 0.8, 11.2, z + 0.8);
+            }
+        }
+        // Bridges that carry the posts over the cells.
+        solid(model, "body", 6.9, 10.3, 1.4, 9.1, 11.2, 1.9);
+        solid(model, "body", 6.9, 10.3, 14.1, 9.1, 11.2, 14.6);
+        for (double z : new double[]{1.6, 11.6}) {
+            solid(model, "body", 6.9, 11.2, z, 9.1, 11.5, z + 2.8);
+        }
+        posts(model, 11.5, 12.8);
+        return model;
+    }
+
+    /** A table with a cabinet under it and a tester on top. */
+    private ModelFile bench(String name) {
+        BlockModelBuilder model = models().withExistingParent(name, mcLoc("block/block")).texture("particle", modLoc("block/battery_bench_wood"))
+            .texture("top", texture(name, "_top")).texture("wood", modLoc("block/battery_bench_wood")).texture("steel", modLoc("block/battery_steel"))
+            .texture("dark", modLoc("block/generator_dark")).texture("dial", modLoc("block/generator_dial"));
+        model.element().from(0, 12.4F, 0).to(16, 13.6F, 16).allFaces((side, face) -> face.texture(side == Direction.UP ? "#top" : "#wood")).end();
+        for (double z : new double[]{0.6, 14.2}) {
+            solid(model, "steel", 14.2, 0, z, 15.4, 12.4, z + 1.2);
+        }
+        solid(model, "steel", 14.4, 2.0, 1.8, 15.2, 2.8, 14.2);
+        solid(model, "steel", 0.6, 0.6, 1.0, 8.0, 12.4, 15.4);
+        solid(model, "dark", 1.0, 0, 1.6, 7.6, 0.6, 14.8);
+        for (double y : new double[]{1.0, 4.8, 8.6}) {
+            solid(model, "wood", 1.0, y, 0.6, 7.6, y + 3.4, 1.0);
+            solid(model, "dark", 3.2, y + 1.6, 0.3, 5.4, y + 2.0, 0.6);
+        }
+        solid(model, "dark", 8.6, 13.6, 9.0, 15.0, 16.0, 15.0);
+        picture(model, "generator_dial", 11.8, 14.8, 9.0, 2.0, 1.0, 0.04, false);
+        return model;
+    }
+
     private ModelFile portableGenerator(String name) {
         BlockModelBuilder model = engineSet(name);
         for (double z : new double[]{3.0, 11.5}) {

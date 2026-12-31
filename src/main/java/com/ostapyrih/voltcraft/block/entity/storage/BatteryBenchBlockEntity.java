@@ -71,7 +71,7 @@ public class BatteryBenchBlockEntity extends ElectricalBlockEntity implements Co
 
     @Override
     protected void describe(ElectricalDevice.Builder device) {
-        device.input(InputSpec.constantPower(230.0, () -> IDLE_WATTS + wantedWatts / EFFICIENCY).ac().range(100.0, 250.0).plug(PlugType.EURO));
+        device.input(InputSpec.constantPower(230.0, () -> IDLE_WATTS + wantedWatts / EFFICIENCY).ac().range(100.0, 250.0).plug(PlugType.EURO).cordAt(4.3, 5.0, 15.4));
     }
 
     public boolean isPowered() {

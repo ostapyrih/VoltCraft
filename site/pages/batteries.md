@@ -12,6 +12,7 @@
 
 - New lithium, NiMH and NiCd packs come **30% charged**, lead-acid comes full.
 - Right-click a battery with an empty hand to see its charge, health and temperature.
+- [[battery_block_lifepo4]] and [[battery_block_lto]] have five lamps in front, one for each fifth of the charge. A single red one: almost empty, or the protection has cut the battery off.
 - A mined battery keeps its charge.
 - In the cold a battery takes no charge: [[battery_block_lifepo4]] and [[battery_block_nimh]] below 0 °C, lead-acid below −15 °C, NiCd below −20 °C. In snowy biomes use [[battery_block_lto]], which holds out to −30 °C.
 
@@ -66,6 +67,7 @@ The [[battery_rack_modular]] makes one battery from up to 16 cells of one kind.
 - Right-click with a cell to put it in, Shift + right-click with an empty hand to take one out.
 - Right-click with a [[copper_busbar]] to change between **series**, where the volts add up, and **parallel**, where the voltage of one cell stays.
 - Thirteen lithium cells in series make about 48 V.
+- You see the cells in their places, and the strips that join them: in series every second cell stands on its head, in parallel all stand alike.
 
 ## Power stations
 
