@@ -511,3 +511,7 @@ Changed in the [[implementation-plan|plan]]: steam from 28% to 18–22%, hydro n
 ## [2026-12-31] decision | No new fuels for now
 
 The engine drive and biofuel leave the [[implementation-plan|plan]]. Sources burn what a furnace burns.
+
+## [2026-12-31] decision | Small phone panel, a real cell charger, a model for everything
+
+In the [[implementation-plan|plan]]: the folding panel is 20 W for phones, not 110–220 W. Phase 14b now covers real size and connection as well as shape; the cell charger becomes a small tray with a 230 V cord.

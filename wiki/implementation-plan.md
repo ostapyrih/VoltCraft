@@ -25,7 +25,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 12 | Power quality | Ripple | ✅ Done |
 | 12b | House wiring: thin wires, mains cable, sockets, panel, plugs | — | ✅ Done |
 | 14 | Shock protection, water, remaining instruments, tools, bench | Live wires in water, gloves, residual-current breaker | ✅ Done |
-| 14b | New look: devices with a shape of their own instead of cubes | — | Next |
+| 14b | New look: real shape, size and connection for every device | — | Next |
 | 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Planned |
 | 15b | E1b: power banks, portable stations, folding panels | Power that is carried | Planned |
 | 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Planned |
@@ -105,7 +105,8 @@ be told from an inverter by its colour only (seen by the user 2026-12-31).
 * It is recognised by its outline from ten blocks away, without its colour.
 * The screws stay where they are, so no circuit has to be rebuilt. A smaller body gets a short lead or a terminal strip out to the screw.
 * What moves in life moves here: fan, flywheel, pull cord, crank, lever, lamp, needle. Only while the device runs.
-* Models are plain boxes, at most about 40 each, no ticking. New blocks of later phases follow the same rules.
+* Models are plain boxes, at most about 40 each, no ticking. **Every** new block and item of the later phases gets its own model by the same rules; none is released as a cube.
+* Not only the shape: supply and way of connecting are those of the real device too. What has a cord in life has a cord here.
 
 | Pack | Blocks | New look |
 | --- | --- | --- |
@@ -116,7 +117,8 @@ be told from an inverter by its colour only (seen by the user 2026-12-31).
 | **2. Batteries** | `battery_block_lead_acid` | Low black box with six caps and two lead posts |
 | | `battery_block_lifepo4`, `battery_block_lto` | Metal rack module with handles and a row of charge lamps |
 | | `battery_block_nicd`, `battery_block_nimh` | Row of separate cells in a steel tray |
-| | `battery_rack_modular`, `battery_charger`, `battery_bench` | The cells inside are seen |
+| | `battery_rack_modular`, `battery_bench` | Cells are seen in their places; the bench stays as large as a table |
+| | **`battery_charger`** | First of this pack, see below |
 | **3. Conversion** | five inverters | Flat case with cooling fins, screen and fan; may hang on a wall |
 | | `charge_controller_mppt`, `battery_charger_mains` | Small wall case with fins and a screen |
 | | four DC converters | Small finned brick on a mounting plate |
@@ -124,6 +126,30 @@ be told from an inverter by its colour only (seen by the user 2026-12-31).
 | | `capacitor_bank`, two energy bridges | Row of tall cans; case with a coil in the middle |
 | **4. Switchgear** | `circuit_breaker`, `residual_current_breaker`, `fuse_box` | Small box on the wall or floor with a lever or a cartridge behind glass |
 | | `knife_switch`, `contactor_relay`, `copper_busbar` | Open copper blades that move; contactor on a rail; bar on insulators |
+
+**The cell charger** is the worst of all: a block of one metre that wants 12 V on screws. Real four-bay chargers measure
+[14 × 10 × 4 cm](https://www.bhphotovideo.com/c/product/1059972-REG/nitecore_d4_4_slots_digital_charger.html) and take
+230 V, 12 V from a car, or [USB](https://www.nitecore.com/product/ums4).
+
+* A flat tray on a table, a floor or a shelf, with four bays, the cells in them visible, and a lamp per bay: red charges, green full.
+* **230 V by a thin cord into any socket**, nothing to wire. From Phase 15 also USB 5 V and the car adapter; the two screws go away then.
+* Up to 2 A for one cell, 0.5 A each for four, as the real ones; now it is 2 A in every bay.
+
+**Sizes to aim at** (usual ones, width × depth × height in cm; each to be checked against a data sheet before its model):
+
+| Device | Real size | Connection |
+| --- | --- | --- |
+| Lead-acid, 120 Ah | 41 × 18 × 24 | two posts |
+| LiFePO₄ module, 4.8 kWh | 48 × 45 × 14 | two terminals in front; stacks |
+| Inverter, 3 to 8 kW | 45 × 20 × 55 on a wall | screws for the battery, sockets or L and N |
+| Solar controller, 60 A | 25 × 10 × 30 on a wall | screws |
+| Battery block charger, 1500 W | 30 × 12 × 20 | cord and two clamps |
+| Buck, boost converter | 25 × 15 × 7 | screws |
+| Linear regulator, bridge rectifier | 10 × 8 × 5 on a heat sink | screws |
+| Transformer, 5 kVA | 25 × 20 × 25 | screws |
+| Breaker, fuse, contactor | 2 to 7 × 7 × 9 on a rail | screws |
+
+A device this small still takes its whole block, but it sits on the floor, a wall or another block, and one can walk past it.
 
 * **Order:** pack 1 first, then 2, 3, 4. Each is a release of its own.
 * **Who:** models and movement in code, textures by the artist from `docs/assets.md`, because every model needs a new layout of its texture.
@@ -193,7 +219,7 @@ Usual figures of such devices, *proposed*.
 | Power station, small | Camp | 256 Wh; *proposed* 300 W; sun up to 110 W at 11–30 V |
 | Power station, medium | A room in an outage, tools on a site | 1024 Wh, 1800 W; sun up to 500 W at 11–60 V |
 | Power station, large, on wheels | Fridge and light for a day | 3600 Wh, *proposed* 3600 W; sun up to 1600 W at 11–150 V |
-| Folding solar panel | Charges the station anywhere | *Proposed:* 110 W and 220 W; unfolds by a click, folds into an item |
+| Folding phone panel | Charges a phone or a power bank on the way | *Proposed:* 20 W, USB 5 V 2.4 A. Folded it is a book of 28 × 16 × 3 cm in one slot; a click lays it on the ground, open 0.1 m² |
 
 (Energy, medium output and solar limits are those of real stations of these three sizes.)
 
@@ -201,12 +227,13 @@ Usual figures of such devices, *proposed*.
 * **Carried as an item** with its charge inside, like a mined battery block. One in a slot; the large one slows the player down.
 * **Backup:** plugged in between socket and device it passes the mains through and takes over within one tick when they fail. So a computer survives an outage before Phase 22.
 * Everything small in a house (47 W) runs 12 minutes of play on the small one, 46 on the medium, 163 on the large one.
-* A 220 W folding panel fills the medium one in 2.3 Minecraft days. From a socket at 1200 W it takes 2 minutes.
+* The folding panel is for phones only (user, 2026-12-31). At noon it gives about 17 W: a 15 Wh phone is full in 2.5 minutes of play, the small power bank in 6. No sun, no charge.
+* A station charges from a socket (the medium one in 2 minutes at 1200 W), from a car battery, or from the ordinary solar panels.
 * **Why it does not replace a built system:** it costs more per kWh than a battery block, cannot feed the wires of a house, and its output is limited. The medium one will not boil a 2000 W kettle.
 * Law 4 divides item cells from battery blocks. A station is a block that is carried, a power bank an item with 18650 cells inside.
 
 **Done when**
-* a player starts with a station and a folding panel and has light and a charged phone without one wire;
+* a player far from home charges a phone with the folding panel alone, and has light from a station without one wire;
 * charge, wear and temperature survive picking up, placing and a restart;
 * a computer behind a station does not restart when the mains fail;
 * station to station or its own socket never gains energy.
