@@ -17,9 +17,9 @@ ground_rod ; in=E @top ; note=At least 3 blocks deep in soil
 
 | Soil | 3 blocks deep |
 |---|---|
-| clay, swamp | 13 Ω, very good |
+| clay, mud | 13 Ω, very good |
 | dirt, grass | 34 Ω, good |
-| sand, gravel | 335 Ω, poor: go deeper or add rods |
+| sand, gravel | 335 Ω, poor: go deeper or add rods. Next to water as good as dirt |
 | stone | the rod does not go in |
 
 ## Which protection for what
@@ -28,12 +28,14 @@ ground_rod ; in=E @top ; note=At least 3 blocks deep in soil
 |---|---|---|
 | [[circuit_breaker]] | wires and devices from too much current, 32 A | right-click |
 | [[residual_current_breaker]] | **you**, from a shock, and also from too much current | right-click |
-| [[fuse_box]] | like a breaker, but the fuse burns once | put in a new [[fuse_cartridge_16a]] |
+| [[fuse_box]] | like a breaker, but the fuse burns once. Take [[fuse_cartridge_10a|10]], [[fuse_cartridge_16a|16]], [[fuse_cartridge_32a|32]] or [[fuse_cartridge_64a|64 A]], no more than the wire carries | right-click with a new fuse. An empty hand takes it out |
 | [[distribution_panel]] | three groups of a house | click the lever |
 | [[knife_switch]] | nothing, it is a switch | right-click |
 | [[contactor_relay]] | nothing, it closes on a redstone signal | – |
 
-Put the breaker **between the source and the wire** it has to protect, in the L or plus line. A mains cable goes in at one end and out at the other.
+Put the breaker **between the source and the wire** it has to protect, in the L or plus line. A mains cable goes in at one end and out at the other, and N passes through by itself.
+
+A [[knife_switch]] or a [[contactor_relay]] joins every single wire that touches it. Lead only plus or only L through it, never both wires. A mains cable is fine: L and N stay apart there.
 
 > Transformers and bridge rectifiers have no protection of their own. A short circuit destroys them for good, so put a breaker in front of them.
 
@@ -53,3 +55,5 @@ Put the breaker **between the source and the wire** it has to protect, in the L 
 | generators, [[rectifier_three_phase]] | remove the short, then right-click with an empty hand |
 | DC converters, controller, inverters, lithium batteries | remove the short, they come back by themselves |
 | transformers, [[rectifier_bridge]] | burnt out, make a new one |
+
+If a converter, inverter or controller stays tripped, for example after a wrong voltage, fix the cause and Shift + right-click it with an empty hand, or press **RESET TRIP** in its window.

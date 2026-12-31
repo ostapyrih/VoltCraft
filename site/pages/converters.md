@@ -30,6 +30,7 @@
 
 - Battery **+** and **−** on the back, L and N on the left side, sockets on the front.
 - Right-click and choose **12V In**, **24V In** or **48V In**. It starts at 48 V.
+- An overloaded inverter switches off within 3 seconds and tries again 10 seconds later. Switch something off, or take a bigger one.
 - The [[inverter_grid_tie]] gives nothing on its own. For a house on batteries take the pure sine or the hybrid one.
 - Two sources on one line have to run in step. Two that were started apart usually trip when you join them, so start the second one **while it is already connected** to the live line, or keep their lines apart.
 
@@ -40,6 +41,17 @@
 - In at the back, out at the front.
 - Right-click to choose 5, 12, 24 or 48 V.
 - Buck only lowers, boost only raises. Buck-boost does both.
+
+| Converter | Takes | Gives at most |
+|---|---|---|
+| [[converter_dc_buck]] | 8 to 60 V | 100 A |
+| [[converter_dc_boost]] | 10 to 40 V | 60 A |
+| [[converter_dc_buck_boost]] | 8 to 60 V | 40 A |
+| [[regulator_linear_ldo]] | 6 to 35 V | 5 A |
+
+> None of them takes the 324 V of a rectifier on 230 V. Use the step-down transformer first.
+
+Transformers carry up to 5 kW, the [[rectifier_bridge]] and the [[rectifier_three_phase]] up to 32 A, the [[rectifier_active_synchronous]] up to 64 A.
 
 ## Clean DC
 

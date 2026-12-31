@@ -5,7 +5,7 @@ Instruments are made **empty** and need batteries, in creative mode too. Hold on
 | Instrument | Batteries | How to use | What it tells |
 |---|---|---|---|
 | [[multimeter]] | 2 × AA | right-click a wire or a device | volts, amps, watts, and why it does not work |
-| [[clamp_meter]] | 2 × AAA | right-click a single wire and stay near | amps now and the highest since |
+| [[clamp_meter]] | 2 × AAA | right-click a single wire and stay within 6 blocks | amps now and the highest since |
 | [[oscilloscope_tablet]] | 1 × 18650 | right-click a wire or a device | the wave, ripple, phases, temperature |
 | [[thermal_imaging_camera]] | 1 × 18650 | hold right-click | what is hot |
 

@@ -19,7 +19,7 @@ While you hold a wire, an outline shows the piece you would lay: **green** goes 
 - **Go on later:** click the loose end of the wire, then the next block.
 - **Branch:** click the middle of a wire, or a screw that already has one, and lead the new wire away.
 - **Change the size on the way:** take another wire and go on from the end. The thinner part gets hot first.
-- **Six wires** fit side by side on one face of a block. They do not touch each other.
+- **Six wires** fit side by side on one face of a block. They do not touch each other. A mains cable needs that face for itself.
 - **Cut or join an end:** right-click it with the [[wire_stripper_pliers]].
 
 ## Colours

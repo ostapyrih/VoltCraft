@@ -13,7 +13,7 @@
 - New lithium, NiMH and NiCd packs come **30% charged**, lead-acid comes full.
 - Right-click a battery with an empty hand to see its charge, health and temperature.
 - A mined battery keeps its charge.
-- [[battery_block_lifepo4]] takes no charge below 0 °C. In cold biomes use [[battery_block_lto]].
+- In the cold a battery takes no charge: [[battery_block_lifepo4]] and [[battery_block_nimh]] below 0 °C, lead-acid below −15 °C, NiCd below −20 °C. In snowy biomes use [[battery_block_lto]], which holds out to −30 °C.
 
 ## How long does it last?
 
@@ -51,8 +51,11 @@ Never connect a battery to AC.
 | [[battery_cell_alkaline_aaa]] | clamp meter | no |
 | [[battery_18650_li_ion]] | oscilloscope, thermal camera, rack | yes |
 | [[battery_21700_high_drain]] | rack | yes |
+| [[battery_coin_cr2032]], [[battery_cell_lisocl2]] | nothing in VoltCraft itself, they are for devices of other mods | no |
 
 Charge them in the [[battery_charger]] from 5 to 16 V DC, or in the [[battery_bench]], which plugs into a 230 V socket and charges cells even inside a tool.
+
+Cells lose charge in a chest too. NiMH is the worst: about a third in 30 Minecraft days.
 
 @recipe battery_cell_nimh battery_18650_li_ion battery_charger battery_bench
 

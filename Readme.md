@@ -66,7 +66,7 @@ Every stage of the [plan](wiki/implementation-plan.md) is done. Not simulated ye
 
 ## First circuit
 
-The [player guide](https://ostapyrih.github.io/VoltCraft/) shows where every wire goes, with ready circuits, all recipes and what each multimeter message means.
+The [player guide](https://ostapyrih.github.io/VoltCraft/) (also [in Ukrainian](https://ostapyrih.github.io/VoltCraft/uk/)) shows where every wire goes, with ready circuits, all recipes and what each multimeter message means.
 
 1. Place a solar panel, an MPPT charge controller and a battery block.
 2. Set the controller to the voltage of the battery. It starts at 24 V; a LiFePO₄ block needs 48 V.

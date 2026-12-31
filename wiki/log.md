@@ -483,3 +483,7 @@ Common `c:` tags for seven metals, also used by our recipes. `ElectricalGrid.swi
 ## [2026-12-31] feature | Wires on stairs and through walls (0.10)
 
 Wires lie on stairs, slabs and other uneven blocks. One click climbs one step. An outline shows the next piece. New block `wall_gland` takes all cores through a wall of up to 4 blocks. See [[conductors/house-wiring|House wiring]].
+
+## [2026-12-31] docs | Player guide checked against the code, now also in Ukrainian
+
+Terminals were read from every block in a game test and match the `DEVICES` table. Added: input limits of the DC converters, fuse sizes, cold limits of every battery, switches that join all single wires, more in-game messages. Ukrainian pages are in `site/pages/uk`, their names and labels in `site/uk.json`. `site/build.py` stops with an error when the two languages differ in headings, tables, links or circuits, so change both together.

@@ -28,7 +28,7 @@ inverter_pure_sine ; in=+ - @back ; out=plug @front ; note=Set it to 48V In
 ```
 
 1. Panel **+** to the controller's **+** on its back, panel **−** to **−** on its back.
-2. Right-click the controller and choose **48V Bank**. It starts at 24 V and will not charge this battery until you do.
+2. Right-click the controller and choose **48V Bank**. It starts at 24 V and will not charge this battery until you do. If it has already tripped, press **RESET TRIP** there.
 3. Controller front **+** and **−** to the battery **+** and **−**.
 4. The same battery screws take a second pair of wires, to the back of the inverter. Use the [[cable_copper_heavy]] here.
 
@@ -71,17 +71,17 @@ A [[battery_block_lead_acid]] fits the [[battery_charger]] directly. From a high
 
 ```flow
 generator_portable_inverter ; out=L N @back
-converter_eu ; in=L N @back ; out=FE @front or left ; note=100 W make 1 FE per tick, 5% is lost
+converter_eu ; in=L N @back ; out=FE @any but the back ; note=100 W make 1 FE per tick, 32 at most
 !An FE machine or cable ; in=FE
 ```
 
-Lead one [[cable_mains]] or two single wires from L and N to L and N.
+Lead one [[cable_mains]] or two single wires from L and N to L and N. The bridge loses 5% and gives FE on every side except the back.
 
 ## FE from other mods to 230 V
 
 ```flow
 !An FE generator or cable ; out=FE
-converter_fe ; in=FE @left, right, top or bottom ; out=L N @back ; note=Up to 3 kW, starts at 250 FE
+converter_fe ; in=FE @any but the back ; out=L N @back ; note=Up to 3 kW, starts at 250 FE
 ```
 
 It also has two sockets in front, so a device with a plug needs no wires.

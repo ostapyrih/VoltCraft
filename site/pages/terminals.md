@@ -59,3 +59,7 @@ They sit in line: one end at the front, the other at the back.
 | [[energy_meter]] | supply on top; the house left, right or below |
 
 They take wires that lie on the **same wall**. Lead the wire onto that wall first.
+
+## Creative blocks
+
+The Creative Power Generator and the Creative Electrical Load have plus or L on the back and minus or N on the front.

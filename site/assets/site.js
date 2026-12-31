@@ -15,7 +15,7 @@ search.addEventListener('input', async () => {
     li.append(a);
     return li;
   }));
-  if (words.length && !found.length) hits.append(Object.assign(document.createElement('li'), {textContent: 'Nothing found'}));
+  if (words.length && !found.length) hits.append(Object.assign(document.createElement('li'), {textContent: hits.dataset.none}));
   hits.hidden = !words.length;
 });
 search.addEventListener('keydown', e => {
@@ -29,3 +29,7 @@ filter?.addEventListener('input', () => {
   const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean);
   document.querySelectorAll('.card').forEach(c => { c.hidden = !words.every(w => c.dataset.name.includes(w)); });
 });
+
+// The other language opens at the same heading.
+const other = document.getElementById('lang');
+other.addEventListener('click', () => { other.hash = location.hash; });

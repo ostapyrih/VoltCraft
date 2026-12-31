@@ -11,9 +11,9 @@
 
 One piece of coal lasts about 2 minutes at full load and longer at a small one, but an idling engine burns fuel too. Turn it off when you do not need it.
 
-[[generator_three_phase]] starts the same way and gives 6 kW on three lines.
+[[generator_three_phase]] starts the same way and gives 6 kW on three lines. On its front are two common sockets and a red three-phase one in the middle. A piece of coal lasts it about 48 seconds at full load.
 
-[[generator_hand_crank]] gives a little DC while you right-click it.
+[[generator_hand_crank]] gives up to 100 W at 12 V DC while you keep right-clicking it.
 
 @recipe generator_portable_inverter generator_three_phase generator_hand_crank
 
@@ -29,7 +29,7 @@ A panel is one square metre, and the figures are those of real panels.
 | [[solar_panel_concentrator]] | 320 W | 50 V | nothing at all without direct sun |
 
 - It needs **open sky** and no other panel above it.
-- It gives most at noon, less in the morning and evening, nothing at night.
+- It gives most at noon, less in the morning and evening, nothing at night. In a thunderstorm 10% is left, 20% with the thin film.
 - Do not feed devices from a panel directly. Put a controller and a battery between them.
 
 ## Solar controller
