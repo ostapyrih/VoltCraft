@@ -134,4 +134,10 @@ anywhere above in the same column (a panel shades the ones below it):
 
 ## Leaning a panel
 
-An empty hand turns `SolarPanelBlock.TILT` through 0°, 22.5° and 45° towards the front of the block. `SolarIrradianceSimulation.beamShare`: the sun moves from east over the zenith to west; the direct part follows the angle to the panel, 12% of a clear sky and all light in rain come from the whole sky. The concentrator takes the direct part only. Flat gives most over a day, for the sun of the game stands overhead at noon. Panels do not shade their neighbours yet.
+An empty hand turns `SolarPanelBlock.TILT` through 0°, 22.5° and 45° towards the front of the block. `SolarIrradianceSimulation.beamShare`: the sun moves from east over the zenith to west; the direct part follows the angle to the panel, 12% of a clear sky and all light in rain come from the whole sky. The concentrator takes the direct part only. Flat gives most over a day, for the sun of the game stands overhead at noon.
+
+## Shade
+
+`PanelShade` sends 16 rays from the panel to the sun, up to 32 blocks. The sun moves in the plane of east and west, so a ray stays in its row of blocks. A ray is stopped by the real leaning rectangle of another panel, or by any block that dims light (stone, leaves; not glass). The share that is stopped loses the direct sun and keeps the light of the sky, 12% on a clear day. In rain there are no shadows. Each panel looks again after 40 ticks or when the sun has moved by half a degree.
+
+Two rows that lean 45° east on neighbouring blocks hide 29% of the rear panel when the sun stands at 45°; with one free block between them shade starts only below 29°. Simplified: power falls in proportion to the shaded area. A real module without bypass diodes loses more.

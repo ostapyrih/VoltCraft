@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SolarTiltTest {
     private static double share(double degrees, Direction facing, double tilt, double diffuse) {
-        return SolarIrradianceSimulation.beamShare(Math.toRadians(degrees), facing, tilt, diffuse);
+        return SolarIrradianceSimulation.beamShare(Math.toRadians(degrees), facing, tilt, diffuse, 1.0);
     }
 
     @Test
@@ -40,6 +40,13 @@ class SolarTiltTest {
             assertTrue(tilted < flat, facing + ": " + tilted + " of " + flat);
             assertTrue(tilted > 0.5 * flat, facing + ": " + tilted + " of " + flat);
         }
+    }
+
+    @Test
+    void shadeTakesTheSunAndLeavesTheSky() {
+        double flat = Math.cos(Math.toRadians(30.0));
+        assertEquals(0.12 * flat, SolarIrradianceSimulation.beamShare(Math.toRadians(30.0), Direction.NORTH, 0.0, 0.12, 0.0), 1.0e-9);
+        assertEquals(0.56 * flat, SolarIrradianceSimulation.beamShare(Math.toRadians(30.0), Direction.NORTH, 0.0, 0.12, 0.5), 1.0e-9);
     }
 
     @Test

@@ -85,9 +85,11 @@ public class SolarPanelBlock extends AbstractGridBlock {
             BlockState next = state.cycle(TILT);
             level.setBlock(pos, next, Block.UPDATE_ALL);
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.7F, 0.8F);
-            player.displayClientMessage(next.getValue(TILT) == 0 ? Component.translatable("block.voltcraft.solar_panel.flat")
+            Component lean = next.getValue(TILT) == 0 ? Component.translatable("block.voltcraft.solar_panel.flat")
                 : Component.translatable("block.voltcraft.solar_panel.tilt", String.format(Locale.ROOT, "%.0f", degrees(next)),
-                    Component.translatable("block.voltcraft.solar_panel." + next.getValue(FACING).getName())), true);
+                    Component.translatable("block.voltcraft.solar_panel." + next.getValue(FACING).getName()));
+            player.displayClientMessage(level.getBlockEntity(pos) instanceof SolarPanelBlockEntity panel && level instanceof ServerLevel world
+                ? Component.empty().append(lean).append(". ").append(panel.describeSun(world)) : lean, true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

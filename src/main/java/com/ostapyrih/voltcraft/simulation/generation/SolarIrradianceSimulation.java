@@ -34,7 +34,7 @@ public class SolarIrradianceSimulation {
      * Calculates the solar irradiance incident on a horizontal surface at the given position and world state.
      */
     public static double calculateIrradiance(ServerLevel world, BlockPos pos, SolarPanelType panelType) {
-        return calculateIrradiance(world, pos, panelType, Direction.NORTH, 0.0);
+        return calculateIrradiance(world, pos, panelType, new PanelShade.Surface(Direction.NORTH, 0.0, 0.0, 8.0), new PanelShade());
     }
 
     /**
@@ -43,19 +43,26 @@ public class SolarIrradianceSimulation {
      * @param hourAngle 0 at noon, negative in the morning
      * @param facing where the panel leans to
      * @param diffuse share of the light that comes from the whole sky, not from the sun
+     * @param lit share of the panel in the sun, the rest is in shade
      */
-    public static double beamShare(double hourAngle, Direction facing, double tiltDegrees, double diffuse) {
+    public static double beamShare(double hourAngle, Direction facing, double tiltDegrees, double diffuse, double lit) {
         double zenith = Math.cos(hourAngle);
         if (zenith <= 0.0) {
             return 0.0;
         }
         double tilt = Math.toRadians(tiltDegrees);
         double incidence = Math.max(0.0, zenith * Math.cos(tilt) - Math.sin(hourAngle) * facing.getStepX() * Math.sin(tilt));
-        return (1.0 - diffuse) * incidence + diffuse * zenith * 0.5 * (1.0 + Math.cos(tilt));
+        return (1.0 - diffuse) * incidence * lit + diffuse * zenith * 0.5 * (1.0 + Math.cos(tilt));
     }
 
-    /** The same on a panel that leans {@code tiltDegrees} towards {@code facing}. */
-    public static double calculateIrradiance(ServerLevel world, BlockPos pos, SolarPanelType panelType, Direction facing, double tiltDegrees) {
+    /** The angle of the sun: 0 at noon, negative in the morning. */
+    public static double hourAngle(ServerLevel world) {
+        long timeOfDay = (world.getDayTime() % 24000L + 24000L) % 24000L;
+        return ((timeOfDay - 6000.0) / 24000.0) * 2.0 * Math.PI;
+    }
+
+    /** The same on a panel that leans, and may stand in the shade of others. */
+    public static double calculateIrradiance(ServerLevel world, BlockPos pos, SolarPanelType panelType, PanelShade.Surface surface, PanelShade shade) {
         if (world == null) return 0.0;
 
         // Check vertical sky clearance
@@ -64,8 +71,7 @@ public class SolarIrradianceSimulation {
         }
 
         // Celestial time: 0 = sunrise, 6000 = solar noon, 12000 = sunset, 18000 = midnight
-        long timeOfDay = (world.getDayTime() % 24000L + 24000L) % 24000L;
-        double angleRad = ((timeOfDay - 6000.0) / 24000.0) * 2.0 * Math.PI;
+        double angleRad = hourAngle(world);
         double cosZenith = Math.cos(angleRad);
 
         if (cosZenith <= 0.0) {
@@ -79,7 +85,8 @@ public class SolarIrradianceSimulation {
         boolean isRaining = world.isRaining();
         boolean isThundering = world.isThundering();
         double diffuse = panelType == SolarPanelType.CONCENTRATOR_CPV ? 0.0 : isRaining || isThundering ? 1.0 : CLEAR_SKY_DIFFUSE;
-        double beamDirect = SOLAR_CONSTANT * Math.pow(0.7, Math.pow(airMass, 0.678)) * beamShare(angleRad, facing, tiltDegrees, diffuse);
+        double lit = diffuse < 1.0 ? shade.lit(world, pos, surface, angleRad) : 1.0;
+        double beamDirect = SOLAR_CONSTANT * Math.pow(0.7, Math.pow(airMass, 0.678)) * beamShare(angleRad, surface.facing(), surface.tiltDegrees(), diffuse, lit);
         double weatherFactor = panelType.getWeatherFactor(isRaining, isThundering);
 
         return Math.max(0.0, Math.min(STC_IRRADIANCE * 1.2, beamDirect * weatherFactor));

@@ -64,9 +64,9 @@ Everything new comes with its own model and real connection from the start.
 | --- | --- | --- | --- |
 | **1. Foundation of 5 V** | USB adapter that sits in a socket, USB cable, USB plug in the API; the cell charger as a small tray on USB. **Done in code 2026-12-31, not released; own textures wait for the artist** | Every small device needs these; the charger proves them | 15 |
 | **2. The rest of low voltage** | Adapters 12 and 24 V, USB socket for the wall, car adapter, thin two-core cable, USB-C with a choice of voltage. **Done in code 2026-12-31, not released; own textures wait for the artist** | Same parts as portion 1 with other voltages | 15 |
-| **3. Power in the pocket** | Folding panels 25, 50 and 100 W, two power banks | Sources and stores for the same USB cable | 15b |
-| **4. Power stations** | 256, 1024 and 3600 Wh | Joins sockets, USB, 12 V and panels of portions 1–3 in one block | 15b |
-| **5–8. New look** | Sources, batteries, conversion, switchgear: one pack each | Older devices already work, only their shape is missing | 14b |
+| **3. Power in the pocket** | Folding panels 25, 50 and 100 W, two power banks. **Done in code 2026-12-31, not released; own textures wait for the artist** | Sources and stores for the same USB cable | 15b |
+| **4. Power stations** | 256, 1024 and 3600 Wh. **Done in code 2026-12-31, not released; own textures wait for the artist** | Joins sockets, USB, 12 V and panels of portions 1–3 in one block | 15b |
+| **5–8. New look** | Sources (**done in code 2026-12-31**, with shade between panels), batteries, conversion, switchgear: one pack each | Older devices already work, only their shape is missing | 14b |
 | then | Panel of modules, household sources, large grid | Kilowatts after watts | 16 on |
 
 ### Order

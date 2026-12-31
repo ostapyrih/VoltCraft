@@ -543,3 +543,7 @@ Portions 3 and 4 of the [[implementation-plan|plan]]. New plug type `SOLAR`; a b
 ## [2026-12-31] feature | Sources with a shape of their own, panels that lean
 
 Portion 5 of the [[implementation-plan|plan]], pack 1 of the new look: portable and three-phase generator, hand dynamo, four solar panels. Terminals did not move.
+
+## [2026-12-31] feature | Shade between solar panels
+
+Panels, walls and trees to the east and west now take the direct sun from a panel (`PanelShade`), see [[generation/solar-panels|solar panels]].

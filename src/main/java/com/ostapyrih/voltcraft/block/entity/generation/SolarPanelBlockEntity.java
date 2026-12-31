@@ -11,7 +11,9 @@ import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
 import com.ostapyrih.voltcraft.simulation.generation.SolarIrradianceSimulation;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
+import com.ostapyrih.voltcraft.simulation.generation.PanelShade;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -41,6 +43,7 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
     private double peakPowerAvailable = 0.0;
     private double totalEnergyGeneratedJoules = 0.0;
 
+    private final PanelShade shade = new PanelShade();
     private final ElectricalElement element;
 
     public SolarPanelBlockEntity(BlockPos pos, BlockState state, SolarPanelType panelType) {
@@ -65,6 +68,15 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
 
     public double getCurrentIrradiance() {
         return currentIrradiance;
+    }
+
+    /** What the sun gives this very moment, and which share of the panel lies in shade, for the player. */
+    public Component describeSun(ServerLevel world) {
+        PanelShade.Surface surface = PanelShade.Surface.of(getBlockState());
+        double light = SolarIrradianceSimulation.calculateIrradiance(world, worldPosition, panelType, surface, shade);
+        double shaded = light > 0.0 ? 1.0 - shade.lit(world, worldPosition, surface, SolarIrradianceSimulation.hourAngle(world)) : 0.0;
+        return shaded > 0.0 ? Component.translatable("block.voltcraft.solar_panel.shaded", Math.round(light), Math.round(100.0 * shaded))
+            : Component.translatable("block.voltcraft.solar_panel.sun", Math.round(light));
     }
 
     public double getPeakPowerAvailable() {
@@ -156,7 +168,7 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
         }
         if (world != null) {
             this.currentIrradiance = SolarIrradianceSimulation.calculateIrradiance(world, worldPosition, panelType,
-                readFacing(), SolarPanelBlock.degrees(getBlockState()));
+                PanelShade.Surface.of(getBlockState()), shade);
             SolarIrradianceSimulation.SolarOutput output = SolarIrradianceSimulation.computeSolarOutput(
                 panelType, currentIrradiance, stateArray[SolarElement.STATE_TEMP]
             );

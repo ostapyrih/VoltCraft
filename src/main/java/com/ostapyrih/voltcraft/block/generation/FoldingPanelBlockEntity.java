@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.generation;
 
+import com.ostapyrih.voltcraft.simulation.generation.PanelShade;
 import com.ostapyrih.voltcraft.api.device.OutputSpec;
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
@@ -60,6 +61,9 @@ public class FoldingPanelBlockEntity extends BlockEntity implements KernelAttach
     private double openVolts;
     private double ohms = 1.0;
     private double shortAmps;
+    /** Lies flat on the ground. */
+    private final PanelShade.Surface surface;
+    private final PanelShade shade = new PanelShade();
     private double peakWatts;
 
     public FoldingPanelBlockEntity(BlockPos pos, BlockState blockState) {
@@ -69,6 +73,7 @@ public class FoldingPanelBlockEntity extends BlockEntity implements KernelAttach
         halfWidth = block.halfWidth();
         halfLength = block.halfLength();
         hasLead = block.hasLead();
+        surface = new PanelShade.Surface(Direction.NORTH, 0.0, FoldingPanelBlock.LEAF, Math.min(halfWidth, halfLength));
         element = new SolarElement(() -> openVolts, () -> ohms, this::leadAmps, () -> irradiance, measured);
         usb = SupplyPart.output(pos, 0, OutputSpec.dc(() -> usbWatts() > LEAST_WATTS ? USB_VOLTS : 0.0,
             () -> Math.min(PORTS * PORT_AMPS, usbWatts() / USB_VOLTS)).internalResistance(0.05).ripple(0.03));
@@ -108,7 +113,7 @@ public class FoldingPanelBlockEntity extends BlockEntity implements KernelAttach
 
     @Override
     public void tickElectrical(ServerLevel world) {
-        irradiance = SolarIrradianceSimulation.calculateIrradiance(world, worldPosition, CELLS);
+        irradiance = SolarIrradianceSimulation.calculateIrradiance(world, worldPosition, CELLS, surface, shade);
         SolarIrradianceSimulation.SolarOutput sun = SolarIrradianceSimulation.computeSolarOutput(CELLS, irradiance, state[SolarElement.STATE_TEMP]);
         double ampsShare = ratedWatts / CELLS.getPeakPowerWatts() / VOLTS_SHARE;
         openVolts = sun.electromotiveForce() * VOLTS_SHARE;
