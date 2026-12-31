@@ -66,3 +66,32 @@ The [[battery_rack_modular]] makes one battery from up to 16 cells of one kind.
 - Right-click with a cell to put it in, Shift + right-click with an empty hand to take one out.
 - Right-click with a [[copper_busbar]] to change between **series**, where the volts add up, and **parallel**, where the voltage of one cell stays.
 - Thirteen lithium cells in series make about 48 V.
+
+## Power stations
+
+A battery, an inverter, a solar controller and a charger in one case. Put it down and plug devices in: not a single wire to lay.
+
+| Station | Energy | Sockets together | Small things of a house, 47 W | Fills from a socket in |
+|---|---|---|---|---|
+| [[power_station_256]] | 256 Wh | 300 W | about 10 minutes | 2 minutes |
+| [[power_station_1024]] | 1024 Wh | 1800 W | about 40 minutes | 2 minutes |
+| [[power_station_3600]] | 3600 Wh | 3600 W | about 2.5 hours | 3 minutes |
+
+- **In front:** 230 V sockets, USB, USB-C and a round 12 V port. The screen shows the charge, and below it the watts in and out.
+- **Behind:** a 230 V inlet for a [[cord_schuko]] and the solar input for a [[cord_solar]].
+- **Backup:** put it between a socket and a computer. When the mains fail the computer stays on.
+- **Too much load** switches the sockets off. Unplug something and click the station with an empty hand. The medium one does not run a 2000 W kettle, the large one does.
+- Mine it and it keeps its charge. The large one is heavy and slows you down.
+- It has no screws, so it cannot feed the wires of a house. For that take a battery block with an inverter.
+
+**From the sun:** a [folding panel](power.html#folding-panels) with its lead, or ordinary panels: wire them to a [[dc_terminal]] and plug the [[cord_solar]] in there. The small station takes 11 to 30 V, the medium one up to 60 V, the large one up to 150 V. A car battery on the same terminal charges it too.
+
+@recipe power_station_256 power_station_1024 power_station_3600 cord_solar
+
+## Power banks
+
+[[power_bank_37]] and [[power_bank_74]] charge what you carry. Click in the air to switch one on: it charges the devices in your inventory. Click the ground to put it down and use its USB and USB-C ports.
+
+They charge from an [[adapter_usb_c]], an [[adapter_usb]] or a folding panel.
+
+@recipe power_bank_37 power_bank_74

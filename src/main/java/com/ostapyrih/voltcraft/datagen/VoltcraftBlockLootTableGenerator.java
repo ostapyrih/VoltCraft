@@ -85,6 +85,9 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         dropSelf(VoltcraftBlocks.SOLAR_PANEL_FOLDING_100);
         dropPack(VoltcraftBlocks.POWER_BANK_37);
         dropPack(VoltcraftBlocks.POWER_BANK_74);
+        dropPack(VoltcraftBlocks.POWER_STATION_256);
+        dropPack(VoltcraftBlocks.POWER_STATION_1024);
+        dropPack(VoltcraftBlocks.POWER_STATION_3600);
         dropSelf(VoltcraftBlocks.SOCKET_CEE_16);
         dropSelf(VoltcraftBlocks.SOCKET_CEE_32);
         dropSelf(VoltcraftBlocks.EXTENSION_LEAD_5);

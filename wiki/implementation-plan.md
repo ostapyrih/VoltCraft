@@ -205,6 +205,8 @@ A device this small still takes its whole block, but it sits on the floor, a wal
 
 ## Phase 15b (E1b): Portable power
 
+**Status: ✅ built 2026-12-31**, textures by the artist still to come.
+
 **Missing effect:** all power is built in place. For a camp, a mine or the first night there is only the generator with its noise and coal.
 
 | Item or block | Job in real life | Figures |
@@ -220,8 +222,8 @@ A device this small still takes its whole block, but it sits on the floor, a wal
 * **All in one block:** battery, inverter, solar controller, charger. Sockets, USB and a 12 V car socket in front; 230 V cord, panel and car input behind. No wire has to be laid.
 * **Carried as an item** with its charge inside, like a mined battery block. One in a slot; the large one slows the player down.
 * **Backup:** plugged in between socket and device it passes the mains through and takes over within one tick when they fail. So a computer survives an outage before Phase 22.
-* Everything small in a house (47 W) runs 12 minutes of play on the small one, 46 on the medium, 163 on the large one.
-* **What a folding panel is good for** (sizes set by the user, 2026-12-31). The 25 W one gives about 22 W at noon: a 15 Wh phone is full in 2 minutes of play. The 100 W one fills the small station in 1.4 Minecraft days and the medium one in 5.7; the 50 W one takes twice as long.
+* Everything small in a house (47 W) runs about 10 minutes of play on the small one, 40 on the medium, 150 on the large one: the inverter itself takes 8 W.
+* **What a folding panel is good for** (sizes set by the user, 2026-12-31). The 25 W one gives about 22 W at noon: a 15 Wh phone is full in 3 to 4 minutes of play, because one USB cable carries about 12 W. The 100 W one fills the small station in 1.4 Minecraft days and the medium one in 5.7; the 50 W one takes twice as long.
 * A station charges from a socket (the medium one in 2 minutes at 1200 W), from a car battery, a folding panel, or ordinary panels.
 * **Why it does not replace a built system:** it costs more per kWh than a battery block, cannot feed the wires of a house, and its output is limited. The medium one will not boil a 2000 W kettle.
 * Law 4 divides item cells from battery blocks. A station is a block that is carried, a power bank an item with 18650 cells inside.

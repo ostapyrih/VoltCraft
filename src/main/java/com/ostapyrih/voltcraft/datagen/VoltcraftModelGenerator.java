@@ -116,7 +116,8 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         } else if (block instanceof BatteryChargerBlock) {
             horizontal(block, chargerTray(name));
         } else if (block instanceof PortablePowerBlock power) {
-            portable(block, powerBank(name, power.model()), 1.9F, 0.6F);
+            boolean station = power.model().isStation();
+            portable(block, station ? powerStation(name, power.model()) : powerBank(name, power.model()), station ? 0.72F : 1.9F, station ? 5.0F : 0.6F);
         } else if (block instanceof FoldingPanelBlock panel) {
             portable(block, foldingPanel(name, panel), (float) (7.5 / panel.halfLength()), 0.4F);
         } else if (block instanceof ThreePhaseRectifierBlock || block instanceof MainsChargerBlock || block instanceof FeInverterBlock) {
@@ -209,7 +210,6 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
 
     /** Opening of a port on the front ({@code z} of the case), or on the back. */
     private void port(BlockModelBuilder model, PlugType type, double x, double y, double z, boolean behind) {
-        String picture = "port_" + type.name().toLowerCase(Locale.ROOT);
         double halfWidth = switch (type) {
             case SCHUKO -> 1.4;
             case USB_C -> 0.35;
@@ -217,10 +217,16 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             default -> 0.6;
         };
         double halfHeight = type == PlugType.USB ? 0.25 : type == PlugType.USB_C ? 0.15 : type == PlugType.SOLAR ? 0.35 : halfWidth;
+        picture(model, "port_" + type.name().toLowerCase(Locale.ROOT), x, y, z, halfWidth, halfHeight, 0.04, behind);
+    }
+
+    /** A thin plate on the front or back of a case that shows the whole texture. */
+    private void picture(BlockModelBuilder model, String picture, double x, double y, double z, double halfWidth, double halfHeight,
+                         double depth, boolean behind) {
         model.texture(picture, modLoc("block/" + picture));
-        model.element().from((float) (x - halfWidth), (float) (y - halfHeight), (float) (behind ? z : z - 0.04))
-            .to((float) (x + halfWidth), (float) (y + halfHeight), (float) (behind ? z + 0.04 : z))
-            .allFaces((side, face) -> face.uvs(0, 0, 16, 16).texture("#" + picture)).end();
+        model.element().from((float) (x - halfWidth), (float) (y - halfHeight), (float) (behind ? z : z - depth))
+            .to((float) (x + halfWidth), (float) (y + halfHeight), (float) (behind ? z + depth : z))
+            .face(behind ? Direction.SOUTH : Direction.NORTH).uvs(0, 0, 16, 16).texture("#" + picture).end().end();
     }
 
     private void ports(BlockModelBuilder model, PortablePower power) {
@@ -235,6 +241,56 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         ports(model, power);
         port(model, PlugType.USB_C, 8.0, 0.5 * b[1], b[2], true);
         return model;
+    }
+
+    /** Case with a display, sockets in front, inlets behind, vents at the sides, and something to carry it by. */
+    private ModelFile powerStation(String name, PortablePower power) {
+        BlockModelBuilder model = boxes(name, "power_station_side", "power_station_top").texture("vent", modLoc("block/power_station_vent"))
+            .texture("trim", modLoc("block/power_station_trim"));
+        double[] a = power.from();
+        double[] b = power.to();
+        double foot = 0.6;
+        model.element().from((float) a[0], (float) foot, (float) a[2]).to((float) b[0], (float) b[1], (float) b[2])
+            .allFaces((side, face) -> face.texture(side.getAxis() == Direction.Axis.X ? "#vent" : side == Direction.UP ? "#top" : "#side")).end();
+        if (power.isHeavy()) {
+            for (double x : new double[]{a[0] - 0.5, b[0] - 0.7}) {
+                trim(model, x, 0.0, b[2] - 3.2, x + 1.2, 2.8, b[2] - 0.4);
+            }
+            trim(model, a[0] + 0.6, 0.0, a[2] + 0.4, b[0] - 0.6, foot, a[2] + 1.6);
+            // The pulled-out handle.
+            for (double x : new double[]{4.4, 11.0}) {
+                trim(model, x, b[1], b[2] - 0.8, x + 0.6, 15.4, b[2] - 0.2);
+            }
+            trim(model, 4.4, 15.4, b[2] - 1.0, 11.6, 16.0, b[2]);
+        } else {
+            for (double x : new double[]{a[0] + 0.6, b[0] - 2.0}) {
+                trim(model, x, 0.0, a[2] + 0.4, x + 1.4, foot, b[2] - 0.4);
+            }
+            boolean single = power.wattHours() < 500.0;
+            double top = b[1] + 1.7;
+            for (double x : single ? new double[]{a[0] + 0.8, b[0] - 1.6} : new double[]{a[0], b[0] - 0.8}) {
+                if (single) {
+                    trim(model, x, b[1], 7.6, x + 0.8, top, 8.4);
+                } else {
+                    trim(model, x, b[1], a[2] + 1.0, x + 0.8, top, a[2] + 1.8);
+                    trim(model, x, b[1], b[2] - 1.8, x + 0.8, top, b[2] - 1.0);
+                    trim(model, x, top - 0.7, a[2] + 1.8, x + 0.8, top, b[2] - 1.8);
+                }
+            }
+            if (single) {
+                trim(model, a[0] + 1.6, top - 0.8, 7.6, b[0] - 1.6, top, 8.4);
+            }
+        }
+        double wide = power.wattHours() < 500.0 ? 2.5 : 3.0;
+        picture(model, "power_station_screen", b[0] - 0.6 - wide, b[1] - 2.35, a[2], wide, 1.25, 0.02, false);
+        picture(model, "port_inlet", 11.0, 3.0, b[2], 0.9, 0.7, 0.04, true);
+        ports(model, power);
+        return model;
+    }
+
+    private static void trim(BlockModelBuilder model, double x1, double y1, double z1, double x2, double y2, double z2) {
+        model.element().from((float) x1, (float) y1, (float) z1).to((float) x2, (float) y2, (float) z2)
+            .allFaces((side, face) -> face.texture("#trim")).end();
     }
 
     /** Leaves of cloth with cells, and a pocket with the ports in front. */

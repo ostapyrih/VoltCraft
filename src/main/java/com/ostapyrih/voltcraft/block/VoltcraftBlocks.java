@@ -372,6 +372,16 @@ public class VoltcraftBlocks {
         "power_bank_74", s -> new PortablePowerBlock(s, PortablePower.BANK_LARGE), portableSettings(SoundType.METAL)
     );
 
+    public static final PortablePowerBlock POWER_STATION_256 = (PortablePowerBlock) register(
+        "power_station_256", s -> new PortablePowerBlock(s, PortablePower.STATION_SMALL), portableSettings(SoundType.METAL)
+    );
+    public static final PortablePowerBlock POWER_STATION_1024 = (PortablePowerBlock) register(
+        "power_station_1024", s -> new PortablePowerBlock(s, PortablePower.STATION_MEDIUM), portableSettings(SoundType.METAL)
+    );
+    public static final PortablePowerBlock POWER_STATION_3600 = (PortablePowerBlock) register(
+        "power_station_3600", s -> new PortablePowerBlock(s, PortablePower.STATION_LARGE), portableSettings(SoundType.METAL).strength(0.6f)
+    );
+
     // --- Testing & Creative Hardware ---
     public static final Block CREATIVE_GENERATOR = register(
         "creative_generator", CreativeGeneratorBlock::new, creativeSettings()

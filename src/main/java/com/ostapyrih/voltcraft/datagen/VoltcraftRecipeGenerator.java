@@ -1090,6 +1090,45 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
             .save(output);
 
+        // Power stations: battery, inverter and solar input in one case; dearer than the same battery on wires
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.POWER_STATION_256, 1)
+            .pattern("AMA")
+            .pattern("LBL")
+            .pattern("RTR")
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
+            .define('B', VoltcraftItems.BMS_LOGIC_BOARD)
+            .define('L', metal(VoltcraftItems.LITHIUM_INGOT))
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('T', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
+            .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.POWER_STATION_1024, 1)
+            .pattern("AIA")
+            .pattern("LBL")
+            .pattern("LXL")
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
+            .define('B', VoltcraftItems.BMS_LOGIC_BOARD)
+            .define('I', VoltcraftBlocks.INVERTER_PURE_SINE)
+            .define('L', metal(VoltcraftItems.LITHIUM_INGOT))
+            .define('X', VoltcraftBlocks.CHARGE_CONTROLLER_MPPT)
+            .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.POWER_STATION_3600, 1)
+            .pattern("AIA")
+            .pattern("XFX")
+            .pattern("RNR")
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
+            .define('F', VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4)
+            .define('I', VoltcraftBlocks.INVERTER_PURE_SINE)
+            .define('N', Items.IRON_INGOT)
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('X', VoltcraftBlocks.CHARGE_CONTROLLER_MPPT)
+            .unlockedBy(getHasName(VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4), has(VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4))
+            .save(output);
+
         // Charger for loose cells on USB: a small converter behind four spring-loaded bays
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.BATTERY_CHARGER, 1)
             .pattern("NNN")

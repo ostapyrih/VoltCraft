@@ -78,10 +78,14 @@ public class PortablePowerGameTests {
     }
 
     static void join(GameTestHelper context, OutletHost from, PlugType type, BlockPos device) {
+        join(context, from, type, device, type);
+    }
+
+    static void join(GameTestHelper context, OutletHost from, PlugType type, BlockPos device, PlugType cord) {
         for (int i = 0; i < from.outletBank().size(); i++) {
             if (from.outletType(i) == type && from.outletBank().plug(i) == null) {
-                String problem = Plugs.plugIn(context.getLevel(), from, i, context.absolutePos(device), type);
-                context.assertTrue(problem == null, "cord " + type + ": " + problem);
+                String problem = Plugs.plugIn(context.getLevel(), from, i, context.absolutePos(device), cord);
+                context.assertTrue(problem == null, "cord " + cord + ": " + problem);
                 return;
             }
         }

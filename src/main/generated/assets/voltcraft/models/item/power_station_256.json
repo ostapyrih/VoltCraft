@@ -1,0 +1,85 @@
+{
+  "parent": "voltcraft:block/power_station_256",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.324,
+        0.324,
+        0.324
+      ],
+      "translation": [
+        0,
+        0.8640001,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ],
+      "translation": [
+        0,
+        0,
+        2.16
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.36,
+        0.36,
+        0.36
+      ],
+      "translation": [
+        0,
+        4.08,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ],
+      "translation": [
+        0,
+        1.8792002,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "scale": [
+        0.28800002,
+        0.28800002,
+        0.28800002
+      ],
+      "translation": [
+        0,
+        2.5,
+        0.8640001
+      ]
+    }
+  }
+}

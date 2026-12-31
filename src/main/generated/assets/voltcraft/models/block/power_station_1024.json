@@ -1,0 +1,560 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#vent"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#vent"
+        }
+      },
+      "from": [
+        1.5,
+        0.6,
+        4
+      ],
+      "to": [
+        14.5,
+        9.5,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        }
+      },
+      "from": [
+        2.1,
+        0,
+        4.4
+      ],
+      "to": [
+        3.5,
+        0.6,
+        11.6
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        }
+      },
+      "from": [
+        12.5,
+        0,
+        4.4
+      ],
+      "to": [
+        13.9,
+        0.6,
+        11.6
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        }
+      },
+      "from": [
+        1.5,
+        9.5,
+        5
+      ],
+      "to": [
+        2.3,
+        11.2,
+        5.8
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        }
+      },
+      "from": [
+        1.5,
+        9.5,
+        10.2
+      ],
+      "to": [
+        2.3,
+        11.2,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        }
+      },
+      "from": [
+        1.5,
+        10.5,
+        5.8
+      ],
+      "to": [
+        2.3,
+        11.2,
+        10.2
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        }
+      },
+      "from": [
+        13.7,
+        9.5,
+        5
+      ],
+      "to": [
+        14.5,
+        11.2,
+        5.8
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        }
+      },
+      "from": [
+        13.7,
+        9.5,
+        10.2
+      ],
+      "to": [
+        14.5,
+        11.2,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#trim"
+        },
+        "east": {
+          "texture": "#trim"
+        },
+        "north": {
+          "texture": "#trim"
+        },
+        "south": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "west": {
+          "texture": "#trim"
+        }
+      },
+      "from": [
+        13.7,
+        10.5,
+        5.8
+      ],
+      "to": [
+        14.5,
+        11.2,
+        10.2
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#power_station_screen",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        7.9,
+        5.9,
+        3.98
+      ],
+      "to": [
+        13.9,
+        8.4,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "south": {
+          "texture": "#port_inlet",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        10.1,
+        2.3,
+        12
+      ],
+      "to": [
+        11.9,
+        3.7,
+        12.04
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_schuko",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        11.2,
+        1.8,
+        3.96
+      ],
+      "to": [
+        14,
+        4.6,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_schuko",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        8.1,
+        1.8,
+        3.96
+      ],
+      "to": [
+        10.9,
+        4.6,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_schuko",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        5,
+        1.8,
+        3.96
+      ],
+      "to": [
+        7.8,
+        4.6,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_schuko",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        1.9,
+        1.8,
+        3.96
+      ],
+      "to": [
+        4.7,
+        4.6,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_usb",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        6.9,
+        6.95,
+        3.96
+      ],
+      "to": [
+        7.9,
+        7.45,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_usb",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        5.4,
+        6.95,
+        3.96
+      ],
+      "to": [
+        6.4,
+        7.45,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_usb_c",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        4.05,
+        7.05,
+        3.96
+      ],
+      "to": [
+        4.75,
+        7.35,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_dc_12",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        2.2,
+        6.6,
+        3.96
+      ],
+      "to": [
+        3.4,
+        7.8,
+        4
+      ]
+    },
+    {
+      "faces": {
+        "south": {
+          "texture": "#port_solar",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        3.4,
+        3.15,
+        12
+      ],
+      "to": [
+        4.6,
+        3.85,
+        12.04
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "voltcraft:block/power_station_side",
+    "port_dc_12": "voltcraft:block/port_dc_12",
+    "port_inlet": "voltcraft:block/port_inlet",
+    "port_schuko": "voltcraft:block/port_schuko",
+    "port_solar": "voltcraft:block/port_solar",
+    "port_usb": "voltcraft:block/port_usb",
+    "port_usb_c": "voltcraft:block/port_usb_c",
+    "power_station_screen": "voltcraft:block/power_station_screen",
+    "side": "voltcraft:block/power_station_side",
+    "top": "voltcraft:block/power_station_top",
+    "trim": "voltcraft:block/power_station_trim",
+    "vent": "voltcraft:block/power_station_vent"
+  }
+}

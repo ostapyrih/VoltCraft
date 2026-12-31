@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_battery_block_lifepo4": {
+      "conditions": {
+        "items": [
+          {
+            "items": "voltcraft:battery_block_lifepo4"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "voltcraft:power_station_3600"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_battery_block_lifepo4"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "voltcraft:power_station_3600"
+    ]
+  }
+}

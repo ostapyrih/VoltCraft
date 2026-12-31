@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "A": {
+      "tag": "c:ingots/aluminum"
+    },
+    "B": {
+      "item": "voltcraft:bms_logic_board"
+    },
+    "I": {
+      "item": "voltcraft:inverter_pure_sine"
+    },
+    "L": {
+      "tag": "c:ingots/lithium"
+    },
+    "X": {
+      "item": "voltcraft:charge_controller_mppt"
+    }
+  },
+  "pattern": [
+    "AIA",
+    "LBL",
+    "LXL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:power_station_1024"
+  }
+}

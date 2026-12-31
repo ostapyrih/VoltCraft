@@ -119,3 +119,7 @@ Battery items are individual chemical cells carried in inventories or inserted i
   [ Iron Nugget  ] [ Zinc Ingot      ] [ Iron Nugget  ]
   ==> Yields: 2x NiMH Cell
   ```
+
+## Power banks
+
+`power_bank_37` (37 Wh, USB-C 20 W) and `power_bank_74` (74 Wh, USB-C 65 W): 18650 cells (`CellPack`), USB-A 5.1 V 2.1 A. Switched on (`voltcraft:switched_on`) an item charges every `RechargeableItem` of the player's inventory; placed it is a block with two ports. Figures: `PortablePower`.

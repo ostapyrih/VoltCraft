@@ -172,6 +172,14 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("block.voltcraft.portable_power.charge", "Charge: %s %% (%s of %s Wh)");
         add("block.voltcraft.portable_power.health", "Health: %s %%");
         add("block.voltcraft.portable_power.cold", "Too cold to charge");
+        registerBlock("power_station_256", "Power Station (256Wh, 300W)");
+        registerBlock("power_station_1024", "Power Station (1kWh, 1800W)");
+        registerBlock("power_station_3600", "Power Station on Wheels (3.6kWh, 3600W)");
+        add("block.voltcraft.portable_power.sun_volts", "Too many volts on the solar input");
+        add("block.voltcraft.portable_power.sun_reversed", "Plus and minus of the solar input are swapped");
+        add("block.voltcraft.portable_power.reset", "Sockets on again");
+        add("block.voltcraft.portable_power.tripped", "Sockets off after an overload: click to reset");
+        add("block.voltcraft.portable_power.heavy", "Heavy: it slows you down");
         add("item.voltcraft.adapter.hint", "Click a 230 V socket, then join a device to it with: %s");
         add("item.voltcraft.cord.hint_dc", "Click a device and its adapter in a socket, up to %s blocks apart");
         add("item.voltcraft.cable_low_voltage", "Low-Voltage Cable 2 x 0.5 mm\u00b2");

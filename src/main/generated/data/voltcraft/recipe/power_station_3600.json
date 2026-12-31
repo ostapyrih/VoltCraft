@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "A": {
+      "tag": "c:ingots/aluminum"
+    },
+    "F": {
+      "item": "voltcraft:battery_block_lifepo4"
+    },
+    "I": {
+      "item": "voltcraft:inverter_pure_sine"
+    },
+    "N": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    },
+    "X": {
+      "item": "voltcraft:charge_controller_mppt"
+    }
+  },
+  "pattern": [
+    "AIA",
+    "XFX",
+    "RNR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:power_station_3600"
+  }
+}

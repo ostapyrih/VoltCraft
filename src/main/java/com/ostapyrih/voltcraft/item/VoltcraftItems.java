@@ -72,6 +72,9 @@ public class VoltcraftItems {
     public static final Item SOLAR_PANEL_FOLDING_100 = registerBlockItem("solar_panel_folding_100", VoltcraftBlocks.SOLAR_PANEL_FOLDING_100);
     public static final Item POWER_BANK_37 = registerItem("power_bank_37", s -> new PowerBankItem(VoltcraftBlocks.POWER_BANK_37, s));
     public static final Item POWER_BANK_74 = registerItem("power_bank_74", s -> new PowerBankItem(VoltcraftBlocks.POWER_BANK_74, s));
+    public static final Item POWER_STATION_256 = registerItem("power_station_256", s -> new PowerStationItem(VoltcraftBlocks.POWER_STATION_256, s));
+    public static final Item POWER_STATION_1024 = registerItem("power_station_1024", s -> new PowerStationItem(VoltcraftBlocks.POWER_STATION_1024, s));
+    public static final Item POWER_STATION_3600 = registerItem("power_station_3600", s -> new PowerStationItem(VoltcraftBlocks.POWER_STATION_3600, s));
     public static final Item CABLE_LOW_VOLTAGE = registerItem("cable_low_voltage", s -> new WireItem(ConductorType.LOW_VOLTAGE_CABLE, s));
     public static final Item CABLE_ALUMINUM_TRANSMISSION = registerBlockItem("cable_aluminum_transmission", VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
     public static final Item CABLE_SILVER_PRECISION = registerItem("cable_silver_precision", s -> new WireItem(ConductorType.SILVER_PRECISION, s));

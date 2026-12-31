@@ -290,6 +290,7 @@ public class PortablePowerBlockEntity extends ElectricalBlockEntity implements O
         SupplyPart lead = parts.get(PlugType.SOLAR);
         String trouble = pack.isTooColdToCharge() ? "cold" : lead == null || !isUsed(PlugType.SOLAR) ? null
             : lead.volts() > sun.maxVolts() ? "sun_volts" : lead.volts() < -1.0 ? "sun_reversed" : null;
+        trouble = parts.containsKey(PlugType.SCHUKO) && parts.get(PlugType.SCHUKO).isTripped() ? "tripped" : trouble;
         return trouble == null ? text : text.append(" ").append(Component.translatable("block.voltcraft.portable_power." + trouble));
     }
 

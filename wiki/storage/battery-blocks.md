@@ -140,3 +140,19 @@ Built on the public API (`MainsChargerBlockEntity`). Ratings are those of a 1.5 
 * **Packs in series** are counted from the voltage across the output divided by that of one pack, because two empty LTO blocks (30 V) stand above one full block (28 V).
 * **Refuses** without a closed circuit through a battery, with swapped wires, and above 60 V. A short circuit pauses it for 2 s.
 * **A cold LiFePO₄ pack** takes no current: its BMS decides, not the charger.
+
+## Portable power stations
+
+`power_station_256`, `_1024`, `_3600`: LiFePO₄ pack, inverter, tracker and charger in one block without screws (`PortablePowerBlockEntity`, figures in `PortablePower`).
+
+| | 256 | 1024 | 3600 |
+|---|---|---|---|
+| Sockets together | 300 W | 1800 W | 3600 W |
+| Charging from 230 V | 360 W | 1200 W | 2900 W |
+| Solar input | 11–30 V, 8 A, 110 W | 11–60 V, 15 A, 500 W | 11–150 V, 15 A, 1600 W |
+
+* Every port is a `SupplyPart`, an element of the grid of its own. The output floats against earth.
+* With mains at the inlet the load is passed through and the battery filled with the rest; without them the battery takes over in the same tick.
+* Overload for 40 ticks or a short opens the sockets until the player resets them. The inverter takes 8 W idle.
+* Solar input: `SunInput`, perturb and observe, off outside its voltage range and with swapped poles.
+* The item keeps charge, health and temperature.

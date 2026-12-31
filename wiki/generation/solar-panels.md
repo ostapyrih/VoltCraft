@@ -127,3 +127,7 @@ anywhere above in the same column (a panel shades the ones below it):
 [ Iron Ingot           ] [ Bare Copper Wire     ] [ Iron Ingot           ]
 ==> Yields: 1x MPPT Solar Charge Controller (60A)
 ```
+
+## Folding panels
+
+`solar_panel_folding_25`, `_50`, `_100`: monocrystalline cells of 0.12, 0.23 and 0.47 m², laid flat. Two USB ports of 5.1 V from a small converter; the 50 and 100 W ones also have an 18 V lead (`PlugType.SOLAR`). When a port asks for more than the sun gives its voltage sags, and the device takes less (`DeviceElement`).

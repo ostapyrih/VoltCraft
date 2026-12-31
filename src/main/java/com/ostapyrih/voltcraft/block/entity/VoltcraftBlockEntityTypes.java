@@ -137,7 +137,8 @@ public class VoltcraftBlockEntityTypes {
     public static final BlockEntityType<FoldingPanelBlockEntity> FOLDING_PANEL = register("folding_panel", FoldingPanelBlockEntity::new,
         VoltcraftBlocks.SOLAR_PANEL_FOLDING_25, VoltcraftBlocks.SOLAR_PANEL_FOLDING_50, VoltcraftBlocks.SOLAR_PANEL_FOLDING_100);
     public static final BlockEntityType<PortablePowerBlockEntity> PORTABLE_POWER = register("portable_power", PortablePowerBlockEntity::new,
-        VoltcraftBlocks.POWER_BANK_37, VoltcraftBlocks.POWER_BANK_74);
+        VoltcraftBlocks.POWER_BANK_37, VoltcraftBlocks.POWER_BANK_74,
+        VoltcraftBlocks.POWER_STATION_256, VoltcraftBlocks.POWER_STATION_1024, VoltcraftBlocks.POWER_STATION_3600);
 
     public static final BlockEntityType<ChargeControllerBlockEntity> CHARGE_CONTROLLER_BLOCK_ENTITY = register(
         "charge_controller_block_entity",

@@ -110,6 +110,15 @@
     "cord_euro": "Тонкий шнур",
     "cord_schuko": "Звичайний шнур",
     "cord_usb": "USB-кабель",
+    "cord_solar": "Сонячний кабель",
+    "power_bank_37": "Павербанк 37 Вт·год",
+    "power_bank_74": "Павербанк 74 Вт·год",
+    "power_station_256": "Мала зарядна станція",
+    "power_station_1024": "Середня зарядна станція",
+    "power_station_3600": "Велика зарядна станція на колесах",
+    "solar_panel_folding_25": "Складана панель 25 Вт",
+    "solar_panel_folding_50": "Складана панель 50 Вт",
+    "solar_panel_folding_100": "Складана панель 100 Вт",
     "creative_generator": "Творчий генератор",
     "creative_load": "Творче навантаження",
     "deepslate_ore_bauxite": "Глибосланцева бокситова руда",
@@ -192,6 +201,7 @@
     "zinc_ingot": "Цинковий злиток"
   },
   "minecraft": {
+    "Wool": "Вовна",
     "Black dye": "Чорний барвник",
     "Yellow dye": "Жовтий барвник",
     "Blast furnace": "Домна",

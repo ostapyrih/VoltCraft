@@ -213,6 +213,9 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.SOLAR_PANEL_FOLDING_100);
                 entries.accept(VoltcraftBlocks.POWER_BANK_37);
                 entries.accept(VoltcraftBlocks.POWER_BANK_74);
+                entries.accept(VoltcraftBlocks.POWER_STATION_256);
+                entries.accept(VoltcraftBlocks.POWER_STATION_1024);
+                entries.accept(VoltcraftBlocks.POWER_STATION_3600);
                 entries.accept(VoltcraftBlocks.CHARGE_CONTROLLER_MPPT);
                 entries.accept(VoltcraftBlocks.GENERATOR_HAND_CRANK);
                 entries.accept(VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER);

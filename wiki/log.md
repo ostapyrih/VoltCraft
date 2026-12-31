@@ -535,3 +535,7 @@ The [[implementation-plan|plan]] keeps them only as an idea for another mod, at 
 ## [2026-12-31] feature | Low voltage: 12 V, 24 V, USB-C, USB sockets, thin cable
 
 Portion 2 of the [[implementation-plan|plan]]: three more adapters and cords, `socket_usb`, `socket_usb_dc`, `dc_terminal`, `cable_low_voltage`; `PlugType.USB_C`, `DC_12`, `DC_24` in API 1.7.0. Found on the way: both cores of the new cable shared a grid node and shorted it (`WireNodes.run`).
+
+## [2026-12-31] feature | Folding panels, power banks, power stations
+
+Portions 3 and 4 of the [[implementation-plan|plan]]. New plug type `SOLAR`; a block may hold several ports (`SupplyPart`); USB devices take less when their supply sags. One USB cable carries about 12 W, so a phone needs 3 to 4 minutes, not 2.

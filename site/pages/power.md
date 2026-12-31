@@ -32,6 +32,22 @@ A panel is one square metre, and the figures are those of real panels.
 - It gives most at noon, less in the morning and evening, nothing at night. In a thunderstorm 10% is left, 20% with the thin film.
 - Do not feed devices from a panel directly. Put a controller and a battery between them.
 
+## Folding panels
+
+For the way: folded they take one slot, a click lays them on the ground under the open sky.
+
+| Panel | At noon | Ports |
+|---|---|---|
+| [[solar_panel_folding_25]] | about 22 W | two USB |
+| [[solar_panel_folding_50]] | about 45 W | two USB and a solar lead |
+| [[solar_panel_folding_100]] | about 90 W | two USB and a solar lead |
+
+- **USB** charges a phone or a [[power_bank_37]] directly with a [[cord_usb]].
+- **The solar lead**, a [[cord_solar]], goes to a [power station](batteries.html#power-stations). The 100 W panel fills the small one in about a day and a half of the game.
+- Right-click it to see how much the sun gives and how much is used.
+
+@recipe solar_panel_folding_25 solar_panel_folding_50 solar_panel_folding_100
+
 ## Solar controller
 
 The [[charge_controller_mppt]] finds the best working point of the panels and charges the battery the way its kind needs.
