@@ -68,3 +68,7 @@ A short is a load below a tenth of the rated load resistance (`ShortCircuit`). I
 | Solar panel | Harmless: its short-circuit current is little above the normal one |
 
 The multimeter says "Short circuit". Fire is not simulated.
+
+## Look
+
+Since 2026-12-31 sockets, the light switch, the extension lead and the 12 V terminal are built of parts (`VoltcraftModelGenerator`: `outlet`, `usbSocket`, `threePhaseSocket`, `dcTerminal`, `rocker`): a stepped frame, an insert and a well of eight sides behind a round hole in the picture. Both outlets of a double socket lie 3.5 pixels from the middle. `CordRenderer` draws adapters as cases with rounded corners and a real opening; a red band means 12 V, a yellow one 24 V.

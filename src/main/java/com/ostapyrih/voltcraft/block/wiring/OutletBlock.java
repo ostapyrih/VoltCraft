@@ -27,6 +27,8 @@ import org.jetbrains.annotations.Nullable;
 
 /** A wall socket, or the block of outlets of an extension lead, which has a plug instead of wires. */
 public class OutletBlock extends FixtureBlock {
+    /** Pixels from side to side. */
+    public static final double DOUBLE_WIDTH = 15.4;
     private final int outlets;
     private final int leadLength;
     private final PlugType type;
@@ -53,7 +55,7 @@ public class OutletBlock extends FixtureBlock {
 
     /** @param leadLength blocks of cord of an extension lead; 0 for a wall socket */
     public OutletBlock(Properties settings, int outlets, int leadLength) {
-        super(settings, outlets == 1 ? 10.0 : 14.0, leadLength > 0 ? 6.0 : 10.0, leadLength > 0 ? 3.0 : 2.0);
+        super(settings, outlets == 1 ? 10.0 : leadLength > 0 ? 14.0 : DOUBLE_WIDTH, leadLength > 0 ? 6.0 : 10.0, leadLength > 0 ? 3.0 : 2.0);
         this.outlets = outlets;
         this.leadLength = leadLength;
         this.type = PlugType.SCHUKO;
@@ -115,14 +117,13 @@ public class OutletBlock extends FixtureBlock {
     public double offset(int outlet) {
         return switch (outlets) {
             case 1 -> 0.0;
-            // The picture is 14 pixels wide, so its two sockets cannot be symmetrical.
-            case 2 -> supply != null ? (outlet == 0 ? -2.5 : 2.5) / 16.0 : (outlet == 0 ? -3.0 : 4.0) / 16.0;
+            case 2 -> (supply != null ? 2.0 : 3.5) * (outlet == 0 ? -1.0 : 1.0) / 16.0;
             default -> 3.0 * (outlet - (outlets - 1) / 2.0) / 16.0;
         };
     }
 
     /** Half the size of an outlet in the picture. */
-    double radius() {
+    public double radius() {
         return (switch (type) {
             case CEE_32 -> 5.8;
             case CEE_16 -> 4.7;

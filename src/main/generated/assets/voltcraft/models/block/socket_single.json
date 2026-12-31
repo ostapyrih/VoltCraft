@@ -4,39 +4,456 @@
     {
       "faces": {
         "down": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "east": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "north": {
-          "texture": "#front"
+          "texture": "#body"
         },
         "south": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "up": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "west": {
-          "texture": "#side"
+          "texture": "#body"
         }
       },
       "from": [
         3,
         3,
-        14
+        15.3
       ],
       "to": [
         13,
         13,
         16
       ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        3.3,
+        3.3,
+        14.9
+      ],
+      "to": [
+        12.7,
+        12.7,
+        15.3
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#groove"
+        },
+        "east": {
+          "texture": "#groove"
+        },
+        "north": {
+          "texture": "#groove"
+        },
+        "south": {
+          "texture": "#groove"
+        },
+        "up": {
+          "texture": "#groove"
+        },
+        "west": {
+          "texture": "#groove"
+        }
+      },
+      "from": [
+        4.15,
+        4.15,
+        14.85
+      ],
+      "to": [
+        11.85,
+        11.85,
+        14.95
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#insert",
+          "uv": [
+            0.6,
+            0.6,
+            15.4,
+            15.4
+          ]
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        4.3,
+        4.3,
+        14
+      ],
+      "to": [
+        11.7,
+        11.7,
+        14.9
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        6.695227,
+        10.85,
+        14.02
+      ],
+      "to": [
+        9.304772,
+        11.15,
+        14.85
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        6.695227,
+        4.85,
+        14.02
+      ],
+      "to": [
+        9.304772,
+        5.15,
+        14.85
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        10.85,
+        6.695227,
+        14.02
+      ],
+      "to": [
+        11.15,
+        9.304772,
+        14.85
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        4.85,
+        6.695227,
+        14.02
+      ],
+      "to": [
+        5.15,
+        9.304772,
+        14.85
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        6.695227,
+        10.85,
+        14.02
+      ],
+      "rotation": {
+        "angle": 45.0,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "to": [
+        9.304772,
+        11.15,
+        14.85
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        6.695227,
+        4.85,
+        14.02
+      ],
+      "rotation": {
+        "angle": 45.0,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "to": [
+        9.304772,
+        5.15,
+        14.85
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        10.85,
+        6.695227,
+        14.02
+      ],
+      "rotation": {
+        "angle": 45.0,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "to": [
+        11.15,
+        9.304772,
+        14.85
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        4.85,
+        6.695227,
+        14.02
+      ],
+      "rotation": {
+        "angle": 45.0,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "to": [
+        5.15,
+        9.304772,
+        14.85
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        5.15,
+        5.15,
+        14.8
+      ],
+      "to": [
+        10.85,
+        10.85,
+        14.85
+      ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "front": "voltcraft:block/socket_single",
-    "particle": "voltcraft:block/fixture_side",
-    "side": "voltcraft:block/fixture_side"
+    "body": "voltcraft:block/fixture_white",
+    "groove": "voltcraft:block/fixture_groove",
+    "insert": "voltcraft:block/socket_insert",
+    "particle": "voltcraft:block/fixture_white",
+    "port": "voltcraft:block/port_schuko"
   }
 }

@@ -4,39 +4,144 @@
     {
       "faces": {
         "down": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "east": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "north": {
-          "texture": "#front"
+          "texture": "#body"
         },
         "south": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "up": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "west": {
-          "texture": "#side"
+          "texture": "#body"
         }
       },
       "from": [
         3,
         3,
-        13
+        13.6
       ],
       "to": [
         13,
         13,
         16
       ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        3.4,
+        3.4,
+        13
+      ],
+      "to": [
+        12.6,
+        12.6,
+        13.6
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_dc_12",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        6.7,
+        6.7,
+        12.95
+      ],
+      "to": [
+        9.3,
+        9.3,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#screw_plus",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        9.7,
+        4.1,
+        12.95
+      ],
+      "to": [
+        11.9,
+        6.3,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#screw_minus",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        4.1,
+        4.1,
+        12.95
+      ],
+      "to": [
+        6.3,
+        6.3,
+        13
+      ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "front": "voltcraft:block/dc_terminal",
-    "particle": "voltcraft:block/fixture_side",
-    "side": "voltcraft:block/fixture_side"
+    "body": "voltcraft:block/fixture_dark",
+    "particle": "voltcraft:block/fixture_dark",
+    "port_dc_12": "voltcraft:block/port_dc_12",
+    "rim": "voltcraft:block/cee_grey",
+    "screw_minus": "voltcraft:block/screw_minus",
+    "screw_plus": "voltcraft:block/screw_plus"
   }
 }

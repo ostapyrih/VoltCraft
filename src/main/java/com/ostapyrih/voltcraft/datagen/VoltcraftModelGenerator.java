@@ -94,18 +94,14 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         } else if (block instanceof PanelBlock) {
             panel(name, block);
         } else if (block instanceof LightSwitchBlock) {
-            ModelFile off = plate(name, name, 10, 10, 2);
-            ModelFile on = plate(name + "_on", name + "_on", 10, 10, 2);
+            ModelFile off = rocker(name, false);
+            ModelFile on = rocker(name + "_on", true);
             getVariantBuilder(block).forAllStates(state -> onWall(state.getValue(LightSwitchBlock.ON) ? on : off,
                 state.getValue(FixtureBlock.FACING)));
             simpleBlockItem(block, off);
         } else if (block instanceof FixtureBlock) {
-            boolean lead = block instanceof OutletBlock outlet && outlet.isLead();
-            ModelFile model = lead ? plate(name, "extension_lead", 14, 6, 3)
-                : block instanceof OutletBlock outlet && outlet.type().lines() == 3 ? plate(name, name, 12, 12, 4)
-                : block instanceof OutletBlock outlet ? plate(name, name, outlet.outlets() == 1 || outlet.supply() != null ? 10 : 14, 10, 2)
-                : block instanceof DcTerminalBlock ? plate(name, name, 10, 10, (int) DcTerminalBlock.DEPTH)
-                : plate(name, name, 10, 10, 4);
+            ModelFile model = block instanceof OutletBlock outlet ? outlet(name, outlet)
+                : block instanceof DcTerminalBlock ? dcTerminal(name) : plate(name, name, 10, 10, 4);
             getVariantBuilder(block).forAllStates(state -> onWall(model, state.getValue(FixtureBlock.FACING)));
             simpleBlockItem(block, model);
         } else if (block instanceof AbstractPowerConverterBlock || block instanceof EuConverterBlock) {
@@ -162,6 +158,140 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         } else {
             simpleBlockWithItem(block, cubeAll(block));
         }
+    }
+
+    /** A socket or switch is seen from low z; its wall is at z 16. */
+    private BlockModelBuilder fixture(String name, String body) {
+        return models().withExistingParent(name, mcLoc("block/block")).texture("body", modLoc("block/" + body))
+            .texture("particle", modLoc("block/" + body)).renderType("minecraft:cutout");
+    }
+
+    private static void solid(BlockModelBuilder model, String texture, double x1, double y1, double z1, double x2, double y2, double z2) {
+        model.element().from((float) x1, (float) y1, (float) z1).to((float) x2, (float) y2, (float) z2)
+            .allFaces((side, face) -> face.texture("#" + texture)).end();
+    }
+
+    /** Two steps instead of a rounded edge. */
+    private static void frame(BlockModelBuilder model, double width, double height) {
+        double x = 0.5 * width;
+        double y = 0.5 * height;
+        solid(model, "body", 8 - x, 8 - y, 15.3, 8 + x, 8 + y, 16);
+        solid(model, "body", 8.3 - x, 8.3 - y, 14.9, 7.7 + x, 7.7 + y, 15.3);
+    }
+
+    /** A pipe of eight sides that sticks out of the wall, open in front. */
+    private static void pipe(BlockModelBuilder model, String texture, double x, double y, double inner, double wall, double front, double back) {
+        double outer = inner + wall;
+        double half = outer * Math.tan(Math.PI / 8.0);
+        for (int turn = 0; turn < 2; turn++) {
+            double[][] walls = {{x - half, y + inner, x + half, y + outer}, {x - half, y - outer, x + half, y - inner},
+                {x + inner, y - half, x + outer, y + half}, {x - outer, y - half, x - inner, y + half}};
+            for (double[] w : walls) {
+                var element = model.element().from((float) w[0], (float) w[1], (float) front).to((float) w[2], (float) w[3], (float) back);
+                if (turn == 1) {
+                    element.rotation().origin((float) x, (float) y, 8.0F).axis(Direction.Axis.Z).angle(45.0F).end();
+                }
+                element.allFaces((side, face) -> face.texture("#" + texture)).end();
+            }
+        }
+    }
+
+    private ModelFile outlet(String name, OutletBlock block) {
+        if (block.type().lines() == 3) {
+            return threePhaseSocket(name, block);
+        }
+        if (block.supply() != null) {
+            return usbSocket(name, block);
+        }
+        BlockModelBuilder model = fixture(name, "fixture_white");
+        if (block.isLead()) {
+            solid(model, "body", 1, 5, 13.6, 15, 11, 16);
+            solid(model, "body", 1.4, 5.4, 13, 14.6, 10.6, 13.6);
+            for (int i = 0; i < block.outlets(); i++) {
+                port(model, PlugType.SCHUKO, 8.0 - 16.0 * block.offset(i), 8.5, 13.0, false);
+            }
+            return model;
+        }
+        boolean isDouble = block.outlets() == 2;
+        frame(model, isDouble ? OutletBlock.DOUBLE_WIDTH : 10.0, 10.0);
+        double half = isDouble ? 3.45 : 3.7;
+        model.texture("groove", modLoc("block/fixture_groove"));
+        double wide = isDouble ? 7.05 : 3.85;
+        solid(model, "groove", 8 - wide, 4.15, 14.85, 8 + wide, 11.85, 14.95);
+        model.texture("insert", modLoc("block/socket_insert")).texture("port", modLoc("block/port_schuko"));
+        for (int i = 0; i < block.outlets(); i++) {
+            double x = 8.0 - 16.0 * block.offset(i);
+            // The front has a round hole in its picture; the pipe is the wall of the well behind it.
+            model.element().from((float) (x - half), 4.3F, 14.0F).to((float) (x + half), 11.7F, 14.9F)
+                .allFacesExcept((side, face) -> face.texture("#body"), java.util.Set.of(Direction.NORTH, Direction.SOUTH))
+                .face(Direction.NORTH).texture("#insert").uvs((float) (8.0 - 2.0 * half), 0.6F, (float) (8.0 + 2.0 * half), 15.4F).end().end();
+            pipe(model, "body", x, 8.0, 2.85, 0.3, 14.02, 14.85);
+            model.element().from((float) (x - 2.85), 5.15F, 14.8F).to((float) (x + 2.85), 10.85F, 14.85F)
+                .face(Direction.NORTH).uvs(0, 0, 16, 16).texture("#port").end().end();
+        }
+        return model;
+    }
+
+    private ModelFile usbSocket(String name, OutletBlock block) {
+        boolean dark = block.supply().isFedByDc();
+        BlockModelBuilder model = fixture(name, dark ? "fixture_dark" : "fixture_white");
+        frame(model, 10, 10);
+        solid(model, "groove", 4.15, 4.15, 14.85, 11.85, 11.85, 14.95);
+        solid(model, "body", 4.3, 4.3, 14, 11.7, 11.7, 14.9);
+        model.texture("groove", modLoc("block/" + (dark ? "generator_dark" : "fixture_groove"))).texture("rim", modLoc("block/cee_grey")).texture("lamp", modLoc("block/generator_lamp_on"));
+        for (int i = 0; i < block.outlets(); i++) {
+            double x = 8.0 - 16.0 * block.offset(i);
+            solid(model, "rim", x - 1.35, 7.2, 13.85, x + 1.35, 8.8, 14);
+            picture(model, "port_usb", x, 8.0, 13.85, 1.2, 0.65, 0.02, false);
+        }
+        solid(model, "lamp", 7.75, 10.3, 13.9, 8.25, 10.8, 14);
+        if (dark) {
+            picture(model, "screw_plus", 10.0, 5.6, 14.0, 0.75, 0.75, 0.05, false);
+            picture(model, "screw_minus", 6.0, 5.6, 14.0, 0.75, 0.75, 0.05, false);
+        }
+        return model;
+    }
+
+    /** A grey box with a red collar and its lid held open. */
+    private ModelFile threePhaseSocket(String name, OutletBlock block) {
+        BlockModelBuilder model = fixture(name, "cee_grey").texture("red", modLoc("block/cee_red"));
+        double r = 16.0 * block.radius() - 0.7;
+        solid(model, "body", 2, 2, 14.2, 14, 14, 16);
+        solid(model, "body", 2.5, 2.5, 13.6, 13.5, 13.5, 14.2);
+        pipe(model, "red", 8, 8, r, 0.7, 12.0, 13.6);
+        picture(model, "port_cee_16", 8, 8, 13.4, r, r, 0.05, false);
+        double top = Math.min(14.0, 8.7 + r);
+        solid(model, "body", 6, top, 13.0, 10, top + 0.7, 14.2);
+        model.element().from((float) (8.7 - r), (float) top, 7.5F).to((float) (7.3 + r), (float) top + 0.6F, 13.0F)
+            .rotation().origin(8, (float) top, 13).axis(Direction.Axis.X).angle(22.5F).end()
+            .allFaces((side, face) -> face.texture("#red")).end();
+        return model;
+    }
+
+    private ModelFile dcTerminal(String name) {
+        double front = 16.0 - DcTerminalBlock.DEPTH;
+        BlockModelBuilder model = fixture(name, "fixture_dark").texture("rim", modLoc("block/cee_grey"));
+        solid(model, "body", 3, 3, front + 0.6, 13, 13, 16);
+        solid(model, "body", 3.4, 3.4, front, 12.6, 12.6, front + 0.6);
+        picture(model, "port_dc_12", 8, 8, front, 1.3, 1.3, 0.05, false);
+        picture(model, "screw_plus", 10.8, 5.2, front, 1.1, 1.1, 0.05, false);
+        picture(model, "screw_minus", 5.2, 5.2, front, 1.1, 1.1, 0.05, false);
+        return model;
+    }
+
+    /** The key leans in or out in small steps. */
+    private ModelFile rocker(String name, boolean on) {
+        BlockModelBuilder model = fixture(name, "fixture_white");
+        model.texture("groove", modLoc("block/fixture_groove")).texture("pressed", modLoc("block/fixture_white_pressed"));
+        frame(model, 10, 10);
+        solid(model, "groove", 4.4, 4.4, 14.5, 11.6, 11.6, 14.9);
+        int steps = 14;
+        for (int i = 0; i < steps; i++) {
+            double low = 4.7 + 6.6 * i / steps;
+            double out = 1.0 * (on ? i + 0.5 : steps - i - 0.5) / steps;
+            solid(model, (i < steps / 2) == on ? "pressed" : "body", 4.7, low, 14.3 - out, 11.3, low + 6.6 / steps, 14.5);
+        }
+        return model;
     }
 
     /** A plate in the middle of the wall behind a block that faces north. Its front is cut out of the texture in place. */

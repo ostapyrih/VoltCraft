@@ -4,39 +4,164 @@
     {
       "faces": {
         "down": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "east": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "north": {
-          "texture": "#front"
+          "texture": "#body"
         },
         "south": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "up": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "west": {
-          "texture": "#side"
+          "texture": "#body"
         }
       },
       "from": [
         1,
         5,
-        13
+        13.6
       ],
       "to": [
         15,
         11,
         16
       ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        1.4,
+        5.4,
+        13
+      ],
+      "to": [
+        14.6,
+        10.6,
+        13.6
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_schuko",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        11.1,
+        7.1,
+        12.96
+      ],
+      "to": [
+        13.9,
+        9.9,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_schuko",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        8.1,
+        7.1,
+        12.96
+      ],
+      "to": [
+        10.9,
+        9.9,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_schuko",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        5.1,
+        7.1,
+        12.96
+      ],
+      "to": [
+        7.9,
+        9.9,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_schuko",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        2.1,
+        7.1,
+        12.96
+      ],
+      "to": [
+        4.9,
+        9.9,
+        13
+      ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "front": "voltcraft:block/extension_lead",
-    "particle": "voltcraft:block/fixture_side",
-    "side": "voltcraft:block/fixture_side"
+    "body": "voltcraft:block/fixture_white",
+    "particle": "voltcraft:block/fixture_white",
+    "port_schuko": "voltcraft:block/port_schuko"
   }
 }

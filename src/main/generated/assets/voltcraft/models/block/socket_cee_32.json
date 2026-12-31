@@ -4,39 +4,461 @@
     {
       "faces": {
         "down": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "east": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "north": {
-          "texture": "#front"
+          "texture": "#body"
         },
         "south": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "up": {
-          "texture": "#side"
+          "texture": "#body"
         },
         "west": {
-          "texture": "#side"
+          "texture": "#body"
         }
       },
       "from": [
         2,
         2,
-        12
+        14.2
       ],
       "to": [
         14,
         14,
         16
       ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        2.5,
+        2.5,
+        13.6
+      ],
+      "to": [
+        13.5,
+        13.5,
+        14.2
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        }
+      },
+      "from": [
+        5.5975614,
+        13.1,
+        12
+      ],
+      "to": [
+        10.402439,
+        13.8,
+        13.6
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        }
+      },
+      "from": [
+        5.5975614,
+        2.2,
+        12
+      ],
+      "to": [
+        10.402439,
+        2.9,
+        13.6
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        }
+      },
+      "from": [
+        13.1,
+        5.5975614,
+        12
+      ],
+      "to": [
+        13.8,
+        10.402439,
+        13.6
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        }
+      },
+      "from": [
+        2.2,
+        5.5975614,
+        12
+      ],
+      "to": [
+        2.9,
+        10.402439,
+        13.6
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        }
+      },
+      "from": [
+        5.5975614,
+        13.1,
+        12
+      ],
+      "rotation": {
+        "angle": 45.0,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "to": [
+        10.402439,
+        13.8,
+        13.6
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        }
+      },
+      "from": [
+        5.5975614,
+        2.2,
+        12
+      ],
+      "rotation": {
+        "angle": 45.0,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "to": [
+        10.402439,
+        2.9,
+        13.6
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        }
+      },
+      "from": [
+        13.1,
+        5.5975614,
+        12
+      ],
+      "rotation": {
+        "angle": 45.0,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "to": [
+        13.8,
+        10.402439,
+        13.6
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        }
+      },
+      "from": [
+        2.2,
+        5.5975614,
+        12
+      ],
+      "rotation": {
+        "angle": 45.0,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "to": [
+        2.9,
+        10.402439,
+        13.6
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#port_cee_16",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        2.9,
+        2.9,
+        13.35
+      ],
+      "to": [
+        13.1,
+        13.1,
+        13.4
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        6,
+        13.8,
+        13
+      ],
+      "to": [
+        10,
+        14.5,
+        14.2
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        }
+      },
+      "from": [
+        3.6,
+        13.8,
+        7.5
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          8,
+          13.8,
+          13
+        ]
+      },
+      "to": [
+        12.4,
+        14.400001,
+        13
+      ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "front": "voltcraft:block/socket_cee_32",
-    "particle": "voltcraft:block/fixture_side",
-    "side": "voltcraft:block/fixture_side"
+    "body": "voltcraft:block/cee_grey",
+    "particle": "voltcraft:block/cee_grey",
+    "port_cee_16": "voltcraft:block/port_cee_16",
+    "red": "voltcraft:block/cee_red"
   }
 }

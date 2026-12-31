@@ -49,6 +49,9 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
     private static final int WHITE = 0xFFE4E4DE;
     static final int METAL = 0xFFB9BCC0;
     private static final int YELLOW = 0xFFE0B62C;
+    private static final int BLUE = 0xFF3B7FC4;
+    /** The gap between the halves of a white case. */
+    private static final int SEAM = 0xFFB4B4AE;
 
     /**
      * A ring around the axis of a plug; the skin runs from ring to ring.
@@ -128,15 +131,51 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
         }
     }
 
-    /** The case of an adapter. @param depth how far it sticks out of its outlet */
-    private record Body(double depth, int color) {
-        static Body of(PowerAdapter.Kind kind) {
-            return switch (kind) {
-                case USB_C -> new Body(0.26, WHITE);
-                case DC_12, DC_24 -> new Body(0.22, BLACK);
-                default -> new Body(0.17, WHITE);
+    /** Case of an adapter in a wall socket: half its width and height, how far it sticks out, and a band that tells the voltage. */
+    private record Body(double wide, double high, double depth, int color, int band) {
+        /** Share of the outlet it may be wide, so that neighbours on an extension lead do not touch. */
+        private static final double FILL = 0.95;
+
+        static Body of(PowerAdapter.Kind kind, double outlet) {
+            Body body = switch (kind) {
+                case USB_C -> new Body(0.135, 0.165, 0.2, WHITE, SEAM);
+                case DC_12 -> new Body(0.125, 0.16, 0.19, BLACK, RED);
+                case DC_24 -> new Body(0.125, 0.16, 0.19, BLACK, YELLOW);
+                default -> new Body(0.12, 0.15, 0.16, WHITE, SEAM);
             };
+            double k = Math.min(1.0, FILL * outlet / body.wide);
+            return new Body(k * body.wide, k * body.high, Math.max(0.75, k) * body.depth, body.color, body.band);
         }
+
+        Ring[] rings() {
+            double seam = 0.35 * depth;
+            return new Ring[]{new Ring(0.0, 0.92 * wide, 0.94 * high, color), new Ring(0.012, wide, high, color),
+                new Ring(seam, wide, high, band), new Ring(seam + (band == SEAM ? 0.007 : 0.022), wide, high, color),
+                new Ring(depth - 0.02, wide, high, color), new Ring(depth, 0.88 * wide, 0.9 * high, color)};
+        }
+    }
+
+    /** Opening for the cable in the front of an adapter, in thin layers from the rim to the contacts. */
+    private static void opening(PoseStack.Pose pose, VertexConsumer buffer, Vec3 at, Vec3 out, PowerAdapter.Kind kind, int light) {
+        Ring[] layers = switch (kind) {
+            case USB_C -> new Ring[]{new Ring(0, 0.038, 0.017, METAL), new Ring(0, 0.031, 0.011, DARK), new Ring(0, 0.022, 0.003, METAL)};
+            case DC_12, DC_24 -> new Ring[]{Ring.round(0, 0.034, METAL), Ring.round(0, 0.025, DARK), Ring.round(0, 0.008, METAL)};
+            default -> new Ring[]{new Ring(0, 0.046, 0.024, METAL), new Ring(0, 0.038, 0.016, DARK), new Ring(0, 0.032, 0.006, BLUE)};
+        };
+        boolean round = kind == PowerAdapter.Kind.DC_12 || kind == PowerAdapter.Kind.DC_24;
+        for (int i = 0; i < layers.length; i++) {
+            Ring ring = layers[i];
+            Ring[] slab = {new Ring(0.0, ring.wide(), ring.high(), ring.color()), new Ring(0.002 * (i + 1), ring.wide(), ring.high(), ring.color())};
+            turned(pose, buffer, at, out, slab, light, !round);
+        }
+    }
+
+    /** How deep a plug sits in the well of a wall socket. */
+    private static final double WELL = 0.05;
+
+    private static void puck(PoseStack.Pose pose, VertexConsumer buffer, Vec3 outlet, Vec3 out, Ring face, int light) {
+        turned(pose, buffer, outlet.subtract(out.scale(WELL)), out,
+            new Ring[]{new Ring(0.0, face.wide(), face.high(), face.color()), new Ring(WELL + 0.002, face.wide(), face.high(), face.color())}, light);
     }
 
     CordRenderer(BlockEntityRendererProvider.Context context) {
@@ -150,11 +189,13 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
             PowerAdapter adapter = socket.outletBank().adapter(i);
             Vec3 outlet = socket.outletPosition(i);
             if (adapter != null && socket.getLevel() != null) {
-                Body body = Body.of(adapter.kind());
+                Body body = Body.of(adapter.kind(), socket.outletRadius(i));
                 BlockPos front = ((BlockEntity) socket).getBlockPos().offset(BlockPos.containing(outlet.add(out.scale(body.depth()))));
                 int glow = LevelRenderer.getLightColor(socket.getLevel(), front);
-                tube(pose.last(), buffers.getBuffer(TYPE), outlet, outlet.add(out.scale(body.depth())), Math.min(0.13, socket.outletRadius(i)),
-                    body.color(), glow, glow);
+                VertexConsumer skin = buffers.getBuffer(TYPE);
+                puck(pose.last(), skin, outlet, out, Ring.round(0.0, 0.94 * socket.outletRadius(i), body.color()), glow);
+                turned(pose.last(), skin, outlet, out, body.rings(), glow, true);
+                opening(pose.last(), skin, outlet.add(out.scale(body.depth())), out, adapter.kind(), glow);
                 outlet = outlet.add(out.scale(body.depth()));
             }
             if (device == null || socket.getLevel() == null) {
@@ -169,6 +210,9 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
             int near = LevelRenderer.getLightColor(socket.getLevel(), corner.offset(BlockPos.containing(start)));
             int far = LevelRenderer.getLightColor(socket.getLevel(), corner.offset(BlockPos.containing(end)));
             VertexConsumer buffer = buffers.getBuffer(TYPE);
+            if (adapter == null) {
+                puck(pose.last(), buffer, outlet, out, look.plug()[0], near);
+            }
             turned(pose.last(), buffer, outlet, out, look.plug(), near);
             if (entry.connector()) {
                 turned(pose.last(), buffer, entry.point(), entry.out(), look.connector(), far);
@@ -268,21 +312,26 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
 
     /** A body of many sides through all rings, closed at both ends. */
     static void turned(PoseStack.Pose pose, VertexConsumer buffer, Vec3 base, Vec3 along, Ring[] rings, int light) {
+        turned(pose, buffer, base, along, rings, light, false);
+    }
+
+    /** @param boxy a rectangle with round corners instead of an ellipse */
+    static void turned(PoseStack.Pose pose, VertexConsumer buffer, Vec3 base, Vec3 along, Ring[] rings, int light, boolean boxy) {
         Vec3 side = Math.abs(along.y) > 0.95 ? new Vec3(1, 0, 0) : along.cross(new Vec3(0, 1, 0)).normalize();
         Vec3 up = side.cross(along).normalize();
         for (int ring = 0; ring + 1 < rings.length; ring++) {
             Ring a = rings[ring];
             Ring b = rings[ring + 1];
             for (int i = 0; i < SIDES; i++) {
-                Vec3 a1 = corner(base, along, side, up, a, i);
-                Vec3 a2 = corner(base, along, side, up, a, i + 1);
-                Vec3 b1 = corner(base, along, side, up, b, i);
-                Vec3 b2 = corner(base, along, side, up, b, i + 1);
+                Vec3 a1 = corner(base, along, side, up, a, i, boxy);
+                Vec3 a2 = corner(base, along, side, up, a, i + 1, boxy);
+                Vec3 b1 = corner(base, along, side, up, b, i, boxy);
+                Vec3 b2 = corner(base, along, side, up, b, i + 1, boxy);
                 Vec3 n = b1.subtract(a1).add(b2.subtract(a2)).cross(a2.subtract(a1).add(b2.subtract(b1))).normalize();
-                vertex(pose, buffer, a.color(), a1, n, 0, 0, light);
-                vertex(pose, buffer, a.color(), b1, n, 1, 0, light);
-                vertex(pose, buffer, a.color(), b2, n, 1, 1, light);
-                vertex(pose, buffer, a.color(), a2, n, 0, 1, light);
+                vertex(pose, buffer, a.color(), a1, n, 0.5F, 0.5F, light);
+                vertex(pose, buffer, a.color(), b1, n, 0.5F, 0.5F, light);
+                vertex(pose, buffer, a.color(), b2, n, 0.5F, 0.5F, light);
+                vertex(pose, buffer, a.color(), a2, n, 0.5F, 0.5F, light);
             }
         }
         for (int cap = 0; cap < 2; cap++) {
@@ -290,16 +339,28 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
             for (int i = 1; i + 2 < SIDES; i += 2) {
                 int[] fan = cap == 0 ? new int[]{0, i, i + 1, i + 2} : new int[]{i + 2, i + 1, i, 0};
                 for (int k = 0; k < 4; k++) {
-                    vertex(pose, buffer, ring.color(), corner(base, along, side, up, ring, fan[k]), cap == 0 ? along.reverse() : along, k & 1, k >> 1, light);
+                    vertex(pose, buffer, ring.color(), corner(base, along, side, up, ring, fan[k], boxy), cap == 0 ? along.reverse() : along, 0.5F, 0.5F, light);
                 }
             }
         }
     }
 
-    private static Vec3 corner(Vec3 base, Vec3 along, Vec3 side, Vec3 up, Ring ring, int i) {
-        double angle = 2.0 * Math.PI * (i + 0.5) / SIDES;
-        return base.add(along.scale(ring.along())).add(side.scale(ring.wide() * ROUND * Math.cos(angle)))
-            .add(up.scale(ring.high() * ROUND * Math.sin(angle)));
+    private static Vec3 corner(Vec3 base, Vec3 along, Vec3 side, Vec3 up, Ring ring, int i, boolean boxy) {
+        double across;
+        double high;
+        if (boxy) {
+            // Three points on each corner.
+            int point = Math.floorMod(i, SIDES);
+            double turn = 0.5 * Math.PI * (point / 3 + 0.5 * (point % 3));
+            double round = 0.35 * Math.min(ring.wide(), ring.high());
+            across = (point / 3 % 3 == 0 ? 1 : -1) * (ring.wide() - round) + round * Math.cos(turn);
+            high = (point / 3 < 2 ? 1 : -1) * (ring.high() - round) + round * Math.sin(turn);
+        } else {
+            double angle = 2.0 * Math.PI * (i + 0.5) / SIDES;
+            across = ring.wide() * ROUND * Math.cos(angle);
+            high = ring.high() * ROUND * Math.sin(angle);
+        }
+        return base.add(along.scale(ring.along())).add(side.scale(across)).add(up.scale(high));
     }
 
     private static void vertex(PoseStack.Pose pose, VertexConsumer buffer, int color, Vec3 p, Vec3 n, float u, float v, int light) {

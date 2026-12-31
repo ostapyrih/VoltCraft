@@ -148,6 +148,10 @@ def shape_svg(textures, elements, size=48):
                 a, (_, oy, oz) = math.radians(turn["angle"]), turn["origin"]
                 y, z = p[1] - oy, p[2] - oz
                 p = (p[0], oy + y * math.cos(a) - z * math.sin(a), oz + y * math.sin(a) + z * math.cos(a))
+            elif turn and turn["axis"] == "z":
+                a, (ox, oy, _) = math.radians(turn["angle"]), turn["origin"]
+                x, y = p[0] - ox, p[1] - oy
+                p = (ox + x * math.cos(a) - y * math.sin(a), oy + x * math.sin(a) + y * math.cos(a), p[2])
             x, y, depth = flat(p)
             return x, y, depth - lift
         for side, (light, corner) in faces.items():

@@ -551,3 +551,7 @@ Panels, walls and trees to the east and west now take the direct sun from a pane
 ## [2026-12-31] release | 0.11: low voltage, portable power, sources with a shape of their own
 
 Textures of 47 files by the artist. API 1.7.0.
+
+## [2026-12-31] feature | Sockets and adapters with a real shape
+
+Asked for by the user after 0.11: a flat picture on a plate and a square bar looked poor. Positions of the wires did not move.
