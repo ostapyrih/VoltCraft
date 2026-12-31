@@ -125,10 +125,9 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         } else if (block instanceof CapacitorBankBlock) {
             horizontal(block, directional(name, "_side", "_side"));
         } else if (block instanceof PortableGeneratorBlock || block instanceof ThreePhaseGeneratorBlock) {
-            ModelFile stopped = block instanceof PortableGeneratorBlock ? directional(name, "_side", "_side")
-                : directional(name, "_right", "_left");
+            ModelFile stopped = block instanceof PortableGeneratorBlock ? portableGenerator(name) : threePhaseGenerator(name);
             ModelFile running = models().withExistingParent(name + "_running", modLoc("block/" + name))
-                .texture("north", texture(name, "_front_running"));
+                .texture("lamp", modLoc("block/generator_lamp_on"));
             horizontal(block, state -> state.getValue(PortableGeneratorBlock.RUNNING) ? running : stopped);
             simpleBlockItem(block, stopped);
         } else if (block instanceof KnifeSwitchBlock) {
@@ -146,10 +145,14 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
                 .build());
             simpleBlockItem(block, empty);
         } else if (block instanceof HandCrankGeneratorBlock) {
-            // Terminals on the front and back only.
-            horizontal(block, directional(name, "_side", "_side"));
+            // The game turns the crank; only the item has it in its model.
+            ModelFile body = handCrank(name, false);
+            horizontal(block, state -> body);
+            simpleBlockItem(block, handCrank(name + "_with_crank", true));
         } else if (block instanceof SolarPanelBlock) {
-            horizontal(block, models().slab(name, texture(name, "_side"), texture(name, "_bottom"), texture(name, "_top")));
+            ModelFile[] tilts = {solarPanel(name, name, 0), solarPanel(name, name + "_tilt_1", 1), solarPanel(name, name + "_tilt_2", 2)};
+            horizontal(block, state -> tilts[state.getValue(SolarPanelBlock.TILT)]);
+            simpleBlockItem(block, tilts[0]);
         } else if (block instanceof BatteryBlock || block instanceof BatteryRackBlock
             || block instanceof CreativeGeneratorBlock || block instanceof CreativeLoadBlock) {
             horizontal(block, models().cubeBottomTop(name,
@@ -223,7 +226,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
     /** A thin plate on the front or back of a case that shows the whole texture. */
     private void picture(BlockModelBuilder model, String picture, double x, double y, double z, double halfWidth, double halfHeight,
                          double depth, boolean behind) {
-        model.texture(picture, modLoc("block/" + picture));
+        model.texture(picture, modLoc("block/" + picture)).renderType("minecraft:cutout");
         model.element().from((float) (x - halfWidth), (float) (y - halfHeight), (float) (behind ? z : z - depth))
             .to((float) (x + halfWidth), (float) (y + halfHeight), (float) (behind ? z + depth : z))
             .face(behind ? Direction.SOUTH : Direction.NORTH).uvs(0, 0, 16, 16).texture("#" + picture).end().end();
@@ -389,6 +392,151 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
     }
 
     /** One model turned to the block's horizontal facing, with the model facing north. */
+    /** A box with one texture; each face shows the part of it that lies at its place. */
+    private static void part(BlockModelBuilder model, String texture, double x1, double y1, double z1, double x2, double y2, double z2) {
+        model.element().from((float) x1, (float) y1, (float) z1).to((float) x2, (float) y2, (float) z2)
+            .allFaces((side, face) -> face.texture("#" + texture)).end();
+    }
+
+    /** Strip with the screws, which are where they are on the back of the full block. */
+    private void screwStrip(BlockModelBuilder model, String back, double x1, double x2, double z) {
+        model.texture("screws", modLoc("block/" + back));
+        model.element().from((float) x1, 2.0F, (float) z).to((float) x2, 6.0F, 16.0F)
+            .allFaces((side, face) -> face.texture(side == Direction.SOUTH ? "#screws" : "#dark")).end();
+    }
+
+    private BlockModelBuilder engineSet(String name) {
+        return models().withExistingParent(name, mcLoc("block/block")).texture("particle", modLoc("block/generator_shell"))
+            .texture("shell", modLoc("block/generator_shell")).texture("dark", modLoc("block/generator_dark"))
+            .texture("metal", modLoc("block/generator_metal")).texture("lamp", modLoc("block/generator_lamp_off"));
+    }
+
+    /** A case with a handle: sockets in front, pull cord at the right, exhaust at the left. */
+    private ModelFile portableGenerator(String name) {
+        BlockModelBuilder model = engineSet(name);
+        for (double z : new double[]{3.0, 11.5}) {
+            part(model, "dark", 4.0, 0.0, z, 12.0, 0.8, z + 1.5);
+        }
+        part(model, "shell", 3.5, 0.8, 2.0, 12.5, 8.0, 14.5);
+        part(model, "shell", 4.2, 8.0, 2.6, 11.8, 9.4, 13.8);
+        part(model, "dark", 4.1, 1.6, PortableGeneratorBlock.PANEL, 11.9, 7.6, 2.0);
+        part(model, "dark", 7.2, 9.4, 4.0, 8.8, 11.2, 5.0);
+        part(model, "dark", 7.2, 9.4, 11.0, 8.8, 11.2, 12.0);
+        part(model, "dark", 7.2, 11.2, 4.0, 8.8, 12.0, 12.0);
+        // Ring around the flywheel, and the muffler.
+        part(model, "dark", 2.7, 2.0, 5.7, 3.5, 2.6, 10.9);
+        part(model, "dark", 2.7, 6.4, 5.7, 3.5, 7.0, 10.9);
+        part(model, "dark", 2.7, 2.6, 5.7, 3.5, 6.4, 6.3);
+        part(model, "dark", 2.7, 2.6, 10.3, 3.5, 6.4, 10.9);
+        part(model, "metal", 12.5, 5.0, 9.6, 13.2, 7.4, 12.4);
+        part(model, "lamp", 9.9, 6.1, PortableGeneratorBlock.PANEL - 0.2, 10.7, 6.9, PortableGeneratorBlock.PANEL);
+        picture(model, "generator_dial", 6.6, 6.4, PortableGeneratorBlock.PANEL, 1.8, 0.8, 0.04, false);
+        for (double x : new double[]{10.1, 5.9}) {
+            picture(model, "port_schuko", x, 3.7, PortableGeneratorBlock.PANEL, 1.4, 1.4, 0.04, false);
+        }
+        screwStrip(model, name + "_back", 3.0, 13.0, 14.5);
+        return model;
+    }
+
+    /** An open tube frame on two wheels: tank above, engine and alternator inside, sockets in front. */
+    private ModelFile threePhaseGenerator(String name) {
+        BlockModelBuilder model = engineSet(name);
+        for (double x : new double[]{1.0, 14.2}) {
+            for (double z : new double[]{2.2, 13.4}) {
+                part(model, "dark", x, 1.0, z, x + 0.8, 13.0, z + 0.8);
+            }
+            part(model, "dark", x, 12.8, 2.2, x + 0.8, 13.6, 14.2);
+            part(model, "dark", x, 1.0, 3.0, x + 0.8, 1.8, 13.4);
+        }
+        for (double z : new double[]{2.2, 13.4}) {
+            part(model, "dark", 1.8, 1.0, z, 14.2, 1.8, z + 0.8);
+            part(model, "dark", 1.8, 12.8, z, 14.2, 13.6, z + 0.8);
+        }
+        for (double x : new double[]{0.2, 14.8}) {
+            part(model, "dark", x, 0.0, 9.6, x + 1.0, 4.0, 12.4);
+            part(model, "dark", x, 0.6, 9.0, x + 1.0, 3.4, 13.0);
+        }
+        part(model, "dark", 2.0, 0.0, 2.2, 14.0, 1.0, 3.0);
+        part(model, "metal", 8.0, 1.8, 4.5, 13.0, 8.0, 11.5);
+        part(model, "metal", 8.8, 8.0, 5.5, 12.2, 9.6, 10.5);
+        part(model, "shell", 2.6, 2.2, 5.0, 8.0, 7.8, 11.0);
+        part(model, "metal", 10.0, 5.0, 11.5, 12.0, 9.4, 13.3);
+        part(model, "shell", 2.2, 10.0, 3.4, 13.8, 13.0, 13.0);
+        part(model, "dark", 7.2, 13.0, 7.2, 8.8, 13.6, 8.8);
+        // Ring around the flywheel.
+        part(model, "dark", 13.0, 2.4, 5.2, 13.8, 3.0, 10.8);
+        part(model, "dark", 13.0, 7.4, 5.2, 13.8, 8.0, 10.8);
+        double front = ThreePhaseGeneratorBlock.PANEL;
+        part(model, "dark", 1.0, 4.0, front, 15.0, 10.4, 2.2);
+        for (int i = 0; i < 3; i++) {
+            double x = 12.4 - 4.4 * i;
+            part(model, "lamp", x - 0.4, 9.2, front - 0.2, x + 0.4, 10.0, front);
+            picture(model, i == 1 ? "port_cee_16" : "port_schuko", x, 6.8, front, i == 1 ? 1.9 : 1.6, i == 1 ? 1.9 : 1.6, 0.04, false);
+        }
+        screwStrip(model, name + "_back", 0.5, 15.5, 14.2);
+        return model;
+    }
+
+    private ModelFile handCrank(String name, boolean withCrank) {
+        BlockModelBuilder model = models().withExistingParent(name, mcLoc("block/block")).texture("particle", modLoc("block/generator_hand_crank_shell"))
+            .texture("shell", modLoc("block/generator_hand_crank_shell")).texture("dark", modLoc("block/generator_dark"))
+            .texture("metal", modLoc("block/generator_metal"));
+        part(model, "dark", 3.6, 0.0, 4.5, 12.4, 0.9, 14.0);
+        part(model, "shell", 5.0, 0.9, 5.0, 11.0, 9.0, 12.0);
+        part(model, "metal", 4.7, 9.0, 4.7, 11.3, 9.6, 12.3);
+        // Bearing of the crank, and the end of the dynamo.
+        part(model, "metal", 4.2, 5.0, 7.2, 5.0, 7.6, 9.8);
+        part(model, "metal", 11.0, 2.6, 6.0, 12.0, 7.6, 11.0);
+        picture(model, "generator_dial", 8.0, 6.6, 5.0, 2.2, 1.0, 0.04, false);
+        screwStrip(model, "generator_hand_crank_back", 3.0, 13.0, 12.0);
+        if (withCrank) {
+            part(model, "metal", 2.6, 5.9, 8.1, 4.2, 6.7, 8.9);
+            part(model, "metal", 2.6, 6.0, 8.2, 3.2, 9.8, 8.8);
+            part(model, "dark", 1.2, 9.1, 8.0, 3.2, 10.0, 9.0);
+        }
+        return model;
+    }
+
+    /** Cells in a thin frame on four legs, turned towards the front, and a box with a screw at either end. */
+    private ModelFile solarPanel(String panel, String name, int tilt) {
+        boolean lenses = panel.endsWith("concentrator");
+        float middle = (float) SolarPanelBlock.middle(tilt);
+        float angle = -22.5F * tilt;
+        BlockModelBuilder model = models().withExistingParent(name, mcLoc("block/block")).texture("particle", texture(panel, "_cells"))
+            .texture("cells", texture(panel, "_cells")).texture("back", texture(panel, "_bottom")).texture("frame", modLoc("block/solar_panel_frame"));
+        float[][] rails = {{0, 0, 16, 0.7F}, {0, 15.3F, 16, 16}, {0, 0.7F, 0.7F, 15.3F}, {15.3F, 0.7F, 16, 15.3F}};
+        for (float[] r : rails) {
+            model.element().from(r[0], middle - 0.4F, r[1]).to(r[2], middle + 0.4F, r[3])
+                .rotation().angle(angle).axis(Direction.Axis.X).origin(8, middle, 8).end()
+                .allFaces((side, face) -> face.texture("#frame")).end();
+        }
+        model.element().from(0.7F, middle - 0.2F, 0.7F).to(15.3F, middle + 0.2F, 15.3F)
+            .rotation().angle(angle).axis(Direction.Axis.X).origin(8, middle, 8).end()
+            .face(Direction.UP).uvs(0, 0, 16, 16).texture("#cells").end().face(Direction.DOWN).uvs(0, 0, 16, 16).texture("#back").end().end();
+        for (int i = 0; lenses && i < 9; i++) {
+            float x = 1.4F + 4.6F * (i % 3);
+            float z = 1.4F + 4.6F * (i / 3);
+            model.texture("lens", modLoc("block/solar_panel_lens"));
+            model.element().from(x, middle + 0.2F, z).to(x + 4.0F, middle + 1.0F, z + 4.0F)
+                .rotation().angle(angle).axis(Direction.Axis.X).origin(8, middle, 8).end()
+                .allFaces((side, face) -> face.texture("#lens").uvs(0, 0, 16, side == Direction.UP ? 16 : 3)).end();
+        }
+        double slope = Math.tan(Math.toRadians(22.5 * tilt));
+        for (double z : new double[]{2.6, 13.4}) {
+            double top = middle - 0.3 + (z - 8.0) * slope;
+            for (double x : new double[]{1.4, 13.8}) {
+                part(model, "frame", x, 0.0, z - 0.4, x + 0.8, Math.max(0.5, top), z + 0.4);
+            }
+        }
+        for (boolean behind : new boolean[]{false, true}) {
+            double z = behind ? 14.8 : 0.0;
+            part(model, "frame", 7.5, 0.0, z + 0.3, 8.5, 2.6, z + 0.9);
+            part(model, "frame", 6.4, 2.4, z + 0.04, 9.6, 5.0, z + 1.16);
+            picture(model, behind ? "screw_minus" : "screw_plus", 8.0, 3.7, behind ? 15.96 : 0.04, 1.1, 1.1, 0.04, behind);
+        }
+        return model;
+    }
+
     private void horizontal(Block block, ModelFile model) {
         horizontal(block, state -> model);
         simpleBlockItem(block, model);

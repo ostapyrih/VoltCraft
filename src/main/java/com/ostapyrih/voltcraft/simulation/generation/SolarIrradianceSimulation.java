@@ -3,6 +3,7 @@ package com.ostapyrih.voltcraft.simulation.generation;
 import com.ostapyrih.voltcraft.block.generation.FoldingPanelBlock;
 import com.ostapyrih.voltcraft.block.generation.SolarPanelBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -15,6 +16,8 @@ public class SolarIrradianceSimulation {
     public static final double STC_IRRADIANCE = 1000.0; // W/m² standard test conditions
     /** Beam above the atmosphere; about 950 W/m² of it reach the ground at noon. */
     public static final double SOLAR_CONSTANT = 1353.0;
+    /** Share of the light that a clear sky scatters. */
+    private static final double CLEAR_SKY_DIFFUSE = 0.12;
     /** Open-circuit voltage of one silicon cell, to tell how many a panel has in series. */
     private static final double CELL_VOC = 0.67;
     public static final double THERMAL_VOLTAGE = 0.026;  // V (kT/q at 300K)
@@ -31,6 +34,28 @@ public class SolarIrradianceSimulation {
      * Calculates the solar irradiance incident on a horizontal surface at the given position and world state.
      */
     public static double calculateIrradiance(ServerLevel world, BlockPos pos, SolarPanelType panelType) {
+        return calculateIrradiance(world, pos, panelType, Direction.NORTH, 0.0);
+    }
+
+    /**
+     * Share of the beam that a panel takes. The sun of the game goes from east over the zenith to west.
+     *
+     * @param hourAngle 0 at noon, negative in the morning
+     * @param facing where the panel leans to
+     * @param diffuse share of the light that comes from the whole sky, not from the sun
+     */
+    public static double beamShare(double hourAngle, Direction facing, double tiltDegrees, double diffuse) {
+        double zenith = Math.cos(hourAngle);
+        if (zenith <= 0.0) {
+            return 0.0;
+        }
+        double tilt = Math.toRadians(tiltDegrees);
+        double incidence = Math.max(0.0, zenith * Math.cos(tilt) - Math.sin(hourAngle) * facing.getStepX() * Math.sin(tilt));
+        return (1.0 - diffuse) * incidence + diffuse * zenith * 0.5 * (1.0 + Math.cos(tilt));
+    }
+
+    /** The same on a panel that leans {@code tiltDegrees} towards {@code facing}. */
+    public static double calculateIrradiance(ServerLevel world, BlockPos pos, SolarPanelType panelType, Direction facing, double tiltDegrees) {
         if (world == null) return 0.0;
 
         // Check vertical sky clearance
@@ -49,11 +74,12 @@ public class SolarIrradianceSimulation {
 
         // Atmospheric air mass attenuation
         double airMass = 1.0 / Math.max(0.1, cosZenith);
-        double beamDirect = SOLAR_CONSTANT * Math.pow(0.7, Math.pow(airMass, 0.678)) * cosZenith;
 
         // Weather attenuation
         boolean isRaining = world.isRaining();
         boolean isThundering = world.isThundering();
+        double diffuse = panelType == SolarPanelType.CONCENTRATOR_CPV ? 0.0 : isRaining || isThundering ? 1.0 : CLEAR_SKY_DIFFUSE;
+        double beamDirect = SOLAR_CONSTANT * Math.pow(0.7, Math.pow(airMass, 0.678)) * beamShare(angleRad, facing, tiltDegrees, diffuse);
         double weatherFactor = panelType.getWeatherFactor(isRaining, isThundering);
 
         return Math.max(0.0, Math.min(STC_IRRADIANCE * 1.2, beamDirect * weatherFactor));

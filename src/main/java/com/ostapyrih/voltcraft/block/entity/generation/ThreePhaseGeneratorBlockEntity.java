@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.block.entity.generation;
 
+import com.ostapyrih.voltcraft.device.DeviceAdapter;
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import net.minecraft.server.level.ServerLevel;
 import com.ostapyrih.voltcraft.sound.LoopingDevice;
@@ -26,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 import java.util.Locale;
 
-public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implements OutletHost, LoopingDevice {
+public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implements OutletHost, LoopingDevice, Motion.Moving {
     public static final double LINE_VOLTS = 230.0;
     public static final double RATED_WATTS = 6000.0;
     /** Per line, 20% above rating. */
@@ -49,6 +50,8 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implem
 
     /** L1, all three lines, L3. */
     private final OutletBank outlets = new OutletBank(this, 3);
+
+    private final Motion motion = new Motion();
 
     public ThreePhaseGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.THREE_PHASE_GENERATOR_BLOCK_ENTITY, pos, state);
@@ -151,7 +154,7 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implem
 
     @Override
     public Vec3 outletPosition(int outlet) {
-        return OutletBank.frontPosition(outletSide(), outlet, outlets.size());
+        return DeviceAdapter.modelPoint(outletSide(), 12.4 - 4.4 * outlet, 6.8, ThreePhaseGeneratorBlock.PANEL);
     }
 
     @Override
@@ -172,5 +175,21 @@ public class ThreePhaseGeneratorBlockEntity extends ElectricalBlockEntity implem
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public Motion motion() {
+        return motion;
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int parameter) {
+        if (id != Motion.STROKE) {
+            return super.triggerEvent(id, parameter);
+        }
+        if (level != null && level.isClientSide()) {
+            motion.stroke(level.getGameTime(), RecoilEngine.PULL_SPEED);
+        }
+        return true;
     }
 }

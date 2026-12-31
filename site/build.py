@@ -12,9 +12,12 @@ Needs only the standard library.
 import base64
 import html
 import json
+import math
 import re
 import shutil
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,6 +87,110 @@ def model(path):
     return None
 
 
+def merged(path):
+    """Textures of a block model and its parents, and the nearest elements."""
+    data = model(path) or {}
+    parent = data.get("parent", "")
+    textures, elements = merged(parent.split(":")[1]) if parent.startswith("voltcraft:") else ({}, None)
+    return {**textures, **data.get("textures", {})}, data.get("elements", elements)
+
+
+def png(ref, cache={}):
+    """Pixels of a texture: width, height, rows of RGBA."""
+    if ref not in cache:
+        raw = (RES / "textures" / (ref.split(":")[1] + ".png")).read_bytes()
+        at, packed, palette, alpha = 8, b"", b"", b""
+        while at < len(raw):
+            size, kind = struct.unpack(">I4s", raw[at:at + 8])
+            chunk = raw[at + 8:at + 8 + size]
+            if kind == b"IHDR":
+                width, height, _, colour = struct.unpack(">IIBB", chunk[:10])
+            packed += chunk if kind == b"IDAT" else b""
+            palette = chunk if kind == b"PLTE" else palette
+            alpha = chunk if kind == b"tRNS" else alpha
+            at += size + 12
+        step = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[colour]
+        data, rows, last, at = zlib.decompress(packed), [], bytearray(width * step), 0
+        for _ in range(height):
+            way, line = data[at], bytearray(data[at + 1:at + 1 + width * step])
+            at += 1 + width * step
+            for i in range(len(line)):
+                a, b, c = line[i - step] if i >= step else 0, last[i], last[i - step] if i >= step else 0
+                p = a + b - c
+                near = min((abs(p - a), 0, a), (abs(p - b), 1, b), (abs(p - c), 2, c))[2]
+                line[i] = (line[i] + (0, a, b, (a + b) // 2, near)[way]) & 255
+            last = line
+            pixels = [tuple(line[i:i + step]) for i in range(0, len(line), step)]
+            if colour == 3:
+                pixels = [tuple(palette[3 * p[0]:3 * p[0] + 3]) + (alpha[p[0]] if p[0] < len(alpha) else 255,) for p in pixels]
+            rows.append([p if step == 4 or colour == 3 else p + (255,) if step == 3 else (p[0],) * 3 + (p[1] if step == 2 else 255,) for p in pixels])
+        cache[ref] = width, height, rows
+    return cache[ref]
+
+
+def shape_svg(textures, elements, size=48):
+    """A picture of a block that is no cube, from its front and right, like the one in the inventory."""
+    faces = {"up": (1.0, lambda f, t: ((f[0], t[1], f[2]), (1, 0, 0), (0, 0, 1))),
+             "north": (.82, lambda f, t: ((t[0], t[1], f[2]), (-1, 0, 0), (0, -1, 0))),
+             "west": (.6, lambda f, t: ((f[0], t[1], f[2]), (0, 0, 1), (0, -1, 0)))}
+    # Seen from the north-west and above: x runs to the lower left, z to the upper right.
+    flat = lambda p: ((p[2] - p[0]) * .7071, p[1] * .866 + (p[0] + p[2]) * .3536, (p[0] + p[2]) * .6124 - p[1] * .5)
+    spots = []
+    extent = max(max(e["to"][i] for e in elements) - min(e["from"][i] for e in elements) for i in range(3))
+    dense = 1.5 * size / extent
+    for e in elements:
+        f, t = e["from"], e["to"]
+        # A picture on a case lies so close to it that rounding would let the case through.
+        lift = .8 if min(b - a for a, b in zip(f, t)) < .1 else 0
+        turn = e.get("rotation")
+        def place(p, turn=turn, lift=lift):
+            if turn and turn["axis"] == "x":
+                a, (_, oy, oz) = math.radians(turn["angle"]), turn["origin"]
+                y, z = p[1] - oy, p[2] - oz
+                p = (p[0], oy + y * math.cos(a) - z * math.sin(a), oz + y * math.sin(a) + z * math.cos(a))
+            x, y, depth = flat(p)
+            return x, y, depth - lift
+        for side, (light, corner) in faces.items():
+            face = e["faces"].get(side)
+            if not face:
+                continue
+            ref = face["texture"]
+            while ref.startswith("#"):
+                ref = textures[ref[1:]]
+            start, across, down = corner(f, t)
+            spans = [abs(sum(d * (b - a) for d, a, b in zip(way, f, t))) for way in (across, down)]
+            u1, v1, u2, v2 = face.get("uv") or {"up": (f[0], f[2], t[0], t[2]), "north": (16 - t[0], 16 - t[1], 16 - f[0], 16 - f[1]),
+                                                "west": (f[2], 16 - t[1], t[2], 16 - f[1])}[side]
+            width, height, rows = png(ref)
+            n, m = (max(1, math.ceil(s * dense)) for s in spans)
+            for i in range(n):
+                for j in range(m):
+                    a, b = (i + .5) / n, (j + .5) / m
+                    pixel = rows[min(height - 1, int((v1 + (v2 - v1) * b) * height / 16))][min(width - 1, int((u1 + (u2 - u1) * a) * width / 16))]
+                    if pixel[3] > 127:
+                        spots.append((*place([s + p * a * spans[0] + q * b * spans[1] for s, p, q in zip(start, across, down)]),
+                                      tuple(int(c * light) for c in pixel[:3])))
+    left, right = min(s[0] for s in spots), max(s[0] for s in spots)
+    low, high = min(s[1] for s in spots), max(s[1] for s in spots)
+    scale = (size - 2) / max(right - left, high - low, 6)
+    dx, dy = (size - (right - left) * scale) / 2, (size - (high - low) * scale) / 2
+    image = {}
+    for x, y, depth, colour in spots:
+        at = int(dx + (x - left) * scale), int(dy + (high - y) * scale)
+        if at not in image or depth < image[at][0]:
+            image[at] = depth, colour
+    # Holes between the samples of enlarged faces.
+    for x in range(1, size - 1):
+        for y in range(1, size - 1):
+            around = [image[q] for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)) if q in image]
+            if (x, y) not in image and len(around) >= 3:
+                image[x, y] = around[0]
+    rows = b"".join(b"\0" + b"".join(bytes(image[x, y][1]) + b"\xff" if (x, y) in image else bytes(4) for x in range(size)) for y in range(size))
+    chunk = lambda kind, body: struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+    data = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b"")
+    return f'<image width="{size}" height="{size}" href="data:image/png;base64,{base64.b64encode(data).decode()}"/>', size
+
+
 def icon_svg(name):
     item = model("item/" + name)
     textures = item.get("textures", {})
@@ -99,6 +206,9 @@ def icon_svg(name):
             y, h = (8, .5) if half else (0, 1)
             return (image(top, f"1 .5 -1 .5 16 {y}") + image(left, f"1 .5 0 {h} 0 {8 + y}") + image(right, f"1 -.5 0 {h} 16 {16 + y}")
                     + f'<path d="M0 {8 + y}l16 8v{16 * h}l-16-8z" opacity=".18"/><path d="M16 {16 + y}l16-8v{16 * h}l-16 8z" opacity=".38"/>', 32)
+        shaped, elements = merged(item["parent"].split(":")[1])
+        if elements:
+            return shape_svg(shaped, elements)
         textures = {"layer0": pick("front", "all", "side", "particle") or next(iter(textures.values()))}
     return "".join(f'<image width="16" height="16" preserveAspectRatio="xMidYMin slice" href="{texture(v)}"/>'
                    for k, v in sorted(textures.items()) if k.startswith("layer")), 16

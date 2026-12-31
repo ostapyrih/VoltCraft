@@ -4,6 +4,7 @@ import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import com.ostapyrih.voltcraft.simulation.electrical.ShortCircuit;
 import com.ostapyrih.voltcraft.block.ShortCircuitEffects;
 import net.minecraft.world.phys.Vec3;
+import com.ostapyrih.voltcraft.device.DeviceAdapter;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.Packet;
@@ -34,7 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Kernel state is {@code [temperatureC, remainingFuelTicks]} with eco-throttle burn;
  * the discrete phase mirrors the RUNNING blockstate and books delivered energy.
  */
-public class PortableGeneratorBlockEntity extends BlockEntity implements KernelAttachedBlock, OutletHost, LoopingDevice {
+public class PortableGeneratorBlockEntity extends BlockEntity implements KernelAttachedBlock, OutletHost, LoopingDevice, Motion.Moving {
 
     public static final double RATED_POWER_WATTS = 1800.0;
     public static final double SURGE_POWER_WATTS = 2200.0;
@@ -63,6 +64,8 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     private final ElectricalElement element;
 
     private final OutletBank outlets = new OutletBank(this, 2);
+
+    private final Motion motion = new Motion();
 
     public PortableGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.PORTABLE_GENERATOR_BLOCK_ENTITY, pos, state);
@@ -311,7 +314,7 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
 
     @Override
     public Vec3 outletPosition(int outlet) {
-        return OutletBank.frontPosition(outletSide(), outlet, outlets.size());
+        return DeviceAdapter.modelPoint(outletSide(), outlet == 0 ? 10.1 : 5.9, 3.7, PortableGeneratorBlock.PANEL);
     }
 
     @Override
@@ -332,5 +335,21 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public Motion motion() {
+        return motion;
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int parameter) {
+        if (id != Motion.STROKE) {
+            return super.triggerEvent(id, parameter);
+        }
+        if (level != null && level.isClientSide()) {
+            motion.stroke(level.getGameTime(), RecoilEngine.PULL_SPEED);
+        }
+        return true;
     }
 }

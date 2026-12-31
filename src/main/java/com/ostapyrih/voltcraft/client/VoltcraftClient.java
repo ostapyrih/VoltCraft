@@ -12,6 +12,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import com.ostapyrih.voltcraft.item.WireItem;
+import net.minecraft.world.phys.Vec3;
 import com.ostapyrih.voltcraft.item.VoltcraftItems;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
@@ -56,8 +57,11 @@ public class VoltcraftClient {
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.BATTERY_CHARGER_BLOCK_ENTITY, ChargerRenderer::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.ENERGY_METER, EnergyMeterRenderer::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.INVERTER_BLOCK_ENTITY, CordRenderer::new);
-                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.PORTABLE_GENERATOR_BLOCK_ENTITY, CordRenderer::new);
-                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.THREE_PHASE_GENERATOR_BLOCK_ENTITY, CordRenderer::new);
+                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.PORTABLE_GENERATOR_BLOCK_ENTITY,
+                    context -> new MovingPartsRenderer.Engine<>(context, new Vec3(2.8, 4.5, 8.3), 1.9, new Vec3(2.6, 7.4, 6.0), -1));
+                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.THREE_PHASE_GENERATOR_BLOCK_ENTITY,
+                    context -> new MovingPartsRenderer.Engine<>(context, new Vec3(14.0, 5.2, 8.0), 2.2, new Vec3(14.2, 8.4, 6.0), 1));
+                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.HAND_CRANK_GENERATOR_BLOCK_ENTITY, MovingPartsRenderer.Crank::new);
             });
         modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAbove(VanillaGuiLayers.CROSSHAIR,
             ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "terminal_label"), TerminalLabel::render));

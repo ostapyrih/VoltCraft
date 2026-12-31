@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Kernel state is {@code [flywheelSpeed, totalEnergyJoules]}; crank strokes arrive
  * via player interaction while spindown runs in kernel derivatives.
  */
-public class HandCrankGeneratorBlockEntity extends BlockEntity implements KernelAttachedBlock {
+public class HandCrankGeneratorBlockEntity extends BlockEntity implements KernelAttachedBlock, Motion.Moving {
 
 
 
@@ -31,6 +31,8 @@ public class HandCrankGeneratorBlockEntity extends BlockEntity implements Kernel
     private final double[] telemetryCell = new double[2];
 
     private final ElectricalElement element;
+
+    private final Motion motion = new Motion();
 
     public HandCrankGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.HAND_CRANK_GENERATOR_BLOCK_ENTITY, pos, state);
@@ -134,5 +136,21 @@ public class HandCrankGeneratorBlockEntity extends BlockEntity implements Kernel
     protected void loadAdditional(CompoundTag view, HolderLookup.Provider registries) {
         super.loadAdditional(view, registries);
         readStateData(view);
+    }
+
+    @Override
+    public Motion motion() {
+        return motion;
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int parameter) {
+        if (id != Motion.STROKE) {
+            return super.triggerEvent(id, parameter);
+        }
+        if (level != null && level.isClientSide()) {
+            motion.stroke(level.getGameTime(), CrankElement.CRANK_STROKE);
+        }
+        return true;
     }
 }

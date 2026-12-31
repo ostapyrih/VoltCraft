@@ -114,6 +114,8 @@ are in [[ideas/consumer-mod|consumer mod]].
 inverter, rectifier, transformer, breaker and switch. Only the things of a house wall (sockets, panel, meter) have a shape. A generator can
 be told from an inverter by its colour only (seen by the user 2026-12-31).
 
+**Status:** pack 1 ✅ built 2026-12-31 (textures by the artist still to come; the frame rate with 100 running devices is not measured yet). Packs 2–4 open.
+
 **Rules**
 * One block is one metre: a device is as large as the real one, not as large as its block. What would be smaller than about half a block is enlarged until it can be recognised and clicked, as the sockets are.
 * It is recognised by its outline from ten blocks away, without its colour.
@@ -124,10 +126,10 @@ be told from an inverter by its colour only (seen by the user 2026-12-31).
 
 | Pack | Blocks | New look |
 | --- | --- | --- |
-| **1. Sources** | `generator_portable_inverter` | A small suitcase set, 0.5 × 0.3 × 0.45 m: handle on top, pull cord at the side, two sockets, exhaust; shakes a little |
+| **1. Sources** | `generator_portable_inverter` | A small suitcase set, 0.5 × 0.3 × 0.45 m: handle on top, pull cord at the side, two sockets, exhaust; the flywheel turns |
 | | `generator_three_phase` | Open tube frame on two wheels, tank on top, engine and alternator seen inside |
 | | `generator_hand_crank` | A box on a stand with a crank that turns |
-| | four solar panels | 4 cm thin on a frame, tilted towards the sun by the player: flat, 30° or 60°; the concentrator has lenses |
+| | four solar panels | 4 cm thin on a frame, tilted towards the sun by the player: flat, 22.5° or 45° (block models turn in these steps); the concentrator has lenses |
 | **2. Batteries** | `battery_block_lead_acid` | Low black box with six caps and two lead posts |
 | | `battery_block_lifepo4`, `battery_block_lto` | Metal rack module with handles and a row of charge lamps |
 | | `battery_block_nicd`, `battery_block_nimh` | Row of separate cells in a steel tray |

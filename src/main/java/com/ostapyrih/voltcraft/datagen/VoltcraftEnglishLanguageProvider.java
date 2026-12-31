@@ -179,6 +179,11 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("block.voltcraft.portable_power.sun_reversed", "Plus and minus of the solar input are swapped");
         add("block.voltcraft.portable_power.reset", "Sockets on again");
         add("block.voltcraft.portable_power.tripped", "Sockets off after an overload: click to reset");
+        add("block.voltcraft.solar_panel.flat", "The panel lies flat");
+        add("block.voltcraft.solar_panel.tilt", "The panel leans %s° to the %s");
+        for (String way : new String[]{"north", "east", "south", "west"}) {
+            add("block.voltcraft.solar_panel." + way, way);
+        }
         add("block.voltcraft.portable_power.heavy", "Heavy: it slows you down");
         add("item.voltcraft.adapter.hint", "Click a 230 V socket, then join a device to it with: %s");
         add("item.voltcraft.cord.hint_dc", "Click a device and its adapter in a socket, up to %s blocks apart");

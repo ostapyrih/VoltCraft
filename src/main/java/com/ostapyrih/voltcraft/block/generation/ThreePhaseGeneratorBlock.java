@@ -25,13 +25,22 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import com.ostapyrih.voltcraft.block.TurnedShape;
 
 import java.util.Locale;
 
 /** 6 kW engine set: three 230 V lines at the back, left and right, neutral at the front. */
 public class ThreePhaseGeneratorBlock extends DeviceBlock {
     public static final BooleanProperty RUNNING = PortableGeneratorBlock.RUNNING;
+
+    /** Front of the socket panel, from the front of the block space, in pixels of the model. */
+    public static final double PANEL = 0.9;
+    private static final TurnedShape SHAPE = new TurnedShape(new double[]{0.2, 0, PANEL, 15.8, 13.6, 16});
 
     public ThreePhaseGeneratorBlock(Properties settings) {
         super(settings);
@@ -42,6 +51,16 @@ public class ThreePhaseGeneratorBlock extends DeviceBlock {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(RUNNING);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return SHAPE.of(state.getValue(FACING));
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return getShape(state, world, pos, context);
     }
 
     @Override
@@ -99,7 +118,8 @@ public class ThreePhaseGeneratorBlock extends DeviceBlock {
     @Override
     public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
         if (state.getValue(RUNNING)) {
-            world.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 0.0, 0.05, 0.0);
+            Vec3 pipe = DeviceAdapter.modelPoint(state.getValue(FACING), 11.0, 9.6, 13.6);
+            world.addParticle(ParticleTypes.SMOKE, pos.getX() + pipe.x, pos.getY() + pipe.y, pos.getZ() + pipe.z, 0.0, 0.05, 0.0);
         }
     }
 }

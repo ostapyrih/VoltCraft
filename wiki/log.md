@@ -539,3 +539,7 @@ Portion 2 of the [[implementation-plan|plan]]: three more adapters and cords, `s
 ## [2026-12-31] feature | Folding panels, power banks, power stations
 
 Portions 3 and 4 of the [[implementation-plan|plan]]. New plug type `SOLAR`; a block may hold several ports (`SupplyPart`); USB devices take less when their supply sags. One USB cable carries about 12 W, so a phone needs 3 to 4 minutes, not 2.
+
+## [2026-12-31] feature | Sources with a shape of their own, panels that lean
+
+Portion 5 of the [[implementation-plan|plan]], pack 1 of the new look: portable and three-phase generator, hand dynamo, four solar panels. Terminals did not move.

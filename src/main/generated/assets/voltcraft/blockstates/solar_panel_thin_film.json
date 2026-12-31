@@ -1,18 +1,48 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,tilt=0": {
       "model": "voltcraft:block/solar_panel_thin_film",
       "y": 90
     },
-    "facing=north": {
+    "facing=east,tilt=1": {
+      "model": "voltcraft:block/solar_panel_thin_film_tilt_1",
+      "y": 90
+    },
+    "facing=east,tilt=2": {
+      "model": "voltcraft:block/solar_panel_thin_film_tilt_2",
+      "y": 90
+    },
+    "facing=north,tilt=0": {
       "model": "voltcraft:block/solar_panel_thin_film"
     },
-    "facing=south": {
+    "facing=north,tilt=1": {
+      "model": "voltcraft:block/solar_panel_thin_film_tilt_1"
+    },
+    "facing=north,tilt=2": {
+      "model": "voltcraft:block/solar_panel_thin_film_tilt_2"
+    },
+    "facing=south,tilt=0": {
       "model": "voltcraft:block/solar_panel_thin_film",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,tilt=1": {
+      "model": "voltcraft:block/solar_panel_thin_film_tilt_1",
+      "y": 180
+    },
+    "facing=south,tilt=2": {
+      "model": "voltcraft:block/solar_panel_thin_film_tilt_2",
+      "y": 180
+    },
+    "facing=west,tilt=0": {
       "model": "voltcraft:block/solar_panel_thin_film",
+      "y": 270
+    },
+    "facing=west,tilt=1": {
+      "model": "voltcraft:block/solar_panel_thin_film_tilt_1",
+      "y": 270
+    },
+    "facing=west,tilt=2": {
+      "model": "voltcraft:block/solar_panel_thin_film_tilt_2",
       "y": 270
     }
   }

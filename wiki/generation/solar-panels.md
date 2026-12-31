@@ -131,3 +131,7 @@ anywhere above in the same column (a panel shades the ones below it):
 ## Folding panels
 
 `solar_panel_folding_25`, `_50`, `_100`: monocrystalline cells of 0.12, 0.23 and 0.47 m², laid flat. Two USB ports of 5.1 V from a small converter; the 50 and 100 W ones also have an 18 V lead (`PlugType.SOLAR`). When a port asks for more than the sun gives its voltage sags, and the device takes less (`DeviceElement`).
+
+## Leaning a panel
+
+An empty hand turns `SolarPanelBlock.TILT` through 0°, 22.5° and 45° towards the front of the block. `SolarIrradianceSimulation.beamShare`: the sun moves from east over the zenith to west; the direct part follows the angle to the panel, 12% of a clear sky and all light in rain come from the whole sky. The concentrator takes the direct part only. Flat gives most over a day, for the sun of the game stands overhead at noon. Panels do not shade their neighbours yet.

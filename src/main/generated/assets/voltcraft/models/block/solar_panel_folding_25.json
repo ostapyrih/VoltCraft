@@ -248,6 +248,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "voltcraft:block/solar_panel_folding_cloth",
     "port_usb": "voltcraft:block/port_usb",

@@ -34,6 +34,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import com.ostapyrih.voltcraft.block.TurnedShape;
+import com.ostapyrih.voltcraft.device.DeviceAdapter;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -49,7 +52,9 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
     public static final BooleanProperty RUNNING = BooleanProperty.create("running");
     public static final MapCodec<PortableGeneratorBlock> CODEC = simpleCodec(PortableGeneratorBlock::new);
 
-    protected static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
+    /** Front of the socket panel, from the front of the block space, in pixels of the model. */
+    public static final double PANEL = 1.7;
+    private static final TurnedShape SHAPE = new TurnedShape(new double[]{3, 0, PANEL, 13, 9.4, 16}, new double[]{7, 9.4, 4, 9, 12, 12});
 
     public PortableGeneratorBlock(Properties settings) {
         super(settings);
@@ -76,7 +81,12 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return SHAPE.of(state.getValue(FACING));
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return getShape(state, world, pos, context);
     }
 
     @Override
@@ -171,9 +181,10 @@ public class PortableGeneratorBlock extends AbstractGridBlock {
             Direction facing = state.getValue(FACING);
             Direction exhaustDir = facing.getClockWise(); // Exhaust pipe on side
 
-            double px = pos.getX() + 0.5 + exhaustDir.getStepX() * 0.45;
-            double py = pos.getY() + 0.65;
-            double pz = pos.getZ() + 0.5 + exhaustDir.getStepZ() * 0.45;
+            Vec3 at = DeviceAdapter.modelPoint(facing, 13.6, 6.2, 11.0);
+            double px = pos.getX() + at.x;
+            double py = pos.getY() + at.y;
+            double pz = pos.getZ() + at.z;
 
             world.addParticle(ParticleTypes.SMOKE, px, py, pz,
                 exhaustDir.getStepX() * 0.05, 0.05, exhaustDir.getStepZ() * 0.05);

@@ -103,6 +103,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "voltcraft:block/power_bank_side",
     "port_usb": "voltcraft:block/port_usb",

@@ -60,6 +60,13 @@ public abstract class AbstractGridBlock extends Block implements IElectricalConn
         return Shapes.block();
     }
 
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int parameter) {
+        super.triggerEvent(state, level, pos, id, parameter);
+        BlockEntity device = level.getBlockEntity(pos);
+        return device != null && device.triggerEvent(id, parameter);
+    }
+
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

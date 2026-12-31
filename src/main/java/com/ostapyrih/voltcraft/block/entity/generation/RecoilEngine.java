@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * An engine started by pulling a cord. A cold one takes two to five pulls, one that ran within the last
@@ -20,6 +21,8 @@ public final class RecoilEngine {
     public static final int PULL_TICKS = 12;
     /** From the first ignition to full speed; the output stays dead until then. */
     public static final int RUN_UP_TICKS = 30;
+    /** Share of its full speed that a pull gives the flywheel. */
+    static final double PULL_SPEED = 0.45;
     private static final int WARM_TICKS = 500;
     private static final float PULL_EXHAUSTION = 0.4F;
 
@@ -52,6 +55,10 @@ public final class RecoilEngine {
             return;
         }
         lastPull = now;
+        BlockEntity device = level.getBlockEntity(pos);
+        if (device != null) {
+            Motion.send(level, device);
+        }
         if (pullsLeft <= 0) {
             boolean warm = lastRun <= now && lastRun > now - WARM_TICKS;
             pullsLeft = warm ? level.random.nextIntBetweenInclusive(1, WARM_PULLS_MAX)

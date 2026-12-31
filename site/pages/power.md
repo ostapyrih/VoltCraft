@@ -29,6 +29,7 @@ A panel is one square metre, and the figures are those of real panels.
 | [[solar_panel_concentrator]] | 320 W | 50 V | nothing at all without direct sun |
 
 - It needs **open sky** and no other panel above it.
+- Right-click it with an **empty hand** to lean it towards its front: flat, 22° or 45°. The sun rises in the east and passes right overhead, so a flat panel gives the most over a day. One that leans east gives more in the morning, one that leans west more in the evening.
 - It gives most at noon, less in the morning and evening, nothing at night. In a thunderstorm 10% is left, 20% with the thin film.
 - Do not feed devices from a panel directly. Put a controller and a battery between them.
 

@@ -543,6 +543,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "voltcraft:block/power_station_side",
     "port_dc_12": "voltcraft:block/port_dc_12",

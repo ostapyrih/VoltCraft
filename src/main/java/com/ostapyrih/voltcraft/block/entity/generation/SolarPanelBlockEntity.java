@@ -106,11 +106,6 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
     }
 
     @Override
-    public boolean hasScrewsOnLid() {
-        return true;
-    }
-
-    @Override
     public BlockPos[] getTerminalPositions() {
         return SolarElement.resolveTerminals(worldPosition, readFacing());
     }
@@ -160,7 +155,8 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
             return;
         }
         if (world != null) {
-            this.currentIrradiance = SolarIrradianceSimulation.calculateIrradiance(world, worldPosition, panelType);
+            this.currentIrradiance = SolarIrradianceSimulation.calculateIrradiance(world, worldPosition, panelType,
+                readFacing(), SolarPanelBlock.degrees(getBlockState()));
             SolarIrradianceSimulation.SolarOutput output = SolarIrradianceSimulation.computeSolarOutput(
                 panelType, currentIrradiance, stateArray[SolarElement.STATE_TEMP]
             );

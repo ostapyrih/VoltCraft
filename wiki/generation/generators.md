@@ -71,3 +71,9 @@ Dynamos and portable generators convert mechanical rotation into clean electrica
 * **Sound (`LoopingDevice`, `DeviceLoops`):** the server sends a level from 0 to 8, the client blends the idle loop with the loaded one.
 * **Three-phase generator:** L1, L2, L3 and N on the back, three sockets in the front: a common one on L1, a red three-phase one, a common one on L3.
 * A socket and the screws are the same output: together they share the rated power.
+
+## Shape and movement
+
+Since 2026-12-31 the three sets are models of their own (`VoltcraftModelGenerator`): a case with a handle, a tube frame on wheels, a dynamo on a stand. A strip at the back keeps the screws where they were; sockets are at `outletPosition`, on the front of the smaller body.
+
+The crank, the flywheel and the pull cord are drawn by `MovingPartsRenderer`. The server sends one block event per stroke (`Motion.STROKE`), and the client reckons the angle while drawing; nothing ticks.

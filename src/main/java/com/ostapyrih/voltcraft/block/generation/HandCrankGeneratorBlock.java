@@ -23,6 +23,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import com.ostapyrih.voltcraft.block.TurnedShape;
+import com.ostapyrih.voltcraft.block.entity.generation.Motion;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -36,7 +39,10 @@ public class HandCrankGeneratorBlock extends AbstractGridBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final MapCodec<HandCrankGeneratorBlock> CODEC = simpleCodec(HandCrankGeneratorBlock::new);
 
-    protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 14.0, 14.0);
+    /** Middle of the crank's axle, and the length of its arm, in pixels of the model. */
+    public static final Vec3 AXLE = new Vec3(4.0, 6.3, 8.5);
+    public static final double ARM = 3.2;
+    private static final TurnedShape SHAPE = new TurnedShape(new double[]{3.5, 0, 4.5, 12.5, 9.6, 16}, new double[]{1.2, 3, 5, 3.5, 9.6, 12});
 
     public HandCrankGeneratorBlock(Properties settings) {
         super(settings);
@@ -60,7 +66,12 @@ public class HandCrankGeneratorBlock extends AbstractGridBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return SHAPE.of(state.getValue(FACING));
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return getShape(state, world, pos, context);
     }
 
     @Override
@@ -74,6 +85,7 @@ public class HandCrankGeneratorBlock extends AbstractGridBlock {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof HandCrankGeneratorBlockEntity crank) {
                 crank.crank();
+                Motion.send(world, crank);
                 // Add minor exhaustion to player (cranking requires physical work)
                 player.causeFoodExhaustion(0.3f);
                 VoltcraftSounds.play(world, pos, VoltcraftSounds.HAND_CRANK);
