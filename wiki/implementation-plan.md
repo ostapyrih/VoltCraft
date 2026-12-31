@@ -94,7 +94,7 @@ are in [[ideas/consumer-mod|consumer mod]].
 
 ## Phase 14b: Devices that look like devices
 
-**What is missing:** 37 device blocks are plain cubes with a picture on each side: every generator, battery, converter,
+**What is missing:** 36 device blocks are plain cubes with a picture on each side: every generator, battery, converter,
 inverter, rectifier, transformer, breaker and switch. Only the things of a house wall (sockets, panel, meter) have a shape. A generator can
 be told from an inverter by its colour only (seen by the user 2026-12-31).
 
@@ -165,7 +165,7 @@ Usual figures of such devices, *proposed*.
 
 | Device | Supply | Power | Why it is interesting |
 | --- | --- | --- | --- |
-| Phone, radio set | USB 5 V | 10 W while charging | Has a battery of its own; TactCraft has the first |
+| Phone, radio set | USB 5 V | 10 W while charging | Has a battery of its own; planned for TactCraft |
 | Laptop | USB-C 20 V | 65 W | Refuses a weak charger or charges slowly |
 | Desk lamp, night light | USB 5 V | 5 W, 1 W | Light without wiring a room |
 | LED strip | 12 V or 24 V | 4.8 W per block | Dims at the far end at 12 V, hardly at 24 V |
