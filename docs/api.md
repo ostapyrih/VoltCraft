@@ -4,7 +4,7 @@ For mods that use, make or measure VoltCraft's electricity. You describe a devic
 VoltCraft wires it, calculates the circuit and tells you every tick what arrived.
 
 * Everything is in `com.ostapyrih.voltcraft.api`. Classes outside it may change in any version.
-* API version 1.6.0. Within one major version, code compiled against it keeps working.
+* API version 1.7.0. Within one major version, code compiled against it keeps working.
 * A complete example mod is in [`src/example`](../src/example/java/com/example/appliances): lamp, heater, computer,
   phone with a dock, generators, a power supply and a flashlight. It is compiled against the API alone.
 
@@ -14,7 +14,7 @@ Take both jars from a release, or build them with `./gradlew assemble`, and put 
 
 ```groovy
 dependencies {
-    compileOnly files('libs/voltcraft-api-1.6.0.jar')                 // compile against the API only
+    compileOnly files('libs/voltcraft-api-1.7.0.jar')                 // compile against the API only
     runtimeOnly files('libs/voltcraft-neoforge-1.21.1-0.9.jar')       // the mod itself, for runClient and tests
 }
 ```
@@ -100,6 +100,7 @@ You decide which cords fit:
 .plug()                                       // any cord for one line: a thin one may burn, and has no earth
 .plug(PlugType.SCHUKO)                        // only this one
 .plug(PlugType.SCHUKO, PlugType.EURO)         // this one, or these as well (since 1.5.0)
+.plug(PlugType.USB)                           // 5 V DC from a USB adapter (since 1.7.0)
 ```
 
 A device refuses any other cord and tells the player which it needs. The first type is that of the inlet: with `EURO` the
@@ -111,6 +112,7 @@ device is double insulated. All types of one device must have the same number of
 | `SCHUKO` | 16 A, 230 V | 20 A | computers, kettles, heaters |
 | `CEE_16` | 3 x 16 A, 400 V | 21 A | machines up to 11 kW |
 | `CEE_32` | 3 x 32 A, 400 V | 40 A | machines up to 22 kW |
+| `USB` | 3 A, 5 V DC | 4.4 A | phones, small chargers, lamps |
 
 A flat plug also fits the common socket. With a red `CEE` cord the device takes three phases, with the demand and readings
 described above.
@@ -119,6 +121,19 @@ described above.
 device.input(InputSpec.constantPower(230, () -> 30).plug(PlugType.EURO));
 device.input(InputSpec.constantPower(230, () -> 4000).plug(PlugType.CEE_16));   // 4 kW from three lines
 ```
+
+**USB (since 1.7.0).** The player puts a USB adapter into a 230 V outlet and joins your device to it with a USB cable.
+You store nothing here either:
+
+```java
+device.input(InputSpec.constantPower(5.0, () -> watts).range(4.2, 5.6).plug(PlugType.USB));
+```
+
+* The adapter gives 5.1 V and 2 A at most. Ask for 8.5 W or less: the cable takes its share, 0.07 ohm per block for both
+  cores. Above that the voltage falls, and after a short circuit the adapter switches off and tries again every 2 seconds.
+* Give a range: at the end of a long cable about 4.6 V arrive.
+* USB is DC, the other plugs are AC, so one input takes either USB or mains cords, not both.
+* Since the first adapter there are DC plugs in `PlugType`. Use `isDc()` instead of listing the types.
 
 The cord enters the middle of the side nearest to the socket. To lead it to the power inlet of your model, give the point
 in pixels of the block model facing north, as Blockbench shows them (since 1.2.0):

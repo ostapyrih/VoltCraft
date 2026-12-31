@@ -53,11 +53,11 @@ Never connect a battery to AC.
 | [[battery_21700_high_drain]] | rack | yes |
 | [[battery_coin_cr2032]], [[battery_cell_lisocl2]] | nothing in VoltCraft itself, they are for devices of other mods | no |
 
-Charge them in the [[battery_charger]] from 5 to 16 V DC, or in the [[battery_bench]], which plugs into a 230 V socket and charges cells even inside a tool.
+Charge them in the [[battery_charger]], a small tray that runs on 5 V from a [[adapter_usb]]: [how to join it](circuits.html#charging-aa-and-18650-cells). Or use the [[battery_bench]], which plugs into a 230 V socket and charges cells even inside a tool.
 
 Cells lose charge in a chest too. NiMH is the worst: about a third in 30 Minecraft days.
 
-@recipe battery_cell_nimh battery_18650_li_ion battery_charger battery_bench
+@recipe battery_cell_nimh battery_18650_li_ion battery_charger adapter_usb cord_usb battery_bench
 
 ## The rack
 

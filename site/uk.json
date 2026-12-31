@@ -51,6 +51,7 @@
     "from": "↑"
   },
   "names": {
+    "adapter_usb": "USB-блочок 5 В",
     "aluminum_ingot": "Алюмінієвий злиток",
     "battery_18650_li_ion": "Літій-іонний елемент 18650",
     "battery_21700_high_drain": "Потужний літій-іонний елемент 21700",
@@ -98,6 +99,7 @@
     "cord_cee_32": "Товстий трифазний шнур 32 А",
     "cord_euro": "Тонкий шнур",
     "cord_schuko": "Звичайний шнур",
+    "cord_usb": "USB-кабель",
     "creative_generator": "Творчий генератор",
     "creative_load": "Творче навантаження",
     "deepslate_ore_bauxite": "Глибосланцева бокситова руда",

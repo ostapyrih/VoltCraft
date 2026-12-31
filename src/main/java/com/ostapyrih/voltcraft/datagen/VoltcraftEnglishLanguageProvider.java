@@ -198,8 +198,8 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("battery_charger", "Cell Charger (USB, 4 bays)");
         registerBlock("capacitor_bank", "Capacitor Bank (100mF, 600V DC)");
         add("block.voltcraft.battery_charger.full", "Full");
-        add("block.voltcraft.battery_charger.no_supply", "No supply: join it to a USB adapter");
-        add("block.voltcraft.battery_charger.undervoltage", "Voltage too low: the adapter is overloaded");
+        add("block.voltcraft.battery_charger.no_supply", "No supply: needs a USB adapter");
+        add("block.voltcraft.battery_charger.undervoltage", "Voltage too low: overloaded");
         registerBlock("battery_block_nimh", "NiMH Battery Pack Block (24V 50Ah)");
         registerBlock("battery_block_nicd", "NiCd Battery Pack Block (24V 30Ah)");
 

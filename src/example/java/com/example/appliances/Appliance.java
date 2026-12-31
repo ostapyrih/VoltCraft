@@ -17,6 +17,10 @@ public enum Appliance {
     KETTLE((be, device) -> device.input(InputSpec.resistive(230.0, () -> 2000.0).plug().cordAt(8, 2, 16))),
     /** Double insulated, with a flat plug. */
     RADIO((be, device) -> device.input(InputSpec.constantPower(230.0, () -> 30.0).plug(PlugType.EURO))),
+    /** On a USB cable: one within the 10 W of a small adapter, one far above, and one that is broken inside. */
+    USB_LAMP((be, device) -> device.input(InputSpec.constantPower(5.0, () -> 5.0).plug(PlugType.USB))),
+    USB_HEATER((be, device) -> device.input(InputSpec.constantPower(5.0, () -> 30.0).plug(PlugType.USB))),
+    USB_SHORTED((be, device) -> device.input(InputSpec.resistive(5.0, () -> 500.0).plug(PlugType.USB))),
     /** Three-phase motors with red plugs. */
     LATHE((be, device) -> device.input(InputSpec.constantPower(230.0, () -> 4000.0).plug(PlugType.CEE_16))),
     PRESS((be, device) -> device.input(InputSpec.constantPower(230.0, () -> 5000.0).plug(PlugType.CEE_32))),

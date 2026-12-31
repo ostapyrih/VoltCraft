@@ -25,7 +25,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 12 | Power quality | Ripple | ✅ Done |
 | 12b | House wiring: thin wires, mains cable, sockets, panel, plugs | — | ✅ Done |
 | 14 | Shock protection, water, remaining instruments, tools, bench | Live wires in water, gloves, residual-current breaker | ✅ Done |
-| 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | In work, portion 1 |
+| 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Portion 1 done in code 2026-12-31, not released |
 | 15b | E1b: power banks, portable stations, folding panels | Power that is carried | Planned |
 | 14b | New look: real shape, size and connection for every older device | — | Planned, after the small things |
 | 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Planned |
@@ -62,7 +62,7 @@ Everything new comes with its own model and real connection from the start.
 
 | Portion | What is made | Why at this place | Phase |
 | --- | --- | --- | --- |
-| **1. Foundation of 5 V** | USB adapter that sits in a socket, USB cable, USB plug in the API; the cell charger as a small tray on USB | Every small device needs these; the charger proves them | 15 |
+| **1. Foundation of 5 V** | USB adapter that sits in a socket, USB cable, USB plug in the API; the cell charger as a small tray on USB. **Done in code 2026-12-31, not released; own textures wait for the artist** | Every small device needs these; the charger proves them | 15 |
 | **2. The rest of low voltage** | Adapters 12 and 24 V, USB socket for the wall, car adapter, thin two-core cable, USB-C with a choice of voltage | Same parts as portion 1 with other voltages | 15 |
 | **3. First small loads** | LED strip, desk lamp, electric lock with bell, fan | Show that portion 2 is enough; in a mod of their own (rule 5) | consumer mod |
 | **4. Power in the pocket** | Folding panels 25, 50 and 100 W, two power banks | Sources and stores for the same USB cable | 15b |
@@ -507,7 +507,7 @@ is not simulated yet.
 | `battery_block_lto` | Fast charging, cold, extreme life | Works: 10C, 15000 cycles, charges down to -30 °C |
 | `battery_block_nicd`, `battery_block_nimh` | Cold and abuse; more capacity but faster self-discharge | Works: NiCd charges down to -20 °C, NiMH loses 30% a month |
 | `battery_rack_modular` | Bank built from loose cells | Works |
-| `battery_charger` | Charges loose cells from USB or a car socket | Works: 4 bays, 5 V or 12 V DC |
+| `battery_charger` | Charges loose cells from a USB adapter | Works: tray with 4 bays, 5 V, 2 A shared, lamps |
 | `creative_generator`, `creative_load` | Test bench | Works |
 
 ### Loose cells
@@ -615,7 +615,7 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * It draws 9.1 mW, 3.5 mA from two fresh NiMH cells, as measured on a real handheld meter, and switches off 15 minutes of game time after the last measurement. A pair of alkaline cells lasts about 500 hours of use. Creative players need cells too. Tests: `MultimeterGameTests`.
 
 ### Cell charger
-* `voltcraft:battery_charger`: four independent bays for any rechargeable loose cell. 4.5–16 V DC, at most 3 A from the supply (15 W from 5 V), 90% efficient. Get 5 V from the buck converter or the linear regulator.
+* `voltcraft:battery_charger`: tray with four bays for any rechargeable loose cell, 4.2–5.6 V by a USB cable from `voltcraft:adapter_usb`, 8.5 W at most, 90% efficient (assumed). 2 A shared among the cells that still charge; a lamp per bay, red or green.
 * Constant current (0.5 C, 2 A at most), then a falling one, then off. Draws less when the supply sags. Window, multimeter and hoppers know when a cell is done. Tests: `BatteryChargerGameTests`.
 
 ### Phase 10: Cells in time and cold

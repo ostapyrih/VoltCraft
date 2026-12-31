@@ -73,6 +73,8 @@ socket_double ; in=cable @будь-який край ; out=plug ; note=230 В, 1
 | [[cord_cee_16]] | 16 А | 21 А | [[socket_cee_16]] |
 | [[cord_cee_32]] | 32 А | 40 А | [[socket_cee_32]] |
 
-@recipe cord_euro cord_schuko cord_cee_16 cord_cee_32
+**Малі прилади на 5 В** у стіну прямо не вмикаються. Встав у розетку [[adapter_usb|USB-блочок]] і зʼєднай із ним прилад [[cord_usb|USB-кабелем]].
+
+@recipe cord_euro cord_schuko cord_cee_16 cord_cee_32 adapter_usb cord_usb
 
 А тепер зроби все безпечним: [Земля і захист](safety.html).

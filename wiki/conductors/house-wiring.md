@@ -43,6 +43,7 @@ Thin blocks. Wires reach them on the same wall only.
 * Inverters and generators have one to three sockets of their own in the front: a house is not needed to run a kettle.
 * The socket stores what is plugged in. The plug falls out when the device is gone or out of reach.
 * Four plugs (`PlugType`): flat 2.5 A without earth (2 x 0.75 mm²), common 16 A (3 x 1.5 mm²), red three-phase 16 A (5 x 2.5 mm²) and 32 A (5 x 6 mm²). A plug only goes into its own kind of socket, except that the flat one also fits the common socket. Sockets do not limit the current; breakers and the cord do.
+* **USB:** `adapter_usb` sits in any common outlet (socket, extension lead, generator, inverter): 100–250 V AC in, 5.1 V DC 2 A at most out, 82% efficient, 0.1 W idle, ripple 2%. One port. A short switches it off for 2 s, then it tries again. `cord_usb` (0.034 Ω per block and core, reach 3 blocks) joins a device with `plug(PlugType.USB)` to it. An empty hand takes the cable first, then the adapter. Each adapter has grid nodes of its own (`WireNodes.adapter`). Tests: `BatteryChargerGameTests`.
 * A device made for a flat plug (`plug(EURO)`) is double insulated: no earth, and water never makes its case live.
 * The three-phase generator has a common socket on L1, a red 16 A one and a common one on L3.
 * A cord heats like any wire. For long it holds about 6.5, 20, 21 and 40 A; above that it burns: the plug comes out, an extension lead is destroyed.

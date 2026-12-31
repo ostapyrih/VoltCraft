@@ -12,7 +12,7 @@
 
 Плюс і мінус на **протилежних** боках, а гвинти зверху біля краю.
 
-@device battery_block_lifepo4 battery_block_lead_acid battery_block_lto battery_block_nimh battery_block_nicd battery_rack_modular solar_panel_monocrystalline solar_panel_polycrystalline solar_panel_thin_film solar_panel_concentrator capacitor_bank battery_charger
+@device battery_block_lifepo4 battery_block_lead_acid battery_block_lto battery_block_nimh battery_block_nicd battery_rack_modular solar_panel_monocrystalline solar_panel_polycrystalline solar_panel_thin_film solar_panel_concentrator capacitor_bank
 
 ## Сонячний контролер і перетворювачі
 

@@ -73,6 +73,8 @@ Devices come without a cord. Craft one, and the one you use is the one you get.
 | [[cord_cee_16]] | 16 A | 21 A | [[socket_cee_16]] |
 | [[cord_cee_32]] | 32 A | 40 A | [[socket_cee_32]] |
 
-@recipe cord_euro cord_schuko cord_cee_16 cord_cee_32
+**Small devices on 5 V** do not go into the wall directly. Put a [[adapter_usb]] in the socket and join the device to it with a [[cord_usb]].
+
+@recipe cord_euro cord_schuko cord_cee_16 cord_cee_32 adapter_usb cord_usb
 
 Now make it safe: [Earth and protection](safety.html).

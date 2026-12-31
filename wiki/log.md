@@ -523,3 +523,7 @@ The two larger ones also charge a power station. Work on Phase 14b of the [[impl
 ## [2026-12-31] decision | Small things first, in portions
 
 The [[implementation-plan|plan]] is cut into portions from the foundation up: USB adapter, cable and cell charger; other low voltages; small loads; pocket power; stations; then the new look of older devices. The cell charger runs on USB 5 V, not on a mains cord.
+
+## [2026-12-31] feature | USB adapter, USB cable, cell charger as a tray (API 1.7.0)
+
+Portion 1 of the [[implementation-plan|plan]]. The adapter sits in an outlet and is a device of the grid with nodes of its own; `PlugType.USB` is the first DC plug. The charger lost its screws, runs on 5 V, shares 2 A and shows its cells and lamps. Found on the way: two adapters side by side shared nodes and shorted the mains; each now has four of its own.

@@ -61,11 +61,17 @@ To get a higher voltage, chain them: **+** of the first to **−** of the second
 ## Charging AA and 18650 cells
 
 ```flow
-battery_block_lead_acid ; out=+ - @+ back, − front ; note=12 V
-battery_charger ; in=+ - @back ; note=5 to 16 V DC, four bays
+socket_single ; out=plug ; note=with a USB adapter in it
+battery_charger ; in=plug @back ; note=5 V by a USB cable, four bays
 ```
 
-A [[battery_block_lead_acid]] fits the [[battery_charger]] directly. From a higher voltage put a [[converter_dc_buck]] set to 12 V between them. The [[battery_bench]] charges cells too and simply plugs into 230 V.
+1. Click a live 230 V socket with a [[adapter_usb]]. The sockets of a generator, an inverter or an extension lead will do too.
+2. Join the charger to the adapter with a [[cord_usb]]: click one, then the other. It reaches 3 blocks.
+3. Right-click the charger and put the cells in. A **red** lamp means charging, a **green** one full.
+
+One cell gets up to 2 A, four cells share it, 0.5 A each. The adapter gives 2 A at most, and one device fits on it. To take it out, click it with an empty hand: first comes the cable, then the adapter.
+
+The [[battery_bench]] charges cells too and plugs straight into 230 V.
 
 ## 230 V to machines of other mods (FE)
 

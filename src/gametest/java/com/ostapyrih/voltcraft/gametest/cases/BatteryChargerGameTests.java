@@ -1,6 +1,13 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.example.appliances.Appliance;
+import com.example.appliances.ApplianceBlockEntity;
+import com.example.appliances.ExampleMod;
 import com.ostapyrih.voltcraft.api.device.PlugType;
+import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
+import com.ostapyrih.voltcraft.block.entity.generation.PortableGeneratorBlockEntity;
+import com.ostapyrih.voltcraft.gametest.framework.TestCords;
+import com.ostapyrih.voltcraft.simulation.wire.OutletHost;
 import com.ostapyrih.voltcraft.api.device.PortReading;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
@@ -163,6 +170,100 @@ public class BatteryChargerGameTests {
         context.runAfterDelay(160, () -> {
             between(context, left[0], left[0], BatteryCellItem.getCharge(charger.getItem(0)), "dead mains charge nothing");
             context.assertTrue(charger.getLamp(0) == BatteryChargerBlockEntity.Lamp.OFF, "lamp off");
+            context.succeed();
+        });
+    }
+
+    private static ApplianceBlockEntity gadget(GameTestHelper context, Appliance kind) {
+        context.setBlock(CHARGER, ExampleMod.APPLIANCES.get(kind).get());
+        String problem = cable(context, PlugType.USB);
+        context.assertTrue(problem == null, "cable: " + problem);
+        return (ApplianceBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(CHARGER));
+    }
+
+    /** Too much for the adapter: it never gives above 2 A, and works again with a lamp of 5 W. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public void testAdapterSurvivesOverload(GameTestHelper context) {
+        charger(context);
+        Plugs.putAdapter(context.getLevel(), socket(context), 0);
+        UsbAdapter adapter = socket(context).outletBank().adapter(0);
+        gadget(context, Appliance.USB_HEATER);
+        double[] most = new double[1];
+        for (int t = 20; t < 100; t++) {
+            context.runAfterDelay(t, () -> most[0] = Math.max(most[0], adapter.outputAmps()));
+        }
+        context.runAfterDelay(100, () -> {
+            between(context, 0.0, 2.05, most[0], "amps under overload");
+            context.assertTrue(adapter.watts() < 13.0, "no more than its rating from the mains, got " + adapter.watts());
+            context.setBlock(CHARGER, Blocks.AIR);
+        });
+        ApplianceBlockEntity[] lamp = new ApplianceBlockEntity[1];
+        context.runAfterDelay(110, () -> lamp[0] = gadget(context, Appliance.USB_LAMP));
+        context.runAfterDelay(190, () -> {
+            between(context, 4.8, 5.2, adapter.outputVolts(), "volts for the lamp");
+            context.assertTrue(lamp[0].getElectricalDevice().input().isPowered(), "the lamp shines");
+            context.succeed();
+        });
+    }
+
+    /** A short in the gadget: the adapter switches off, tries again, and recovers. */
+    @GameTest(template = "empty", timeoutTicks = 260)
+    public void testAdapterSwitchesOffOnAShort(GameTestHelper context) {
+        charger(context);
+        Plugs.putAdapter(context.getLevel(), socket(context), 0);
+        UsbAdapter adapter = socket(context).outletBank().adapter(0);
+        gadget(context, Appliance.USB_SHORTED);
+        int[] off = new int[1];
+        for (int t = 20; t < 120; t++) {
+            context.runAfterDelay(t, () -> off[0] += adapter.fault(0.0, 0.0) == DeviceFault.SHORT_CIRCUIT ? 1 : 0);
+        }
+        context.runAfterDelay(120, () -> {
+            context.assertTrue(off[0] > 80, "off nearly all the time, was for " + off[0] + " of 100 ticks");
+            context.setBlock(CHARGER, Blocks.AIR);
+        });
+        context.runAfterDelay(130, () -> gadget(context, Appliance.USB_LAMP));
+        context.runAfterDelay(240, () -> {
+            between(context, 4.8, 5.2, adapter.outputVolts(), "works again");
+            context.succeed();
+        });
+    }
+
+    /** The adapter also fits a generator and an extension lead behind it, with all its outlets full of them. */
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public void testAdapterInGeneratorAndExtensionLead(GameTestHelper context) {
+        BlockPos generatorPos = new BlockPos(1, 1, 1);
+        BlockPos leadPos = new BlockPos(3, 1, 3);
+        BlockPos[] lamps = {new BlockPos(3, 1, 1), new BlockPos(5, 1, 3)};
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 8; z++) {
+                context.setBlock(new BlockPos(x, 0, z), Blocks.SMOOTH_STONE);
+            }
+        }
+        context.setBlock(generatorPos, VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER);
+        PortableGeneratorBlockEntity generator = (PortableGeneratorBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(generatorPos));
+        generator.addFuel(20000);
+        generator.engine().start();
+        context.setBlock(leadPos, VoltcraftBlocks.EXTENSION_LEAD_5.defaultBlockState().setValue(FixtureBlock.FACING, Direction.UP));
+        OutletBlockEntity lead = (OutletBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(leadPos));
+        TestCords.plugIn(context.getLevel(), generator, 0, context.absolutePos(leadPos));
+        OutletHost[] hosts = {generator, lead};
+        for (int outlet = 0; outlet < lead.outletBank().size(); outlet++) {
+            if (outlet != 1) {
+                Plugs.putAdapter(context.getLevel(), lead, outlet);
+            }
+        }
+        for (int i = 0; i < 2; i++) {
+            context.setBlock(lamps[i], ExampleMod.APPLIANCES.get(Appliance.USB_LAMP).get());
+            context.assertTrue(Plugs.putAdapter(context.getLevel(), hosts[i], 1) == null, "adapter " + i);
+            String problem = Plugs.plugIn(context.getLevel(), hosts[i], 1, context.absolutePos(lamps[i]), PlugType.USB);
+            context.assertTrue(problem == null, "cable " + i + ": " + problem);
+        }
+        context.runAfterDelay(280, () -> {
+            for (int i = 0; i < 2; i++) {
+                ApplianceBlockEntity lamp = (ApplianceBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(lamps[i]));
+                between(context, 4.7, 5.2, lamp.getElectricalDevice().input().reading().volts(), "volts at lamp " + i
+                    + ", generator on: " + generator.isActiveSource() + ", breaker open: " + generator.isBreakerOpen());
+            }
             context.succeed();
         });
     }

@@ -53,11 +53,11 @@
 | [[battery_21700_high_drain]] | стійка | так |
 | [[battery_coin_cr2032]], [[battery_cell_lisocl2]] | у самому VoltCraft нікуди, вони для приладів з інших модів | ні |
 
-Заряджай їх у [[battery_charger|зарядці]] від 5–16 В постійного струму або на [[battery_bench|стенді]], який вмикається в розетку на 230 В і заряджає елементи навіть усередині приладу.
+Заряджай їх у [[battery_charger|зарядці]]: це невеликий лоточок, який живиться 5 вольтами від [[adapter_usb|USB-блочка]]. Ось [як його підключити](circuits.html#charging-aa-and-18650-cells). Або візьми [[battery_bench|стенд]], який вмикається в розетку на 230 В і заряджає елементи навіть усередині приладу.
 
 Елементи втрачають заряд і в скрині. Найгірше тримає NiMH: за 30 діб Minecraft іде близько третини.
 
-@recipe battery_cell_nimh battery_18650_li_ion battery_charger battery_bench
+@recipe battery_cell_nimh battery_18650_li_ion battery_charger adapter_usb cord_usb battery_bench
 
 ## Стійка
 
