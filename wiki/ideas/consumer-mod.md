@@ -37,6 +37,10 @@ What these figures lead to (one night is 10 minutes of play, 4 hours of use):
 * at 80% voltage the furnace gives 64% of its power (one item in 47 s) and the incandescent lamp dims;
 * a survival player can go from the first panel to a lit, heated base without the Energy Bridge.
 
+## Small loads, 5 to 24 V
+
+Listed with their figures in Phase 15 of the [[../implementation-plan|plan]]. First set: LED strip, desk lamp, electric lock with bell, fan.
+
 ## Household loads
 
 Branch H of the [[../implementation-plan|plan]] makes the sockets, these are what goes into them. Real devices, 230 V; figures proposed.

@@ -495,3 +495,7 @@ Phases 15 to 23 in the [[implementation-plan|plan]]. Loads stay in separate mods
 ## [2026-12-31] decision | Industrial generators and their drives are separate blocks
 
 One synchronous generator, five sources: steam, water, wind, sun, engine. Household sources stay single blocks and get a phase of their own, 16b (proposed). See the [[implementation-plan|plan]].
+
+## [2026-12-31] decision | Devices get shapes of their own, small loads listed
+
+37 device blocks are plain cubes; Phase 14b of the [[implementation-plan|plan]] gives them the size and outline of the real device in four packs, sources first. Household sources of Phase 16b agreed. Small 5–24 V loads are listed in Phase 15.

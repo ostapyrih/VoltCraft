@@ -25,7 +25,8 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 12 | Power quality | Ripple | ✅ Done |
 | 12b | House wiring: thin wires, mains cable, sockets, panel, plugs | — | ✅ Done |
 | 14 | Shock protection, water, remaining instruments, tools, bench | Live wires in water, gloves, residual-current breaker | ✅ Done |
-| 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Next |
+| 14b | New look: devices with a shape of their own instead of cubes | — | Next |
+| 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Planned |
 | 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Planned |
 | 16b | H1b: household sources | Power without coal and without a field of panels | Planned |
 | 17 | G0: foundations of a large grid | Distance, shared frequency, reactive power | Planned |
@@ -57,6 +58,7 @@ New figures below are *proposed* (rule 4) unless a source or a calculation stand
 
 | Phase | Branch | Scope | Needs |
 | --- | --- | --- | --- |
+| 14b | all | A shape for every device block | — |
 | 15 | E1 | Power adapters, USB, thin low-voltage cable | — |
 | 16 | H1 | A panel built from modules, voltage relay, switching comfort | — |
 | 16b | H1b | Household sources: small wind, stream, balcony solar, standby generator | — |
@@ -90,6 +92,47 @@ are in [[ideas/consumer-mod|consumer mod]].
 
 ---
 
+## Phase 14b: Devices that look like devices
+
+**What is missing:** 37 device blocks are plain cubes with a picture on each side: every generator, battery, converter,
+inverter, rectifier, transformer, breaker and switch. Only the things of a house wall (sockets, panel, meter) have a shape. A generator can
+be told from an inverter by its colour only (seen by the user 2026-12-31).
+
+**Rules**
+* One block is one metre: a device is as large as the real one, not as large as its block.
+* It is recognised by its outline from ten blocks away, without its colour.
+* The screws stay where they are, so no circuit has to be rebuilt. A smaller body gets a short lead or a terminal strip out to the screw.
+* What moves in life moves here: fan, flywheel, pull cord, crank, lever, lamp, needle. Only while the device runs.
+* Models are plain boxes, at most about 40 each, no ticking. New blocks of later phases follow the same rules.
+
+| Pack | Blocks | New look |
+| --- | --- | --- |
+| **1. Sources** | `generator_portable_inverter` | A small suitcase set, 0.5 × 0.3 × 0.45 m: handle on top, pull cord at the side, two sockets, exhaust; shakes a little |
+| | `generator_three_phase` | Open tube frame on two wheels, tank on top, engine and alternator seen inside |
+| | `generator_hand_crank` | A box on a stand with a crank that turns |
+| | four solar panels | 4 cm thin on a frame, tilted towards the sun by the player: flat, 30° or 60°; the concentrator has lenses |
+| **2. Batteries** | `battery_block_lead_acid` | Low black box with six caps and two lead posts |
+| | `battery_block_lifepo4`, `battery_block_lto` | Metal rack module with handles and a row of charge lamps |
+| | `battery_block_nicd`, `battery_block_nimh` | Row of separate cells in a steel tray |
+| | `battery_rack_modular`, `battery_charger`, `battery_bench` | The cells inside are seen |
+| **3. Conversion** | five inverters | Flat case with cooling fins, screen and fan; may hang on a wall |
+| | `charge_controller_mppt`, `battery_charger_mains` | Small wall case with fins and a screen |
+| | four DC converters | Small finned brick on a mounting plate |
+| | three rectifiers, two transformers | Diodes on a heat sink; iron core with two copper coils |
+| | `capacitor_bank`, two energy bridges | Row of tall cans; case with a coil in the middle |
+| **4. Switchgear** | `circuit_breaker`, `residual_current_breaker`, `fuse_box` | Small box on the wall or floor with a lever or a cartridge behind glass |
+| | `knife_switch`, `contactor_relay`, `copper_busbar` | Open copper blades that move; contactor on a rail; bar on insulators |
+
+* **Order:** pack 1 first, then 2, 3, 4. Each is a release of its own.
+* **Who:** models and movement in code, textures by the artist from `docs/assets.md`, because every model needs a new layout of its texture.
+* Bare cables stay full blocks for now: their size is what joins them to every neighbour.
+
+**Done when**
+* no device of the pack is a full cube, and each is named rightly from its outline on a grey picture;
+* every circuit test passes without a change of the terminals;
+* a world with old devices opens and every wire still ends at a screw;
+* 100 running devices in sight cost no more than 5% of the frame rate.
+
 ## Phase 15 (E1): Power adapters and USB
 
 **Missing effect:** 5 V and 12 V exist only behind a full-size converter block that has to be wired and set.
@@ -114,6 +157,30 @@ are in [[ideas/consumer-mod|consumer mod]].
 * the drops above hold within 5%;
 * overload switches the adapter off, it does not burn;
 * a USB-C device gets 20 V from a USB-C charger and 5 V from a simple one.
+
+### What plugs in: small loads
+
+Loads belong to mods on the API (rule 5). They are listed here because they decide which adapters are worth making.
+Usual figures of such devices, *proposed*.
+
+| Device | Supply | Power | Why it is interesting |
+| --- | --- | --- | --- |
+| Phone, radio set | USB 5 V | 10 W while charging | Has a battery of its own; TactCraft has the first |
+| Laptop | USB-C 20 V | 65 W | Refuses a weak charger or charges slowly |
+| Desk lamp, night light | USB 5 V | 5 W, 1 W | Light without wiring a room |
+| LED strip | 12 V or 24 V | 4.8 W per block | Dims at the far end at 12 V, hardly at 24 V |
+| Router, repeater | 12 V | 8 W | Runs day and night; drops out in a brownout |
+| Camera, motion sensor | 12 V | 5 W, 0.5 W | A long thin cable to the yard |
+| Electric lock, bell | 12 V | 6 W, 3 W for a moment | Door opens by a button or by failure of the supply |
+| Speaker | USB or 12 V | 10 W | Hums on a bare rectifier |
+| Fan | 12 V | 3 W | Cools computers and inverters |
+| Soldering iron | 24 V | 60 W | Tool for a workbench of electronics |
+| Camping fridge, small pump | 12 V | 45 W, 40 W | Straight from a car battery, no inverter |
+| Clock, thermometer, remote | CR2032 or AAA | below 1 mW | Years on one cell |
+
+* Everything small in a house together, a strip of 5 blocks, router, camera and a phone, takes 47 W: 0.38 kWh in a Minecraft day, just what **one** mono panel gives.
+* A lead-acid block of 1.44 kWh lights that strip for 2.5 hours of play.
+* **First set for the consumer mod:** LED strip, desk lamp, electric lock with bell, fan. Together they use 5, 12 and 24 V, a long cable, a short peak and ripple.
 
 ## Phase 16 (H1): A house that protects itself
 
