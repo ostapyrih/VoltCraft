@@ -219,7 +219,7 @@ Usual figures of such devices, *proposed*.
 | Power station, small | Camp | 256 Wh; *proposed* 300 W; sun up to 110 W at 11–30 V |
 | Power station, medium | A room in an outage, tools on a site | 1024 Wh, 1800 W; sun up to 500 W at 11–60 V |
 | Power station, large, on wheels | Fridge and light for a day | 3600 Wh, *proposed* 3600 W; sun up to 1600 W at 11–150 V |
-| Folding phone panel | Charges a phone or a power bank on the way | *Proposed:* 20 W, USB 5 V 2.4 A. Folded it is a book of 28 × 16 × 3 cm in one slot; a click lays it on the ground, open 0.1 m² |
+| Folding solar panel, 25, 50 and 100 W | Phone, power bank or station on the way | *Proposed:* USB 5 V 2.4 A on all three; 50 and 100 W also have an 18 V lead for a station. Open 0.12, 0.23 and 0.47 m². Folded one slot; a click lays it on the ground |
 
 (Energy, medium output and solar limits are those of real stations of these three sizes.)
 
@@ -227,8 +227,8 @@ Usual figures of such devices, *proposed*.
 * **Carried as an item** with its charge inside, like a mined battery block. One in a slot; the large one slows the player down.
 * **Backup:** plugged in between socket and device it passes the mains through and takes over within one tick when they fail. So a computer survives an outage before Phase 22.
 * Everything small in a house (47 W) runs 12 minutes of play on the small one, 46 on the medium, 163 on the large one.
-* The folding panel is for phones only (user, 2026-12-31). At noon it gives about 17 W: a 15 Wh phone is full in 2.5 minutes of play, the small power bank in 6. No sun, no charge.
-* A station charges from a socket (the medium one in 2 minutes at 1200 W), from a car battery, or from the ordinary solar panels.
+* **What a folding panel is good for** (sizes set by the user, 2026-12-31). The 25 W one gives about 22 W at noon: a 15 Wh phone is full in 2 minutes of play. The 100 W one fills the small station in 1.4 Minecraft days and the medium one in 5.7; the 50 W one takes twice as long.
+* A station charges from a socket (the medium one in 2 minutes at 1200 W), from a car battery, a folding panel, or ordinary panels.
 * **Why it does not replace a built system:** it costs more per kWh than a battery block, cannot feed the wires of a house, and its output is limited. The medium one will not boil a 2000 W kettle.
 * Law 4 divides item cells from battery blocks. A station is a block that is carried, a power bank an item with 18650 cells inside.
 

@@ -515,3 +515,7 @@ The engine drive and biofuel leave the [[implementation-plan|plan]]. Sources bur
 ## [2026-12-31] decision | Small phone panel, a real cell charger, a model for everything
 
 In the [[implementation-plan|plan]]: the folding panel is 20 W for phones, not 110–220 W. Phase 14b now covers real size and connection as well as shape; the cell charger becomes a small tray with a 230 V cord.
+
+## [2026-12-31] decision | Folding panels of 25, 50 and 100 W
+
+The two larger ones also charge a power station. Work on Phase 14b of the [[implementation-plan|plan]] started with the cell charger and the generators.
