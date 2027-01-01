@@ -19,7 +19,7 @@ VoltCraft works like real electricity. Current needs a way there **and** a way b
 
 1. **Two wires, always.** Plus and minus, or L and N. With one wire nothing flows.
 2. **Direct or alternating.** Panels and batteries give DC: plus and minus. Generators, inverters and wall sockets give AC: L and N. An [inverter](converters.html) turns DC into AC, a rectifier turns AC into DC.
-3. **Match the volts.** A 48 V battery needs the controller and the inverter set to 48 V.
+3. **Match the volts.** A 48 V battery needs the controller set to 48 V. The inverter finds out by itself.
 4. **Thick wire for big current.** The lower the voltage, the more current the same power takes. See [which wire to take](wires.html#which-wire-to-take).
 5. **Ask the multimeter.** Right-click a wire or a device and it says what flows, or [what is wrong](problems.html).
 
@@ -43,4 +43,4 @@ VoltCraft works like real electricity. Current needs a way there **and** a way b
 | Start a fuel generator | add fuel, then right-click with an empty hand a few times |
 | Stop it | Shift + right-click with an empty hand |
 | Put batteries into an instrument | hold it, Shift + right-click |
-| Set the voltage of a controller or inverter | right-click it with an empty hand |
+| Set the voltage of a controller | right-click it with an empty hand |

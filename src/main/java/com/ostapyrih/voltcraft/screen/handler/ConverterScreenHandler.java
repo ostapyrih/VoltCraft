@@ -36,7 +36,7 @@ public class ConverterScreenHandler extends AbstractContainerMenu implements Blo
     public static final int PROP_EFFICIENCY_X10 = 12;
     public static final int PROP_THD_X10 = 13;
     public static final int PROP_STATE_ORDINAL = 14;
-    public static final int PROP_FLAGS = 15; // bit 0: tripped, bit 1: configurable, bit 2: grid-tie, bit 3: charging
+    public static final int PROP_FLAGS = 15; // bit 0: tripped, bit 1: configurable, bit 2: grid-tie, bit 3: charging, bit 4: finds its battery voltage
     public static final int PROP_INPUT_PORT_DIR = 16;
     public static final int PROP_OUTPUT_PORT_DIR = 17;
     public static final int PROP_TYPE_KIND = 18; // 0: DC-DC, 1: Inverter, 2: Transformer, 3: Rectifier, 4: Charge Controller
@@ -86,7 +86,8 @@ public class ConverterScreenHandler extends AbstractContainerMenu implements Blo
             net.minecraft.world.level.block.entity.BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
             if (be instanceof AbstractPowerConverterBlockEntity converter) {
                 propertyDelegate.set(PROP_TYPE_KIND, converter.getTypeKind());
-                propertyDelegate.set(PROP_FLAGS, (converter.isOutputConfigurable() ? 2 : 0) | (converter.isGridTie() ? 4 : 0));
+                propertyDelegate.set(PROP_FLAGS, (converter.isOutputConfigurable() ? 2 : 0) | (converter.isGridTie() ? 4 : 0)
+                    | (converter.findsBankItself() ? 16 : 0));
                 propertyDelegate.set(PROP_TARGET_VOLTAGE_X10, (int) Math.round(converter.getTargetOutputVoltage() * 10.0));
                 propertyDelegate.set(PROP_NOMINAL_INPUT_VOLTAGE_X10, (int) Math.round(converter.getNominalInputVoltage() * 10.0));
             }
@@ -173,6 +174,10 @@ public class ConverterScreenHandler extends AbstractContainerMenu implements Blo
     /** The inverter works backwards and charges its battery. */
     public boolean isCharging() {
         return (propertyDelegate.get(PROP_FLAGS) & 8) != 0;
+    }
+
+    public boolean findsBankItself() {
+        return (propertyDelegate.get(PROP_FLAGS) & 16) != 0;
     }
 
     public boolean isGridTie() {

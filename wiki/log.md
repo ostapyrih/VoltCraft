@@ -611,3 +611,7 @@ Asked by the user, to whom only the 2.5 mm² wire made sense. Copper wires of 2.
 ## [2027-01-01] feat | The modular panel says which cable a breaker guards
 
 Asked by the user, who could not tell. Groups 1, 2 and 3 carry their number and an arrow to the side of their cable, and the label under the crosshair names it too. The guide says that two modules in one group are in series, not two lines; for more than three lines a second panel is fed from a group. Pictures show one breaker per line.
+
+## [2027-01-01] fix | Inverters find the voltage of their battery
+
+Reported by the user: a television in standby (8 W) on a 1.5 kW inverter with a 12 V battery, and the window showed 2 W. The inverter was still set to 48 V, so it was off and 2 W was its own idle draw. It now takes the voltage that lies steadily on its input for a second; the grid-tie one keeps its buttons, because solar panels have no fixed voltage. The window says when the battery is missing or too low.

@@ -151,6 +151,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
                     if (isOutputConfigurable()) flags |= 2;
                     if (isGridTie()) flags |= 4;
                     if (isCharging()) flags |= 8;
+                    if (findsBankItself()) flags |= 16;
                     yield flags;
                 }
                 case ConverterScreenHandler.PROP_INPUT_PORT_DIR -> screwSide(0, getInputPortDirection()).ordinal();
@@ -196,6 +197,11 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
 
     public int getTypeKind() {
         return 0;
+    }
+
+    /** Whether it sets itself to the voltage of its battery. */
+    public boolean findsBankItself() {
+        return false;
     }
 
     public double getNominalInputVoltage() {

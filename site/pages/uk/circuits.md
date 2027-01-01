@@ -23,7 +23,7 @@ generator_portable_inverter ; out=plug @спереду ; note=Закинь ву�
 solar_panel_monocrystalline ; out=+ - @+ спереду, − ззаду ; note=Над нею має бути відкрите небо
 charge_controller_mppt ; in=+ - @ззаду ; out=+ - @спереду ; note=Постав 48V Bank
 battery_block_lifepo4 ; in=+ - @+ зліва, − справа ; out=+ - @ті самі гвинти ; note=48 В
-inverter_pure_sine ; in=+ - @ззаду ; out=plug @спереду ; note=Постав 48V In
+inverter_pure_sine ; in=+ - @ззаду ; out=plug @спереду
 !Будь-який прилад із вилкою ; in=plug
 ```
 

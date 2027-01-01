@@ -192,6 +192,53 @@ public class ScrewsAndSocketsGameTests {
         });
     }
 
+    @GameTest(template = "empty", timeoutTicks = 160)
+    public void testInverterFindsATwelveVoltBattery(GameTestHelper context) {
+        chain(context, 12.8, 12.0);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 160)
+    public void testInverterFindsATwentyFourVoltBattery(GameTestHelper context) {
+        chain(context, 25.6, 24.0);
+    }
+
+    /** A new inverter, set to nothing: house cable, wall gland, socket, extension lead and a small device at the end. */
+    private static void chain(GameTestHelper context, double volts, double bank) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 7, 4, 7)) {
+            context.setBlock(pos, pos.getY() == 0 || pos.getZ() == 4 ? Blocks.BRICKS : Blocks.AIR);
+        }
+        BlockPos at = new BlockPos(3, 1, 2);
+        place(context, at, VoltcraftBlocks.INVERTER_MODIFIED_SINE, Direction.EAST);
+        source(context, new BlockPos(2, 1, 1), volts);
+        for (BlockPos pos : new BlockPos[]{new BlockPos(2, 1, 0), new BlockPos(1, 1, 0), new BlockPos(1, 1, 1), new BlockPos(1, 1, 2)}) {
+            context.setBlock(pos, VoltcraftGameTestMod.bareCable);
+        }
+        TestWires.lead(context, at, 0, new BlockPos(2, 1, 2), new BlockPos(2, 1, 1));
+        TestWires.lead(context, at, 1, new BlockPos(2, 1, 2), new BlockPos(1, 1, 2));
+        net.minecraft.world.entity.player.Player player = context.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(VoltcraftBlocks.WALL_GLAND);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        BlockPos wall = context.absolutePos(new BlockPos(5, 1, 4));
+        context.assertTrue(stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
+            new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(wall).relative(Direction.NORTH, 0.5), Direction.NORTH, wall, false))).consumesAction(), "gland");
+        WiringGameTests.fixture(context, VoltcraftBlocks.SOCKET_SINGLE, new BlockPos(7, 1, 5), Direction.SOUTH);
+        WiringGameTests.line(context, WiringGameTests.mains(), Direction.DOWN, new BlockPos(3, 1, 3));
+        WiringGameTests.line(context, WiringGameTests.mains(), Direction.SOUTH, new BlockPos(3, 1, 3), new BlockPos(4, 1, 3));
+        WiringGameTests.line(context, WiringGameTests.mains(), Direction.NORTH, new BlockPos(6, 1, 5));
+        WiringGameTests.fixture(context, VoltcraftBlocks.EXTENSION_LEAD_5, new BlockPos(6, 1, 7), Direction.UP);
+        WiringGameTests.plug(context, new BlockPos(7, 1, 5), 0, new BlockPos(6, 1, 7), null);
+        BlockPos tv = new BlockPos(4, 1, 7);
+        ApplianceBlockEntity radio = WiringGameTests.place(context, tv, Appliance.RADIO, Direction.NORTH);
+        TestCords.plugIn(context.getLevel(), entity(context, new BlockPos(6, 1, 7)), 0, context.absolutePos(tv));
+        AbstractPowerConverterBlockEntity inverter = entity(context, at);
+        context.runAfterDelay(100, () -> {
+            near(context, bank, 0.1, inverter.getNominalInputVoltage(), "battery voltage found");
+            near(context, 30.0, 0.5, watts(radio), "device at the end");
+            near(context, 30.0, 1.0, inverter.getOutputPowerWatts(), "watts shown by the inverter");
+            context.succeed();
+        });
+    }
+
     /** The two common sockets of a three-phase generator are on L1 and L3; the red one between them has all three. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public void testCommonSocketsOfTheThreePhaseGenerator(GameTestHelper context) {

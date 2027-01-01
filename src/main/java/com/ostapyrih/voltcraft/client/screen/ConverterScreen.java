@@ -32,6 +32,7 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
     private Button resetTripButton;
 
     private int currentTypeKind = -1;
+    private boolean ownBank;
     private boolean controlsInitialized = false;
 
     public ConverterScreen(ConverterScreenHandler handler, Inventory inventory, Component title) {
@@ -53,6 +54,7 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
 
         int type = this.menu.getTypeKind();
         this.currentTypeKind = type;
+        this.ownBank = this.menu.findsBankItself();
 
         if (type == 0) {
             // DC-DC Converters: Exclusive preset voltage selections (5V, 12V, 24V, 48V)
@@ -71,7 +73,7 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
             this.preset48Btn = Button.builder(Component.literal("48V"), b -> setPresetVoltage(48.0, ConverterScreenHandler.BUTTON_PRESET_48V))
                 .bounds(left + 216, top + 128, 58, 22).build();
             this.addRenderableWidget(this.preset48Btn);
-        } else if (type == 1) {
+        } else if (type == 1 && !this.menu.findsBankItself()) {
             // DC-AC Inverters: Nominal DC input standard selection (12V, 24V, 48V)
             this.in12Btn = Button.builder(Component.literal("12V In"), b -> setInverterInput(12.0, ConverterScreenHandler.BUTTON_INVERTER_IN_12V))
                 .bounds(left + 30, top + 128, 74, 22).build();
@@ -147,7 +149,7 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
     @Override
     public void containerTick() {
         super.containerTick();
-        if (!controlsInitialized || this.currentTypeKind != this.menu.getTypeKind()) {
+        if (!controlsInitialized || this.currentTypeKind != this.menu.getTypeKind() || this.ownBank != this.menu.findsBankItself()) {
             rebuildControls();
         } else {
             updatePresetButtonLabels();
@@ -229,7 +231,12 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
             int nom = (int) Math.round(this.menu.getNominalInputVoltage());
             double minIn = nom <= 15 ? 10.0 : (nom <= 30 ? 20.0 : 40.0);
             double maxIn = nom <= 15 ? 16.5 : (nom <= 30 ? 33.0 : 66.0);
-            context.drawString(this.font, "DC Input Mode:", left + 16, top + 114, 0xFF8B949E, false);
+            double volts = this.menu.getInputVoltage();
+            context.drawString(this.font, this.ownBank ? "Battery:" : "DC Input Mode:", left + 16, top + 114, 0xFF8B949E, false);
+            if (this.ownBank) {
+                context.drawString(this.font, volts < 1.0 ? "not connected" : volts < minIn ? "too low, charge it" : volts > maxIn ? "too high"
+                    : "found by itself", left + 100, top + 128, volts < minIn || volts > maxIn ? 0xFFFF7B72 : 0xFFE6EDF3, false);
+            }
             context.drawString(this.font, String.format("%dV DC (%.0fV-%.0fV)", nom, minIn, maxIn), left + 100, top + 114, 0xFFFFD700, false);
         } else if (this.menu.getTypeKind() == ConverterScreenHandler.TYPE_CHARGE_CONTROLLER) {
             int bank = (int) Math.round(this.menu.getTargetVoltage());

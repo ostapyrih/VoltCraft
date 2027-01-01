@@ -28,7 +28,8 @@
 
 - The fan turns while the inverter runs.
 - Battery **+** and **−** on the back, L and N on the left side, sockets on the front.
-- Right-click and choose **12V In**, **24V In** or **48V In**. It starts at 48 V.
+- It sees by itself whether the battery is 12, 24 or 48 V. Only the [[inverter_grid_tie]] has to be set: right-click it and choose **12V In**, **24V In** or **48V In**.
+- An output of 0 W and **OFF** at the top mean that the battery is empty or not connected; the window says which.
 - An overloaded inverter switches off within 3 seconds and tries again 10 seconds later. Switch something off, or take a bigger one.
 - The [[inverter_grid_tie]] gives nothing on its own. For a house on batteries take the pure sine or the hybrid one.
 - Two sources on one line have to run in step. Two that were started apart usually trip when you join them, so start the second one **while it is already connected** to the live line, or keep their lines apart.

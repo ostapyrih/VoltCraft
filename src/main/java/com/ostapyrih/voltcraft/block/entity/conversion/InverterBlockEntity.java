@@ -87,6 +87,9 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
     private boolean floating;
 
     private double nominalInputVoltage = 48.0;
+    /** Long enough not to follow a voltage that only passes by while wires are laid. */
+    private static final int BANK_FOUND_TICKS = 20;
+    private int otherBankTicks;
 
     // --- Protection state ---
     private boolean inverterTripped = false;
@@ -154,6 +157,7 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
             return;
         }
         super.doTickElectrical(world);
+        findBank();
         updateKernelInverterProtection();
         if (inverterType.isGridTie()) {
             followGrid(world);
@@ -360,6 +364,27 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
     @Override
     public boolean isActiveSource() {
         return ConverterElement.isActiveSource(isTripped(), stagedOutputEmf);
+    }
+
+    /** Whether the inverter sees by itself if its battery is one of 12, 24 or 48 V. Behind a grid-tie one are solar panels, whose voltage wanders. */
+    @Override
+    public boolean findsBankItself() {
+        return isGridForming();
+    }
+
+    private void findBank() {
+        double found = inputVoltage >= 10.0 && inputVoltage <= 16.5 ? 12.0
+            : inputVoltage >= 20.0 && inputVoltage <= 33.0 ? 24.0
+            : inputVoltage >= 40.0 && inputVoltage <= 66.0 ? 48.0 : nominalInputVoltage;
+        if (!findsBankItself() || found == nominalInputVoltage) {
+            otherBankTicks = 0;
+        } else if (++otherBankTicks >= BANK_FOUND_TICKS) {
+            otherBankTicks = 0;
+            setNominalInputVoltage(found);
+            inverterTripped = false;
+            overloadTicks = 0;
+            cooldownTicks = 0;
+        }
     }
 
     private void updateKernelInverterProtection() {

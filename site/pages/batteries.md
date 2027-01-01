@@ -4,7 +4,7 @@
 
 ![From the left: the bench, a cell rack, NiMH, NiCd, LTO, LiFePO₄ and lead-acid](images/batteries.png)
 
-| Battery | Volts | Energy | Set controller and inverter to |
+| Battery | Volts | Energy | Set controller to |
 |---|---|---|---|
 | [[battery_block_lifepo4]] | 48 V | 4.8 kWh | 48 V |
 | [[battery_block_lead_acid]] | 12 V | 1.44 kWh | 12 V |

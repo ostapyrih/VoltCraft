@@ -21,7 +21,7 @@ $$\tilde{V} = V_{\text{RMS}} \angle \theta \qquad \tilde{I} = I_{\text{RMS}} \an
 
 > **Code source:** `simulation/conversion/InverterType.java` — exact THD / efficiency / power / voltage.
 > All four output $230\text{ V}$ nominal. DC input modes with UVLO/OVP are implemented in
-> `InverterBlockEntity` (12 V in: UVLO 10 V / OVP 16.5 V; 24 V in: 20 V / 33 V; 48 V in: 40 V / 66 V).
+> `InverterBlockEntity` (12 V in: UVLO 10 V / OVP 16.5 V; 24 V in: 20 V / 33 V; 48 V in: 40 V / 66 V). All but the grid-tie one take the mode from the voltage that lies on the input for 20 ticks (`findBank`).
 
 | Inverter (code) | Block ID | THD | $\eta$ | Max power | Grid-tie | ATS |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

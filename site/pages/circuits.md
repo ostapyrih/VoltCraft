@@ -23,7 +23,7 @@ The panel charges the battery through the controller, and the inverter makes 230
 solar_panel_monocrystalline ; out=+ - @+ front, − back ; note=Open sky above it
 charge_controller_mppt ; in=+ - @back ; out=+ - @front ; note=Set it to 48V Bank
 battery_block_lifepo4 ; in=+ - @+ left, − right ; out=+ - @the same screws ; note=48 V
-inverter_pure_sine ; in=+ - @back ; out=plug @front ; note=Set it to 48V In
+inverter_pure_sine ; in=+ - @back ; out=plug @front
 !Any device with a plug ; in=plug
 ```
 
