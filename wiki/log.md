@@ -607,3 +607,7 @@ Asked by the user. Six adapters of 2 A (9, 12, 16, 18, 21, 24 V) and one round c
 ## [2027-01-01] feat | Wires named by size, useless ones gone
 
 Asked by the user, to whom only the 2.5 mm² wire made sense. Copper wires of 2.5, 16 and 50 mm² for 32, 100 and 200 A; the 16 mm² one had been rated 120 A and only burnt at about 245. Every wire says its amps, watts and purpose in the tooltip. Bare copper and gold are parts now. Silver wire, the superconductor and the aluminium line are gone; aluminium comes back with poles.
+
+## [2027-01-01] feat | The modular panel says which cable a breaker guards
+
+Asked by the user, who could not tell. Groups 1, 2 and 3 carry their number and an arrow to the side of their cable, and the label under the crosshair names it too. The guide says that two modules in one group are in series, not two lines; for more than three lines a second panel is fed from a group. Pictures show one breaker per line.

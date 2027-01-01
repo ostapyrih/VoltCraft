@@ -143,12 +143,15 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("voltcraft.timer.off", "Off at");
         add("voltcraft.panel.tripped", "tripped");
         add("voltcraft.modular_panel.main", "Whole house");
-        add("voltcraft.modular_panel.group", "Group %s");
+        add("voltcraft.modular_panel.group.1", "Group 1 (cable on the left)");
+        add("voltcraft.modular_panel.group.2", "Group 2 (cable below)");
+        add("voltcraft.modular_panel.group.3", "Group 3 (cable on the right)");
         add("voltcraft.modular_panel.place", "free place");
         add("voltcraft.modular_panel.empty", "Free place: put a module in");
         add("voltcraft.modular_panel.taken", "This place is taken. Pliers take a module out");
         add("voltcraft.modular_panel.replaced", "Panel replaced, its wires stay");
         add("voltcraft.modular_panel.hint", "Top rail: %s places for the whole house. Bottom rail: 3 groups of %s. A rail part without a module is open");
+        add("voltcraft.modular_panel.hint.groups", "Group 1 feeds the cable on the left, 2 the one below, 3 the one on the right. Modules of one group follow each other on the same cable");
         add("voltcraft.modular_panel.hint.replace", "Click an older panel with it to replace that one; the wires stay");
         add("voltcraft.voltage_relay.low", "Off below");
         add("voltcraft.voltage_relay.high", "Off above");

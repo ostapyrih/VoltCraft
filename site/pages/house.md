@@ -60,7 +60,7 @@ A [[modular_panel_6]] or [[modular_panel_12]] takes the parts you choose, so eve
 ![A panel with a voltage relay, two residual-current modules and breakers; one breaker is off](images/panel.png)
 
 1. Click the wall with the panel. Click an **old panel** with it to take its place: the cables stay on and you get the old one back. A panel of 12 also replaces one of 6 and keeps its modules.
-2. Click a free place with a module. The **top rail** is for the whole house, the **bottom rail** has the three groups: left, below, right.
+2. Click a free place with a module. The **top rail** is for the whole house, the **bottom rail** has the three groups. The arrows on the panel show their cables: **1** leaves on the left, **2** below, **3** on the right.
 3. Click a lever to switch it, or to close it after a fault. [[wire_stripper_pliers|Pliers]] take a module out.
 
 > A group with no module is **open**, and so is the whole house while the top rail is empty. Put at least one module on top and one in each group you use.
@@ -73,6 +73,7 @@ A [[modular_panel_6]] or [[modular_panel_12]] takes the parts you choose, so eve
 | [[panel_module_residual_100]] | when 100 mA leak | the whole house |
 | [[panel_module_voltage_relay]] | below 180 V and above 250 V. Closes again by itself after 60 s | the whole house |
 
+- **Two modules in one group** follow each other on the same cable, they do not make two lines. Use the second place to add a residual-current module to the breaker. For more than three lines, feed a second panel from one of the groups.
 - Choose a breaker for the cable, not for the device: 16 A for a group of sockets.
 - Residual-current modules and the relay do not stop too much current. Put a breaker beside them.
 - Click the **relay** to change its limits and its delay. It shows the voltage, or the seconds left in red.

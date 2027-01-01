@@ -70,6 +70,11 @@ public class ModularPanelBlock extends FixtureBlock {
         return (place % columns() - (columns() - 1) / 2.0) * PITCH;
     }
 
+    /** The same for the middle of a group, 0 to 2 from the left. */
+    public double acrossGroup(int group) {
+        return (group - (GROUPS - 1) / 2.0) * PITCH * columns() / GROUPS;
+    }
+
     public double rise(int place) {
         return place < columns() ? RAIL : -RAIL;
     }
@@ -193,6 +198,7 @@ public class ModularPanelBlock extends FixtureBlock {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("voltcraft.modular_panel.hint", columns(), columns() / GROUPS).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("voltcraft.modular_panel.hint.groups").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("voltcraft.modular_panel.hint.replace").withStyle(ChatFormatting.GRAY));
     }
 }

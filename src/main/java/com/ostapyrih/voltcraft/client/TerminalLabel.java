@@ -67,7 +67,7 @@ public final class TerminalLabel {
         PanelModule module = devices.module(place);
         int chain = panel.chainOf(place);
         MutableComponent where = chain == 0 ? Component.translatable("voltcraft.modular_panel.main")
-            : Component.translatable("voltcraft.modular_panel.group", chain);
+            : Component.translatable("voltcraft.modular_panel.group." + chain);
         if (module == null) {
             draw(graphics, where.append(": ").append(Component.translatable("voltcraft.modular_panel.place")), CLAMP);
             return;

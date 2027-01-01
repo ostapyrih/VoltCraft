@@ -24,6 +24,12 @@ final class ModularPanelRenderer implements BlockEntityRenderer<ModularPanelBloc
     private static final double OUT = 5.5;
     private static final int GREEN = 0xFF7CFF8A;
     private static final int RED = 0xFFFF7A5C;
+    private static final int INK = 0xFF2B2F33;
+    /** Each group by its number, with an arrow to the side where its cable leaves. */
+    private static final String[] GROUP_SIGNS = {"\u2190 1", "2 \u2193", "3 \u2192"};
+    /** Middle of the strip between the rails, and its front. */
+    private static final double SIGN_Y = 8.0;
+    private static final double SIGN_Z = 12.6;
     private final BlockRenderDispatcher blocks;
     private final Font font;
 
@@ -51,6 +57,10 @@ final class ModularPanelRenderer implements BlockEntityRenderer<ModularPanelBloc
         pose.translate(0.5F, 0.0F, 0.5F);
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - panel.getBlockState().getValue(FixtureBlock.FACING).toYRot()));
         pose.translate(-0.5F, 0.0F, -0.5F);
+        for (int group = 0; group < ModularPanelBlock.GROUPS; group++) {
+            String sign = block.columns() > ModularPanelBlock.GROUPS ? GROUP_SIGNS[group] : GROUP_SIGNS[group].replace(" ", "");
+            FixtureText.draw(font, pose, buffers, sign, 8.0 - block.acrossGroup(group), SIGN_Y, SIGN_Z, 0.11F, 1.8F, INK);
+        }
         for (int i = 0; i < block.places(); i++) {
             PanelModule module = panel.module(i);
             if (module == null) {
