@@ -2,6 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
+    "K": {
+      "item": "minecraft:black_dye"
+    },
     "N": {
       "item": "minecraft:iron_nugget"
     },
@@ -10,18 +13,15 @@
     },
     "W": {
       "item": "voltcraft:copper_magnet_wire"
-    },
-    "Y": {
-      "item": "minecraft:yellow_dye"
     }
   },
   "pattern": [
     "NWN",
     " W ",
-    "YR "
+    "KR "
   ],
   "result": {
     "count": 2,
-    "id": "voltcraft:cord_dc_24"
+    "id": "voltcraft:cord_dc"
   }
 }

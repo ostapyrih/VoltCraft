@@ -38,8 +38,7 @@ public class CordItem extends Item {
             case CEE_32 -> VoltcraftItems.CORD_CEE_32;
             case USB -> VoltcraftItems.CORD_USB;
             case USB_C -> VoltcraftItems.CORD_USB_C;
-            case DC_12 -> VoltcraftItems.CORD_DC_12;
-            case DC_24 -> VoltcraftItems.CORD_DC_24;
+            case DC -> VoltcraftItems.CORD_DC;
             case SOLAR -> VoltcraftItems.CORD_SOLAR;
         };
     }

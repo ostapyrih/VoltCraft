@@ -334,7 +334,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         BlockModelBuilder model = fixture(name, "fixture_dark").texture("rim", modLoc("block/cee_grey"));
         solid(model, "body", 3, 3, front + 0.6, 13, 13, 16);
         solid(model, "body", 3.4, 3.4, front, 12.6, 12.6, front + 0.6);
-        picture(model, "port_dc_12", 8, 8, front, 1.3, 1.3, 0.05, false);
+        picture(model, "port_dc", 8, 8, front, 1.3, 1.3, 0.05, false);
         picture(model, "screw_plus", 10.8, 5.2, front, 1.1, 1.1, 0.05, false);
         picture(model, "screw_minus", 5.2, 5.2, front, 1.1, 1.1, 0.05, false);
         return model;

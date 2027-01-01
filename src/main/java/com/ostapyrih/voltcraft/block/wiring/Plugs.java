@@ -1,6 +1,10 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import net.minecraft.world.level.Level;
+import com.ostapyrih.voltcraft.block.portable.PortablePower;
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
+import com.ostapyrih.voltcraft.device.DeviceAdapter;
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.item.CordItem;
 import com.ostapyrih.voltcraft.item.AdapterItem;
@@ -61,6 +65,31 @@ public final class Plugs {
 
     private static void say(Player player, String key) {
         player.displayClientMessage(Component.translatable(KEY + key, OutletBank.DEVICE_CORD), true);
+    }
+
+    /** The round plug fits every adapter, so a wrong voltage is worth a word. */
+    private static void sayJoined(Player player, OutletHost socket, int outlet) {
+        if (isWrongVoltage(player.level(), socket, outlet)) {
+            player.displayClientMessage(Component.translatable(KEY + "wrong_volts", volts(voltsOf(socket, outlet)), volts(socket.outletBank().wantedVolts(outlet))), true);
+        } else {
+            say(player, "in");
+        }
+    }
+
+    private static String volts(double volts) {
+        return volts == Math.rint(volts) ? Integer.toString((int) volts) : String.format(java.util.Locale.ROOT, "%.1f", volts);
+    }
+
+    private static double voltsOf(OutletHost socket, int outlet) {
+        PowerAdapter adapter = socket.outletBank().adapter(outlet);
+        return adapter != null ? adapter.kind().volts() : PortablePower.CAR_VOLTS;
+    }
+
+    /** Whether the round plug in {@code outlet} brings its device a voltage it is not made for. */
+    public static boolean isWrongVoltage(Level level, OutletHost socket, int outlet) {
+        BlockPos pos = socket.outletBank().plug(outlet);
+        return pos != null && socket.outletBank().type(outlet) == PlugType.DC
+            && GridDevices.of(level.getBlockEntity(pos)) instanceof DeviceAdapter device && !device.acceptsVolts(voltsOf(socket, outlet));
     }
 
     /** "This device needs: ..." */
@@ -189,7 +218,7 @@ public final class Plugs {
             if (problem == null) {
                 HELD.remove(player);
                 stack.consume(1, player);
-                say(player, "in");
+                sayJoined(player, socket, Math.max(outlet, first.outlet()));
                 return;
             }
             if (!problem.equals("none")) {

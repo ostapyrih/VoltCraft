@@ -211,7 +211,7 @@ public record InputSpec(Load load, DoubleSupplier demand, CurrentType current, d
      * {@link #threePhase}. Since 1.3; before 1.5 every device came with its cord.
      *
      * <p>With {@link PlugType#USB} it runs on 5 V DC from a USB adapter; allow for at least 4.4 V.
-     * {@link PlugType#DC_12} and {@link PlugType#DC_24} take the adapters of those voltages. With
+     * {@link PlugType#DC} takes the adapters for 9 to 24 V; the player picks the one for the nominal voltage. With
      * {@link PlugType#USB_C} the charger gives the nominal voltage of the device, one of {@link #USB_C_VOLTS};
      * {@code plug(USB_C, USB)} with a {@link #range} from 4.4 V also takes a simple adapter, which gives 5 V. Since 1.7.</p>
      */

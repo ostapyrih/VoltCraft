@@ -212,6 +212,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("voltcraft.wire.grey.use", "Usual for L3. The colour is only for looks");
         add("voltcraft.plug.taken", "Plug in hand: click an outlet");
         add("voltcraft.plug.in", "Plugged in");
+        add("voltcraft.plug.wrong_volts", "Plugged in, but it gives %s V and this device is made for %s V");
         add("voltcraft.plug.none", "Take a cord in your hand, click a device and then a socket");
         add("voltcraft.plug.itself", "It cannot power itself");
         add("voltcraft.plug.wrong_socket", "This cord does not fit that socket");
@@ -228,11 +229,14 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add(VoltcraftItems.CORD_USB, "USB Cable (5V)");
         add(VoltcraftItems.ADAPTER_USB, "USB Adapter (230V to 5V, 2A)");
         add(VoltcraftItems.CORD_USB_C, "USB-C Cable (5 to 20V)");
-        add(VoltcraftItems.CORD_DC_12, "Low-Voltage Cord (12V plug)");
-        add(VoltcraftItems.CORD_DC_24, "Low-Voltage Cord (24V plug)");
+        add(VoltcraftItems.CORD_DC, "DC Cord (round plug, 9 to 24V)");
         add(VoltcraftItems.ADAPTER_USB_C, "USB-C Charger (230V to 5, 9, 15 or 20V, 100W)");
+        add(VoltcraftItems.ADAPTER_DC_9, "Power Adapter (230V to 9V, 2A)");
         add(VoltcraftItems.ADAPTER_DC_12, "Power Adapter (230V to 12V, 2A)");
-        add(VoltcraftItems.ADAPTER_DC_24, "Power Adapter (230V to 24V, 1A)");
+        add(VoltcraftItems.ADAPTER_DC_16, "Power Adapter (230V to 16V, 2A)");
+        add(VoltcraftItems.ADAPTER_DC_18, "Power Adapter (230V to 18V, 2A)");
+        add(VoltcraftItems.ADAPTER_DC_21, "Power Adapter (230V to 21V, 2A)");
+        add(VoltcraftItems.ADAPTER_DC_24, "Power Adapter (230V to 24V, 2A)");
         add(VoltcraftItems.CORD_SOLAR, "Solar Lead (two-pole, 15A)");
         registerBlock("solar_panel_folding_25", "Folding Solar Panel (25W)");
         registerBlock("solar_panel_folding_50", "Folding Solar Panel (50W)");
@@ -274,7 +278,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("socket_usb_dc", "USB Socket for Batteries (12V/24V)");
         add("block.voltcraft.socket_usb_dc.hint", "Plus and minus of 9 to 32 V in, two USB ports of 5 V, 3 A together");
         registerBlock("dc_terminal", "DC Terminal");
-        add("block.voltcraft.dc_terminal.hint", "The cord of a 12 or 24 V adapter goes in, wires for + and \u2212 go out");
+        add("block.voltcraft.dc_terminal.hint", "The round plug of an adapter goes in, wires for + and \u2212 go out");
         add("voltcraft.plug.adapter_in", "Adapter in the socket: now join a device to it with its cable");
         add("voltcraft.plug.adapter_out", "Adapter pulled out");
         add("voltcraft.plug.wrong_adapter", "The adapter does not fit that socket");

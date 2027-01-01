@@ -63,11 +63,14 @@ public class VoltcraftItems {
     public static final Item CORD_USB = registerItem("cord_usb", s -> new CordItem(PlugType.USB, s));
     public static final Item ADAPTER_USB = registerItem("adapter_usb", s -> new AdapterItem(PowerAdapter.Kind.USB, s));
     public static final Item ADAPTER_USB_C = registerItem("adapter_usb_c", s -> new AdapterItem(PowerAdapter.Kind.USB_C, s));
+    public static final Item ADAPTER_DC_9 = registerItem("adapter_dc_9", s -> new AdapterItem(PowerAdapter.Kind.DC_9, s));
     public static final Item ADAPTER_DC_12 = registerItem("adapter_dc_12", s -> new AdapterItem(PowerAdapter.Kind.DC_12, s));
+    public static final Item ADAPTER_DC_16 = registerItem("adapter_dc_16", s -> new AdapterItem(PowerAdapter.Kind.DC_16, s));
+    public static final Item ADAPTER_DC_18 = registerItem("adapter_dc_18", s -> new AdapterItem(PowerAdapter.Kind.DC_18, s));
+    public static final Item ADAPTER_DC_21 = registerItem("adapter_dc_21", s -> new AdapterItem(PowerAdapter.Kind.DC_21, s));
     public static final Item ADAPTER_DC_24 = registerItem("adapter_dc_24", s -> new AdapterItem(PowerAdapter.Kind.DC_24, s));
     public static final Item CORD_USB_C = registerItem("cord_usb_c", s -> new CordItem(PlugType.USB_C, s));
-    public static final Item CORD_DC_12 = registerItem("cord_dc_12", s -> new CordItem(PlugType.DC_12, s));
-    public static final Item CORD_DC_24 = registerItem("cord_dc_24", s -> new CordItem(PlugType.DC_24, s));
+    public static final Item CORD_DC = registerItem("cord_dc", s -> new CordItem(PlugType.DC, s));
     public static final Item CORD_SOLAR = registerItem("cord_solar", s -> new CordItem(PlugType.SOLAR, s));
     public static final Item SOLAR_PANEL_FOLDING_25 = registerBlockItem("solar_panel_folding_25", VoltcraftBlocks.SOLAR_PANEL_FOLDING_25);
     public static final Item SOLAR_PANEL_FOLDING_50 = registerBlockItem("solar_panel_folding_50", VoltcraftBlocks.SOLAR_PANEL_FOLDING_50);

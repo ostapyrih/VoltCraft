@@ -68,7 +68,7 @@
     {
       "faces": {
         "north": {
-          "texture": "#port_dc_12",
+          "texture": "#port_dc",
           "uv": [
             0.0,
             0.0,
@@ -139,7 +139,7 @@
   "textures": {
     "body": "voltcraft:block/fixture_dark",
     "particle": "voltcraft:block/fixture_dark",
-    "port_dc_12": "voltcraft:block/port_dc_12",
+    "port_dc": "voltcraft:block/port_dc",
     "rim": "voltcraft:block/cee_grey",
     "screw_minus": "voltcraft:block/screw_minus",
     "screw_plus": "voltcraft:block/screw_plus"

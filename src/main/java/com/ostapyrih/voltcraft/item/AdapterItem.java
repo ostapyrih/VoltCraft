@@ -31,7 +31,11 @@ public class AdapterItem extends Item {
     public static Item of(PowerAdapter.Kind kind) {
         return switch (kind) {
             case USB -> VoltcraftItems.ADAPTER_USB;
+            case DC_9 -> VoltcraftItems.ADAPTER_DC_9;
             case DC_12 -> VoltcraftItems.ADAPTER_DC_12;
+            case DC_16 -> VoltcraftItems.ADAPTER_DC_16;
+            case DC_18 -> VoltcraftItems.ADAPTER_DC_18;
+            case DC_21 -> VoltcraftItems.ADAPTER_DC_21;
             case DC_24 -> VoltcraftItems.ADAPTER_DC_24;
             case USB_C -> VoltcraftItems.ADAPTER_USB_C;
             case USB_SOCKET, USB_SOCKET_DC -> throw new IllegalArgumentException(kind + " is part of a socket");

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "voltcraft:item/cord_dc_24"
+    "layer0": "voltcraft:item/cord_dc"
   }
 }

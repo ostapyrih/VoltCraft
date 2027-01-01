@@ -149,7 +149,7 @@ public class PowerStationGameTests {
         PortablePowerBlockEntity station = PortablePowerGameTests.power(context, STATION, VoltcraftBlocks.POWER_STATION_256, 0.5);
         BlockPos[] places = {DEVICE, new BlockPos(4, 1, 2), new BlockPos(0, 1, 2)};
         Appliance[] kinds = {Appliance.USB_LAMP, Appliance.USB_LAPTOP, Appliance.ROUTER};
-        PlugType[] plugs = {PlugType.USB, PlugType.USB_C, PlugType.DC_12};
+        PlugType[] plugs = {PlugType.USB, PlugType.USB_C, PlugType.DC};
         // The port ends at 60 W, and the cable takes some of them.
         double[] least = {4.9, 50.0, 7.8};
         double[] most = {5.1, 60.0, 8.2};

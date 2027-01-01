@@ -23,8 +23,10 @@ public enum Appliance {
     USB_SHORTED((be, device) -> device.input(InputSpec.resistive(5.0, () -> 500.0).plug(PlugType.USB))),
     /** Asks a USB-C charger for 20 V, or charges slowly from a simple adapter. */
     USB_LAPTOP((be, device) -> device.input(InputSpec.constantPower(20.0, be::laptopDemand).range(4.4, 21.0).plug(PlugType.USB_C, PlugType.USB))),
-    ROUTER((be, device) -> device.input(InputSpec.constantPower(12.0, () -> 8.0).plug(PlugType.DC_12))),
-    SOLDERING_STATION((be, device) -> device.input(InputSpec.resistive(24.0, () -> 20.0).plug(PlugType.DC_24))),
+    ROUTER((be, device) -> device.input(InputSpec.constantPower(12.0, () -> 8.0).plug(PlugType.DC))),
+    SOLDERING_STATION((be, device) -> device.input(InputSpec.resistive(24.0, () -> 20.0).plug(PlugType.DC))),
+    /** Takes 1.9 A from any adapter with a round plug. */
+    DC_TESTER((be, device) -> device.input(InputSpec.constantCurrent(12.0, () -> 1.9).range(5.0, 30.0).plug(PlugType.DC))),
     /** On wires, such as the thin cable: a strip for each voltage. */
     STRIP_12((be, device) -> device.input(InputSpec.constantCurrent(12.0, () -> 2.0).dc().range(9.0, 13.2))),
     STRIP_24((be, device) -> device.input(InputSpec.constantCurrent(24.0, () -> 1.0).dc().range(18.0, 26.4))),

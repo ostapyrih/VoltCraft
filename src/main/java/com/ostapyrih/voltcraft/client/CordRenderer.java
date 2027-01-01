@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.client;
 
+import org.joml.Matrix4f;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.Minecraft;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.block.wiring.OutletBank;
@@ -55,6 +58,11 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
     static final int METAL = 0xFFB9BCC0;
     private static final int YELLOW = 0xFFE0B62C;
     private static final int BLUE = 0xFF3B7FC4;
+    private static final int GREEN = 0xFF58B043;
+    private static final int ORANGE = 0xFFE07B24;
+    private static final int PURPLE = 0xFF9650C8;
+    /** How far the label of an adapter stands out. */
+    private static final double LABEL_LIFT = 0.003;
     /** The gap between the halves of a white case. */
     private static final int SEAM = 0xFFB4B4AE;
 
@@ -109,9 +117,8 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
                     sleeve(0.012, new Ring(0.0, 0.022, 0.009, METAL), new Ring(0.012, 0.022, 0.009, METAL), new Ring(0.012, 0.031, 0.0175, WHITE), new Ring(0.07, 0.031, 0.0175, WHITE),
                         new Ring(0.077, 0.025, 0.0155, WHITE)),
                     sleeve(0.012, new Ring(0.0, 0.031, 0.0175, WHITE), new Ring(0.055, 0.031, 0.0175, WHITE), new Ring(0.062, 0.025, 0.0155, WHITE)), true);
-                // The cable grows out of the adapter; only the ring on its other end tells one voltage from the other.
-                case DC_12 -> barrel(METAL);
-                case DC_24 -> barrel(YELLOW);
+                // The cable grows out of the adapter; its round plug is the same for every voltage.
+                case DC -> barrel();
                 // Flat yellow two-pole connectors on a thick black lead.
                 case SOLAR -> new Look(0.017, twoPole(), twoPole(), true);
                 case CEE_16 -> cee(0.026, 1.0);
@@ -130,9 +137,8 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
             return all;
         }
 
-        private static Look barrel(int ring) {
-            Ring[] end = sleeve(0.012, Ring.round(0.0, 0.018, METAL), Ring.round(0.012, 0.018, METAL), Ring.round(0.012, 0.026, ring), Ring.round(0.022, 0.026, ring),
-                Ring.round(0.022, 0.026, BLACK), Ring.round(0.07, 0.025, BLACK), Ring.round(0.077, 0.021, BLACK));
+        private static Look barrel() {
+            Ring[] end = sleeve(0.012, Ring.round(0.0, 0.018, METAL), Ring.round(0.012, 0.018, METAL), Ring.round(0.012, 0.026, BLACK), Ring.round(0.07, 0.025, BLACK), Ring.round(0.077, 0.021, BLACK));
             return new Look(0.012, sleeve(0.012, Ring.round(0.0, 0.022, BLACK), Ring.round(0.008, 0.022, BLACK)), end, false);
         }
 
@@ -149,7 +155,7 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
                 sleeve(cord, Ring.round(0.0, 2.0 * cord, BLACK), Ring.round(0.05, 2.0 * cord, BLACK)), false);
         }
 
-        /** All but the round ones: those of three phases and of 12 and 24 V. */
+        /** All but the round ones: those of three phases and of DC. */
         boolean isConnectorBoxy() {
             return connector[0].wide() != connector[0].high();
         }
@@ -165,13 +171,21 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
         static Body of(PowerAdapter.Kind kind) {
             return switch (kind) {
                 case USB_C -> new Body(0.0885, 0.115, 0.155, WHITE, 0);
-                case DC_12 -> new Body(0.0875, 0.14, 0.125, BLACK, RED);
-                case DC_24 -> new Body(0.0875, 0.14, 0.125, BLACK, YELLOW);
+                case DC_9 -> brick(BLUE);
+                case DC_12 -> brick(RED);
+                case DC_16 -> brick(GREEN);
+                case DC_18 -> brick(ORANGE);
+                case DC_21 -> brick(PURPLE);
+                case DC_24 -> brick(YELLOW);
                 default -> new Body(0.0875, 0.1, 0.125, WHITE, 0);
             };
         }
 
-        /** One with a cable from below and a label in front, as those for 12 and 24 V are. */
+        private static Body brick(int band) {
+            return new Body(0.0875, 0.14, 0.125, BLACK, band);
+        }
+
+        /** One with a cable from below and a label in front, as those with a round plug are. */
         boolean isBrick() {
             return band != 0;
         }
@@ -193,18 +207,33 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
                 new Ring(depth - 0.025, 0.97 * wide, 0.98 * high, color), new Ring(depth, 0.84 * wide, 0.9 * high, color)};
         }
 
-        /** A grey label with a coloured stripe above it. */
+        /** A grey label with a coloured stripe above it, for {@link #print}. */
         void label(PoseStack.Pose pose, VertexConsumer buffer, Vec3 outlet, Vec3 out, int light) {
             Vec3 front = outlet.add(out.scale(depth));
             Vec3 up = up(out);
-            double[][] plates = {{0.1, 0.62, 0.3}, {0.62, 0.62, 0.07}, {0.2, 0.42, 0.03}, {0.0, 0.42, 0.03}};
+            double[][] plates = {{0.1, 0.72, 0.34}, {0.62, 0.72, 0.07}};
             for (int i = 0; i < plates.length; i++) {
                 double[] p = plates[i];
-                int paint = i == 0 ? LABEL : i == 1 ? band : DARK;
-                double lift = i < 2 ? 0.003 : 0.005;
+                int paint = i == 0 ? LABEL : band;
                 turned(pose, buffer, front.add(up.scale(p[0] * high)), out, new Ring[]{new Ring(0.0, p[1] * wide, p[2] * high, paint),
-                    new Ring(lift, p[1] * wide, p[2] * high, paint)}, light, true);
+                    new Ring(LABEL_LIFT, p[1] * wide, p[2] * high, paint)}, light, true);
             }
+        }
+
+        /** The voltage on the label. */
+        void print(PoseStack pose, MultiBufferSource buffers, Vec3 outlet, Vec3 out, String text, int light) {
+            Font font = Minecraft.getInstance().font;
+            int width = font.width(text) - 1;
+            float scale = (float) (1.3 * wide / (font.width("24V") - 1));
+            Vec3 up = up(out);
+            Vec3 right = up.cross(out);
+            Vec3 at = outlet.add(out.scale(depth + LABEL_LIFT + 0.001)).add(up.scale(0.1 * high));
+            pose.pushPose();
+            pose.mulPose(new Matrix4f((float) right.x, (float) right.y, (float) right.z, 0, (float) up.x, (float) up.y, (float) up.z, 0,
+                (float) out.x, (float) out.y, (float) out.z, 0, (float) at.x, (float) at.y, (float) at.z, 1));
+            pose.scale(scale, -scale, scale);
+            font.drawInBatch(text, -0.5F * width, -3.5F, DARK, false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, light);
+            pose.popPose();
         }
     }
 
@@ -221,10 +250,10 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
     private static void opening(PoseStack.Pose pose, VertexConsumer buffer, Vec3 at, Vec3 out, PowerAdapter.Kind kind, int light) {
         Ring[] layers = switch (kind) {
             case USB_C -> new Ring[]{new Ring(0, 0.038, 0.017, METAL), new Ring(0, 0.031, 0.011, DARK), new Ring(0, 0.022, 0.003, METAL)};
-            case DC_12, DC_24 -> new Ring[]{Ring.round(0, 0.034, METAL), Ring.round(0, 0.025, DARK), Ring.round(0, 0.008, METAL)};
+            case DC_9, DC_12, DC_16, DC_18, DC_21, DC_24 -> new Ring[]{Ring.round(0, 0.034, METAL), Ring.round(0, 0.025, DARK), Ring.round(0, 0.008, METAL)};
             default -> new Ring[]{new Ring(0, 0.046, 0.024, METAL), new Ring(0, 0.038, 0.016, DARK), new Ring(0, 0.032, 0.006, BLUE)};
         };
-        boolean round = kind == PowerAdapter.Kind.DC_12 || kind == PowerAdapter.Kind.DC_24;
+        boolean round = kind.plug() == PlugType.DC;
         for (int i = 0; i < layers.length; i++) {
             Ring ring = layers[i];
             Ring[] slab = {new Ring(0.0, ring.wide(), ring.high(), ring.color()), new Ring(0.002 * (i + 1), ring.wide(), ring.high(), ring.color())};
@@ -264,6 +293,9 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
                     body.label(pose.last(), skin, outlet, out, glow);
                 }
                 opening(pose.last(), skin, outlet.add(body.mouth(out)), body.way(out), adapter.kind(), glow);
+                if (body.isBrick()) {
+                    body.print(pose, buffers, outlet, out, Math.round(adapter.kind().volts()) + "V", glow);
+                }
                 outlet = outlet.add(body.mouth(out));
                 out = body.way(out);
             }

@@ -173,7 +173,7 @@ public final class OutletBank {
             return outlet.isLead() ? PlugType.SCHUKO : null;
         }
         if (level.getBlockState(pos).getBlock() instanceof DcTerminalBlock) {
-            return PlugType.DC_12;
+            return PlugType.DC;
         }
         KernelAttachedBlock device = GridDevices.of(level.getBlockEntity(pos));
         return device != null ? device.plugType() : null;
@@ -290,7 +290,7 @@ public final class OutletBank {
             PowerAdapter.Kind kind = Arrays.stream(PowerAdapter.Kind.values()).filter(k -> k.name().equals(adapter)).findFirst().orElse(null);
             adapters[i] = kind == null ? null : adapters[i] != null && adapters[i].kind() == kind ? adapters[i] : create(i, kind);
             String cord = tag.getString("cord" + i);
-            types[i] = Arrays.stream(PlugType.values()).filter(type -> type.name().equals(cord)).findFirst().orElse(null);
+            types[i] = Arrays.stream(PlugType.values()).filter(type -> type.name().equals(cord) || type == PlugType.DC && cord.startsWith("DC_")).findFirst().orElse(null);
         }
     }
 

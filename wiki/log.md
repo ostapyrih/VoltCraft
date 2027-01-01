@@ -599,3 +599,7 @@ Modular panel, voltage relay, two-way and crossover switches, dimmer, timer swit
 ## [2027-01-01] feat | Five converters instead of ten
 
 Asked by the user, who found their roles crooked. One transformer with both windings in the matrix instead of two that passed power on a tick later; one DC converter instead of buck, boost and buck-boost; the linear regulator is a part; no square wave inverter, and the modified sine one is the cheap 1500 W one with the simple recipe (it had cost more than the pure sine). The hybrid charges its battery from what the grid has left over. The window of the transformer showed the DC input mode of an inverter; only the caption was wrong. It shows the side that feeds and the real screw sides now. Removed blocks are gone from worlds.
+
+## [2027-01-01] feat | Adapters for 9 to 24 V on one DC cord
+
+Asked by the user. Six adapters of 2 A (9, 12, 16, 18, 21, 24 V) and one round cord for 3 A in place of two cords that did not fit each other. The voltage is printed on the adapter, a wrong one is announced. Cost rises evenly, one capacitor per step. The round port of the power stations gives 3 A instead of 5. API 1.8.0: `PlugType.DC` replaces `DC_12` and `DC_24`, which are gone since no other mod uses them.

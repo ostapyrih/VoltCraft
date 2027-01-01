@@ -150,12 +150,15 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.DC_TERMINAL);
                 entries.accept(VoltcraftItems.ADAPTER_USB);
                 entries.accept(VoltcraftItems.ADAPTER_USB_C);
+                entries.accept(VoltcraftItems.ADAPTER_DC_9);
                 entries.accept(VoltcraftItems.ADAPTER_DC_12);
+                entries.accept(VoltcraftItems.ADAPTER_DC_16);
+                entries.accept(VoltcraftItems.ADAPTER_DC_18);
+                entries.accept(VoltcraftItems.ADAPTER_DC_21);
                 entries.accept(VoltcraftItems.ADAPTER_DC_24);
                 entries.accept(VoltcraftItems.CORD_USB);
                 entries.accept(VoltcraftItems.CORD_USB_C);
-                entries.accept(VoltcraftItems.CORD_DC_12);
-                entries.accept(VoltcraftItems.CORD_DC_24);
+                entries.accept(VoltcraftItems.CORD_DC);
                 entries.accept(VoltcraftItems.CORD_SOLAR);
                 entries.accept(VoltcraftItems.CORD_EURO);
                 entries.accept(VoltcraftItems.CORD_SCHUKO);

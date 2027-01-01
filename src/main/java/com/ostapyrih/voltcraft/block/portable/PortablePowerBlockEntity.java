@@ -101,7 +101,7 @@ public class PortablePowerBlockEntity extends ElectricalBlockEntity implements O
                 .internalResistance(0.05).ripple(0.02));
             case USB_C -> SupplyPart.output(pos, index, OutputSpec.dc(this::usbCVolts, () -> model.usbCAmps(Math.max(5.0, usbCVolts())))
                 .internalResistance(0.05).ripple(0.02));
-            case DC_12 -> SupplyPart.output(pos, index, OutputSpec.dc(() -> on ? PortablePower.CAR_VOLTS : 0.0, model::carAmps)
+            case DC -> SupplyPart.output(pos, index, OutputSpec.dc(() -> on ? PortablePower.CAR_VOLTS : 0.0, model::carAmps)
                 .internalResistance(0.05).ripple(0.02));
             case SOLAR -> SupplyPart.input(pos, index, InputSpec.resistive(SUN_NOMINAL_VOLTS,
                 () -> sunSiemens * SUN_NOMINAL_VOLTS * SUN_NOMINAL_VOLTS).dc());
@@ -174,7 +174,7 @@ public class PortablePowerBlockEntity extends ElectricalBlockEntity implements O
 
     /** What the outputs besides the sockets, and the inverter itself, take from the pack. */
     private double innerWatts() {
-        return (watts(PlugType.USB) + watts(PlugType.USB_C) + watts(PlugType.DC_12)) / OUTPUT_EFFICIENCY
+        return (watts(PlugType.USB) + watts(PlugType.USB_C) + watts(PlugType.DC)) / OUTPUT_EFFICIENCY
             + (isUsed(PlugType.SCHUKO) ? INVERTER_IDLE_WATTS : 0.0);
     }
 
@@ -208,7 +208,7 @@ public class PortablePowerBlockEntity extends ElectricalBlockEntity implements O
         double out = (sockets - through) / OUTPUT_EFFICIENCY + innerWatts();
         joules += (in - out) * GridConstants.DT;
         wattsIn = supplied + sunWatts;
-        wattsOut = sockets + watts(PlugType.USB) + watts(PlugType.USB_C) + watts(PlugType.DC_12);
+        wattsOut = sockets + watts(PlugType.USB) + watts(PlugType.USB_C) + watts(PlugType.DC);
         if (sun != null) {
             SupplyPart lead = parts.get(PlugType.SOLAR);
             sunSiemens = isUsed(PlugType.SOLAR) ? sun.next(lead.volts(), lead.amps(), (chargeWanted + out) / SUN_EFFICIENCY) : 0.0;

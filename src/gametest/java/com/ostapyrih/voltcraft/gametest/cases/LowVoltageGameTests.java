@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.api.device.PortStatus;
 import com.example.appliances.Appliance;
 import com.example.appliances.ApplianceBlock;
 import com.example.appliances.ApplianceBlockEntity;
@@ -70,16 +71,16 @@ public class LowVoltageGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 120)
-    public void testEveryVoltageHasItsPlug(GameTestHelper context) {
+    public void testRouterOnTheRoundPlug(GameTestHelper context) {
         PowerAdapter adapter = adapter(context, PowerAdapter.Kind.DC_12);
         OutletBlockEntity socket = BatteryChargerGameTests.socket(context);
         ApplianceBlockEntity router = put(context, DEVICE, Appliance.ROUTER, Direction.NORTH);
-        refused(context, "wrong_cord", cord(context, socket, 0, DEVICE, PlugType.DC_24));
         refused(context, "wrong_cord", cord(context, socket, 0, DEVICE, PlugType.USB));
         BlockPos other = new BlockPos(3, 1, 4);
-        put(context, other, Appliance.SOLDERING_STATION, Direction.NORTH);
-        refused(context, "wrong_socket", cord(context, socket, 0, other, PlugType.DC_24));
-        joined(context, cord(context, socket, 0, DEVICE, PlugType.DC_12));
+        put(context, other, Appliance.USB_LAMP, Direction.NORTH);
+        refused(context, "wrong_socket", cord(context, socket, 0, other, PlugType.USB));
+        joined(context, cord(context, socket, 0, DEVICE, PlugType.DC));
+        context.assertTrue(!Plugs.isWrongVoltage(context.getLevel(), socket, 0), "12 V are right for the router");
         context.runAfterDelay(80, () -> {
             BatteryChargerGameTests.between(context, 11.7, 12.0, reading(router).volts(), "volts at the router");
             BatteryChargerGameTests.between(context, 7.9, 8.1, reading(router).watts(), "watts of the router");
@@ -92,11 +93,59 @@ public class LowVoltageGameTests {
     public void testAdapterOf24Volts(GameTestHelper context) {
         adapter(context, PowerAdapter.Kind.DC_24);
         ApplianceBlockEntity iron = put(context, DEVICE, Appliance.SOLDERING_STATION, Direction.NORTH);
-        joined(context, cord(context, BatteryChargerGameTests.socket(context), 0, DEVICE, PlugType.DC_24));
+        joined(context, cord(context, BatteryChargerGameTests.socket(context), 0, DEVICE, PlugType.DC));
         context.runAfterDelay(80, () -> {
             BatteryChargerGameTests.between(context, 23.5, 24.0, reading(iron).volts(), "volts");
             context.succeed();
         });
+    }
+
+    /** The round plug fits all six, so a wrong one is the player's fault: too little does not start it, too much trips it. */
+    private static void wrong(GameTestHelper context, PowerAdapter.Kind kind, PortStatus expected) {
+        adapter(context, kind);
+        OutletBlockEntity socket = BatteryChargerGameTests.socket(context);
+        ApplianceBlockEntity router = put(context, DEVICE, Appliance.ROUTER, Direction.NORTH);
+        joined(context, cord(context, socket, 0, DEVICE, PlugType.DC));
+        context.assertTrue(Plugs.isWrongVoltage(context.getLevel(), socket, 0), "the player is not warned");
+        context.runAfterDelay(80, () -> {
+            context.assertTrue(reading(router).status() == expected, "status " + reading(router).status());
+            BatteryChargerGameTests.between(context, 0.0, 0.01, reading(router).watts(), "watts of the router");
+            context.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public void testNineVoltsAreTooLittleForTheRouter(GameTestHelper context) {
+        wrong(context, PowerAdapter.Kind.DC_9, PortStatus.BROWNOUT);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public void testTwentyFourVoltsTripTheRouter(GameTestHelper context) {
+        wrong(context, PowerAdapter.Kind.DC_24, PortStatus.SURGE);
+    }
+
+    /** Each adapter gives its voltage at its 2 A, through a cord that holds them. */
+    @GameTest(template = "empty", timeoutTicks = 800)
+    public void testEveryAdapterGivesTwoAmps(GameTestHelper context) {
+        PowerAdapter.Kind[] kinds = {PowerAdapter.Kind.DC_9, PowerAdapter.Kind.DC_12, PowerAdapter.Kind.DC_16,
+            PowerAdapter.Kind.DC_18, PowerAdapter.Kind.DC_21, PowerAdapter.Kind.DC_24};
+        BatteryChargerGameTests.charger(context);
+        ApplianceBlockEntity load = put(context, DEVICE, Appliance.DC_TESTER, Direction.NORTH);
+        for (int i = 0; i < kinds.length; i++) {
+            PowerAdapter.Kind kind = kinds[i];
+            context.runAfterDelay(1 + 100L * i, () -> {
+                context.destroyBlock(BatteryChargerGameTests.SOCKET);
+                context.setBlock(BatteryChargerGameTests.SOCKET, VoltcraftBlocks.SOCKET_SINGLE.defaultBlockState().setValue(FixtureBlock.FACING, Direction.NORTH));
+                OutletBlockEntity socket = BatteryChargerGameTests.socket(context);
+                joined(context, Plugs.putAdapter(context.getLevel(), socket, 0, kind));
+                joined(context, cord(context, socket, 0, DEVICE, PlugType.DC));
+            });
+            context.runAfterDelay(90 + 100L * i, () -> {
+                BatteryChargerGameTests.between(context, 1.85, 2.0, reading(load).amps(), "amps from " + kind);
+                BatteryChargerGameTests.between(context, 0.93 * kind.volts(), kind.volts(), reading(load).volts(), "volts from " + kind);
+            });
+        }
+        context.runAfterDelay(100L * kinds.length, context::succeed);
     }
 
     /** Nothing without a device, 20 V for a laptop, 5 V from a simple adapter. */

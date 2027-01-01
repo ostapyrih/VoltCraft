@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "voltcraft:filter_capacitor_electrolytic"
+    },
+    "M": {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "W": {
+      "item": "voltcraft:copper_magnet_wire"
+    }
+  },
+  "pattern": [
+    " N ",
+    "CMC",
+    "CWC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:adapter_dc_18"
+  }
+}

@@ -90,7 +90,7 @@ A battery, an inverter, a solar controller and a charger in one case. Put it dow
 | [[power_station_1024]] | 1024 Wh | 1800 W | about 40 minutes | 2 minutes |
 | [[power_station_3600]] | 3600 Wh | 3600 W | about 2.5 hours | 3 minutes |
 
-- **In front:** 230 V sockets, USB, USB-C and a round 12 V port. The screen shows the charge, and below it the watts in and out.
+- **In front:** 230 V sockets, USB, USB-C and a round 12 V port for 3 A. The screen shows the charge, and below it the watts in and out.
 - **Behind:** a 230 V inlet for a [[cord_schuko]] and the solar input for a [[cord_solar]].
 - **Backup:** put it between a socket and a computer. When the mains fail the computer stays on.
 - **Too much load** switches the sockets off. Unplug something and click the station with an empty hand. The medium one does not run a 2000 W kettle, the large one does.

@@ -567,30 +567,13 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
             .save(output);
 
-        // Low voltage: more smoothing for 12 and 24 V, two transistors for USB-C
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.ADAPTER_DC_12, 1)
-            .pattern("N N")
-            .pattern("RMR")
-            .pattern("WCW")
-            .define('C', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
-            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
-            .define('N', Items.IRON_NUGGET)
-            .define('R', VoltcraftItems.RUBBER_SHEET)
-            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
-            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
-            .save(output);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.ADAPTER_DC_24, 1)
-            .pattern("N N")
-            .pattern("RMR")
-            .pattern("CWC")
-            .define('C', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
-            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
-            .define('N', Items.IRON_NUGGET)
-            .define('R', VoltcraftItems.RUBBER_SHEET)
-            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
-            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
-            .save(output);
+        // Low voltage: the more watts, the more capacitors; two transistors for USB-C
+        dcAdapter(output, VoltcraftItems.ADAPTER_DC_9, 1);
+        dcAdapter(output, VoltcraftItems.ADAPTER_DC_12, 2);
+        dcAdapter(output, VoltcraftItems.ADAPTER_DC_16, 3);
+        dcAdapter(output, VoltcraftItems.ADAPTER_DC_18, 4);
+        dcAdapter(output, VoltcraftItems.ADAPTER_DC_21, 5);
+        dcAdapter(output, VoltcraftItems.ADAPTER_DC_24, 6);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.ADAPTER_USB_C, 1)
             .pattern("N N")
@@ -604,7 +587,7 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
             .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_DC_12, 2)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_DC, 2)
             .pattern("NWN")
             .pattern(" W ")
             .pattern("KR ")
@@ -612,17 +595,6 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('N', Items.IRON_NUGGET)
             .define('R', VoltcraftItems.RUBBER_SHEET)
             .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
-            .unlockedBy(getHasName(VoltcraftItems.COPPER_MAGNET_WIRE), has(VoltcraftItems.COPPER_MAGNET_WIRE))
-            .save(output);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftItems.CORD_DC_24, 2)
-            .pattern("NWN")
-            .pattern(" W ")
-            .pattern("YR ")
-            .define('N', Items.IRON_NUGGET)
-            .define('R', VoltcraftItems.RUBBER_SHEET)
-            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
-            .define('Y', Items.YELLOW_DYE)
             .unlockedBy(getHasName(VoltcraftItems.COPPER_MAGNET_WIRE), has(VoltcraftItems.COPPER_MAGNET_WIRE))
             .save(output);
 
@@ -1593,5 +1565,23 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
     /** The common tag of a metal, so that the ingots of other mods serve too. */
     private static TagKey<Item> metal(Item ingot) {
         return VoltcraftItemTagGenerator.INGOTS.get(ingot);
+    }
+
+    /** Every step of voltage is a step of power at the same 2 A, and takes one capacitor more. */
+    private static void dcAdapter(RecipeOutput output, Item adapter, int capacitors) {
+        char[][] grid = {" N ".toCharArray(), " M ".toCharArray(), " W ".toCharArray()};
+        for (int i = 0; i < capacitors; i++) {
+            grid[2 - i / 2][i % 2 == 0 ? 0 : 2] = 'C';
+        }
+        ShapedRecipeBuilder recipe = ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, adapter, 1);
+        for (char[] row : grid) {
+            recipe.pattern(capacitors == 1 ? new String(row, 0, 2) : new String(row));
+        }
+        recipe.define('C', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
+            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .define('N', Items.IRON_NUGGET)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
+            .save(output);
     }
 }

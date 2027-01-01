@@ -26,8 +26,13 @@ public final class PowerAdapter implements KernelAttachedBlock {
     public enum Kind {
         /** A little above 5 V, as real ones, for the loss in the cable. */
         USB(PlugType.USB, 5.1, 2.0, 0.82, 0.1),
-        DC_12(PlugType.DC_12, 12.0, 2.0, 0.86, 0.1),
-        DC_24(PlugType.DC_24, 24.0, 1.0, 0.87, 0.1),
+        /** Those with a round plug; the efficiency is the least the EU allows for the size. */
+        DC_9(PlugType.DC, 9.0, 2.0, 0.85, 0.1),
+        DC_12(PlugType.DC, 12.0, 2.0, 0.86, 0.1),
+        DC_16(PlugType.DC, 16.0, 2.0, 0.87, 0.1),
+        DC_18(PlugType.DC, 18.0, 2.0, 0.87, 0.1),
+        DC_21(PlugType.DC, 21.0, 2.0, 0.88, 0.1),
+        DC_24(PlugType.DC, 24.0, 2.0, 0.88, 0.1),
         /** Gives what the device asks for: up to 15 V with 3 A, 20 V with 5 A, and nothing without a device. */
         USB_C(PlugType.USB_C, 20.0, 5.0, 0.90, 0.2),
         /** Both ports of a wall socket together. */

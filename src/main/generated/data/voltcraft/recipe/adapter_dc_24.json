@@ -11,16 +11,13 @@
     "N": {
       "item": "minecraft:iron_nugget"
     },
-    "R": {
-      "item": "voltcraft:rubber_sheet"
-    },
     "W": {
       "item": "voltcraft:copper_magnet_wire"
     }
   },
   "pattern": [
-    "N N",
-    "RMR",
+    "CNC",
+    "CMC",
     "CWC"
   ],
   "result": {

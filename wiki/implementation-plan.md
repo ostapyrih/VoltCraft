@@ -179,7 +179,7 @@ A device this small still takes its whole block, but it sits on the floor, a wal
 | Block or item | Job in real life | Figures |
 | --- | --- | --- |
 | Wall adapter 5 V | Charges phones, runs small devices | 230 V in, 5 V 2 A, 10 W; sits in a socket |
-| Wall adapter 12 V, 24 V | Routers, LED strips, small tools | 24 W each |
+| Wall adapters 9, 12, 16, 18, 21, 24 V | Routers, LED strips, tool chargers | 2 A each: 18 to 48 W; one round cord for all, 3 A |
 | USB-C charger | Laptops and fast charging | 5, 9, 15 or 20 V, at most 5 A, 100 W; the device asks for the voltage |
 | USB socket for the wall | Charging without an adapter | 230 V in, two ports, 5 V 3 A together; takes the wires of a socket |
 | Car adapter | USB from a 12 V or 24 V battery without an inverter | 9–32 V in, 5 V 3 A |
@@ -199,7 +199,7 @@ A device this small still takes its whole block, but it sits on the floor, a wal
 * **API:** a low-voltage plug beside `plug()`: the device names a voltage or a list (USB-C), and which cable fits.
 
 **Done when**
-* a device of the example mod charges from a wall adapter, a USB socket and a car adapter, and refuses a plug of another voltage;
+* a device of the example mod charges from a wall adapter, a USB socket and a car adapter, and does not run on a wrong voltage;
 * the drops above hold within 5%;
 * overload switches the adapter off, it does not burn;
 * a USB-C device gets 20 V from a USB-C charger and 5 V from a simple one.

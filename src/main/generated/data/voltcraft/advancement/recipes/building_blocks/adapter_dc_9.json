@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_copper_magnet_wire": {
+    "has_mosfet_power_transistor": {
       "conditions": {
         "items": [
           {
-            "items": "voltcraft:copper_magnet_wire"
+            "items": "voltcraft:mosfet_power_transistor"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "voltcraft:cord_dc_24"
+        "recipe": "voltcraft:adapter_dc_9"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_copper_magnet_wire"
+      "has_mosfet_power_transistor"
     ]
   ],
   "rewards": {
     "recipes": [
-      "voltcraft:cord_dc_24"
+      "voltcraft:adapter_dc_9"
     ]
   }
 }

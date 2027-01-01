@@ -435,7 +435,7 @@
     {
       "faces": {
         "north": {
-          "texture": "#port_dc_12",
+          "texture": "#port_dc",
           "uv": [
             0.0,
             0.0,
@@ -482,7 +482,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "particle": "voltcraft:block/power_station_side",
-    "port_dc_12": "voltcraft:block/port_dc_12",
+    "port_dc": "voltcraft:block/port_dc",
     "port_inlet": "voltcraft:block/port_inlet",
     "port_schuko": "voltcraft:block/port_schuko",
     "port_solar": "voltcraft:block/port_solar",

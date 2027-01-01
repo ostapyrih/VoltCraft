@@ -54,7 +54,7 @@ public record PortablePower(BatteryChemistry chemistry, double wattHours, double
 
     private static PortablePower station(double wattHours, double chargeWatts, double acWatts, double usbCWatts, Sun sun,
                                          double[] from, double[] to, List<Port> ports) {
-        return new PortablePower(BatteryChemistry.LIFEPO4, wattHours, chargeWatts, acWatts, 4.8, usbCWatts, 5.0, sun, from, to, ports);
+        return new PortablePower(BatteryChemistry.LIFEPO4, wattHours, chargeWatts, acWatts, 4.8, usbCWatts, 3.0, sun, from, to, ports);
     }
 
     private static Port socket(double x, double y) {
@@ -66,7 +66,7 @@ public record PortablePower(BatteryChemistry chemistry, double wattHours, double
     }
 
     private static Port car(double x, double y) {
-        return new Port(PlugType.DC_12, x, y, 0.6);
+        return new Port(PlugType.DC, x, y, 0.6);
     }
 
     private static Port lead(double x, double y) {
