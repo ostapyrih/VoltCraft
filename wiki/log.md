@@ -583,3 +583,7 @@ Modular panels with 15 modules, voltage relay, selective breakers, two-way and c
 ## [2027-01-01] fix | Solar flicker, battery strings, poles and the USB charger
 
 Reported by the user after playing. The controller no longer goes out and on at sunrise; a full pack in a string lets a balancing current past; panels have their plus in front, where the picture shows it; batteries have plus at the left of whoever places them; the cell charger has its USB port on top; a cord pulled out of a folding panel is gone on the clients too (an empty update tag was thrown away by them). Wires on panels placed before must be swapped.
+
+## [2027-01-01] fix | The cell charger shares power, batteries side by side checked
+
+The bays shared 2 A whatever the cell, so four AA NiMH drew 3 W of the 10 W there are. Now they share the watts. A cell put in at 99.9% was neither charged nor shown as full; it is full now, in the bench too. Three batteries side by side, fed at one end: the nearest gets up to three times the current at first, they even out to within a few percent and all fill (`BatteryStringTest`).

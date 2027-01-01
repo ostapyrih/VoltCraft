@@ -48,6 +48,38 @@ class BatteryStringTest {
         }
     }
 
+    /** A row of batteries side by side, fed at one end: the near one gets more at first, then they even out. */
+    @Test
+    void threeUnevenPacksSideBySideEvenOut() {
+        for (BatteryChemistry chemistry : List.of(BatteryChemistry.LIFEPO4, BatteryChemistry.LEAD_ACID)) {
+            int cells = chemistry == BatteryChemistry.LIFEPO4 ? 15 : 6;
+            double full = cells * chemistry.getFullChargeVoltage();
+            ElectricalKernel kernel = new ElectricalKernel();
+            kernel.setNodeCount(4);
+            kernel.setOmega(0.0);
+            kernel.setElements(List.of(
+                    new CreativeGeneratorElement(() -> true, () -> full, () -> 0.005, () -> 20.0, new double[2]),
+                    new BatteryElement(chemistry, cells, 1, () -> false, new double[2]),
+                    new BatteryElement(chemistry, cells, 1, () -> false, new double[2]),
+                    new BatteryElement(chemistry, cells, 1, () -> false, new double[2]),
+                    new AdapterTopologyTest.ResistorElement(0.005), new AdapterTopologyTest.ResistorElement(0.005)),
+                List.of(new int[]{0, 1}, new int[]{0, 1}, new int[]{0, 2}, new int[]{0, 3}, new int[]{1, 2}, new int[]{2, 3}));
+            double[] charges = {0.7, 0.5, 0.3};
+            for (int i = 0; i < 3; i++) {
+                kernel.setElementState(i + 1, new double[]{charges[i], 25.0, 1.0});
+            }
+            for (int tick = 1; tick <= 40000; tick++) {
+                assertTrue(kernel.tick().converged(), chemistry + " tick " + tick);
+                if (tick == 12000) {
+                    assertEquals(kernel.getElementState(1)[BatteryElement.STATE_SOC], kernel.getElementState(3)[BatteryElement.STATE_SOC], 0.1, chemistry + " evens out");
+                }
+            }
+            for (int i = 1; i <= 3; i++) {
+                assertEquals(1.0, kernel.getElementState(i)[BatteryElement.STATE_SOC], 0.005, chemistry + " pack " + i);
+            }
+        }
+    }
+
     @Test
     void sunBudgetBacksOffAndComesBack() {
         SunBudget budget = new SunBudget();

@@ -71,7 +71,7 @@ battery_charger ; in=plug @top ; note=5 V by a USB cable, four bays
 2. Join the charger to the adapter with a [[cord_usb]]: click one, then the other. It reaches 3 blocks.
 3. Right-click the charger and put the cells in. A **red** lamp means charging, a **green** one full.
 
-One cell gets up to 2 A, four cells share it, 0.5 A each, so four only take longer. When one is full, the rest get its share. The adapter gives 2 A at most, and one device fits on it. To take it out, click it with an empty hand: first comes the cable, then the adapter.
+The cells share the 10 W of the adapter. One cell gets up to 2 A. Four [[battery_18650_li_ion]] get about 0.5 A each, four AA NiMH 1.25 A each, because their voltage is lower. So four only take longer, and when one is full, the rest get its share. One device fits on an adapter. To take it out, click it with an empty hand: first comes the cable, then the adapter.
 
 No mains nearby? A [[socket_usb_dc]] on a 12 or 24 V battery feeds the charger as well.
 

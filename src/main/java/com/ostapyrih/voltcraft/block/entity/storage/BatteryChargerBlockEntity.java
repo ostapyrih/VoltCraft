@@ -35,8 +35,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Charger for loose cells on a USB cable: a tray with four bays. It shares 2 A among the cells in it, and
- * never asks the adapter for more than that can give.
+ * Charger for loose cells on a USB cable: a tray with four bays. Each bay steps the 5 V down to its cell, so
+ * what the bays share is the power of the adapter, not its amps: cells of a low voltage get more current.
  */
 public class BatteryChargerBlockEntity extends ElectricalBlockEntity implements Container, MenuProvider {
     public static final int BAYS = 4;
@@ -45,8 +45,6 @@ public class BatteryChargerBlockEntity extends ElectricalBlockEntity implements 
     /** Leaves an adapter of 2 A a little room for the loss in the cable. */
     public static final double MAX_WATTS = 8.5;
     public static final double EFFICIENCY = 0.90;
-    /** Current of all bays together. */
-    public static final double TOTAL_AMPS = 2.0;
     private static final double IDLE_WATTS = 0.05;
     private static final int STEP_TICKS = 10;
 
@@ -101,12 +99,6 @@ public class BatteryChargerBlockEntity extends ElectricalBlockEntity implements 
         return lamps[bay];
     }
 
-    /** Current each cell may take: the more cells still charge, the less. */
-    private double ampsPerBay() {
-        long charging = cells.stream().filter(stack -> accepts(stack) && BatteryCellItem.getCharge(stack) < 1.0).count();
-        return TOTAL_AMPS / Math.max(1, charging);
-    }
-
     @Override
     protected void electricalTick() {
         boolean powered = getElectricalDevice().input().isPowered();
@@ -119,13 +111,12 @@ public class BatteryChargerBlockEntity extends ElectricalBlockEntity implements 
         // Hands the energy that arrived since the last step to the cells, in the proportion they ask for it.
         double seconds = stepTicks * GridConstants.DT;
         double available = Math.max(0.0, inputJoules / seconds - IDLE_WATTS) * EFFICIENCY;
-        double most = ampsPerBay();
-        double wanted = CellCharging.wantedWatts(cells, most);
-        double share = wanted > 0.0 ? Math.min(1.0, available / wanted) : 0.0;
+        double wanted = CellCharging.wantedWatts(cells);
+        double share = wanted > 0.0 ? Math.min(1.0, available / wanted) : powered ? 1.0 : 0.0;
         double airC = AmbientTemperature.now(level, worldPosition);
         boolean changed = false;
         for (int i = 0; i < BAYS; i++) {
-            bayAmps[i] = CellCharging.step(cells.get(i), share, seconds, airC, level.getGameTime(), most);
+            bayAmps[i] = CellCharging.step(cells.get(i), share, seconds, airC, level.getGameTime());
             Lamp lamp = !powered || !accepts(cells.get(i)) ? Lamp.OFF
                 : BatteryCellItem.getCharge(cells.get(i)) >= 1.0 ? Lamp.FULL : bayAmps[i] > 0.0 ? Lamp.CHARGING : Lamp.OFF;
             changed |= lamp != lamps[i];
@@ -137,7 +128,7 @@ public class BatteryChargerBlockEntity extends ElectricalBlockEntity implements 
         if (changed) {
             show();
         }
-        wantedCellWatts = CellCharging.wantedWatts(cells, ampsPerBay());
+        wantedCellWatts = CellCharging.wantedWatts(cells);
         inputJoules = 0.0;
         stepTicks = 0;
     }

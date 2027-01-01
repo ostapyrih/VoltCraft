@@ -40,6 +40,12 @@ public final class CellCharger {
         return taper <= END_CURRENT_SHARE * bulk ? 0.0 : Math.min(bulk, taper);
     }
 
+    /** Whether the charger takes the cell for full: what is missing is below what it can tell. */
+    public static boolean isFull(BatteryChemistry chemistry, Cell cell) {
+        return chemistry.isRechargeable() && cell.temperatureC() >= chemistry.getMinChargeTempCelsius()
+            && wantedAmps(chemistry, cell) == 0.0;
+    }
+
     /** Power the bay puts into the cell at this current. */
     public static double watts(BatteryChemistry chemistry, Cell cell, double amps) {
         return amps * (chemistry.chargeVoltageAt(cell.charge()) + amps * resistance(chemistry, cell));
@@ -53,8 +59,7 @@ public final class CellCharger {
             cell.health(), airC).newTemperatureCelsius();
         Cell next = new Cell(Math.min(1.0, cell.charge() + moved),
             Math.max(0.0, cell.health() - moved * BatterySimulation.getWearPerCharge(chemistry)), temperature);
-        // The last thousandth is below what the charger can tell from full.
-        return amps > 0.0 && next.temperatureC() >= chemistry.getMinChargeTempCelsius() && wantedAmps(chemistry, next) == 0.0 ? new Cell(1.0, next.health(), temperature) : next;
+        return amps > 0.0 && isFull(chemistry, next) ? new Cell(1.0, next.health(), temperature) : next;
     }
 
     private static double resistance(BatteryChemistry chemistry, Cell cell) {

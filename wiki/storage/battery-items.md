@@ -21,7 +21,7 @@ Battery items are individual chemical cells carried in inventories or inserted i
 ### 1.1 Sizes and charging
 * **AA:** alkaline 2000 mAh, zinc-carbon 800 mAh, NiMH 2500 mAh, NiCd 1200 mAh. **AAA:** alkaline 1100 mAh ($0.25\,\Omega$, `NZN/CRC`, 6 cells), NiMH 900 mAh ($0.06\,\Omega$, `NKN/SZS`, 4 cells).
 * **18650 and 21700:** lithium-ion. **CR2032:** coin. **Li-SOCl₂:** industrial.
-* NiMH, NiCd and lithium-ion cells charge in `voltcraft:battery_charger` on USB 5 V (port on top of the tray, 2 A shared by its four bays), on the test bench, or in the rack. Primary cells are refused.
+* NiMH, NiCd and lithium-ion cells charge in `voltcraft:battery_charger` on USB 5 V (port on top of the tray, 8.5 W shared by its four bays), on the test bench, or in the rack. Primary cells are refused.
 * Which cells a tool takes: [[../tools/instruments-and-safety|Tools and safety]].
 
 ### 1.2 Degradation & Replacement Lifecycle

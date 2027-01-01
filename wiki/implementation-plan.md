@@ -191,8 +191,7 @@ A device this small still takes its whole block, but it sits on the floor, a wal
 
 * A flat tray on the floor or a table with four bays, the cells in them visible, and a lamp per bay: red charges, green full.
 * **5 V by a USB cable** from the adapter, not a mains cord of its own (decided by the user 2026-12-31). The screws are gone.
-* 2 A for one cell, 0.5 A each for four, as the real ones; before it was 2 A in every bay.
-* The adapter gives 10 W, so four large cells charge a little slower than 0.5 A.
+* 2 A for one cell at most. The bays share the watts of the adapter, not its amps: about 0.5 A each for four 18650, 1.25 A (half the capacity per hour) for four AA NiMH.
 
 * An adapter draws a little with nothing connected (at most 0.1 W, the EU limit for this size) and leaves ripple: 1–2% for a good one.
 * **Why 24 V exists**, calculated for 24 W over 10 blocks of 2 × 0.5 mm²: at 12 V the drop is 1.36 V (11%), at 24 V 0.68 V (3%).
@@ -493,7 +492,7 @@ is not simulated yet.
 | `battery_block_lto` | Fast charging, cold, extreme life | Works: 10C, 15000 cycles, charges down to -30 °C |
 | `battery_block_nicd`, `battery_block_nimh` | Cold and abuse; more capacity but faster self-discharge | Works: NiCd charges down to -20 °C, NiMH loses 30% a month |
 | `battery_rack_modular` | Bank built from loose cells | Works |
-| `battery_charger` | Charges loose cells from a USB adapter | Works: tray with 4 bays, 5 V, 2 A shared, lamps |
+| `battery_charger` | Charges loose cells from a USB adapter | Works: tray with 4 bays, 5 V, 8.5 W shared, lamps |
 | `creative_generator`, `creative_load` | Test bench | Works |
 
 ### Loose cells
@@ -601,7 +600,7 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * It draws 9.1 mW, 3.5 mA from two fresh NiMH cells, as measured on a real handheld meter, and switches off 15 minutes of game time after the last measurement. A pair of alkaline cells lasts about 500 hours of use. Creative players need cells too. Tests: `MultimeterGameTests`.
 
 ### Cell charger
-* `voltcraft:battery_charger`: tray with four bays for any rechargeable loose cell, 4.2–5.6 V by a USB cable from `voltcraft:adapter_usb`, 8.5 W at most, 90% efficient (assumed). 2 A shared among the cells that still charge; a lamp per bay, red or green.
+* `voltcraft:battery_charger`: tray with four bays for any rechargeable loose cell, 4.2–5.6 V by a USB cable from `voltcraft:adapter_usb`, 8.5 W at most, 90% efficient (assumed). The cells that still charge share the power, 2 A per bay at most; a lamp per bay, red or green.
 * Constant current (0.5 C, 2 A at most), then a falling one, then off. Draws less when the supply sags. Window, multimeter and hoppers know when a cell is done. Tests: `BatteryChargerGameTests`.
 
 ### Phase 10: Cells in time and cold

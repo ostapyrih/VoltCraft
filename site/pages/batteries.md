@@ -42,6 +42,11 @@ One monocrystalline panel fills an empty LiFePO₄ block in about 11 Minecraft d
 
 Never connect a battery to AC.
 
+## Several batteries together
+
+- **Side by side** (plus to plus, minus to minus): the volts stay, the hours add up. Use one kind only. The battery nearest to the charger gets more amps at first, because its wire is shorter, and an emptier one is topped up by the others. They even out by themselves and all end up full. To load them evenly from the start, connect the charger's **+** to the first battery and its **−** to the last.
+- **In a chain** (plus to minus): the volts add up. Charge each one full before you join them: a full one lets only a little current past to the rest.
+
 @recipe battery_charger_mains battery_block_lifepo4 battery_block_lead_acid battery_block_lto battery_block_nimh
 
 ## Small cells

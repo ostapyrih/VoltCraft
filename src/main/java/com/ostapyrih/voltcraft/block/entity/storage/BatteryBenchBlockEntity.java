@@ -101,7 +101,7 @@ public class BatteryBenchBlockEntity extends ElectricalBlockEntity implements Co
         List<ItemStack> cells = cellsOf(place.getFirst());
         double available = Math.max(0.0, inputJoules / seconds - IDLE_WATTS) * EFFICIENCY;
         double wanted = CellCharging.wantedWatts(cells);
-        double share = wanted > 0.0 ? Math.min(1.0, available / wanted) : 0.0;
+        double share = wanted > 0.0 ? Math.min(1.0, available / wanted) : isPowered() ? 1.0 : 0.0;
         amps = 0.0;
         if (!cells.isEmpty()) {
             double airC = AmbientTemperature.now(level, worldPosition);

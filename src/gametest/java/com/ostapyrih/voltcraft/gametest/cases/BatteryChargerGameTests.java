@@ -107,14 +107,14 @@ public class BatteryChargerGameTests {
             between(context, 0.98, 1.02, adapter.watts() * PowerAdapter.Kind.USB.efficiency()
                 / (adapter.outputVolts() * adapter.outputAmps() + PowerAdapter.Kind.USB.idleWatts() * PowerAdapter.Kind.USB.efficiency()), "energy from the mains");
             for (int i = 0; i < 4; i++) {
-                between(context, 0.45, 0.501, charger.getBayAmps(i), "a quarter of 2 A in bay " + i);
+                between(context, 0.45, 0.56, charger.getBayAmps(i), "a quarter of the power in bay " + i);
                 context.assertTrue(charger.getLamp(i) == BatteryChargerBlockEntity.Lamp.CHARGING, "red lamp " + i);
             }
             before[0] = BatteryCellItem.getCharge(charger.getItem(0));
         });
         context.runAfterDelay(180, () -> {
-            // 5 s at 0.5 A into 3 Ah, 24 times faster than the clock.
-            double most = 0.5 * 5.5 * 24 / 3600 / 3.0;
+            // 5 s at 0.55 A into 3 Ah, 24 times faster than the clock.
+            double most = 0.55 * 5.5 * 24 / 3600 / 3.0;
             between(context, 0.75 * most, most, BatteryCellItem.getCharge(charger.getItem(0)) - before[0], "gain");
             context.succeed();
         });
@@ -126,6 +126,29 @@ public class BatteryChargerGameTests {
         charger.setItem(2, cell(VoltcraftItems.BATTERY_18650_LI_ION, 0.3));
         context.runAfterDelay(80, () -> {
             between(context, 1.45, 1.51, charger.getBayAmps(2), "half the capacity per hour");
+            context.succeed();
+        });
+    }
+
+    /** The same 10 W give cells of 1.2 V more amps than cells of 3.7 V. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public void testChargerSharesPowerNotAmps(GameTestHelper context) {
+        BatteryChargerBlockEntity charger = plugged(context);
+        fill(charger, VoltcraftItems.BATTERY_CELL_NIMH, 0.2);
+        context.runAfterDelay(80, () -> {
+            for (int i = 0; i < 4; i++) {
+                between(context, 1.2, 1.251, charger.getBayAmps(i), "half the capacity per hour in bay " + i);
+            }
+            between(context, 6.0, 8.0, reading(charger).watts(), "watts");
+            between(context, 0.0, 2.0, socket(context).outletBank().adapter(0).outputAmps(), "amps from the adapter");
+            // A large cell beside them: all are cut alike, and the adapter still gives no more than it can.
+            charger.setItem(3, cell(VoltcraftItems.BATTERY_21700_HIGH_DRAIN, 0.3));
+        });
+        context.runAfterDelay(160, () -> {
+            between(context, 0.3, 1.0, charger.getBayAmps(0), "amps into a small cell");
+            between(context, 0.8, 1.6, charger.getBayAmps(3), "amps into the large cell");
+            between(context, 7.0, 8.6, reading(charger).watts(), "watts");
+            between(context, 1.5, 2.0, socket(context).outletBank().adapter(0).outputAmps(), "amps from the adapter");
             context.succeed();
         });
     }
