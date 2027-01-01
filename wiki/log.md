@@ -591,3 +591,7 @@ The bays shared 2 A whatever the cell, so four AA NiMH drew 3 W of the 10 W ther
 ## [2027-01-01] fix | Batteries charge to 100% again
 
 Reported by the user. Two causes, both measured with all five kinds: a bank that had been full once was not charged again above 95%, so after a night it stayed at 97–98.5%; and the loss in the wires kept the voltage at the battery below its full one, so the last percent went slowly or not at all beside a load. The controller and the mains charger now start a new cycle below 99% and every morning, and read the voltage at the packs (`BankView`), as real ones do with sense wires.
+
+## [2027-01-01] release | 0.12.1
+
+Modular panel, voltage relay, two-way and crossover switches, dimmer, timer switch and outdoor sockets, with the textures of the artist, and the fixes of charging, polarity and cords found in play.
