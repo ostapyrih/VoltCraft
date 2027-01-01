@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.ostapyrih.voltcraft.api.device.PortStatus;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
@@ -49,7 +50,7 @@ public class ShortCircuitGameTests {
 
     private static void bare(GameTestHelper context, BlockPos... places) {
         for (BlockPos pos : places) {
-            context.setBlock(pos, VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(pos, VoltcraftGameTestMod.bareCable);
         }
     }
 
@@ -136,7 +137,7 @@ public class ShortCircuitGameTests {
             context.assertTrue(buck.isShorted(), "it notices the short");
             context.assertFalse(buck.isTripped(), "it needs no reset");
             context.assertTrue(buck.getTemperatureCelsius() < 60.0, "it stays cool, got " + buck.getTemperatureCelsius());
-            context.assertTrue(context.getBlockState(FRONT).is(VoltcraftBlocks.CABLE_COPPER_BARE), "the cable survives");
+            context.assertTrue(context.getBlockState(FRONT).is(VoltcraftGameTestMod.bareCable), "the cable survives");
             context.setBlock(FRONT, Blocks.AIR);
         });
         context.runAfterDelay(130, () -> {

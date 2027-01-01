@@ -2,6 +2,6 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "voltcraft:item/wire_coil",
-    "layer1": "voltcraft:item/cable_silver_precision"
+    "layer1": "voltcraft:item/cable_copper_50"
   }
 }

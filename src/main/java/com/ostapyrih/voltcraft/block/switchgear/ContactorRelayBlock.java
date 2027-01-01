@@ -72,7 +72,7 @@ public class ContactorRelayBlock extends AbstractGridBlock {
 
     @Override
     protected ConductorType getPlacementConductorType() {
-        return ConductorType.HEAVY_COPPER;
+        return ConductorType.COPPER_50;
     }
 
     @Override

@@ -52,9 +52,10 @@ public class VoltcraftItems {
     public static final Item DEEPSLATE_ORE_QUARTZ = registerBlockItem("deepslate_ore_quartz", VoltcraftBlocks.DEEPSLATE_ORE_QUARTZ);
 
     // --- Conductors & Transmission Lines ---
-    public static final Item CABLE_COPPER_BARE = registerBlockItem("cable_copper_bare", VoltcraftBlocks.CABLE_COPPER_BARE);
+    public static final Item CABLE_COPPER_BARE = registerItem("cable_copper_bare", Item::new);
     public static final Item CABLE_COPPER_INSULATED = registerItem("cable_copper_insulated", s -> new WireItem(ConductorType.INSULATED_COPPER, s));
     public static final Item CABLE_COPPER_HEAVY = registerItem("cable_copper_heavy", s -> new WireItem(ConductorType.HEAVY_COPPER, s));
+    public static final Item CABLE_COPPER_50 = registerItem("cable_copper_50", s -> new WireItem(ConductorType.COPPER_50, s));
     public static final Item CABLE_MAINS = registerItem("cable_mains", s -> new WireItem(ConductorType.MAINS_CABLE, s));
     public static final Item CORD_EURO = registerItem("cord_euro", s -> new CordItem(PlugType.EURO, s));
     public static final Item CORD_SCHUKO = registerItem("cord_schuko", s -> new CordItem(PlugType.SCHUKO, s));
@@ -81,12 +82,9 @@ public class VoltcraftItems {
     public static final Item POWER_STATION_1024 = registerItem("power_station_1024", s -> new PowerStationItem(VoltcraftBlocks.POWER_STATION_1024, s));
     public static final Item POWER_STATION_3600 = registerItem("power_station_3600", s -> new PowerStationItem(VoltcraftBlocks.POWER_STATION_3600, s));
     public static final Item CABLE_LOW_VOLTAGE = registerItem("cable_low_voltage", s -> new WireItem(ConductorType.LOW_VOLTAGE_CABLE, s));
-    public static final Item CABLE_ALUMINUM_TRANSMISSION = registerBlockItem("cable_aluminum_transmission", VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
-    public static final Item CABLE_SILVER_PRECISION = registerItem("cable_silver_precision", s -> new WireItem(ConductorType.SILVER_PRECISION, s));
-    public static final Item CABLE_GOLD_BUS = registerItem("cable_gold_bus", s -> new WireItem(ConductorType.GOLD_BUS, s));
+    public static final Item CABLE_GOLD_BUS = registerItem("cable_gold_bus", Item::new);
     public static final Item CABLE_STEEL_FENCE = registerBlockItem("cable_steel_fence", VoltcraftBlocks.CABLE_STEEL_FENCE);
     public static final Item CABLE_NICHROME_HEATING = registerBlockItem("cable_nichrome_heating", VoltcraftBlocks.CABLE_NICHROME_HEATING);
-    public static final Item CONDUIT_SUPERCONDUCTOR = registerBlockItem("conduit_superconductor", VoltcraftBlocks.CONDUIT_SUPERCONDUCTOR);
 
     // --- Switchgear & Safety Hardware ---
     public static final Item COPPER_BUSBAR = registerBlockItem("copper_busbar", VoltcraftBlocks.COPPER_BUSBAR);

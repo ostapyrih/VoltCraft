@@ -96,12 +96,10 @@ public class RecipeValidationTest {
             "cable_copper_bare.json",
             "cable_copper_insulated.json",
             "cable_copper_heavy.json",
-            "cable_aluminum_transmission.json",
-            "cable_silver_precision.json",
+            "cable_copper_50.json",
             "cable_gold_bus.json",
             "cable_steel_fence.json",
             "cable_nichrome_heating.json",
-            "conduit_superconductor.json",
             // Switchgear
             "copper_busbar.json",
             "junction_box.json",

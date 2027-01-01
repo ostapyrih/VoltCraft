@@ -41,7 +41,7 @@ public final class WireShapes {
     }
 
     private static double halfWidth(WireRun run) {
-        return run.isMains() ? 1.5 : run.isCable() ? 0.9 : run.type() == ConductorType.HEAVY_COPPER ? 1.0 : 0.6;
+        return run.isMains() ? 1.5 : run.isCable() ? 0.9 : run.type() == ConductorType.COPPER_50 ? 1.2 : run.type() == ConductorType.HEAVY_COPPER ? 0.9 : 0.6;
     }
 
     private static double height(WireRun run) {

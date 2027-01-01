@@ -46,34 +46,28 @@ Where:
 
 ### 2.0 Bare cables and thin wires
 
-* **Bare** (`CableBlock`: bare copper, aluminium, steel, nichrome): a whole block, joins everything that touches it on all six sides. Overhead lines, fences, heating.
-* **Thin wires** (`WireItem`, block `wiring`): insulated copper, heavy copper, silver, gold. Laid on a wall, floor or ceiling; up to four in one block, one lane per colour. See [[house-wiring|House Wiring]].
-* **Superconductor** (`InsulatedCableBlock`): a whole block that conducts through its two bare ends only.
+* **Bare** (`CableBlock`: electric fence wire, heating wire): a whole block, joins everything that touches it on all six sides.
+* **Thin wires** (`WireItem`, block `wiring`): copper of 2.5, 16 and 50 mm², the mains cable and the low-voltage cable. Laid on a wall, floor or ceiling; up to four in one block, one lane per colour. See [[house-wiring|House Wiring]].
+* **Parts only**: bare copper wire and gold contact wire cannot be laid. Switchgear and batteries count as 50 mm² inside.
 
 | Material | Identifier | $R_0$ ($\Omega$/block) | Temp Coeff $\alpha$ ($1/\text{K}$) | Rated $I_{\text{max}}$ | Insulation limit | Metal melt | Insulated | Shock hazard |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Superconductor** | `voltcraft:conduit_superconductor` | $1.0 \times 10^{-8}$ | $0.0$ | $100{,}000\text{ A}$ | $200^\circ\text{C}$ | $1000^\circ\text{C}$ | yes | no |
-| **Silver** | `voltcraft:cable_silver_precision` | $0.0063$ | $+0.00380$ | $34\text{ A}$ | $150^\circ\text{C}$ | $961^\circ\text{C}$ | yes | no |
-| **Copper (Bare)** | `voltcraft:cable_copper_bare` | $0.0068$ | $+0.00393$ | $32\text{ A}$ | $1085^\circ\text{C}$ (no insulation) | $1085^\circ\text{C}$ | no | **yes** |
 | **Copper (Insulated)**| `voltcraft:cable_copper_insulated` | $0.0068$ | $+0.00393$ | $32\text{ A}$ | $120^\circ\text{C}$ | $1085^\circ\text{C}$ | yes | no |
-| **Copper (Heavy)** | `voltcraft:cable_copper_heavy` | $0.0011$ | $+0.00393$ | $120\text{ A}$ | $250^\circ\text{C}$ | $1085^\circ\text{C}$ | yes | no |
+| **Copper 16 mm²** | `voltcraft:cable_copper_heavy` | $0.0011$ | $+0.00393$ | $100\text{ A}$, burns above 119 | $120^\circ\text{C}$ | $1085^\circ\text{C}$ | yes | no |
+| **Copper 50 mm²** | `voltcraft:cable_copper_50` | $0.00034$ | $+0.00393$ | $200\text{ A}$, burns above 238 | $120^\circ\text{C}$ | $1085^\circ\text{C}$ | yes | no |
 | **Mains cable, per core** | `voltcraft:cable_mains` | $0.0068$ | $+0.00393$ | $25\text{ A}$ | $90^\circ\text{C}$ | $1085^\circ\text{C}$ | yes | no |
 | **Cord of a device or extension lead** | not an item | $0.0172$ | $+0.00393$ | $13\text{ A}$ | $90^\circ\text{C}$ | $1085^\circ\text{C}$ | yes | no |
-| **Gold** | `voltcraft:cable_gold_bus` | $0.0097$ | $+0.00340$ | $27\text{ A}$ | $180^\circ\text{C}$ | $1064^\circ\text{C}$ | yes | no |
-| **Aluminum** | `voltcraft:cable_aluminum_transmission` | $0.0026$ | $+0.00429$ | $64\text{ A}$ | $660^\circ\text{C}$ (bare) | $660^\circ\text{C}$ | no | **yes** |
 | **Iron / Steel** | `voltcraft:cable_steel_fence` | $0.0388$ | $+0.00500$ | $16\text{ A}$ | $1538^\circ\text{C}$ (bare) | $1538^\circ\text{C}$ | no | **yes** |
 | **Nichrome** | `voltcraft:cable_nichrome_heating` | $0.7333$ | $+0.00040$ | $8\text{ A}$ | $1400^\circ\text{C}$ (bare) | $1400^\circ\text{C}$ | no | **yes** |
 
-Thermal model per type (`heatCapacity`, `coolingRate`): Bare Cu (8.5, 0.18), Insulated Cu (9.5, 0.14),
-Heavy Cu (55.0, 0.55), Aluminum (25.0, 0.35), Silver (7.0, 0.16), Gold (6.0, 0.15),
-Steel (11.0, 0.20), Nichrome (5.7, 0.10), Superconductor (100.0, 1.0).
+Thermal model per type (`heatCapacity`, `coolingRate`): 2.5 mm² (9.5, 0.14), 16 mm² (58, 0.217), 50 mm² (180, 0.268),
+steel (11.0, 0.20), nichrome (5.7, 0.10). Heat capacity is that of the copper, 385 J/(kg·K).
 
 > **Design-only (not in code):** `voltcraft:fuse_cartridge_*` ($10\text{--}64\text{ A}$) fuse items,
-> graphite/carbon resistor blocks with negative $\alpha$, YBCO/cryogen quench mechanics at $77\text{ K}$,
+> graphite/carbon resistor blocks with negative $\alpha$,
 > contact-shock damage ($V/25$ hearts) and arc-to-damp-block behavior are **spec text only**.
 > Implemented: a cable breaks at its insulation limit or metal melting point, whichever is lower (insulated 32 A copper fails above about 38 A continuous); uninsulated types flag
-> `shockHazard = true`. The superconductor in code is a $100\text{ kA}$, $\alpha = 0$ conduit
-> (recipe: Nether Star + Water Bucket), **not** infinite ampacity and **not** quench-gated.
+> `shockHazard = true`.
 
 ---
 
@@ -96,59 +90,41 @@ Steel (11.0, 0.20), Nichrome (5.7, 0.10), Superconductor (100.0, 1.0).
 ==> Yields: 6x Copper Wire 2.5 mm²
 ```
 
-### 3.3 Heavy Industrial Cable (`voltcraft:cable_copper_heavy`)
+### 3.3 Copper Wire 16 mm² (`voltcraft:cable_copper_heavy`)
 ```
-[ Iron Ingot             ] [ Rubber Sheet             ] [ Iron Ingot             ]
-[ Copper Wire 2.5 mm² ] [ Copper Wire 2.5 mm²   ] [ Copper Wire 2.5 mm² ]
-[ Iron Ingot             ] [ Rubber Sheet             ] [ Iron Ingot             ]
-==> Yields: 6x Heavy Industrial Cable
-```
-
-### 3.4 Aluminum Overhead Transmission Line (`voltcraft:cable_aluminum_transmission`)
-```
-[ Aluminum Ingot ] [ Aluminum Ingot ] [ Aluminum Ingot ]
-[ Aluminum Ingot ] [ String / Fiber ] [ Aluminum Ingot ]
-[ Aluminum Ingot ] [ Aluminum Ingot ] [ Aluminum Ingot ]
-==> Yields: 16x Aluminum Transmission Line
+[ Bare Copper Wire ] x3
+[ Bare Copper Wire ] x3
+[ Rubber Sheet     ] x3
+==> Yields: 2x Copper Wire 16 mm²   (1.5 ingots each: six times the copper of 2.5 mm²)
 ```
 
-### 3.5 Silver Precision Wire (`voltcraft:cable_silver_precision`)
+### 3.4 Copper Wire 50 mm² (`voltcraft:cable_copper_50`)
 ```
-[ Silver Ingot ] [ Silver Ingot ] [ Silver Ingot ]
-[ Rubber Sheet ] [ Paper / Wool ] [ Rubber Sheet ]
-==> Yields: 8x Silver Precision Wire
+[ Copper Wire 16 mm² ] x3
+[ Rubber Sheet       ] x3
+==> Yields: 1x Copper Wire 50 mm²
 ```
 
-### 3.6 Gold Chemical-Resistant Bus (`voltcraft:cable_gold_bus`)
+### 3.5 Gold Contact Wire, a part (`voltcraft:cable_gold_bus`)
 ```
 [ Gold Ingot   ] [ Gold Ingot   ] [ Gold Ingot   ]
 [ Rubber Sheet ] [ Glass Pane   ] [ Rubber Sheet ]
-==> Yields: 8x Gold Bus Cable
+==> Yields: 8x Gold Contact Wire
 ```
 
-### 3.7 Galvanized Steel Security Wire (`voltcraft:cable_steel_fence`)
+### 3.6 Electric Fence Wire (`voltcraft:cable_steel_fence`)
 ```
 [ Iron Nugget ] [ Iron Ingot  ] [ Iron Nugget ]
 [ Iron Ingot  ] [ Zinc Ingot  ] [ Iron Ingot  ]
 [ Iron Nugget ] [ Iron Ingot  ] [ Iron Nugget ]
-==> Yields: 12x Steel Security Wire
+==> Yields: 12x Electric Fence Wire
 ```
 
-### 3.8 Nichrome Heating Wire (`voltcraft:cable_nichrome_heating`)
+### 3.7 Heating Wire (`voltcraft:cable_nichrome_heating`)
 * At its rated 8 A it reaches several hundred degrees: burns on touch (above 70 °C) and thaws snow and ice within 2 blocks (above 100 °C).
 ```
 [ Clay Ball      ] [ Nichrome Ingot ] [ Clay Ball      ]
 [ Nichrome Ingot ] [ Terracotta     ] [ Nichrome Ingot ]
 [ Clay Ball      ] [ Nichrome Ingot ] [ Clay Ball      ]
-==> Yields: 8x Nichrome Heating Element Wire
+==> Yields: 8x Heating Wire
 ```
-
-### 3.9 Superconductor Cryogenic Conduit (`voltcraft:conduit_superconductor`)
-```
-[ Aluminum Ingot ] [ Glass Pane      ] [ Aluminum Ingot ]
-[ Bare Copper Wire ] [ Nether Star   ] [ Bare Copper Wire ]
-[ Aluminum Ingot ] [ Water Bucket    ] [ Aluminum Ingot ]
-==> Yields: 4x Superconductor Conduit
-```
-Pattern `AGA/CSC/AWA` (`VoltcraftRecipeGenerator`: Al + glass + bare Cu + Nether Star + Water Bucket).
-No YBCO powder / cryogen-fluid variant exists in code.

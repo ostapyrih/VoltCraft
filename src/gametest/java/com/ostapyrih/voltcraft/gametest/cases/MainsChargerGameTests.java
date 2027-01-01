@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.entity.generation.PortableGeneratorBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryBlockEntity;
@@ -92,7 +93,7 @@ public class MainsChargerGameTests {
     }
 
     private static void cable(GameTestHelper context, int x, int z) {
-        context.setBlock(new BlockPos(x, 1, z), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(new BlockPos(x, 1, z), VoltcraftGameTestMod.bareCable);
     }
 
     private static void assertCharges(GameTestHelper context, Block block, double soc) {

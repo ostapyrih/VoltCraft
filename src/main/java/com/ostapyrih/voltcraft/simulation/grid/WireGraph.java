@@ -213,7 +213,7 @@ final class WireGraph {
 
     /** Thick wires, so that those outside the wall are always the first to burn. */
     private static double wallOhms(int blocks) {
-        return ConductorType.HEAVY_COPPER.getBaseResistance() * blocks;
+        return ConductorType.COPPER_50.getBaseResistance() * blocks;
     }
 
     /** The screw that joins neutral and frame inside a source. */

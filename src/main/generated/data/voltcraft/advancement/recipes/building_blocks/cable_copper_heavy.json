@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_cable_copper_insulated": {
+    "has_cable_copper_bare": {
       "conditions": {
         "items": [
           {
-            "items": "voltcraft:cable_copper_insulated"
+            "items": "voltcraft:cable_copper_bare"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_cable_copper_insulated"
+      "has_cable_copper_bare"
     ]
   ],
   "rewards": {

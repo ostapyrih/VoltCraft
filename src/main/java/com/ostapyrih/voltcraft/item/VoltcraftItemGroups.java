@@ -115,19 +115,15 @@ public class VoltcraftItemGroups {
             .title(Component.translatable("itemGroup.voltcraft.grid"))
             .displayItems((displayContext, entries) -> {
                 // Conductors & Transmission Lines
-                entries.accept(VoltcraftBlocks.CABLE_COPPER_BARE);
                 for (WireColor color : WireColor.values()) {
                     entries.accept(((WireItem) VoltcraftItems.CABLE_COPPER_INSULATED).of(color));
                 }
+                entries.accept(VoltcraftItems.CABLE_COPPER_HEAVY);
+                entries.accept(VoltcraftItems.CABLE_COPPER_50);
                 entries.accept(VoltcraftItems.CABLE_MAINS);
                 entries.accept(VoltcraftItems.CABLE_LOW_VOLTAGE);
-                entries.accept(VoltcraftItems.CABLE_COPPER_HEAVY);
-                entries.accept(VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
-                entries.accept(VoltcraftItems.CABLE_SILVER_PRECISION);
-                entries.accept(VoltcraftItems.CABLE_GOLD_BUS);
                 entries.accept(VoltcraftBlocks.CABLE_STEEL_FENCE);
                 entries.accept(VoltcraftBlocks.CABLE_NICHROME_HEATING);
-                entries.accept(VoltcraftBlocks.CONDUIT_SUPERCONDUCTOR);
 
                 // Switchgear & Safety Hardware
                 entries.accept(VoltcraftBlocks.COPPER_BUSBAR);

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.api.item.BatteryBaySpec;
 import com.ostapyrih.voltcraft.api.item.BatteryPowered;
@@ -64,8 +65,8 @@ public class CellCareGameTests {
     /** Charged from a source of 4 V per lithium iron phosphate cell, at the given temperature. */
     private static BatteryBlockEntity charge(GameTestHelper context, Block block, double celsius) {
         for (int x = 2; x <= 5; x++) {
-            context.setBlock(new BlockPos(x, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
-            context.setBlock(new BlockPos(x, 1, 4), VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(new BlockPos(x, 1, 2), VoltcraftGameTestMod.bareCable);
+            context.setBlock(new BlockPos(x, 1, 4), VoltcraftGameTestMod.bareCable);
         }
         context.setBlock(BATTERY, block.defaultBlockState().setValue(BatteryBlock.FACING, Direction.NORTH));
         var battery = (BatteryBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(BATTERY));

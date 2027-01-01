@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.grid.CircuitProbe;
 import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
@@ -129,8 +130,8 @@ public class ShockGameTests {
         source.setVoltage(24.0);
         source.setFrequency(50.0);
         source.setEnabled(true);
-        context.setBlock(small.west(), VoltcraftBlocks.CABLE_COPPER_BARE);
-        context.setBlock(small.east(), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(small.west(), VoltcraftGameTestMod.bareCable);
+        context.setBlock(small.east(), VoltcraftGameTestMod.bareCable);
         earthWire(context, ROD.south());
         context.runAfterDelay(20, () -> {
             GridManager grid = GridManager.get(context.getLevel());
@@ -180,11 +181,11 @@ public class ShockGameTests {
         source.setFrequency(50.0);
         source.setEnabled(volts > 0.0);
         for (int z = 1; z <= 5; z++) {
-            context.setBlock(new BlockPos(1, 1, z), VoltcraftBlocks.CABLE_COPPER_BARE);
-            context.setBlock(new BlockPos(5, 1, z), VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(new BlockPos(1, 1, z), VoltcraftGameTestMod.bareCable);
+            context.setBlock(new BlockPos(5, 1, z), VoltcraftGameTestMod.bareCable);
         }
-        context.setBlock(new BlockPos(2, 1, 1), VoltcraftBlocks.CABLE_COPPER_BARE);
-        context.setBlock(new BlockPos(4, 1, 1), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(new BlockPos(2, 1, 1), VoltcraftGameTestMod.bareCable);
+        context.setBlock(new BlockPos(4, 1, 1), VoltcraftGameTestMod.bareCable);
         if (inLive != null) {
             context.setBlock(BREAKER, inLive.defaultBlockState().setValue(CircuitBreakerBlock.FACING, Direction.NORTH));
         }
@@ -268,7 +269,7 @@ public class ShockGameTests {
     private static Husk pool(GameTestHelper context, int far) {
         for (BlockPos pos : BlockPos.betweenClosed(1, 1, 5, 6, 2, 7)) {
             boolean edge = pos.getZ() != 6 || pos.getX() == 6;
-            if (edge && !context.getBlockState(pos).is(VoltcraftBlocks.CABLE_COPPER_BARE)) {
+            if (edge && !context.getBlockState(pos).is(VoltcraftGameTestMod.bareCable)) {
                 context.setBlock(pos, Blocks.GLASS);
             }
         }

@@ -8,29 +8,25 @@ import com.ostapyrih.voltcraft.simulation.solver.ThermalEquilibrium;
  * Defines resistivity, thermal capacity, cooling rates, melting limits, and safety insulation.
  */
 public enum ConductorType {
+    /** Open copper of 2.5 mm2. No block of the mod is made of it; the tests build their circuits with it. */
     BARE_COPPER(
         "cable_copper_bare",
         0.0068, 0.00393, 8.5, 0.18, 1085.0, 1085.0, 32.0, false, true
     ),
+    /** One core of 2.5 mm2; gives in above about 38 A. */
     INSULATED_COPPER(
         "cable_copper_insulated",
         0.0068, 0.00393, 9.5, 0.14, 120.0, 1085.0, 32.0, true, false
     ),
+    /** One core of 16 mm2; gives in above about 119 A. */
     HEAVY_COPPER(
         "cable_copper_heavy",
-        0.0011, 0.00393, 55.0, 0.55, 250.0, 1085.0, 120.0, true, false
+        0.0011, 0.00393, 58.0, 0.217, 120.0, 1085.0, 100.0, true, false
     ),
-    ALUMINUM_TRANSMISSION(
-        "cable_aluminum_transmission",
-        0.0026, 0.00429, 25.0, 0.35, 660.0, 660.0, 64.0, false, true
-    ),
-    SILVER_PRECISION(
-        "cable_silver_precision",
-        0.0063, 0.00380, 7.0, 0.16, 150.0, 961.0, 34.0, true, false
-    ),
-    GOLD_BUS(
-        "cable_gold_bus",
-        0.0097, 0.00340, 6.0, 0.15, 180.0, 1064.0, 27.0, true, false
+    /** One core of 50 mm2; gives in above about 238 A. Also what the inside of switchgear and batteries is reckoned as. */
+    COPPER_50(
+        "cable_copper_50",
+        0.00034, 0.00393, 180.0, 0.268, 120.0, 1085.0, 200.0, true, false
     ),
     STEEL_FENCE(
         "cable_steel_fence",
@@ -74,10 +70,6 @@ public enum ConductorType {
     CORD_USB(
         "cord_usb",
         0.0340, 0.00393, 1.7, 0.0120, 90.0, 1085.0, 4.4, true, false
-    ),
-    SUPERCONDUCTOR_CONDUIT(
-        "conduit_superconductor",
-        1e-8, 0.0, 100.0, 1.0, 200.0, 1000.0, 100000.0, true, false
     );
 
     /** The cord a plug comes with. */

@@ -44,7 +44,7 @@ The figures in these pictures come from the running simulation.
 
 ## What works
 
-- **Cables** of copper, aluminium, silver, gold, steel, nichrome and superconductor, with real resistance, heating and melting. Thin insulated wires run along walls, up to six on one face; the colour is up to you, and sizes can be mixed.
+- **Wires** of 2.5, 16 and 50 mm² copper, a mains and a low-voltage cable, each with its amps in the tooltip, real resistance, heating and melting. Electric fence and heating wire besides. Thin insulated wires run along walls, up to six on one face; the colour is up to you, and sizes can be mixed.
 - **House wiring:** mains cable, junction boxes, wall glands, wall switches, sockets, a distribution panel with breakers, an energy meter, crafted cords and extension leads. Four types of cord from a flat 2.5 A one to a red three-phase 32 A one, each with its own socket. Inverters and generators have sockets of their own.
 - **Switchgear:** busbar, junction box, knife switch, contactor, circuit breaker, residual-current breaker, fuse box. You see from outside whether one is open, tripped or blown.
 - **Batteries:** LiFePO₄, lead-acid, LTO, NiMH and NiCd blocks, a rack for 18650 cells, loose AA, AAA, 18650, 21700 and coin cells, and chargers for them: a 230 V one for the blocks and a small USB one for loose cells. Each chemistry has its own voltage curve, wear and temperature limits.

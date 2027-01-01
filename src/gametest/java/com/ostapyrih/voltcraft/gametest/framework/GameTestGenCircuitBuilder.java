@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.framework;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.conversion.EuConverterBlock;
@@ -157,7 +158,7 @@ public class GameTestGenCircuitBuilder {
 
     public static void setCable(GameTestHelper context, BlockPos localPos, ConductorType type) {
         Block visual = type == ConductorType.INSULATED_COPPER
-            ? VoltcraftBlocks.CABLE_COPPER_BARE
+            ? VoltcraftGameTestMod.bareCable
             : VoltcraftBlocks.COPPER_BUSBAR;
         context.setBlock(localPos, visual);
         GridManager.get(context.getLevel()).onConductorPlaced(context.getLevel(), context.absolutePos(localPos), type);

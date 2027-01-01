@@ -1,3 +1,6 @@
 {
-  "parent": "voltcraft:block/cable_copper_bare"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "voltcraft:item/cable_copper_bare"
+  }
 }

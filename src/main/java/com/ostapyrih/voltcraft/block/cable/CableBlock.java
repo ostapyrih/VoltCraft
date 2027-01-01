@@ -1,5 +1,11 @@
 package com.ostapyrih.voltcraft.block.cable;
 
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import com.ostapyrih.voltcraft.simulation.grid.ShockHazard;
 import com.ostapyrih.voltcraft.simulation.core.PointReading;
 import com.ostapyrih.voltcraft.block.IElectricalConnectable;
@@ -82,6 +88,12 @@ public class CableBlock extends AbstractGridBlock implements SimpleWaterloggedBl
             .setValue(UP, false)
             .setValue(DOWN, false)
             .setValue(WATERLOGGED, false));
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        tooltip.add(Component.translatable(getDescriptionId() + ".hint").withStyle(ChatFormatting.GRAY));
     }
 
     public ConductorType getConductorType() {

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.simulation.grid.ScopeReading;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.gametest.framework.TestWires;
@@ -41,7 +42,7 @@ public class ThreePhaseGameTests {
     private static final BlockPos TOP = CENTER.above(2);
 
     private static void cable(GameTestHelper context, BlockPos pos) {
-        context.setBlock(pos, VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(pos, VoltcraftGameTestMod.bareCable);
     }
 
     private static ThreePhaseGeneratorBlockEntity supply(GameTestHelper context, int height, Direction... wires) {

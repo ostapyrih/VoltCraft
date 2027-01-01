@@ -10,6 +10,7 @@ import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
 import com.ostapyrih.voltcraft.component.VoltcraftDataComponents;
 import com.ostapyrih.voltcraft.simulation.wire.WireColor;
 import com.ostapyrih.voltcraft.simulation.wire.WireRun;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -145,14 +146,35 @@ public class WireItem extends Item {
             Component.translatable("voltcraft.wire." + color(stack).getSerializedName()));
     }
 
+    /** Lasting current, and the power that makes at the voltages the wire is usual for. */
+    private Component rating() {
+        int[] volts = switch (type) {
+            case MAINS_CABLE -> new int[] {230};
+            case LOW_VOLTAGE_CABLE -> new int[] {12, 24};
+            case INSULATED_COPPER -> new int[] {12, 230};
+            default -> new int[] {12, 48};
+        };
+        int amps = type == ConductorType.LOW_VOLTAGE_CABLE ? 3 : (int) type.getMaxAmpacity();
+        List<Object> words = new ArrayList<>(List.of(amps));
+        for (int v : volts) {
+            words.add(power(amps * v));
+            words.add(v);
+        }
+        return Component.translatable("item.voltcraft.wire.hint.rating." + volts.length, words.toArray()).withStyle(ChatFormatting.YELLOW);
+    }
+
+    private static String power(int watts) {
+        return watts < 100 ? watts + " W" : watts < 1000 ? watts / 10 * 10 + " W" : watts / 1000 + "." + watts % 1000 / 100 + " kW";
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        tooltip.add(rating());
+        tooltip.add(Component.translatable("item.voltcraft." + type.getId() + ".hint").withStyle(ChatFormatting.GRAY));
         if (!isCable()) {
             tooltip.add(Component.translatable("voltcraft.wire." + color(stack).getSerializedName() + ".use").withStyle(ChatFormatting.GRAY));
             tooltip.add(Component.translatable("item.voltcraft.wire.hint.color").withStyle(ChatFormatting.DARK_GRAY));
-        } else {
-            tooltip.add(Component.translatable("item.voltcraft." + type.getId() + ".hint").withStyle(ChatFormatting.GRAY));
         }
         tooltip.add(Component.translatable("item.voltcraft.wire.hint.lead").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("item.voltcraft.wire.hint.lay").withStyle(ChatFormatting.DARK_GRAY));

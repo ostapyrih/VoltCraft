@@ -65,7 +65,7 @@ class ReducedNetworkTest {
             BlockPos at = new BlockPos(0, 20 * net, 0);
             for (int i = 0; i < 60; i++) {
                 cells.add(at);
-                m.putCable(at, random.nextInt(4) == 0 ? ConductorType.ALUMINUM_TRANSMISSION : ConductorType.BARE_COPPER);
+                m.putCable(at, random.nextInt(4) == 0 ? ConductorType.STEEL_FENCE : ConductorType.BARE_COPPER);
                 BlockPos from = random.nextInt(8) == 0 ? cells.get(random.nextInt(cells.size())) : at;
                 at = switch (random.nextInt(3)) {
                     case 0 -> from.east();

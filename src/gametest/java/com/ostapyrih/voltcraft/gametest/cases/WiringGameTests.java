@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.device.DeviceAdapter;
 import com.example.appliances.Appliance;
@@ -178,7 +179,7 @@ public class WiringGameTests {
         BlockPos hump = at(3, 1, 4);
         context.setBlock(hump, Blocks.STONE);
         for (int x = 1; x <= 5; x++) {
-            context.setBlock(at(x, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(at(x, 1, 2), VoltcraftGameTestMod.bareCable);
         }
         ItemStack red = wire(WireColor.RED);
         line(context, red, DOWN, at(1, 1, 4), at(2, 1, 4));

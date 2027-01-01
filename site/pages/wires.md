@@ -37,20 +37,23 @@ The colour is only for you. A whole circuit may be black. The usual choice, as i
 
 ## Which wire to take
 
-| Wire | Lasting current | At 12 V | At 48 V | At 230 V |
-|---|---|---|---|---|
-| [[cable_copper_insulated]] | 32 A | 380 W | 1.5 kW | 7.3 kW |
-| [[cable_copper_heavy]] | 120 A | 1.4 kW | 5.7 kW | 27 kW |
-| [[cable_mains]] | 25 A | – | – | 5.7 kW |
-| [[cable_low_voltage]] | 3 A | 36 W | – | – |
+| Wire | Lasting current | At 12 V | At 48 V | At 230 V | Take it for |
+|---|---|---|---|---|---|
+| [[cable_low_voltage]] | 3 A | 36 W | – | – | small things on 5 to 24 V |
+| [[cable_mains]] | 25 A | – | – | 5.7 kW | sockets and lights in the house |
+| [[cable_copper_insulated]] | 32 A | 380 W | 1.5 kW | 7.3 kW | solar panels, small batteries, three phases |
+| [[cable_copper_heavy]] | 100 A | 1.2 kW | 4.8 kW | 23 kW | a battery to an inverter of up to 4 kW at 48 V |
+| [[cable_copper_50]] | 200 A | 2.4 kW | 9.6 kW | 46 kW | a battery to an inverter of 5 or 8 kW at 48 V |
 
-- **From battery to inverter** take the heavy wire. An inverter at 5 kW draws more than 100 A from 48 V.
+The number in the name is the copper inside, in mm². More copper carries more current and stays cooler. The same figures are on every wire: point at it in the inventory.
+
+- **From battery to inverter** work out the current: watts divided by volts, and a tenth more. 5 kW from 48 V is about 115 A, 8 kW about 180 A: both need 50 mm². 1.5 kW from 24 V is about 70 A: 16 mm² is enough.
 - **In the house** take the mains cable. It holds L, N and earth in one.
 - **For small things on 5 to 24 V** take the low-voltage cable. It holds plus and minus. Over 10 blocks 24 W lose 11% at 12 V, but only 3% at 24 V.
-- A wire that carries too much heats up and burns through. Look at it with the [[thermal_imaging_camera]].
+- A wire that carries about a fifth more than its figure heats up and burns through. Look at it with the [[thermal_imaging_camera]].
 - A long thin wire loses voltage on the way. Keep the low-voltage side short.
 
-@recipe cable_copper_insulated cable_copper_heavy cable_mains cable_low_voltage
+@recipe cable_copper_bare cable_copper_insulated cable_copper_heavy cable_copper_50 cable_mains cable_low_voltage
 
 ## Mains cable
 
@@ -58,10 +61,15 @@ The colour is only for you. A whole circuit may be black. The usual choice, as i
 - It goes only onto AC: the L and N screws, a wall socket, a switch, a junction box or a panel.
 - It branches only in a [[junction_box]] or a [[distribution_panel]].
 
-## Bare cables are different
+## Two wires that are not for power
 
-[[cable_copper_bare]], [[cable_aluminum_transmission]], [[cable_steel_fence]] and [[cable_nichrome_heating]] fill a whole block and join **everything** they touch on all six sides.
+[[cable_steel_fence]] and [[cable_nichrome_heating]] are bare. They fill a whole block and join **everything** they touch on all six sides.
 
-> A bare cable against a side with two screws joins both of them. That is a short circuit. Use thin wires there.
+- **[[cable_steel_fence]]:** put it round a field and join it to a live screw. It shocks and pushes back whoever touches it.
+- **[[cable_nichrome_heating]]:** gets hot under current, up to 8 A. It melts snow and ice within 2 blocks and burns on touch.
 
-They also give a shock when live. See [Earth and protection](safety.html).
+> A bare wire against a side with two screws joins both of them. That is a short circuit. Use copper wires there.
+
+They give a shock when live. See [Earth and protection](safety.html).
+
+@recipe cable_steel_fence cable_nichrome_heating

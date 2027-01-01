@@ -64,11 +64,8 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         add(VoltcraftBlocks.DEEPSLATE_ORE_QUARTZ, block -> createOreDrop(block, VoltcraftItems.PURE_SILICA_DUST));
 
         // Cables drop themselves
-        dropSelf(VoltcraftBlocks.CABLE_COPPER_BARE);
-        dropSelf(VoltcraftBlocks.CABLE_ALUMINUM_TRANSMISSION);
         dropSelf(VoltcraftBlocks.CABLE_STEEL_FENCE);
         dropSelf(VoltcraftBlocks.CABLE_NICHROME_HEATING);
-        dropSelf(VoltcraftBlocks.CONDUIT_SUPERCONDUCTOR);
 
         // Switchgear drop themselves
         dropSelf(VoltcraftBlocks.COPPER_BUSBAR);

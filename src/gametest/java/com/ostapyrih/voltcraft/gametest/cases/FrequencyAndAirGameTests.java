@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.ostapyrih.voltcraft.item.battery.CellCare;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
@@ -40,14 +41,14 @@ public class FrequencyAndAirGameTests {
             }
         }
         for (int x = 1; x <= 4; x++) {
-            context.setBlock(new BlockPos(x, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
-            context.setBlock(new BlockPos(x, 1, 4), VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(new BlockPos(x, 1, 2), VoltcraftGameTestMod.bareCable);
+            context.setBlock(new BlockPos(x, 1, 4), VoltcraftGameTestMod.bareCable);
         }
         context.setBlock(FUEL, VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER.defaultBlockState()
             .setValue(PortableGeneratorBlock.FACING, Direction.NORTH));
         fuel(context).addFuel(2000);
         fuel(context).engine().start();
-        context.setBlock(new BlockPos(0, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(new BlockPos(0, 1, 2), VoltcraftGameTestMod.bareCable);
         TestWires.lead(context, FUEL, 0, TestWires.at(1, 1, 4), TestWires.at(0, 1, 4), TestWires.at(0, 1, 3), TestWires.at(0, 1, 2));
         TestWires.lead(context, FUEL, 1, TestWires.at(1, 1, 4), TestWires.at(2, 1, 4));
         context.setBlock(CREATIVE, VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState()
@@ -73,7 +74,7 @@ public class FrequencyAndAirGameTests {
         for (int t = 1; t < 20; t++) {
             boolean place = t % 2 == 1;
             context.runAfterDelay(t, () -> context.setBlock(new BlockPos(0, 5, 0),
-                place ? VoltcraftBlocks.CABLE_COPPER_BARE : net.minecraft.world.level.block.Blocks.AIR));
+                place ? VoltcraftGameTestMod.bareCable : net.minecraft.world.level.block.Blocks.AIR));
         }
         context.runAfterDelay(20, () -> {
             context.assertTrue(fuel(context).isBreakerOpen() && !creative(context).isEnabled(),

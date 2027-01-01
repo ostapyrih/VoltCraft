@@ -64,16 +64,21 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("deepslate_ore_quartz", "Deepslate Quartz Ore");
 
         // Conductors & Cables
-        registerBlock("cable_copper_bare", "Bare Copper Wire");
+        add("item.voltcraft.cable_copper_bare", "Bare Copper Wire");
+        add("item.voltcraft.cable_gold_bus", "Gold Contact Wire");
         add("item.voltcraft.cable_copper_insulated", "Copper Wire 2.5 mm\u00b2");
+        add("item.voltcraft.cable_copper_heavy", "Copper Wire 16 mm\u00b2");
+        add("item.voltcraft.cable_copper_50", "Copper Wire 50 mm\u00b2");
         add("item.voltcraft.cable_mains", "Mains Cable 3 x 2.5 mm\u00b2");
-        add("item.voltcraft.cable_copper_heavy", "Heavy Copper Wire");
-        registerBlock("cable_aluminum_transmission", "Aluminum Transmission Line");
-        add("item.voltcraft.cable_silver_precision", "Silver Precision Wire");
-        add("item.voltcraft.cable_gold_bus", "Gold Bus Wire");
-        registerBlock("cable_steel_fence", "Galvanized Steel Fence Wire");
-        registerBlock("cable_nichrome_heating", "Nichrome Heating Wire");
-        registerBlock("conduit_superconductor", "Cryogenic Superconductor Conduit");
+        registerBlock("cable_steel_fence", "Electric Fence Wire");
+        registerBlock("cable_nichrome_heating", "Heating Wire");
+        add("item.voltcraft.wire.hint.rating.1", "Up to %s A: %s at %s V");
+        add("item.voltcraft.wire.hint.rating.2", "Up to %s A: %s at %s V, %s at %s V");
+        add("item.voltcraft.cable_copper_insulated.hint", "For solar panels, small batteries and three phases");
+        add("item.voltcraft.cable_copper_heavy.hint", "From a battery to an inverter: 2 kW at 24 V, 4 kW at 48 V");
+        add("item.voltcraft.cable_copper_50.hint", "From a battery to a large inverter: 5 or 8 kW at 48 V");
+        add("block.voltcraft.cable_steel_fence.hint", "Shocks and pushes back whoever touches it while it is live. Not a power line");
+        add("block.voltcraft.cable_nichrome_heating.hint", "Gets hot under current, up to 8 A: melts snow and ice, burns on touch");
 
         // Switchgear & Safety Hardware
         registerBlock("copper_busbar", "Copper Busbar");
@@ -271,7 +276,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("item.voltcraft.adapter.hint", "Click a 230 V socket, then join a device to it with: %s");
         add("item.voltcraft.cord.hint_dc", "Click a device and its adapter in a socket, up to %s blocks apart");
         add("item.voltcraft.cable_low_voltage", "Low-Voltage Cable 2 x 0.5 mm\u00b2");
-        add("item.voltcraft.cable_low_voltage.hint", "Plus and minus in one thin cable, for 5 to 24 V and up to 3 A");
+        add("item.voltcraft.cable_low_voltage.hint", "Plus and minus in one thin cable, for small things on 5 to 24 V");
         add("voltcraft.lead.no_dc_terminal", "This cable goes onto + and \u2212 screws, a USB socket for batteries, a DC terminal, a switch or a box");
         registerBlock("socket_usb", "USB Wall Socket (230V)");
         add("block.voltcraft.socket_usb.hint", "Wires of 230 V in, two USB ports of 5 V, 3 A together");

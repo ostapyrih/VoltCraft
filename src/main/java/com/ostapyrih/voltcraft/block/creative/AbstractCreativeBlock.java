@@ -60,7 +60,7 @@ public abstract class AbstractCreativeBlock extends AbstractGridBlock {
 
     @Override
     protected ConductorType getPlacementConductorType() {
-        return ConductorType.HEAVY_COPPER;
+        return ConductorType.COPPER_50;
     }
 
     /** Redstone items (dust, lever, torch, block) toggle a creative device ON/OFF. */

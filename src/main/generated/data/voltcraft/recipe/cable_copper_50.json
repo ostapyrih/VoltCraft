@@ -2,22 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "P": {
-      "item": "minecraft:paper"
+    "H": {
+      "item": "voltcraft:cable_copper_heavy"
     },
     "R": {
       "item": "voltcraft:rubber_sheet"
-    },
-    "S": {
-      "tag": "c:ingots/silver"
     }
   },
   "pattern": [
-    "SSS",
-    "RPR"
+    "HHH",
+    "RRR"
   ],
   "result": {
-    "count": 8,
-    "id": "voltcraft:cable_silver_precision"
+    "count": 1,
+    "id": "voltcraft:cable_copper_50"
   }
 }

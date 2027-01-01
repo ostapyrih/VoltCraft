@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.item.tool.ThermalImage;
 import com.ostapyrih.voltcraft.simulation.grid.ScopeReading;
 import com.example.appliances.Appliance;
@@ -72,8 +73,8 @@ public class ApiGameTests {
             }
         }
         for (int x = 1; x <= 5; x++) {
-            context.setBlock(new BlockPos(x, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
-            context.setBlock(new BlockPos(x, 1, 4), VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(new BlockPos(x, 1, 2), VoltcraftGameTestMod.bareCable);
+            context.setBlock(new BlockPos(x, 1, 4), VoltcraftGameTestMod.bareCable);
         }
     }
 
@@ -273,14 +274,14 @@ public class ApiGameTests {
         source.setFrequency(50.0);
         source.setEnabled(true);
         for (BlockPos wire : List.of(new BlockPos(3, 1, 4), new BlockPos(1, 1, 4), new BlockPos(1, 1, 3), new BlockPos(2, 1, 3))) {
-            context.setBlock(wire, VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(wire, VoltcraftGameTestMod.bareCable);
         }
         BlockPos load = new BlockPos(4, 1, 2);
         context.setBlock(load, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState()
             .setValue(CreativeLoadBlock.FACING, Direction.SOUTH));
         // Load facing south: minus at (4,1,3), plus at (4,1,1).
         for (BlockPos wire : List.of(new BlockPos(4, 1, 3), new BlockPos(3, 1, 2), new BlockPos(3, 1, 1), new BlockPos(4, 1, 1))) {
-            context.setBlock(wire, VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(wire, VoltcraftGameTestMod.bareCable);
         }
         var sink = entity(context, load, CreativeLoadBlockEntity.class);
         sink.setMode(CreativeLoadLogic.LoadMode.CONSTANT_RESISTANCE);
@@ -371,7 +372,7 @@ public class ApiGameTests {
         place(context, Appliance.HEATER);
         BlockState beside = context.getBlockState(DEVICE.north());
         context.assertTrue(beside.getValue(CableBlock.SOUTH), "a bare cable reaches the terminal");
-        context.setBlock(DEVICE.east(), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(DEVICE.east(), VoltcraftGameTestMod.bareCable);
         context.assertFalse(context.getBlockState(DEVICE.east()).getValue(CableBlock.WEST), "but not a side without one");
         context.succeed();
     }

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.conversion.AbstractPowerConverterBlock;
@@ -63,7 +64,7 @@ public class SolarChargingGameTests {
     }
 
     private static void cable(GameTestHelper context, int... at) {
-        context.setBlock(new BlockPos(at[0], at[1], at[2]), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(new BlockPos(at[0], at[1], at[2]), VoltcraftGameTestMod.bareCable);
     }
 
     private static <T extends BlockEntity> T entity(GameTestHelper context, BlockPos pos, Class<T> type) {

@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.example.appliances.Appliance;
 import com.example.appliances.ApplianceBlock;
@@ -33,7 +34,7 @@ public class RippleGameTests {
 
     private static void cables(GameTestHelper context, int[]... places) {
         for (int[] p : places) {
-            context.setBlock(new BlockPos(p[0], p[1], p[2]), VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(new BlockPos(p[0], p[1], p[2]), VoltcraftGameTestMod.bareCable);
         }
     }
 

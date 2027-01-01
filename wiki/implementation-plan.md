@@ -438,17 +438,15 @@ is not simulated yet.
 
 | Component | Job in real life | In the game |
 | --- | --- | --- |
-| `cable_copper_bare` | Cheapest good conductor, dangerous to touch | Works: shocks from 50 V |
 | `cable_copper_insulated` | Single wires for batteries, panels and three phases | Works: thin, any colour anywhere, up to six on one face |
 | `cable_mains` | Household wiring | Works: live, neutral and earth in one thin cable |
 | `ground_rod` | Earthing | Works: at least 3 blocks deep in soil, ties a supply or a case to the ground |
-| `cable_copper_heavy` | High current, low voltage | Works: 120 A |
-| `cable_aluminum_transmission` | Long lines: light and cheap | Works: 64 A |
+| `cable_copper_heavy` | 16 mm²: battery to a small inverter | Works: 100 A |
+| `cable_copper_50` | 50 mm²: battery to a 5 or 8 kW inverter | Works: 200 A |
+| `cable_copper_bare`, `cable_gold_bus` | Raw wire; contacts | Parts for recipes, cannot be laid |
+| Aluminium conductor | Overhead lines | Left out until there are poles (industrial branch). Silver wire and the superconductor were removed: the first hardly better than copper, the second without a load that needs it |
 | `cable_steel_fence` | Electric fence, not a power line | Works: shock and knockback |
 | `cable_nichrome_heating` | Heating element | Works: burns on touch, thaws snow and ice; heating element for consumer mods |
-| `cable_silver_precision` | Least resistance; power contacts | Works: 7% less resistance than copper |
-| `cable_gold_bus` | Contacts and connectors, not power lines | Works as a part: BMS board, LTO battery, energy bridge. As a wire it is worse than copper |
-| `conduit_superconductor` | No losses at all | Works: end-game, no cooling needed yet |
 | `copper_busbar`, `junction_box` | Joining many circuits | Works; the box has a clamp each for L1, L2, L3 and N |
 | `wall_gland` | Cables through a wall that stays whole | Works: up to 4 blocks, all cores and earth |
 | `light_switch`, `socket_single`, `socket_double`, `extension_lead_5`, `extension_lead_10` | Light and plugs in a house | Works: flat on the wall |
@@ -646,7 +644,6 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * The AC side of a converter draws power as a resistor; reactive power is not simulated (Phase 17).
 * Battery blocks open their BMS at 60 °C and never explode; only loose cells do.
 * Overheated cables do not set fire to blocks (`Blocks.FIRE` deferred).
-* The superconductor needs no cooling.
 * Cables have resistance but no inductance. At 50 Hz that is negligible for thin wires and an error of a few percent for heavy copper.
 * Air temperature ignores rain and season. Cover above a cable is measured when its network is rebuilt. Cells in chests keep their temperature until someone takes them.
 * The number of devices is now what costs time: 50 devices on one network take about 1.5 ms per tick, 100 about 10 ms. Phase 17.

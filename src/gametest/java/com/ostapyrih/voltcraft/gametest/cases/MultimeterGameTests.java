@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
@@ -58,8 +59,8 @@ public class MultimeterGameTests {
             }
         }
         for (int x = 1; x <= 6; x++) {
-            context.setBlock(new BlockPos(x, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
-            context.setBlock(new BlockPos(x, 1, 4), VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(new BlockPos(x, 1, 2), VoltcraftGameTestMod.bareCable);
+            context.setBlock(new BlockPos(x, 1, 4), VoltcraftGameTestMod.bareCable);
         }
         context.setBlock(SOURCE, VoltcraftBlocks.CREATIVE_GENERATOR.defaultBlockState()
             .setValue(CreativeGeneratorBlock.FACING, Direction.NORTH));
@@ -171,7 +172,7 @@ public class MultimeterGameTests {
             fault(context, DeviceFault.TRIPPED, device(context, MINUS_WIRE).fault(), "breaker after a short");
             fault(context, DeviceFault.PROTECTION_OPEN, device(context, LOAD).fault(), "load behind a tripped breaker");
             fault(context, DeviceFault.PROTECTION_OPEN, wire(context, PLUS_WIRE).fault(), "wire behind a tripped breaker");
-            context.setBlock(MINUS_WIRE, VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(MINUS_WIRE, VoltcraftGameTestMod.bareCable);
             ((CreativeLoadBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(LOAD))).setTargetValue(10.0);
             ((CreativeGeneratorBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(SOURCE))).setEnabled(false);
         });

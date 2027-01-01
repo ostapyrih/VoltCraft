@@ -14,7 +14,6 @@ import com.ostapyrih.voltcraft.block.conversion.ThreePhaseRectifierBlock;
 import com.ostapyrih.voltcraft.block.storage.BatteryChargerBlock;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.cable.CableBlock;
-import com.ostapyrih.voltcraft.block.cable.InsulatedCableBlock;
 import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.conversion.ConverterBlock;
 import com.ostapyrih.voltcraft.block.conversion.EuConverterBlock;
@@ -181,20 +180,11 @@ public class VoltcraftBlocks {
     public static final Block DEEPSLATE_ORE_QUARTZ = register("deepslate_ore_quartz", s -> new Block(s), deepslateOreSettings());
 
     // --- Conductors & Cables (Strict No-Wire-Ticking Architecture) ---
-    public static final Block CABLE_COPPER_BARE = register(
-        "cable_copper_bare", s -> new CableBlock(ConductorType.BARE_COPPER, s), cableSettings(false)
-    );
-    public static final Block CABLE_ALUMINUM_TRANSMISSION = register(
-        "cable_aluminum_transmission", s -> new CableBlock(ConductorType.ALUMINUM_TRANSMISSION, s), cableSettings(false)
-    );
     public static final Block CABLE_STEEL_FENCE = register(
         "cable_steel_fence", s -> new CableBlock(ConductorType.STEEL_FENCE, s), cableSettings(false)
     );
     public static final Block CABLE_NICHROME_HEATING = register(
         "cable_nichrome_heating", s -> new CableBlock(ConductorType.NICHROME_HEATING, s), cableSettings(false)
-    );
-    public static final Block CONDUIT_SUPERCONDUCTOR = register(
-        "conduit_superconductor", s -> new InsulatedCableBlock(ConductorType.SUPERCONDUCTOR_CONDUIT, s), cableSettings(true)
     );
 
     // --- Switchgear & Distribution Hardware ---

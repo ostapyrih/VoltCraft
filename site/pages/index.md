@@ -26,7 +26,7 @@ VoltCraft works like real electricity. Current needs a way there **and** a way b
 ## Your first circuit in creative mode
 
 1. Place a [[battery_block_lifepo4]] and an [[inverter_pure_sine]] with a few blocks between them.
-2. Take the [[cable_copper_heavy]] and click the **+** screw of the battery. Lead the wire along the floor click by click, then click the **+** screw on the back of the inverter.
+2. Take the [[cable_copper_50]] and click the **+** screw of the battery. Lead the wire along the floor click by click, then click the **+** screw on the back of the inverter.
 3. Do the same from **−** to **−**.
 4. The inverter now gives 230 V. Join a device to the sockets on its front with a [cord](house.html#cords-and-plugs).
 

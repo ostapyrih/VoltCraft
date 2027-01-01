@@ -48,8 +48,7 @@ public class VoltcraftClient {
             VoltcraftBlocks.WIRING));
         modBus.addListener(RegisterColorHandlersEvent.Item.class, event -> event.register(
             (stack, layer) -> layer == 0 && stack.getItem() instanceof WireItem wire ? 0xFF000000 | wire.color(stack).rgb() : -1,
-            VoltcraftItems.CABLE_COPPER_INSULATED, VoltcraftItems.CABLE_COPPER_HEAVY, VoltcraftItems.CABLE_SILVER_PRECISION,
-            VoltcraftItems.CABLE_GOLD_BUS));
+            VoltcraftItems.CABLE_COPPER_INSULATED, VoltcraftItems.CABLE_COPPER_HEAVY, VoltcraftItems.CABLE_COPPER_50));
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
             event -> {
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.OUTLET, CordRenderer::new);

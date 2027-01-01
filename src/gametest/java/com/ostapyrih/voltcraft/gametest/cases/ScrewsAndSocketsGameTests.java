@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.example.appliances.Appliance;
 import com.example.appliances.ApplianceBlock;
 import com.example.appliances.ApplianceBlockEntity;
@@ -83,7 +84,7 @@ public class ScrewsAndSocketsGameTests {
         source(context, new BlockPos(1, 1, 3), 48.0);
         for (int[] p : new int[][]{{1, 2}, {2, 2}, {1, 4}, {1, 5}, {2, 5}, {3, 5}, {4, 5}, {5, 5},
             {5, 4}, {5, 3}, {5, 2}, {4, 2}}) {
-            context.setBlock(new BlockPos(p[0], 1, p[1]), VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(new BlockPos(p[0], 1, p[1]), VoltcraftGameTestMod.bareCable);
         }
         TestWires.lead(context, DEVICE, 1, new BlockPos(3, 1, 2), new BlockPos(2, 1, 2));
         TestWires.lead(context, DEVICE, 0, new BlockPos(3, 1, 2), new BlockPos(4, 1, 2));
@@ -95,11 +96,11 @@ public class ScrewsAndSocketsGameTests {
         clear(context);
         place(context, DEVICE, VoltcraftBlocks.CONVERTER_DC, Direction.SOUTH);
         feed(context);
-        context.setBlock(new BlockPos(3, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(new BlockPos(3, 1, 2), VoltcraftGameTestMod.bareCable);
         AbstractPowerConverterBlockEntity buck = entity(context, DEVICE);
         context.runAfterDelay(4, () -> {
             context.assertTrue(buck.getInputVoltage() < 5.0, "a short leaves no voltage, got " + buck.getInputVoltage());
-            context.setBlock(new BlockPos(2, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
+            context.setBlock(new BlockPos(2, 1, 2), VoltcraftGameTestMod.bareCable);
             context.setBlock(new BlockPos(3, 1, 2), Blocks.AIR);
             feed(context);
         });
@@ -171,10 +172,10 @@ public class ScrewsAndSocketsGameTests {
         place(context, DEVICE, VoltcraftBlocks.INVERTER_PURE_SINE, Direction.SOUTH);
         source(context, new BlockPos(3, 1, 1), 48.0);
         // The supply stands behind the inverter: plus on its south side, minus round the block.
-        context.setBlock(new BlockPos(3, 1, 0), VoltcraftBlocks.CABLE_COPPER_BARE);
-        context.setBlock(new BlockPos(4, 1, 0), VoltcraftBlocks.CABLE_COPPER_BARE);
-        context.setBlock(new BlockPos(4, 1, 1), VoltcraftBlocks.CABLE_COPPER_BARE);
-        context.setBlock(new BlockPos(4, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(new BlockPos(3, 1, 0), VoltcraftGameTestMod.bareCable);
+        context.setBlock(new BlockPos(4, 1, 0), VoltcraftGameTestMod.bareCable);
+        context.setBlock(new BlockPos(4, 1, 1), VoltcraftGameTestMod.bareCable);
+        context.setBlock(new BlockPos(4, 1, 2), VoltcraftGameTestMod.bareCable);
         TestWires.lead(context, DEVICE, 0, new BlockPos(3, 1, 2), new BlockPos(3, 1, 1));
         TestWires.lead(context, DEVICE, 1, new BlockPos(3, 1, 2), new BlockPos(4, 1, 2));
         BlockPos[] places = {new BlockPos(1, 1, 5), new BlockPos(5, 1, 5)};

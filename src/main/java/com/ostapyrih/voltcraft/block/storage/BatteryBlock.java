@@ -139,7 +139,7 @@ public class BatteryBlock extends AbstractGridBlock {
 
     @Override
     protected ConductorType getPlacementConductorType() {
-        return ConductorType.HEAVY_COPPER;
+        return ConductorType.COPPER_50;
     }
 
     @Nullable

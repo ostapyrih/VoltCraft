@@ -1,7 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "voltcraft:item/wire_coil",
-    "layer1": "voltcraft:item/cable_gold_bus"
+    "layer0": "voltcraft:item/cable_gold_bus"
   }
 }

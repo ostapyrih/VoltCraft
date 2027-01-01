@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import com.ostapyrih.voltcraft.gametest.VoltcraftGameTestMod;
 import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
@@ -37,7 +38,7 @@ public class AcGridGameTests {
     private static final int JOINED = 200;
 
     static void cable(GameTestHelper context, int x, int y, int z) {
-        context.setBlock(new BlockPos(x, y, z), VoltcraftBlocks.CABLE_COPPER_BARE);
+        context.setBlock(new BlockPos(x, y, z), VoltcraftGameTestMod.bareCable);
     }
 
     static void line(GameTestHelper context) {

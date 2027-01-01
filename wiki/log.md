@@ -603,3 +603,7 @@ Asked by the user, who found their roles crooked. One transformer with both wind
 ## [2027-01-01] feat | Adapters for 9 to 24 V on one DC cord
 
 Asked by the user. Six adapters of 2 A (9, 12, 16, 18, 21, 24 V) and one round cord for 3 A in place of two cords that did not fit each other. The voltage is printed on the adapter, a wrong one is announced. Cost rises evenly, one capacitor per step. The round port of the power stations gives 3 A instead of 5. API 1.8.0: `PlugType.DC` replaces `DC_12` and `DC_24`, which are gone since no other mod uses them.
+
+## [2027-01-01] feat | Wires named by size, useless ones gone
+
+Asked by the user, to whom only the 2.5 mm² wire made sense. Copper wires of 2.5, 16 and 50 mm² for 32, 100 and 200 A; the 16 mm² one had been rated 120 A and only burnt at about 245. Every wire says its amps, watts and purpose in the tooltip. Bare copper and gold are parts now. Silver wire, the superconductor and the aluminium line are gone; aluminium comes back with poles.

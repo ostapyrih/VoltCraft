@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_nether_star": {
+    "has_cable_copper_heavy": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:nether_star"
+            "items": "voltcraft:cable_copper_heavy"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "voltcraft:conduit_superconductor"
+        "recipe": "voltcraft:cable_copper_50"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_nether_star"
+      "has_cable_copper_heavy"
     ]
   ],
   "rewards": {
     "recipes": [
-      "voltcraft:conduit_superconductor"
+      "voltcraft:cable_copper_50"
     ]
   }
 }

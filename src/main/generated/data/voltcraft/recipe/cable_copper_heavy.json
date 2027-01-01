@@ -3,22 +3,19 @@
   "category": "building",
   "key": {
     "C": {
-      "item": "voltcraft:cable_copper_insulated"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
+      "item": "voltcraft:cable_copper_bare"
     },
     "R": {
       "item": "voltcraft:rubber_sheet"
     }
   },
   "pattern": [
-    "IRI",
     "CCC",
-    "IRI"
+    "CCC",
+    "RRR"
   ],
   "result": {
-    "count": 6,
+    "count": 2,
     "id": "voltcraft:cable_copper_heavy"
   }
 }

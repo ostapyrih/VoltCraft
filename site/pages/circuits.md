@@ -30,7 +30,7 @@ inverter_pure_sine ; in=+ - @back ; out=plug @front ; note=Set it to 48V In
 1. Panel **+** to the controller's **+** on its back, panel **−** to **−** on its back.
 2. Right-click the controller and choose **48V Bank**. It starts at 24 V and will not charge this battery until you do. If it has already tripped, press **RESET TRIP** there.
 3. Controller front **+** and **−** to the battery **+** and **−**.
-4. The same battery screws take a second pair of wires, to the back of the inverter. Use the [[cable_copper_heavy]] here.
+4. The same battery screws take a second pair of wires, to the back of the inverter. Use the [[cable_copper_50]] here.
 
 ![The multimeter on a charge controller between a panel and a battery](images/solar.png)
 
