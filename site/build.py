@@ -95,8 +95,13 @@ def merged(path):
     return {**textures, **data.get("textures", {})}, data.get("elements", elements)
 
 
+GAME_COLORS = {"minecraft:block/iron_block": (220, 220, 220, 255)}
+
+
 def png(ref, cache={}):
     """Pixels of a texture: width, height, rows of RGBA."""
+    if ref in GAME_COLORS:  # textures of Minecraft itself are not in this repository
+        return 16, 16, [[GAME_COLORS[ref]] * 16 for _ in range(16)]
     if ref not in cache:
         raw = (RES / "textures" / (ref.split(":")[1] + ".png")).read_bytes()
         at, packed, palette, alpha = 8, b"", b"", b""
