@@ -28,7 +28,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Done 2026-12-31, released in 0.11 |
 | 15b | E1b: power banks, portable stations, folding panels | Power that is carried | Done 2026-12-31, released in 0.11 |
 | 14b | New look: real shape, size and connection for every older device | — | Done 2026-12-31: sources in 0.11, the rest in 0.12 |
-| 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Done 2027-01-01, not released |
+| 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Done 2027-01-01, released in 0.12.1 |
 | 16b | H1b: household sources | Power without coal and without a field of panels | Planned |
 | 17 | G0: foundations of a large grid | Distance, shared frequency, reactive power | Planned |
 | 18 | G1: 400 V industry, first two stations (water, steam) | More than 22 kW | Planned |

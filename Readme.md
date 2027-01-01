@@ -26,13 +26,13 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 | | |
 |---|---|
 | ![A solar panel charges a battery through a controller](docs/images/solar.png) | ![A wall socket, an extension lead and two benches on cords](docs/images/cords.png) |
-| The multimeter on a charge controller: 40.62 V from the panel, 12.56 V into the battery | Plugs, sockets and an extension lead |
+| The multimeter on a charge controller: 40.72 V from the panel, 12.56 V into the battery | Plugs, sockets and an extension lead |
 | ![Generators, a hand dynamo and solar panels, flat and leaning](docs/images/sources.png) | ![A cell rack and five kinds of battery blocks](docs/images/batteries.png) |
 | Generators, a hand dynamo and solar panels | The bench, a rack of 18650 cells, NiMH, NiCd, LTO, LiFePO₄ and lead-acid |
 | ![A battery charger, a solar controller and four inverters](docs/images/converters.png) | ![Knife switches, fuses and breakers](docs/images/switchgear.png) |
 | A battery charger, a solar controller and four inverters | Knife switches, an empty, a blown and a good fuse, a tripped and a closed breaker |
-| ![Power stations, one of them on a folding panel](docs/images/stations.png) | ![USB sockets and adapters for USB, 12 and 24 V](docs/images/adapters.png) |
-| Power stations of 3600, 1024 and 256 Wh | A USB socket, and adapters for 12 V, 24 V, USB and USB-C |
+| ![Power stations, one of them on a folding panel](docs/images/stations.png) | ![Adapters for 9 to 24 V in wall sockets](docs/images/adapters.png) |
+| Power stations of 3600, 1024 and 256 Wh | Adapters for 9 to 24 V, all on one kind of cord |
 | ![Four types of plugs in their sockets](docs/images/plugs.png) | ![Folding panels charge cells and a power bank over USB](docs/images/portable.png) |
 | Plugs, from the right: flat 2.5 A, common 16 A, three-phase 16 A, an empty 32 A socket, 32 A | Folding panels charge cells and a power bank over USB |
 | ![A generator earthed with a ground rod](docs/images/earth.png) | ![Three phases on the oscilloscope](docs/images/oscilloscope.png) |
@@ -45,11 +45,13 @@ The figures in these pictures come from the running simulation.
 ## What works
 
 - **Wires** of 2.5, 16 and 50 mm² copper, a mains and a low-voltage cable, each with its amps in the tooltip, real resistance, heating and melting. Electric fence and heating wire besides. Thin insulated wires run along walls, up to six on one face; the colour is up to you, and sizes can be mixed.
-- **House wiring:** mains cable, junction boxes, wall glands, wall switches, sockets, a distribution panel with breakers, an energy meter, crafted cords and extension leads. Four types of cord from a flat 2.5 A one to a red three-phase 32 A one, each with its own socket. Inverters and generators have sockets of their own.
+- **House wiring:** mains cable, junction boxes, wall glands, sockets for indoors and outdoors, an energy meter, crafted cords and extension leads. Four types of cord from a flat 2.5 A one to a red three-phase 32 A one, each with its own socket. Inverters and generators have sockets of their own.
+- **House panel** for 6 or 12 modules: breakers B6 to C40, residual-current modules and a voltage relay that guards the house below 180 V and above 250 V.
+- **Switches** for one lamp from two or three places, a dimmer and a timer.
 - **Switchgear:** busbar, junction box, knife switch, contactor, circuit breaker, residual-current breaker, fuse box. You see from outside whether one is open, tripped or blown.
 - **Batteries:** LiFePO₄, lead-acid, LTO, NiMH and NiCd blocks, a rack for 18650 cells, loose AA, AAA, 18650, 21700 and coin cells, and chargers for them: a 230 V one for the blocks and a small USB one for loose cells. Each chemistry has its own voltage curve, wear and temperature limits.
 - **Generation:** four kinds of solar panels that can be tilted and shade each other, an MPPT charge controller, a hand crank, a portable and a three-phase fuel generator.
-- **Low voltage:** adapters for 5 V, 12 V, 24 V and USB-C that sit in a socket, USB sockets for the wall, and a thin two-core cable.
+- **Low voltage:** USB and USB-C adapters and six more for 9 to 24 V that sit in a socket, USB sockets for the wall, and a thin two-core cable.
 - **Portable power:** folding solar panels of 25, 50 and 100 W, power banks, and power stations of 256, 1024 and 3600 Wh with sockets, USB and 12 V.
 - **Conversion:** a DC converter that lowers and raises, a transformer that works both ways, rectifiers, and inverters from a cheap stepped one to a hybrid that charges its battery from the generator. The waveform matters: behind a modified sine a rectifier gives less voltage and a transformer runs hotter.
 - **Safety:** short circuits trip or burn what is not protected, bare live wires shock, also through water. Gloves and a residual-current breaker protect you.
@@ -63,7 +65,7 @@ VoltCraft makes, stores, carries and measures electricity. Lamps, furnaces and c
 
 ## State
 
-The household part of the [plan](wiki/implementation-plan.md) and small 5–24 V supplies are done. Every device has the shape of a real one. Next come a smarter house panel, household wind and water power, and an industrial grid with 10 kV lines and power stations. Not simulated yet:
+Household electricity from the [plan](wiki/implementation-plan.md), the modular panel and small 5–24 V supplies are done. Every device has the shape of a real one. Next come household wind and water power and an industrial grid with 10 kV lines and power stations. Not simulated yet:
 
 - reactive power of motors and long cables
 - fires from overheated cables
