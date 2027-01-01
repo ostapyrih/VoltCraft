@@ -1,5 +1,12 @@
 package com.ostapyrih.voltcraft.client;
 
+import net.minecraft.network.chat.MutableComponent;
+import com.ostapyrih.voltcraft.simulation.wire.WireColor;
+import com.ostapyrih.voltcraft.simulation.electrical.PanelModule;
+import com.ostapyrih.voltcraft.block.wiring.ModularPanelBlockEntity;
+import com.ostapyrih.voltcraft.block.wiring.ModularPanelBlock;
+import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
+import com.ostapyrih.voltcraft.block.wiring.EnergyMeterBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import com.ostapyrih.voltcraft.block.wiring.PanelBlock;
 import com.ostapyrih.voltcraft.item.WireItem;
@@ -21,6 +28,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** Names the terminal under the crosshair while the player holds a cable, switchgear, an instrument or pliers. */
 public final class TerminalLabel {
+    private static final int CLAMP = 0xFF8B949E;
     private static final String KEY = "voltcraft.terminal.";
 
     private TerminalLabel() {
@@ -52,6 +60,24 @@ public final class TerminalLabel {
         };
     }
 
+    /** What sits in a place of a modular panel, or what the place is for. */
+    private static void module(GuiGraphics graphics, ModularPanelBlock panel, ModularPanelBlockEntity devices, int place) {
+        PanelModule module = devices.module(place);
+        int chain = panel.chainOf(place);
+        MutableComponent where = chain == 0 ? Component.translatable("voltcraft.modular_panel.main")
+            : Component.translatable("voltcraft.modular_panel.group", chain);
+        if (module == null) {
+            draw(graphics, where.append(": ").append(Component.translatable("voltcraft.modular_panel.place")), CLAMP);
+            return;
+        }
+        boolean on = devices.isClosed(place);
+        Component word = devices.secondsLeft(place) > 0 ? Component.translatable("voltcraft.voltage_relay.waits", devices.shownVolts(place), devices.secondsLeft(place))
+            : module == PanelModule.VOLTAGE_RELAY ? Component.translatable("voltcraft.voltage_relay." + (on ? "on" : "off"), devices.shownVolts(place))
+            : Component.translatable("voltcraft.panel." + (on ? "on" : devices.isTripped(place) ? "tripped" : "off"));
+        draw(graphics, where.append(", ").append(Component.translatable("voltcraft.module." + module.getSerializedName())).append(": ").append(word),
+            on ? 0xFF3FA34D : 0xFFC8322B);
+    }
+
     static void render(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
@@ -68,7 +94,18 @@ public final class TerminalLabel {
                 : Component.translatable("voltcraft.panel.group", breaker, word), on ? 0xFF3FA34D : 0xFFC8322B);
             return;
         }
+        if (state.getBlock() instanceof ModularPanelBlock panel && minecraft.level.getBlockEntity(hit.getBlockPos()) instanceof ModularPanelBlockEntity devices) {
+            module(graphics, panel, devices, panel.placeAt(state, hit.getBlockPos(), hit.getLocation()));
+            return;
+        }
         if (!isWiringTool(player.getMainHandItem()) && !isWiringTool(player.getOffhandItem())) {
+            return;
+        }
+        if (state.getBlock() instanceof FixtureBlock fixture && !(fixture instanceof EnergyMeterBlock)) {
+            WireColor clamp = fixture.clampAt(state, hit.getBlockPos(), hit.getLocation());
+            if (clamp != null) {
+                draw(graphics, fixture.clampName(clamp), CLAMP);
+            }
             return;
         }
         DeviceTerminal terminal = DeviceTerminal.at(GridDevices.of(minecraft.level.getBlockEntity(hit.getBlockPos())), hit.getDirection(), hit.getLocation());

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "voltcraft:panel_module_b6"
+    },
+    {
+      "item": "voltcraft:transformer_core_laminated"
+    },
+    {
+      "item": "voltcraft:copper_magnet_wire"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:panel_module_residual_30"
+  }
+}

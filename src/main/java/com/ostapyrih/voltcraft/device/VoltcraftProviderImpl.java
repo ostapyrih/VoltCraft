@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.device;
 
+import com.ostapyrih.voltcraft.block.wiring.ModularPanelBlockEntity;
+import com.ostapyrih.voltcraft.block.wiring.ModularPanelBlock;
+import com.ostapyrih.voltcraft.block.wiring.DimmerBlock;
 import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
 import com.ostapyrih.voltcraft.api.grid.DeviceReading;
 import com.ostapyrih.voltcraft.api.grid.EnergyBridgeReading;
@@ -16,7 +19,7 @@ import com.ostapyrih.voltcraft.block.switchgear.CircuitBreakerBlock;
 import com.ostapyrih.voltcraft.block.switchgear.ContactorRelayBlock;
 import com.ostapyrih.voltcraft.block.switchgear.FuseBoxBlock;
 import com.ostapyrih.voltcraft.block.switchgear.KnifeSwitchBlock;
-import com.ostapyrih.voltcraft.block.wiring.EnergyMeterBlockEntity;
+import com.ostapyrih.voltcraft.block.wiring.Metering;
 import com.ostapyrih.voltcraft.block.wiring.LightSwitchBlock;
 import com.ostapyrih.voltcraft.block.wiring.PanelBlock;
 import com.ostapyrih.voltcraft.simulation.conversion.EuConverterLogic;
@@ -80,9 +83,9 @@ public final class VoltcraftProviderImpl implements VoltcraftProvider {
 
     @Override
     public List<DeviceReading> device(ServerLevel level, BlockPos pos) {
-        if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof EnergyMeterBlockEntity meter) {
+        if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof Metering meter) {
             // Both of its ports sit in one wire each, so take them against each other.
-            return CircuitProbe.device(GridManager.get(level), meter).stream().limit(1)
+            return CircuitProbe.device(GridManager.get(level), (KernelAttachedBlock) meter).stream().limit(1)
                 .map(port -> new DeviceReading(meter.volts(), meter.amps(), meter.watts(), port.frequencyHz(), port.fault())).toList();
         }
         KernelAttachedBlock device = level.isLoaded(pos) ? GridDevices.of(level.getBlockEntity(pos)) : null;
@@ -116,6 +119,9 @@ public final class VoltcraftProviderImpl implements VoltcraftProvider {
             case KnifeSwitchBlock knife -> closed(!state.getValue(KnifeSwitchBlock.OPEN));
             case LightSwitchBlock light -> closed(state.getValue(LightSwitchBlock.ON));
             case PanelBlock panel -> closed(state.getValue(PanelBlock.BREAKERS.get(0)));
+            case ModularPanelBlock panel when level.getBlockEntity(pos) instanceof ModularPanelBlockEntity devices ->
+                devices.isMainTripped() ? SwitchState.TRIPPED : closed(!devices.isPairOpen(0));
+            case DimmerBlock dimmer -> closed(state.getValue(DimmerBlock.ON));
             case CircuitBreakerBlock breaker -> state.getValue(CircuitBreakerBlock.TRIPPED) ? SwitchState.TRIPPED : SwitchState.CLOSED;
             case FuseBoxBlock fuse -> !state.getValue(FuseBoxBlock.HAS_FUSE) ? SwitchState.OPEN
                 : state.getValue(FuseBoxBlock.BLOWN) ? SwitchState.TRIPPED : SwitchState.CLOSED;
@@ -129,7 +135,7 @@ public final class VoltcraftProviderImpl implements VoltcraftProvider {
 
     @Override
     public Optional<EnergyMeterReading> energyMeter(ServerLevel level, BlockPos pos) {
-        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof EnergyMeterBlockEntity meter
+        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof Metering meter
             ? Optional.of(new EnergyMeterReading(meter.wattHours(), meter.watts(), meter.volts(), meter.amps())) : Optional.empty();
     }
 

@@ -96,6 +96,15 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
             .add(LootItem.lootTableItem(meter).apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                 .include(VoltcraftDataComponents.METERED_WATT_HOURS))))));
         dropSelf(VoltcraftBlocks.DISTRIBUTION_PANEL);
+        dropSelf(VoltcraftBlocks.JUNCTION_BOX_OUTDOOR);
+        dropSelf(VoltcraftBlocks.SWITCH_TWO_WAY);
+        dropSelf(VoltcraftBlocks.SWITCH_CROSSOVER);
+        dropSelf(VoltcraftBlocks.DIMMER);
+        dropSelf(VoltcraftBlocks.TIMER_SWITCH);
+        dropSelf(VoltcraftBlocks.SOCKET_OUTDOOR);
+        dropSelf(VoltcraftBlocks.SOCKET_METER);
+        dropSelf(VoltcraftBlocks.MODULAR_PANEL_6);
+        dropSelf(VoltcraftBlocks.MODULAR_PANEL_12);
         dropSelf(VoltcraftBlocks.KNIFE_SWITCH);
         dropSelf(VoltcraftBlocks.CIRCUIT_BREAKER);
         dropSelf(VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER);

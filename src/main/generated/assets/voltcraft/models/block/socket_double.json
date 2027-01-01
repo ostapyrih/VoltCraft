@@ -1033,6 +1033,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "body": "voltcraft:block/fixture_white",
+    "dark": "voltcraft:block/fixture_dark",
     "groove": "voltcraft:block/fixture_groove",
     "insert": "voltcraft:block/socket_insert",
     "particle": "voltcraft:block/fixture_white",

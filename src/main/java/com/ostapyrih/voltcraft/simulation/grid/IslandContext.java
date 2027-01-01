@@ -188,6 +188,18 @@ public final class IslandContext {
         return solution != null && kernel.isJoined(nodeA, nodeB) ? solution[nodeA].sub(solution[nodeB]).magnitude() : Double.NaN;
     }
 
+    /** False for the first tick after the network was built anew: no voltage is known then. */
+    public boolean isSolved() {
+        return kernel.getLastSolution() != null;
+    }
+
+    /** RMS voltage between two places; NaN when either is not in this island or nothing joins them. */
+    public double voltsAcross(BlockPos a, BlockPos b) {
+        Integer nodeA = nodeIndex.get(a);
+        Integer nodeB = nodeIndex.get(b);
+        return nodeA == null || nodeB == null ? Double.NaN : voltsBetween(nodeA, nodeB);
+    }
+
     public double omega() {
         return omega;
     }
@@ -236,7 +248,26 @@ public final class IslandContext {
             elementWaveform[i] = ac != null ? ac.waveform() : terminals.length > 0
                 ? dcWaveforms.getOrDefault(galvanicComponents[terminals[0]], Waveform.DC) : Waveform.DC;
         }
+        cutWaves();
         this.kernel.setElementOmega(elementOmega);
+    }
+
+    /** What hangs behind a dimmer sees its cut wave, although the neutral is that of the whole house. */
+    private void cutWaves() {
+        for (int i = 0; i < blocks.size(); i++) {
+            int from = blocks.get(i).cutTerminal();
+            if (from < 0 || elementOmega[i] == 0.0) {
+                continue;
+            }
+            Waveform shape = blocks.get(i).cutShape(elementWaveform[i]);
+            boolean[] behind = CircuitProbe.lineBehind(this, terminalIndices.get(i)[from], i);
+            for (int k = 0; k < elementWaveform.length; k++) {
+                int[] nodes = terminalIndices.get(k);
+                if (k != i && nodes.length > 1 && (behind[nodes[0]] || behind[nodes[1]])) {
+                    elementWaveform[k] = shape;
+                }
+            }
+        }
     }
 
     /** The roughest source of a DC network sets its ripple, capacitors and batteries on the network smooth it. */

@@ -25,7 +25,7 @@ public class DcTerminalBlock extends FixtureBlock {
     }
 
     @Override
-    protected List<WireColor> clamps() {
+    public List<WireColor> clamps() {
         return List.of(WireColor.RED, WireColor.BLACK);
     }
 

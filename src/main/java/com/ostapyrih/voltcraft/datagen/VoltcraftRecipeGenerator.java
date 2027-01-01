@@ -1,5 +1,8 @@
 package com.ostapyrih.voltcraft.datagen;
 
+import java.util.Arrays;
+import com.ostapyrih.voltcraft.simulation.electrical.PanelModule;
+import com.ostapyrih.voltcraft.item.PanelModuleItem;
 import com.ostapyrih.voltcraft.Voltcraft;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
@@ -775,6 +778,114 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('B', VoltcraftBlocks.CIRCUIT_BREAKER)
             .define('U', VoltcraftBlocks.COPPER_BUSBAR)
             .unlockedBy(getHasName(VoltcraftBlocks.CIRCUIT_BREAKER), has(VoltcraftBlocks.CIRCUIT_BREAKER))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.JUNCTION_BOX_OUTDOOR, 1)
+            .requires(VoltcraftBlocks.JUNCTION_BOX)
+            .requires(VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftBlocks.JUNCTION_BOX), has(VoltcraftBlocks.JUNCTION_BOX))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOCKET_OUTDOOR, 1)
+            .requires(VoltcraftBlocks.SOCKET_SINGLE)
+            .requires(VoltcraftItems.RUBBER_SHEET)
+            .unlockedBy(getHasName(VoltcraftBlocks.SOCKET_SINGLE), has(VoltcraftBlocks.SOCKET_SINGLE))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SWITCH_TWO_WAY, 1)
+            .requires(VoltcraftBlocks.LIGHT_SWITCH)
+            .requires(Items.COPPER_INGOT)
+            .unlockedBy(getHasName(VoltcraftBlocks.LIGHT_SWITCH), has(VoltcraftBlocks.LIGHT_SWITCH))
+            .save(output);
+
+        // Two changeover contacts on one rocker
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SWITCH_CROSSOVER, 1)
+            .requires(VoltcraftBlocks.SWITCH_TWO_WAY)
+            .requires(VoltcraftBlocks.SWITCH_TWO_WAY)
+            .unlockedBy(getHasName(VoltcraftBlocks.SWITCH_TWO_WAY), has(VoltcraftBlocks.SWITCH_TWO_WAY))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.DIMMER, 1)
+            .requires(VoltcraftBlocks.LIGHT_SWITCH)
+            .requires(VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .requires(VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(VoltcraftBlocks.LIGHT_SWITCH), has(VoltcraftBlocks.LIGHT_SWITCH))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.TIMER_SWITCH, 1)
+            .requires(VoltcraftBlocks.LIGHT_SWITCH)
+            .requires(Items.CLOCK)
+            .unlockedBy(getHasName(VoltcraftBlocks.LIGHT_SWITCH), has(VoltcraftBlocks.LIGHT_SWITCH))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.SOCKET_METER, 1)
+            .requires(VoltcraftBlocks.SOCKET_SINGLE)
+            .requires(VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .requires(VoltcraftItems.COPPER_MAGNET_WIRE)
+            .requires(Items.GLASS_PANE)
+            .unlockedBy(getHasName(VoltcraftBlocks.SOCKET_SINGLE), has(VoltcraftBlocks.SOCKET_SINGLE))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.MODULAR_PANEL_6, 1)
+            .pattern("III")
+            .pattern("TUT")
+            .pattern("III")
+            .define('I', Items.IRON_INGOT)
+            .define('T', Items.TERRACOTTA)
+            .define('U', VoltcraftBlocks.COPPER_BUSBAR)
+            .unlockedBy(getHasName(VoltcraftBlocks.COPPER_BUSBAR), has(VoltcraftBlocks.COPPER_BUSBAR))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.MODULAR_PANEL_12, 1)
+            .requires(VoltcraftBlocks.MODULAR_PANEL_6)
+            .requires(VoltcraftBlocks.MODULAR_PANEL_6)
+            .unlockedBy(getHasName(VoltcraftBlocks.MODULAR_PANEL_6), has(VoltcraftBlocks.MODULAR_PANEL_6))
+            .save(output);
+
+        // The coil opens it at once, the strip of two metals after a while.
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, PanelModuleItem.of(PanelModule.B6), 3)
+            .pattern("TLT")
+            .pattern("WNW")
+            .pattern("TCT")
+            .define('T', Items.TERRACOTTA)
+            .define('L', Items.LEVER)
+            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
+            .define('N', Items.IRON_INGOT)
+            .define('C', Items.COPPER_INGOT)
+            .unlockedBy(getHasName(VoltcraftItems.COPPER_MAGNET_WIRE), has(VoltcraftItems.COPPER_MAGNET_WIRE))
+            .save(output);
+
+        // Alone in the grid a breaker becomes the next one of the row, and the last one the first again.
+        List<PanelModule> breakers = Arrays.stream(PanelModule.values()).filter(PanelModule::isBreaker).toList();
+        for (int i = 0; i < breakers.size(); i++) {
+            Item from = PanelModuleItem.of(breakers.get(i));
+            PanelModule to = breakers.get((i + 1) % breakers.size());
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, PanelModuleItem.of(to))
+                .requires(from)
+                .unlockedBy(getHasName(from), has(from))
+                .save(output, ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "panel_module_" + to.getSerializedName() + "_from_" + breakers.get(i).getSerializedName()));
+        }
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, PanelModuleItem.of(PanelModule.RESIDUAL_30), 1)
+            .requires(PanelModuleItem.of(PanelModule.B6))
+            .requires(VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
+            .requires(VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(PanelModuleItem.of(PanelModule.B6)), has(PanelModuleItem.of(PanelModule.B6)))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, PanelModuleItem.of(PanelModule.RESIDUAL_100), 1)
+            .requires(PanelModuleItem.of(PanelModule.RESIDUAL_30))
+            .requires(VoltcraftItems.COPPER_MAGNET_WIRE)
+            .unlockedBy(getHasName(PanelModuleItem.of(PanelModule.RESIDUAL_30)), has(PanelModuleItem.of(PanelModule.RESIDUAL_30)))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, PanelModuleItem.of(PanelModule.VOLTAGE_RELAY), 1)
+            .requires(VoltcraftItems.MOSFET_POWER_TRANSISTOR)
+            .requires(VoltcraftItems.COPPER_MAGNET_WIRE)
+            .requires(Items.GLASS_PANE)
+            .requires(Items.IRON_INGOT)
+            .requires(Items.REDSTONE)
+            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
             .save(output);
 
         // Manual Knife Switch

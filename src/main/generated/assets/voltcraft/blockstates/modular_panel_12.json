@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "voltcraft:block/modular_panel_12",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "voltcraft:block/modular_panel_12",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "voltcraft:block/modular_panel_12"
+    },
+    "facing=south": {
+      "model": "voltcraft:block/modular_panel_12",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "voltcraft:block/modular_panel_12",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "voltcraft:block/modular_panel_12",
+      "y": 270
+    }
+  }
+}

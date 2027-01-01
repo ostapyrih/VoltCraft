@@ -1,5 +1,13 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.Direction;
+import com.ostapyrih.voltcraft.simulation.wire.WireEnd;
+import com.ostapyrih.voltcraft.simulation.wire.WireRun;
+import com.ostapyrih.voltcraft.block.wiring.LightSwitchBlock;
+import com.ostapyrih.voltcraft.block.switchgear.ContactorRelayBlock;
+import com.ostapyrih.voltcraft.block.switchgear.KnifeSwitchBlock;
+import com.ostapyrih.voltcraft.block.AbstractGridBlock;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.BlockGetter;
 import com.ostapyrih.voltcraft.simulation.wire.WireHost;
@@ -120,6 +128,57 @@ public final class CircuitProbe {
             terminals.length > 0 ? 0 : -1));
     }
 
+    /** An open knife switch, contactor or wall switch at the end of what {@code node} is joined to; null without one. */
+    @Nullable
+    public static BlockPos openSwitch(GridManager grid, BlockGetter world, BlockPos node) {
+        IslandContext island = grid.getIslandAt(node);
+        if (island == null) {
+            return openSwitchAt(world, node);
+        }
+        boolean[] net = reach(island, island.nodeIndex().get(node), -1, 0, true, false);
+        for (int i = 0; i < net.length; i++) {
+            BlockPos found = net[i] ? openSwitchAt(world, island.nodePosition(i)) : null;
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    private static BlockPos openSwitchAt(BlockGetter world, BlockPos node) {
+        BlockPos pos = WireNodes.real(node);
+        if (isOpenSwitch(world.getBlockState(pos))) {
+            return pos;
+        }
+        if (world.getBlockEntity(pos) instanceof WireHost host) {
+            for (WireRun run : host.runs()) {
+                boolean here = run.cores().stream().anyMatch(core -> WireNodes.run(pos, run, core).equals(node));
+                for (WireEnd end : here ? run.ends() : List.<WireEnd>of()) {
+                    if (end.reach() == WireEnd.Reach.BLOCK && isOpenSwitch(world.getBlockState(pos.relative(end.side())))) {
+                        return pos.relative(end.side());
+                    }
+                }
+            }
+        } else if (world.getBlockState(pos).getBlock() instanceof AbstractGridBlock) {
+            for (Direction side : Direction.values()) {
+                if (isOpenSwitch(world.getBlockState(pos.relative(side)))) {
+                    return pos.relative(side);
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean isOpenSwitch(BlockState state) {
+        return switch (state.getBlock()) {
+            case KnifeSwitchBlock knife -> state.getValue(KnifeSwitchBlock.OPEN);
+            case ContactorRelayBlock contactor -> !state.getValue(ContactorRelayBlock.CLOSED);
+            case LightSwitchBlock wall -> !state.getValue(LightSwitchBlock.ON);
+            default -> false;
+        };
+    }
+
     private static PortReading port(IslandContext island, int index, int first) {
         KernelAttachedBlock block = island.blocks().get(index);
         int[] t = island.terminalIndices().get(index);
@@ -213,7 +272,29 @@ public final class CircuitProbe {
                 }
             }
         }
-        boolean[] reached = new boolean[island.nodeCount()];
+        return spread(links, start);
+    }
+
+    /** Nodes joined to {@code start} by wires and closed contacts, but not through the device at {@code index} or any load. */
+    static boolean[] lineBehind(IslandContext island, int start, int index) {
+        List<List<Integer>> links = new ArrayList<>();
+        for (int i = 0; i < island.nodeCount(); i++) {
+            links.add(new ArrayList<>());
+        }
+        island.circuitConductors().forEach(cable -> link(links, cable.nodeA(), cable.nodeB()));
+        for (int i = 0; i < island.blocks().size(); i++) {
+            int[] t = island.terminalIndices().get(i);
+            for (int k = 0; i != index && island.blocks().get(i).isSeriesDevice() && k + 1 < t.length; k += 2) {
+                if (!island.blocks().get(i).isPairOpen(k)) {
+                    link(links, t[k], t[k + 1]);
+                }
+            }
+        }
+        return spread(links, start);
+    }
+
+    private static boolean[] spread(List<List<Integer>> links, int start) {
+        boolean[] reached = new boolean[links.size()];
         ArrayDeque<Integer> queue = new ArrayDeque<>();
         reached[start] = true;
         queue.add(start);

@@ -100,10 +100,12 @@ public class VoltcraftBlocks {
     }
 
     // Things on a wall, taken off by hand
+    /** Running water does not wash them off the wall. */
     private static BlockBehaviour.Properties fixtureSettings() {
         return BlockBehaviour.Properties.of()
             .mapColor(MapColor.NONE)
             .strength(0.6f)
+            .forceSolidOn()
             .noOcclusion()
             .pushReaction(PushReaction.DESTROY)
             .sound(SoundType.STONE);
@@ -202,7 +204,7 @@ public class VoltcraftBlocks {
         "copper_busbar", CopperBusbarBlock::new, switchgearSettings()
     );
     public static final Block JUNCTION_BOX = register(
-        "junction_box", WireBoxBlock::new, fixtureSettings()
+        "junction_box", s -> new WireBoxBlock(s, false), fixtureSettings()
     );
     public static final Block WALL_GLAND = register("wall_gland", WallGlandBlock::new, fixtureSettings());
     /** Holds the thin wires; the wires themselves are items. */
@@ -210,6 +212,13 @@ public class VoltcraftBlocks {
         .mapColor(MapColor.NONE).strength(0.2f).noCollission().noOcclusion().noLootTable()
         .pushReaction(PushReaction.DESTROY).sound(SoundType.WOOL));
     public static final Block LIGHT_SWITCH = register("light_switch", LightSwitchBlock::new, fixtureSettings());
+    public static final Block JUNCTION_BOX_OUTDOOR = register("junction_box_outdoor", s -> new WireBoxBlock(s, true), fixtureSettings());
+    public static final Block SWITCH_TWO_WAY = register("switch_two_way", s -> new ChangeoverSwitchBlock(s, false), fixtureSettings());
+    public static final Block SWITCH_CROSSOVER = register("switch_crossover", s -> new ChangeoverSwitchBlock(s, true), fixtureSettings());
+    public static final Block DIMMER = register("dimmer", DimmerBlock::new, fixtureSettings());
+    public static final Block TIMER_SWITCH = register("timer_switch", TimerSwitchBlock::new, fixtureSettings());
+    public static final Block SOCKET_OUTDOOR = register("socket_outdoor", OutletBlock::outdoor, fixtureSettings());
+    public static final Block SOCKET_METER = register("socket_meter", MeterSocketBlock::new, fixtureSettings());
     public static final Block SOCKET_SINGLE = register("socket_single", s -> new OutletBlock(s, 1, 0), fixtureSettings());
     public static final Block SOCKET_DOUBLE = register("socket_double", s -> new OutletBlock(s, 2, 0), fixtureSettings());
     public static final Block SOCKET_USB = register("socket_usb", s -> new OutletBlock(s, PowerAdapter.Kind.USB_SOCKET), fixtureSettings());
@@ -221,6 +230,8 @@ public class VoltcraftBlocks {
     public static final Block EXTENSION_LEAD_10 = register("extension_lead_10", s -> new OutletBlock(s, 4, 10), fixtureSettings());
     public static final Block ENERGY_METER = register("energy_meter", EnergyMeterBlock::new, fixtureSettings());
     public static final Block DISTRIBUTION_PANEL = register("distribution_panel", PanelBlock::new, fixtureSettings());
+    public static final Block MODULAR_PANEL_6 = register("modular_panel_6", s -> new ModularPanelBlock(s, 6), fixtureSettings());
+    public static final Block MODULAR_PANEL_12 = register("modular_panel_12", s -> new ModularPanelBlock(s, 12), fixtureSettings());
     public static final Block GROUND_ROD = register("ground_rod", GroundRodBlock::new, BlockBehaviour.Properties.of()
         .mapColor(MapColor.METAL).strength(1.5f, 6.0f).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK).sound(SoundType.COPPER));
     public static final Block KNIFE_SWITCH = register(

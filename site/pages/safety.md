@@ -30,6 +30,7 @@ ground_rod ; in=E @top ; note=At least 3 blocks deep in soil
 | [[residual_current_breaker]] | **you**, from a shock, and also from too much current | right-click |
 | [[fuse_box]] | like a breaker, but the fuse burns once. Take [[fuse_cartridge_10a|10]], [[fuse_cartridge_16a|16]], [[fuse_cartridge_32a|32]] or [[fuse_cartridge_64a|64 A]], no more than the wire carries | right-click with a new fuse. An empty hand takes it out |
 | [[distribution_panel]] | three groups of a house | click the lever |
+| [[modular_panel_6|panel modules]] | too much current, a shock, or a bad voltage, as [you choose](house.html#a-panel-with-modules) | click the lever; the voltage relay comes back by itself |
 | [[knife_switch]] | nothing, it is a switch | right-click |
 | [[contactor_relay]] | nothing, it closes on a redstone signal | – |
 
@@ -48,7 +49,7 @@ A [[knife_switch]] or a [[contactor_relay]] joins every single wire that touches
 ## Not getting killed
 
 - **Bare live cables** shock from about 50 V. In water they reach swimmers up to 4 blocks away from 25 V.
-- **Insulated wires are safe**, even under water.
+- **Insulated wires are safe**, even under water. The **loose end** of a live one is bare: do not walk into it. Who holds a wire or wears gloves is safe.
 - The [[electrician_gloves]] in either hand hold up to 1000 V, but not in water.
 - A [[residual_current_breaker]] after an inverter or transformer protects what is behind it. One before it does not notice.
 

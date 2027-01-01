@@ -29,6 +29,8 @@ final class WireGraph {
     private final Map<BlockPos, WireHost> hosts;
     /** Sides over which wires lead to a block. */
     private final Map<BlockPos, EnumSet<Direction>> incoming = new HashMap<>();
+    /** The same for cables with several cores. */
+    private final Map<BlockPos, EnumSet<Direction>> incomingCables = new HashMap<>();
     private final Set<BlockPos> supplied = new HashSet<>();
 
     WireGraph(Map<BlockPos, WireHost> hosts) {
@@ -42,6 +44,10 @@ final class WireGraph {
                     if (end.reach() == WireEnd.Reach.BLOCK) {
                         incoming.computeIfAbsent(entry.getKey().relative(end.side()), key -> EnumSet.noneOf(Direction.class))
                             .add(end.side().getOpposite());
+                        if (run.isCable()) {
+                            incomingCables.computeIfAbsent(entry.getKey().relative(end.side()), key -> EnumSet.noneOf(Direction.class))
+                                .add(end.side().getOpposite());
+                        }
                     }
                 }
             }
@@ -180,6 +186,10 @@ final class WireGraph {
             }
         });
         facts.leaks().forEach((pos, terminal) -> {
+            if (blocks.get(pos) == null) {
+                out.add(new Branch(WireNodes.host(pos, terminal), WireNodes.enclosure(pos), ShockHazard.LEAK_OHMS, null, null, 1.0, Path.LEAK));
+                return;
+            }
             BlockPos[] nodes = terminalNodes.get(blocks.get(pos));
             if (nodes != null && terminal < nodes.length && nodes[terminal] != null) {
                 out.add(new Branch(nodes[terminal], WireNodes.enclosure(pos), ShockHazard.LEAK_OHMS, null, null, 1.0, Path.LEAK));
@@ -255,7 +265,8 @@ final class WireGraph {
         for (WireColor core : run.cores()) {
             BlockPos node = null;
             if (fixture != null) {
-                int contact = fixture.fixtureFace() == run.face() ? fixture.contact(from, incoming.get(target), clampOf(run, end, core)) : -1;
+                int contact = fixture.fixtureFace() == run.face() ? run.isCable() ? fixture.cableContact(from, incomingCables.get(target), core)
+                    : fixture.contact(from, incoming.get(target), clampOf(run, end, core)) : -1;
                 node = contact >= 0 ? WireNodes.host(target, contact) : null;
             } else if (device != null) {
                 BlockPos[] nodes = terminalNodes.get(device);

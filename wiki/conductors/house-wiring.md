@@ -69,6 +69,19 @@ A short is a load below a tenth of the rated load resistance (`ShortCircuit`). I
 
 The multimeter says "Short circuit". Fire is not simulated.
 
+## 7. Modular panel and comfort (Phase 16)
+* **Panel** (`ModularPanelBlock`): 6 or 12 places on two rails. The top rail is one chain for the whole house, the bottom rail three chains (left, below, right). Modules in one chain are in series; a chain without modules is open. Used on an older panel it takes that one's place, and the wires stay. Empty hand: lever; pliers or sneaking: module out.
+* **Modules** (`PanelModule`): breakers of 6, 10, 16, 25, 32 and 40 A, curves B and C; residual current 30 and 100 mA; voltage relay. The thermal part is the one of the circuit breaker, counted up to ten times the rating: a real coil opens before more heat gets in.
+* **Voltage relay:** opens below 180 V and above 250 V, closes after the voltage was good for 60 s. Limits 80–210 V and 220–300 V, delay 5–600 s. It also waits after it is put in. Needs the neutral. It measures only once the network is solved: for one tick after a rebuild no voltage is known.
+* **Selectivity** (`Selectivity`): a device that would open waits up to two ticks while another that it alone feeds is about to open. Holds for circuit breakers, both panels and residual current.
+* **Two-way and crossover switch** (`ChangeoverSwitchBlock`): single wires only, each on a named screw. Screws from the left: traveller, common, traveller; and two in, two out.
+* **Dimmer:** cuts the start of every half wave (`PhaseCut`), 300 W. At half power the wave is 65% off a sine with a crest factor of 2, so transformers and motors behind it run hot. Overload switches it off.
+* **Timer switch:** on between two hours of the world clock, 18:00 to 23:00 at first, also over midnight.
+* **Metering socket:** W and kWh of its plug at the storage time scale; `ElectricalGrid.energyMeter` reads it too.
+* **Water:** an ordinary fixture that touches water leaks from its most live clamp to its case. Outdoor ones are sealed. Fixtures are not washed away.
+* **Loose end:** the bare end of a live single wire or cable shocks who walks into it or clicks it, not who holds a wire or wears gloves.
+* The multimeter names the open switch (knife switch, contactor, wall switch, panel) between it and the source.
+
 ## Look
 
 Since 2026-12-31 sockets, the light switch, the extension lead and the 12 V terminal are built of parts (`VoltcraftModelGenerator`: `outlet`, `usbSocket`, `threePhaseSocket`, `dcTerminal`, `rocker`): a stepped frame, an insert and a well of eight sides behind a round hole in the picture. Both outlets of a double socket lie 3.5 pixels from the middle. `CordRenderer` draws adapters. Those with USB are white cases with rounded corners and the port in front. Those for 12 and 24 V are upright black bricks with a grey label and a red (12 V) or yellow (24 V) stripe; their cable leaves from below.

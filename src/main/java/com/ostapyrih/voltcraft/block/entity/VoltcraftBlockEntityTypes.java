@@ -1,5 +1,9 @@
 package com.ostapyrih.voltcraft.block.entity;
 
+import com.ostapyrih.voltcraft.block.wiring.TimerSwitchBlockEntity;
+import com.ostapyrih.voltcraft.block.wiring.ModularPanelBlockEntity;
+import com.ostapyrih.voltcraft.block.wiring.MeterSocketBlockEntity;
+import com.ostapyrih.voltcraft.block.wiring.DimmerBlockEntity;
 import com.ostapyrih.voltcraft.block.generation.FoldingPanelBlockEntity;
 import com.ostapyrih.voltcraft.block.portable.PortablePowerBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.conversion.FeInverterBlockEntity;
@@ -55,10 +59,15 @@ public class VoltcraftBlockEntityTypes {
 
     public static final BlockEntityType<WiringBlockEntity> WIRING = register("wiring", WiringBlockEntity::new, VoltcraftBlocks.WIRING);
     public static final BlockEntityType<FixtureBlockEntity> FIXTURE = register("fixture", FixtureBlockEntity::new,
-        VoltcraftBlocks.JUNCTION_BOX, VoltcraftBlocks.LIGHT_SWITCH, VoltcraftBlocks.WALL_GLAND, VoltcraftBlocks.DC_TERMINAL);
+        VoltcraftBlocks.JUNCTION_BOX, VoltcraftBlocks.JUNCTION_BOX_OUTDOOR, VoltcraftBlocks.SWITCH_TWO_WAY, VoltcraftBlocks.SWITCH_CROSSOVER, VoltcraftBlocks.LIGHT_SWITCH, VoltcraftBlocks.WALL_GLAND, VoltcraftBlocks.DC_TERMINAL);
     public static final BlockEntityType<OutletBlockEntity> OUTLET = register("outlet", OutletBlockEntity::new,
-        VoltcraftBlocks.SOCKET_SINGLE, VoltcraftBlocks.SOCKET_DOUBLE, VoltcraftBlocks.SOCKET_USB, VoltcraftBlocks.SOCKET_USB_DC, VoltcraftBlocks.SOCKET_CEE_16, VoltcraftBlocks.SOCKET_CEE_32, VoltcraftBlocks.EXTENSION_LEAD_5, VoltcraftBlocks.EXTENSION_LEAD_10);
+        VoltcraftBlocks.SOCKET_SINGLE, VoltcraftBlocks.SOCKET_OUTDOOR, VoltcraftBlocks.SOCKET_DOUBLE, VoltcraftBlocks.SOCKET_USB, VoltcraftBlocks.SOCKET_USB_DC, VoltcraftBlocks.SOCKET_CEE_16, VoltcraftBlocks.SOCKET_CEE_32, VoltcraftBlocks.EXTENSION_LEAD_5, VoltcraftBlocks.EXTENSION_LEAD_10);
     public static final BlockEntityType<EnergyMeterBlockEntity> ENERGY_METER = register("energy_meter", EnergyMeterBlockEntity::new, VoltcraftBlocks.ENERGY_METER);
+    public static final BlockEntityType<MeterSocketBlockEntity> METER_SOCKET = register("meter_socket", MeterSocketBlockEntity::new, VoltcraftBlocks.SOCKET_METER);
+    public static final BlockEntityType<DimmerBlockEntity> DIMMER = register("dimmer", DimmerBlockEntity::new, VoltcraftBlocks.DIMMER);
+    public static final BlockEntityType<TimerSwitchBlockEntity> TIMER_SWITCH = register("timer_switch", TimerSwitchBlockEntity::new, VoltcraftBlocks.TIMER_SWITCH);
+    public static final BlockEntityType<ModularPanelBlockEntity> MODULAR_PANEL = register("modular_panel", ModularPanelBlockEntity::new,
+        VoltcraftBlocks.MODULAR_PANEL_6, VoltcraftBlocks.MODULAR_PANEL_12);
     public static final BlockEntityType<PanelBlockEntity> PANEL = register("panel", PanelBlockEntity::new, VoltcraftBlocks.DISTRIBUTION_PANEL);
 
     public static final BlockEntityType<BatteryRackBlockEntity> BATTERY_RACK_BLOCK_ENTITY = register(

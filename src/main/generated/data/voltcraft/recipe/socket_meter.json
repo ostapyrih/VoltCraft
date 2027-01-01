@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "voltcraft:socket_single"
+    },
+    {
+      "item": "voltcraft:mosfet_power_transistor"
+    },
+    {
+      "item": "voltcraft:copper_magnet_wire"
+    },
+    {
+      "item": "minecraft:glass_pane"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:socket_meter"
+  }
+}

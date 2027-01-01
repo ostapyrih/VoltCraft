@@ -54,6 +54,16 @@ public interface KernelAttachedBlock extends RippleFilter {
         return Waveform.SINE;
     }
 
+    /** Terminal behind which the wave of this series device has another shape; -1 for none. */
+    default int cutTerminal() {
+        return -1;
+    }
+
+    /** Shape behind {@link #cutTerminal} for a wave that has the shape {@code before} at its other side. */
+    default Waveform cutShape(Waveform before) {
+        return before;
+    }
+
     /** Frequency an AC source runs at; ignored for DC sources. */
     default double outputFrequencyHz() {
         return GridConstants.AC_FREQUENCY_HZ;

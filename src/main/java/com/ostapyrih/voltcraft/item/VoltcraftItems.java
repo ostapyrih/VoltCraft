@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.item;
 
+import com.ostapyrih.voltcraft.simulation.electrical.PanelModule;
+import java.util.Arrays;
 import java.util.List;
 import com.ostapyrih.voltcraft.item.tool.FuseCartridgeItem;
 import com.ostapyrih.voltcraft.item.tool.WireStripperItem;
@@ -88,6 +90,13 @@ public class VoltcraftItems {
     public static final Item JUNCTION_BOX = registerBlockItem("junction_box", VoltcraftBlocks.JUNCTION_BOX);
     public static final Item WALL_GLAND = registerBlockItem("wall_gland", VoltcraftBlocks.WALL_GLAND);
     public static final Item LIGHT_SWITCH = registerBlockItem("light_switch", VoltcraftBlocks.LIGHT_SWITCH);
+    public static final Item JUNCTION_BOX_OUTDOOR = registerBlockItem("junction_box_outdoor", VoltcraftBlocks.JUNCTION_BOX_OUTDOOR);
+    public static final Item SWITCH_TWO_WAY = registerBlockItem("switch_two_way", VoltcraftBlocks.SWITCH_TWO_WAY);
+    public static final Item SWITCH_CROSSOVER = registerBlockItem("switch_crossover", VoltcraftBlocks.SWITCH_CROSSOVER);
+    public static final Item DIMMER = registerBlockItem("dimmer", VoltcraftBlocks.DIMMER);
+    public static final Item TIMER_SWITCH = registerBlockItem("timer_switch", VoltcraftBlocks.TIMER_SWITCH);
+    public static final Item SOCKET_OUTDOOR = registerBlockItem("socket_outdoor", VoltcraftBlocks.SOCKET_OUTDOOR);
+    public static final Item SOCKET_METER = registerBlockItem("socket_meter", VoltcraftBlocks.SOCKET_METER);
     public static final Item SOCKET_SINGLE = registerBlockItem("socket_single", VoltcraftBlocks.SOCKET_SINGLE);
     public static final Item SOCKET_DOUBLE = registerBlockItem("socket_double", VoltcraftBlocks.SOCKET_DOUBLE);
     public static final Item SOCKET_USB = registerBlockItem("socket_usb", VoltcraftBlocks.SOCKET_USB);
@@ -99,6 +108,11 @@ public class VoltcraftItems {
     public static final Item EXTENSION_LEAD_10 = registerBlockItem("extension_lead_10", VoltcraftBlocks.EXTENSION_LEAD_10);
     public static final Item ENERGY_METER = registerBlockItem("energy_meter", VoltcraftBlocks.ENERGY_METER);
     public static final Item DISTRIBUTION_PANEL = registerBlockItem("distribution_panel", VoltcraftBlocks.DISTRIBUTION_PANEL);
+    public static final Item MODULAR_PANEL_6 = registerBlockItem("modular_panel_6", VoltcraftBlocks.MODULAR_PANEL_6);
+    public static final Item MODULAR_PANEL_12 = registerBlockItem("modular_panel_12", VoltcraftBlocks.MODULAR_PANEL_12);
+    /** Every {@link PanelModule}, in its order. */
+    public static final List<Item> PANEL_MODULES = Arrays.stream(PanelModule.values())
+        .map(module -> registerItem("panel_module_" + module.getSerializedName(), s -> new PanelModuleItem(module, s))).toList();
     public static final Item GROUND_ROD = registerBlockItem("ground_rod", VoltcraftBlocks.GROUND_ROD);
     public static final Item KNIFE_SWITCH = registerBlockItem("knife_switch", VoltcraftBlocks.KNIFE_SWITCH);
     public static final Item CIRCUIT_BREAKER = registerBlockItem("circuit_breaker", VoltcraftBlocks.CIRCUIT_BREAKER);

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_switch_two_way": {
+      "conditions": {
+        "items": [
+          {
+            "items": "voltcraft:switch_two_way"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "voltcraft:switch_crossover"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_switch_two_way"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "voltcraft:switch_crossover"
+    ]
+  }
+}

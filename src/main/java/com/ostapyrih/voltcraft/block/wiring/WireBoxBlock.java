@@ -15,12 +15,21 @@ import org.jetbrains.annotations.Nullable;
  * cable is brown and the neutral one blue, so here a cable splits into single wires.
  */
 public class WireBoxBlock extends FixtureBlock {
-    public WireBoxBlock(Properties settings) {
+    private final boolean sealed;
+
+    /** @param sealed with rubber where the wires go in */
+    public WireBoxBlock(Properties settings, boolean sealed) {
         super(settings, 10.0, 10.0, 4.0);
+        this.sealed = sealed;
     }
 
     @Override
-    protected List<WireColor> clamps() {
+    public boolean isSealed() {
+        return sealed;
+    }
+
+    @Override
+    public List<WireColor> clamps() {
         return List.of(WireColor.BROWN, WireColor.BLACK, WireColor.GREY, WireColor.BLUE);
     }
 

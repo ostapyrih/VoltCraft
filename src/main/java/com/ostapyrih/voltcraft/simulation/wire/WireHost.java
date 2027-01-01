@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,6 +48,19 @@ public interface WireHost {
      */
     default int contact(Direction side, Set<Direction> sides, WireColor core) {
         return -1;
+    }
+
+    /**
+     * The same for a core of a cable, which has no clamp of its own choice.
+     *
+     * @param sides all sides cables come in over
+     */
+    default int cableContact(Direction side, Set<Direction> sides, WireColor core) {
+        return contact(side, sides, core);
+    }
+
+    default Component clampName(WireColor clamp) {
+        return Component.translatable("voltcraft.clamp." + clamp.getSerializedName());
     }
 
     /** Clamps of a fixture from the viewer's left, by the core each is meant for. */

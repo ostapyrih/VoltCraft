@@ -1,5 +1,7 @@
 # Switchgear, Busbars & Protection Hardware
 
+> Breakers as modules for a house panel, the voltage relay and which breaker opens first: [[house-wiring|House Wiring]], section 7.
+
 Part of the [[../core-idea|VoltCraft Core Idea & Architecture]] specification.
 
 ---

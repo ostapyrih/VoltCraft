@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.client;
 
+import com.ostapyrih.voltcraft.client.screen.SettingsScreen;
 import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import com.ostapyrih.voltcraft.client.screen.BatteryBenchScreen;
 import com.ostapyrih.voltcraft.client.screen.OscilloscopeScreen;
@@ -38,6 +39,7 @@ public class VoltcraftClient {
 
     public VoltcraftClient(IEventBus modBus) {
         LoopingDevice.Client.ticker = DeviceLoops::tick;
+        modBus.addListener(ModelEvent.RegisterAdditional.class, event -> ModularPanelRenderer.registerModels(event::register));
         modBus.addListener(ModelEvent.ModifyBakingResult.class, event ->
             VoltcraftBlocks.WIRING.getStateDefinition().getPossibleStates().forEach(state -> event.getModels().computeIfPresent(
                 BlockModelShaper.stateToModelLocation(state), (id, model) -> new WiringModel(model))));
@@ -57,6 +59,9 @@ public class VoltcraftClient {
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.BATTERY_CHARGER_BLOCK_ENTITY, ChargerRenderer::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.BATTERY_BLOCK_ENTITY, BatteryRenderer.Lamps::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.BATTERY_RACK_BLOCK_ENTITY, BatteryRenderer.Rack::new);
+                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.MODULAR_PANEL, ModularPanelRenderer::new);
+                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.TIMER_SWITCH, FixtureText.Timer::new);
+                event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.METER_SOCKET, FixtureText.Meter::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.ENERGY_METER, EnergyMeterRenderer::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.INVERTER_BLOCK_ENTITY, MovingPartsRenderer.Fan::new);
                 event.registerBlockEntityRenderer(VoltcraftBlockEntityTypes.PORTABLE_GENERATOR_BLOCK_ENTITY,
@@ -72,6 +77,7 @@ public class VoltcraftClient {
         NeoForge.EVENT_BUS.addListener(RenderHighlightEvent.Block.class, WirePreview::render);
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, ThermalView::renderBlocks);
         modBus.addListener(RegisterMenuScreensEvent.class, event -> {
+            event.register(VoltcraftScreenHandlers.SETTINGS_SCREEN_HANDLER, SettingsScreen::new);
             event.register(VoltcraftScreenHandlers.CONVERTER_SCREEN_HANDLER, ConverterScreen::new);
             event.register(VoltcraftScreenHandlers.EU_CONVERTER_SCREEN_HANDLER, EuConverterScreen::new);
             event.register(VoltcraftScreenHandlers.CREATIVE_GENERATOR_SCREEN_HANDLER, CreativeGeneratorScreen::new);

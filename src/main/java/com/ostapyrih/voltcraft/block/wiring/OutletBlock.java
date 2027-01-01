@@ -34,6 +34,7 @@ public class OutletBlock extends FixtureBlock {
     private final PlugType type;
     @Nullable
     private final PowerAdapter.Kind supply;
+    private final boolean sealed;
 
     /** A USB socket with two ports and the supply for them inside. */
     public OutletBlock(Properties settings, PowerAdapter.Kind supply) {
@@ -42,6 +43,7 @@ public class OutletBlock extends FixtureBlock {
         this.leadLength = 0;
         this.type = supply.plug();
         this.supply = supply;
+        this.sealed = false;
     }
 
     /** A wall socket for three phases. */
@@ -51,6 +53,36 @@ public class OutletBlock extends FixtureBlock {
         this.leadLength = 0;
         this.type = type;
         this.supply = null;
+        this.sealed = false;
+    }
+
+    /** A single wall socket. @param sealed with a lid over the plug, for outdoors */
+    protected OutletBlock(Properties settings, double height, double depth, boolean sealed) {
+        super(settings, 10.0, height, depth);
+        this.outlets = 1;
+        this.leadLength = 0;
+        this.type = PlugType.SCHUKO;
+        this.supply = null;
+        this.sealed = sealed;
+    }
+
+    public static OutletBlock outdoor(Properties settings) {
+        return new OutletBlock(settings, 10.0, 4.0, true);
+    }
+
+    @Override
+    public boolean isSealed() {
+        return sealed;
+    }
+
+    /** Pixels an outlet is above the middle. */
+    public double rise() {
+        return isLead() ? 0.5 : 0.0;
+    }
+
+    /** Pixels from the wall to the front the plug lies on. */
+    public double front() {
+        return type.lines() == 3 || sealed ? 4.0 : isLead() ? 3.04 : 2.0;
     }
 
     /** @param leadLength blocks of cord of an extension lead; 0 for a wall socket */
@@ -60,6 +92,7 @@ public class OutletBlock extends FixtureBlock {
         this.leadLength = leadLength;
         this.type = PlugType.SCHUKO;
         this.supply = null;
+        this.sealed = false;
     }
 
     /** What turns the voltage of the wires into that of the ports; null for a plain socket. */
@@ -91,7 +124,7 @@ public class OutletBlock extends FixtureBlock {
     }
 
     @Override
-    protected List<WireColor> clamps() {
+    public List<WireColor> clamps() {
         return type.lines() == 3 ? List.of(WireColor.BROWN, WireColor.BLACK, WireColor.GREY, WireColor.BLUE)
             : supply != null && supply.isFedByDc() ? List.of(WireColor.RED, WireColor.BLACK) : super.clamps();
     }

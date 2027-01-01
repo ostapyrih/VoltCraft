@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.item.tool;
 
+import com.ostapyrih.voltcraft.block.wiring.FixtureBlockEntity;
 import com.ostapyrih.voltcraft.simulation.grid.IslandContext;
 import com.ostapyrih.voltcraft.simulation.grid.ShockHazard;
 import com.ostapyrih.voltcraft.simulation.grid.Earthing;
@@ -97,11 +98,19 @@ public class MultimeterItem extends InstrumentItem {
         KernelAttachedBlock device = world.getBlockEntity(pos) instanceof WireHost ? null : GridDevices.of(world.getBlockEntity(pos));
         if (device != null) {
             List<Component> lines = device(grid, device);
+            addOpenSwitch(lines, grid, world, CircuitProbe.device(grid, device).stream().map(CircuitProbe.PortReading::fault).toList(), device.getTerminalPositions());
             lines.addAll(caseLines(world, pos));
             return lines;
         }
         CircuitProbe.Probe probe = CircuitProbe.probe(grid, world, pos, hit);
         List<Component> lines = new ArrayList<>(wire(grid, meter, probe));
+        CircuitProbe.WireReading reading = CircuitProbe.wire(grid, probe);
+        if (reading != null) {
+            addOpenSwitch(lines, grid, world, List.of(reading.fault()), probe.node());
+        }
+        if (world.getBlockEntity(pos) instanceof FixtureBlockEntity) {
+            addWetCase(lines, world, pos);
+        }
         double ohms = world.getBlockEntity(pos) instanceof WiringBlockEntity wiring && wiring.runAt(hit) != null
             ? Earthing.ohms(grid, world, pos, wiring.runAt(hit)) : Earthing.ohms(grid, world, pos);
         if (ohms < Double.POSITIVE_INFINITY) {
@@ -188,17 +197,36 @@ public class MultimeterItem extends InstrumentItem {
         return Component.translatable(KEY + "earth", String.format(Locale.ROOT, "%.0f", ohms)).withStyle(ChatFormatting.GREEN);
     }
 
+    private static void addWetCase(List<Component> lines, ServerLevel world, BlockPos pos) {
+        ShockHazard.CaseFault fault = ShockHazard.caseFault(world, pos);
+        if (fault != null) {
+            lines.add((Double.isNaN(fault.volts()) ? Component.translatable(KEY + "wet_floating")
+                : Component.translatable(KEY + "wet_case", volts(fault.volts()))).withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    /** Where nothing flows, an open switch on the way is most often the reason. */
+    private static void addOpenSwitch(List<Component> lines, GridManager grid, ServerLevel world, List<DeviceFault> faults, BlockPos... nodes) {
+        if (faults.stream().noneMatch(fault -> fault == DeviceFault.NO_RETURN_PATH || fault == DeviceFault.NO_VOLTAGE)) {
+            return;
+        }
+        for (BlockPos node : nodes) {
+            BlockPos open = CircuitProbe.openSwitch(grid, world, node);
+            if (open != null) {
+                lines.add(Component.translatable(KEY + "open_switch", world.getBlockState(open).getBlock().getName(),
+                    open.getX() + " " + open.getY() + " " + open.getZ()).withStyle(ChatFormatting.GOLD));
+                return;
+            }
+        }
+    }
+
     private static List<Component> caseLines(ServerLevel world, BlockPos pos) {
         List<Component> lines = new ArrayList<>();
         double ohms = Earthing.ohms(GridManager.get(world), world, pos);
         if (ohms < Double.POSITIVE_INFINITY) {
             lines.add(earth(ohms));
         }
-        ShockHazard.CaseFault fault = ShockHazard.caseFault(world, pos);
-        if (fault != null) {
-            lines.add((Double.isNaN(fault.volts()) ? Component.translatable(KEY + "wet_floating")
-                : Component.translatable(KEY + "wet_case", volts(fault.volts()))).withStyle(ChatFormatting.GOLD));
-        }
+        addWetCase(lines, world, pos);
         KernelAttachedBlock device = GridDevices.of(world.getBlockEntity(pos));
         if (device != null && device.isACSource() && ohms == Double.POSITIVE_INFINITY) {
             lines.add(Component.translatable(KEY + "floating").withStyle(ChatFormatting.GRAY));

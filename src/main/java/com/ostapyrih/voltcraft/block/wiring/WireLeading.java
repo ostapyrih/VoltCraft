@@ -189,6 +189,7 @@ public final class WireLeading {
         Component name = screw.to() < 0 ? null : device != null ? device.getTerminalRoles()[screw.to()].text()
             : entity instanceof WireHost fixture && fixture.clamps().contains(WireColor.RED)
                 ? (screw.to() == WireColor.RED.ordinal() ? TerminalRole.POSITIVE : TerminalRole.NEGATIVE).text()
+                : entity instanceof WireHost fixture ? fixture.clampName(WireColor.values()[screw.to()])
                 : Component.translatable("voltcraft.clamp." + WireColor.values()[screw.to()].getSerializedName());
         if (name == null) {
             return say(player, key, style);

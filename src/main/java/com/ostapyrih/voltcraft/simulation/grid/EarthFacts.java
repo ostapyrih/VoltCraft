@@ -1,5 +1,6 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import com.ostapyrih.voltcraft.block.wiring.FixtureBlock;
 import com.ostapyrih.voltcraft.block.switchgear.ContactorRelayBlock;
 import com.ostapyrih.voltcraft.block.switchgear.KnifeSwitchBlock;
 import com.ostapyrih.voltcraft.block.wiring.GroundRodBlock;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.block.Block;
  * What the world adds to the earth network and no wire tells: a change in it rebuilds the network.
  *
  * @param rods resistance to soil of every ground rod a wire leads to, in ohms; short ones are left out
- * @param leaks wet devices and the terminal whose insulation the water bridges
+ * @param leaks wet devices and the terminal whose insulation the water bridges; for a box, switch or socket its node
  * @param bonds AC sources, whose frame is joined to their neutral, and that terminal
  * @param switches switchgear without a block entity: an earth wire goes to its case, not to its contacts
  */
@@ -76,7 +77,37 @@ record EarthFacts(Map<BlockPos, Double> rods, Map<BlockPos, Integer> leaks, Map<
                 }
             }
         }
+        for (WireHost host : hosts) {
+            BlockPos pos = host.getBlockPos();
+            if (!(host instanceof KernelAttachedBlock) && world.isLoaded(pos) && world.getBlockState(pos).getBlock() instanceof FixtureBlock fixture
+                && !fixture.isSealed() && Earthing.touchesWater(world, pos)) {
+                int node = leakingNode(grid, pos, before.leaks.get(pos));
+                if (node >= 0) {
+                    leaks.put(pos.immutable(), node);
+                }
+            }
+        }
         return new EarthFacts(rods, leaks, bonds, switches);
+    }
+
+    /** The same for a box, a switch or a socket, which has only nodes; -1 while no wire is in it. */
+    private static int leakingNode(GridManager grid, BlockPos pos, Integer before) {
+        int best = -1;
+        double highest = 0.0;
+        for (int i = 0; i < WireNodes.HOST_NODES; i++) {
+            BlockPos node = WireNodes.host(pos, i);
+            IslandContext island = grid.getIslandAt(node);
+            if (island == null) {
+                continue;
+            }
+            double volts = island.voltsToSoil(island.nodeIndex().get(node));
+            volts = Double.isNaN(volts) ? 0.0 : before != null && before == i ? volts * CLEARLY_HIGHER : volts;
+            if (best < 0 || volts > highest || volts == highest && before != null && before == i) {
+                best = i;
+                highest = volts;
+            }
+        }
+        return best;
     }
 
     private static int leakingTerminal(GridManager grid, KernelAttachedBlock block, TerminalRole[] roles, Integer before) {

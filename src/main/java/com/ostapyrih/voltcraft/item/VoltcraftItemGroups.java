@@ -132,9 +132,16 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.COPPER_BUSBAR);
                 entries.accept(VoltcraftBlocks.JUNCTION_BOX);
                 entries.accept(VoltcraftBlocks.WALL_GLAND);
+                entries.accept(VoltcraftBlocks.JUNCTION_BOX_OUTDOOR);
                 entries.accept(VoltcraftBlocks.LIGHT_SWITCH);
+                entries.accept(VoltcraftBlocks.SWITCH_TWO_WAY);
+                entries.accept(VoltcraftBlocks.SWITCH_CROSSOVER);
+                entries.accept(VoltcraftBlocks.DIMMER);
+                entries.accept(VoltcraftBlocks.TIMER_SWITCH);
                 entries.accept(VoltcraftBlocks.SOCKET_SINGLE);
                 entries.accept(VoltcraftBlocks.SOCKET_DOUBLE);
+                entries.accept(VoltcraftBlocks.SOCKET_OUTDOOR);
+                entries.accept(VoltcraftBlocks.SOCKET_METER);
                 entries.accept(VoltcraftBlocks.SOCKET_CEE_16);
                 entries.accept(VoltcraftBlocks.SOCKET_CEE_32);
                 entries.accept(VoltcraftBlocks.SOCKET_USB);
@@ -157,6 +164,9 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.EXTENSION_LEAD_10);
                 entries.accept(VoltcraftBlocks.ENERGY_METER);
                 entries.accept(VoltcraftBlocks.DISTRIBUTION_PANEL);
+                entries.accept(VoltcraftBlocks.MODULAR_PANEL_6);
+                entries.accept(VoltcraftBlocks.MODULAR_PANEL_12);
+                VoltcraftItems.PANEL_MODULES.forEach(entries::accept);
                 entries.accept(VoltcraftBlocks.GROUND_ROD);
                 entries.accept(VoltcraftBlocks.KNIFE_SWITCH);
                 entries.accept(VoltcraftBlocks.CIRCUIT_BREAKER);

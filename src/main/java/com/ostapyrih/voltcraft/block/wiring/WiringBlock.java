@@ -1,6 +1,9 @@
 package com.ostapyrih.voltcraft.block.wiring;
 
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
+import com.ostapyrih.voltcraft.simulation.grid.ShockHazard;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -36,6 +39,7 @@ import org.jetbrains.annotations.Nullable;
 /** Thin wires along the walls, floor and ceiling of one block space: several to a block, each a circuit of its own. */
 public class WiringBlock extends Block implements EntityBlock, SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    private static final int TOUCH_TICKS = 5;
     private static final VoxelShape EMPTY_SHAPE = Block.box(6.0, 0.0, 6.0, 10.0, 1.0, 10.0);
 
     public WiringBlock(Properties settings) {
@@ -82,6 +86,23 @@ public class WiringBlock extends Block implements EntityBlock, SimpleWaterlogged
         super.neighborChanged(state, level, pos, block, from, moved);
         if (level instanceof ServerLevel world) {
             WireLaying.neighborChanged(world, pos, from);
+        }
+    }
+
+    /** The bare end of a live wire is as bad to walk into as a bare cable. */
+    @Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        super.entityInside(state, level, pos, entity);
+        WiringBlockEntity wiring = level instanceof ServerLevel && entity instanceof LivingEntity ? WireLaying.at(level, pos) : null;
+        if (wiring == null || (level.getGameTime() + entity.getId()) % TOUCH_TICKS != 0) {
+            return;
+        }
+        for (WireRun run : wiring.runs()) {
+            if (run.hasLooseEnd() && WireShapes.pieces(WireShapes.laid(level, pos, run)).stream()
+                .anyMatch(piece -> piece.box().move(pos).inflate(0.02).intersects(entity.getBoundingBox()))
+                && ShockHazard.touchLooseEnd((ServerLevel) level, pos, run, (LivingEntity) entity)) {
+                return;
+            }
         }
     }
 

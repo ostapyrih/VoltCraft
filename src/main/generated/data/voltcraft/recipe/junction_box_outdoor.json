@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "voltcraft:junction_box"
+    },
+    {
+      "item": "voltcraft:rubber_sheet"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:junction_box_outdoor"
+  }
+}

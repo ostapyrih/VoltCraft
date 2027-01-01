@@ -29,7 +29,7 @@ public class WallGlandBlock extends WireBoxBlock {
     public static final int MAX_WALL = 4;
 
     public WallGlandBlock(Properties settings) {
-        super(settings);
+        super(settings, true);
     }
 
     /** Where the other cap goes; null when the wall is too thick, hollow or something stands behind it. */

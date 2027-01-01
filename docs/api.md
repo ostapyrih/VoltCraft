@@ -273,7 +273,7 @@ The household meter sits between the supply and the panel and counts what the ho
 number when it is taken down, and does not count what the house feeds into the supply.
 
 ```java
-ElectricalGrid.energyMeter(level, pos).ifPresent(meter -> bill(meter.wattHours()));   // also watts, volts, amps; since 1.6.0
+ElectricalGrid.energyMeter(level, pos).ifPresent(meter -> bill(meter.wattHours()));   // also watts, volts, amps; the metering socket too; since 1.6.0
 ```
 
 Remember the number at your last reading and charge for the difference. Watt-hours count at `VoltcraftApi.TIME_SCALE`.

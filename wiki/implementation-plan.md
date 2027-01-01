@@ -28,7 +28,7 @@ This page is the single source of truth for project status. Other pages (`core-i
 | 15 | E1: power adapters, USB, thin low-voltage cable | 5–24 V without a converter block | Done 2026-12-31, released in 0.11 |
 | 15b | E1b: power banks, portable stations, folding panels | Power that is carried | Done 2026-12-31, released in 0.11 |
 | 14b | New look: real shape, size and connection for every older device | — | Done 2026-12-31: sources in 0.11, the rest in 0.12 |
-| 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Planned |
+| 16 | H1: modular panel, voltage relay, switching comfort | Protection against wrong voltage | Done 2027-01-01, not released |
 | 16b | H1b: household sources | Power without coal and without a field of panels | Planned |
 | 17 | G0: foundations of a large grid | Distance, shared frequency, reactive power | Planned |
 | 18 | G1: 400 V industry, first two stations (water, steam) | More than 22 kW | Planned |
@@ -238,7 +238,9 @@ A device this small still takes its whole block, but it sits on the floor, a wal
 
 ## Phase 16 (H1): A house that protects itself
 
-**Missing effect:** the panel has fixed 32 A and 3 × 16 A; nothing guards against wrong voltage, only against current.
+**Status:** ✅ built 2027-01-01, not released. All four points below are game tests (`ModularPanelGameTests`, `PanelModuleTest`). Textures of the modules are temporary. Details: [[conductors/house-wiring|House wiring]], section 7.
+
+**Missing effect (until then):** the panel had fixed 32 A and 3 × 16 A; nothing guarded against wrong voltage, only against current.
 
 | Block or item | Job in real life | Proposed figures |
 | --- | --- | --- |
@@ -451,7 +453,10 @@ is not simulated yet.
 | `copper_busbar`, `junction_box` | Joining many circuits | Works; the box has a clamp each for L1, L2, L3 and N |
 | `wall_gland` | Cables through a wall that stays whole | Works: up to 4 blocks, all cores and earth |
 | `light_switch`, `socket_single`, `socket_double`, `extension_lead_5`, `extension_lead_10` | Light and plugs in a house | Works: flat on the wall |
-| `distribution_panel` | Splits a house into groups | Works: 32 A main breaker, three 16 A groups |
+| `distribution_panel` | Splits a house into groups | Works: 32 A main breaker, three 16 A groups; the cheap one |
+| `modular_panel_6`, `modular_panel_12` | A breaker for every cable, protection from shock and bad voltage | Works: 15 modules, put in by hand |
+| `switch_two_way`, `switch_crossover`, `dimmer`, `timer_switch` | Light from several places, less of it, by the clock | Works |
+| `socket_meter`, `socket_outdoor`, `junction_box_outdoor` | What one device uses; wiring beside water | Works |
 | `energy_meter` | Tells what a house used | Works: kWh on a dial, never goes back, read through the API |
 | `knife_switch`, `contactor_relay` | Manual and remote (redstone) switching | Works |
 | `circuit_breaker` | Resettable protection, tolerates inrush | Works; inrush in Phase 11 |
@@ -639,7 +644,6 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 
 ## Known gaps outside the phases
 * The saved wear per cable (`GridManager.getCableWear`) was made for corrosion and has no use now.
-* The meter's reasons know breakers, fuses and tripped devices, but an open knife switch or contactor only shows as "no return path".
 * A multimeter never burns out, not even above its 1000 V rating: it shows OL.
 * The AC side of a converter draws power as a resistor; reactive power is not simulated (Phase 17).
 * Battery blocks open their BMS at 60 °C and never explode; only loose cells do.
@@ -648,10 +652,9 @@ Laid before the multimeter and the consumers so that neither has to be rewritten
 * Cables have resistance but no inductance. At 50 Hz that is negligible for thin wires and an error of a few percent for heavy copper.
 * Air temperature ignores rain and season. Cover above a cable is measured when its network is rebuilt. Cells in chests keep their temperature until someone takes them.
 * The number of devices is now what costs time: 50 devices on one network take about 1.5 ms per tick, 100 about 10 ms. Phase 17.
-* A loose end of a wire does not shock anyone yet (Phase 16).
 * The energy meter is for one phase; it has no dial for energy fed back (Phases 18 and 22).
 * A socket has 230 V only by custom: it passes on whatever its cable carries.
-* The supply side of a wall switch is chosen by direction, so with three wires the wrong one may be the common one.
+* The supply side of a plain `light_switch` is chosen by direction, so with three wires the wrong one may be the common one. Two-way and crossover switches have named screws.
 
 ## Idea for another mod: small loads
 

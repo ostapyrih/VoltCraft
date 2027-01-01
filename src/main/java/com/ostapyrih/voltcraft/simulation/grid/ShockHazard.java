@@ -1,5 +1,9 @@
 package com.ostapyrih.voltcraft.simulation.grid;
 
+import net.minecraft.world.phys.Vec3;
+import com.ostapyrih.voltcraft.simulation.wire.WireRun;
+import com.ostapyrih.voltcraft.item.WireItem;
+import com.ostapyrih.voltcraft.block.wiring.WiringBlockEntity;
 import com.ostapyrih.voltcraft.sound.VoltcraftSounds;
 import java.util.Set;
 import java.util.LinkedHashSet;
@@ -14,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import com.ostapyrih.voltcraft.Voltcraft;
 import com.ostapyrih.voltcraft.block.cable.CableBlock;
-import com.ostapyrih.voltcraft.block.entity.switchgear.CircuitBreakerBlockEntity;
 import com.ostapyrih.voltcraft.item.VoltcraftItems;
 import com.ostapyrih.voltcraft.simulation.core.PointReading;
 import java.util.ArrayDeque;
@@ -53,7 +56,10 @@ public final class ShockHazard {
     private static final float SHORT_SHOCK_DAMAGE = 1.0F;
     /** Insulation bridged by water. */
     static final double LEAK_OHMS = 1000.0;
-    private static final double RESIDUAL_TRIP_A = 0.03;
+    /** Hand to hand or hand to foot. */
+    private static final double BODY_OHMS = 1000.0;
+    /** Opens on every shock that can be felt. */
+    private static final double PERSONAL_LIMIT_A = 0.03;
     private static final int LEAK_INTERVAL_TICKS = 20;
     private static final int WATER_REACH = 4;
     private static final int WATER_INTERVAL_TICKS = 20;
@@ -73,6 +79,7 @@ public final class ShockHazard {
         bus.addListener(PlayerInteractEvent.RightClickBlock.class, event -> {
             if (event.getHand() == InteractionHand.MAIN_HAND) {
                 handle(event.getEntity(), event.getPos());
+                touchWire(event.getEntity(), event.getPos(), event.getHitVec().getLocation());
             }
         });
         bus.addListener(PlayerInteractEvent.LeftClickBlock.class, event -> {
@@ -89,6 +96,15 @@ public final class ShockHazard {
 
     private static boolean isInsulatedTool(ItemStack stack) {
         return stack.getItem() instanceof InstrumentItem || stack.getItem() instanceof WireStripperItem;
+    }
+
+    private static void touchWire(Player player, BlockPos pos, Vec3 hit) {
+        if (player.level() instanceof ServerLevel world && world.getBlockEntity(pos) instanceof WiringBlockEntity wiring) {
+            WireRun run = wiring.runAt(hit);
+            if (run != null && touchLooseEnd(world, pos, run, player)) {
+                player.displayClientMessage(Component.translatable("voltcraft.shock.loose_end").withStyle(ChatFormatting.RED), true);
+            }
+        }
     }
 
     /** The probes of instruments and the handles of pliers are insulated. */
@@ -151,8 +167,8 @@ public final class ShockHazard {
     }
 
     /** Residual-current breakers that feed whatever makes the case at {@code pos} live. */
-    private static List<CircuitBreakerBlockEntity> breakersBehindCase(GridManager grid, BlockPos pos) {
-        Set<CircuitBreakerBlockEntity> out = new LinkedHashSet<>();
+    private static List<Protection> breakersBehindCase(GridManager grid, BlockPos pos) {
+        Set<Protection> out = new LinkedHashSet<>();
         for (CableConductorAdapter leak : leaks(grid.getIslandAt(WireNodes.enclosure(pos)))) {
             out.addAll(residualBreakersFeeding(grid, leak.posA()));
         }
@@ -163,15 +179,23 @@ public final class ShockHazard {
     private static void senseLeaks(ServerLevel world) {
         GridManager grid = GridManager.get(world);
         for (IslandContext island : List.copyOf(grid.getIslands())) {
-            if (island.blocks().stream().noneMatch(block -> block instanceof CircuitBreakerBlockEntity breaker
-                && breaker.sensesLeakage() && !breaker.isTripped())) {
+            if (island.blocks().stream().noneMatch(ProtectiveDevice.class::isInstance)) {
                 continue;
             }
+            // A device sees all that is missing behind it, so many small leaks open it as well as a big one.
+            Map<Protection, Double> missing = new HashMap<>();
+            List<List<Protection>> feeding = new ArrayList<>();
             for (CableConductorAdapter leak : leaks(island)) {
-                if (island.kernel().conductorCurrent(leak).magnitude() >= RESIDUAL_TRIP_A) {
-                    residualBreakersFeeding(grid, leak.posA()).forEach(breaker -> breaker.trip(world));
-                }
+                double amps = island.kernel().conductorCurrent(leak).magnitude();
+                List<Protection> devices = Protection.residualFeeding(island, leak.nodeA());
+                devices.forEach(device -> missing.merge(device, amps, Double::sum));
+                feeding.add(devices);
             }
+            Set<Protection> opening = new LinkedHashSet<>();
+            for (List<Protection> devices : feeding) {
+                opening.addAll(Protection.mostSensitive(devices.stream().filter(device -> missing.get(device) >= device.limit()).toList()));
+            }
+            opening.forEach(device -> device.trip(world));
         }
     }
 
@@ -196,6 +220,34 @@ public final class ShockHazard {
         return shock(world, toGround ? residualBreakersFeeding(grid, cable) : List.of(), living, volts);
     }
 
+    /** A body touches the bare end of a wire that leads nowhere. Who lays wires holds them by the insulation. */
+    public static boolean touchLooseEnd(ServerLevel world, BlockPos pos, WireRun run, LivingEntity living) {
+        if (!run.hasLooseEnd() || living.getMainHandItem().getItem() instanceof WireItem || isInsulatedTool(living.getMainHandItem())) {
+            return false;
+        }
+        GridManager grid = GridManager.get(world);
+        List<BlockPos> cores = run.cores().stream().map(core -> WireNodes.run(pos, run, core)).toList();
+        double volts = 0.0;
+        BlockPos toGround = null;
+        for (BlockPos core : cores) {
+            double here = voltsToEarth(grid, core);
+            if (here > volts) {
+                volts = here;
+                toGround = core;
+            }
+        }
+        for (BlockPos core : cores) {
+            double between = voltsBetween(grid, cores.getFirst(), core);
+            if (between > volts) {
+                volts = between;
+                toGround = null;
+            }
+        }
+        boolean wet = living.isInWater();
+        return volts >= (wet ? WET_LIMIT_V : DRY_LIMIT_V) && (wet || !glovesHold(world, living, volts))
+            && shock(world, toGround != null ? residualBreakersFeeding(grid, toGround) : List.of(), living, volts);
+    }
+
     private static boolean isBare(BlockState state) {
         return state.getBlock() instanceof CableBlock cable && !cable.getConductorType().isInsulated();
     }
@@ -212,7 +264,7 @@ public final class ShockHazard {
         BlockPos start = living.blockPosition();
         distance.put(start, 0);
         queue.add(start);
-        List<CircuitBreakerBlockEntity> breakers = List.of();
+        List<Protection> breakers = List.of();
         double felt = WET_LIMIT_V;
         while (!queue.isEmpty()) {
             BlockPos pos = queue.poll();
@@ -256,14 +308,16 @@ public final class ShockHazard {
         }
     }
 
-    private static boolean shock(ServerLevel world, List<CircuitBreakerBlockEntity> tripping, LivingEntity living, double volts) {
+    private static boolean shock(ServerLevel world, List<Protection> tripping, LivingEntity living, double volts) {
         if (living.isSpectator()) {
             return false;
         }
-        tripping.forEach(breaker -> breaker.trip(world));
+        List<Protection> opening = Protection.mostSensitive(tripping.stream()
+            .filter(device -> device.limit() <= PERSONAL_LIMIT_A || volts / BODY_OHMS >= device.limit()).toList());
+        opening.forEach(device -> device.trip(world));
         VoltcraftSounds.play(world, living.blockPosition(), VoltcraftSounds.ELECTRIC_SHOCK);
         living.hurt(world.damageSources().source(ELECTRIC_SHOCK),
-            tripping.isEmpty() ? (float) Math.max(1.0, volts / VOLTS_PER_DAMAGE) : SHORT_SHOCK_DAMAGE);
+            opening.isEmpty() ? (float) Math.max(1.0, volts / VOLTS_PER_DAMAGE) : SHORT_SHOCK_DAMAGE);
         return true;
     }
 
@@ -288,7 +342,7 @@ public final class ShockHazard {
         IslandContext island = grid.getIslandAt(pos);
         double volts = island != null ? island.voltsToSoil(island.nodeIndex().get(pos)) : 0.0;
         // A piece cut off by an open breaker floats: whatever the solver finds there drives no current.
-        return volts >= WET_LIMIT_V && reachesSource(island, island.nodeIndex().get(pos), null) ? volts : 0.0;
+        return volts >= WET_LIMIT_V && reachesSource(island, island.nodeIndex().get(pos)) ? volts : 0.0;
     }
 
     private static double voltsBetween(GridManager grid, BlockPos a, BlockPos b) {
@@ -297,24 +351,21 @@ public final class ShockHazard {
             return 0.0;
         }
         double volts = island.voltsBetween(island.nodeIndex().get(a), island.nodeIndex().get(b));
-        return volts >= WET_LIMIT_V && reachesSource(island, island.nodeIndex().get(a), null)
-            && reachesSource(island, island.nodeIndex().get(b), null) ? volts : 0.0;
+        return volts >= WET_LIMIT_V && reachesSource(island, island.nodeIndex().get(a))
+            && reachesSource(island, island.nodeIndex().get(b)) ? volts : 0.0;
     }
 
-    /** Residual-current breakers that every way from a source to {@code pos} goes through. */
-    private static List<CircuitBreakerBlockEntity> residualBreakersFeeding(GridManager grid, BlockPos pos) {
-        List<CircuitBreakerBlockEntity> found = new ArrayList<>();
+    private static List<Protection> residualBreakersFeeding(GridManager grid, BlockPos pos) {
         IslandContext island = grid.getIslandAt(pos);
-        for (KernelAttachedBlock block : island.blocks()) {
-            if (block instanceof CircuitBreakerBlockEntity breaker && breaker.sensesLeakage() && !breaker.isTripped()
-                && !reachesSource(island, island.nodeIndex().get(pos), breaker)) {
-                found.add(breaker);
-            }
-        }
-        return found;
+        return Protection.residualFeeding(island, island.nodeIndex().get(pos));
     }
 
-    private static boolean reachesSource(IslandContext island, int start, KernelAttachedBlock without) {
+    private static boolean reachesSource(IslandContext island, int start) {
+        return isFed(island, start, null, 0);
+    }
+
+    /** Whether current gets from a source to {@code start} without the given pair of contacts. */
+    public static boolean isFed(IslandContext island, int start, @Nullable KernelAttachedBlock without, int pair) {
         List<List<Integer>> links = new ArrayList<>();
         for (int i = 0; i < island.nodeCount(); i++) {
             links.add(new ArrayList<>());
@@ -326,7 +377,7 @@ public final class ShockHazard {
             int[] nodes = island.terminalIndices().get(i);
             if (block.isSeriesDevice()) {
                 for (int k = 0; k + 1 < nodes.length; k += 2) {
-                    if (block != without && !block.isPairOpen(k)) {
+                    if ((block != without || k / 2 != pair) && !block.isPairOpen(k)) {
                         CircuitProbe.link(links, nodes[k], nodes[k + 1]);
                     }
                 }

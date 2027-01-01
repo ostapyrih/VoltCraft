@@ -1,5 +1,14 @@
 package com.ostapyrih.voltcraft.datagen;
 
+import com.ostapyrih.voltcraft.simulation.electrical.PanelModule;
+import com.ostapyrih.voltcraft.item.PanelModuleItem;
+import com.ostapyrih.voltcraft.block.wiring.WallGlandBlock;
+import com.ostapyrih.voltcraft.block.wiring.WireBoxBlock;
+import com.ostapyrih.voltcraft.block.wiring.TimerSwitchBlock;
+import com.ostapyrih.voltcraft.block.wiring.ModularPanelBlock;
+import com.ostapyrih.voltcraft.block.wiring.MeterSocketBlock;
+import com.ostapyrih.voltcraft.block.wiring.DimmerBlock;
+import com.ostapyrih.voltcraft.block.wiring.ChangeoverSwitchBlock;
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.block.generation.FoldingPanelBlock;
 import com.ostapyrih.voltcraft.block.portable.PortablePower;
@@ -68,6 +77,15 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
                 String name = BuiltInRegistries.ITEM.getKey(item).getPath();
                 itemModels().withExistingParent(name, "item/generated").texture("layer0", modLoc("item/wire_coil"))
                     .texture("layer1", modLoc("item/" + name));
+            } else if (item instanceof PanelModuleItem module) {
+                ModelFile on = panelModule(module.module(), true);
+                panelModule(module.module(), false);
+                itemModels().withExistingParent(BuiltInRegistries.ITEM.getKey(item).getPath(), on.getLocation()).transforms()
+                    .transform(ItemDisplayContext.GUI).rotation(20, 205, 0).scale(2.6F).end()
+                    .transform(ItemDisplayContext.GROUND).translation(0, 3, 0).scale(1.2F).end()
+                    .transform(ItemDisplayContext.FIXED).rotation(0, 0, 0).scale(2.4F).end()
+                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).rotation(75, 45, 0).translation(0, 2.5F, 0).scale(1.0F).end()
+                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).rotation(0, 200, 0).translation(0, 3, 0).scale(1.2F).end();
             } else if (!(item instanceof BlockItem)) {
                 itemModels().basicItem(item);
             }
@@ -87,6 +105,22 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             ModelFile meter = plate(name, name, 10, 14, EnergyMeterBlock.DEPTH);
             getVariantBuilder(block).forAllStates(state -> onWall(meter, state.getValue(FixtureBlock.FACING)));
             simpleBlockItem(block, meter);
+        } else if (block instanceof ModularPanelBlock modular) {
+            ModelFile box = modularPanel(name, modular);
+            getVariantBuilder(block).forAllStates(state -> onWall(box, state.getValue(FixtureBlock.FACING)));
+            simpleBlockItem(block, box);
+        } else if (block instanceof DimmerBlock) {
+            dimmer(name, block);
+        } else if (block instanceof TimerSwitchBlock) {
+            ModelFile off = timer(name, false);
+            ModelFile on = timer(name + "_on", true);
+            getVariantBuilder(block).forAllStates(state -> onWall(state.getValue(TimerSwitchBlock.ON) ? on : off, state.getValue(FixtureBlock.FACING)));
+            simpleBlockItem(block, off);
+        } else if (block instanceof ChangeoverSwitchBlock) {
+            ModelFile off = changeover(name, block, false);
+            ModelFile on = changeover(name + "_on", block, true);
+            getVariantBuilder(block).forAllStates(state -> onWall(state.getValue(ChangeoverSwitchBlock.ON) ? on : off, state.getValue(FixtureBlock.FACING)));
+            simpleBlockItem(block, off);
         } else if (block instanceof PanelBlock) {
             panel(name, block);
         } else if (block instanceof LightSwitchBlock) {
@@ -97,7 +131,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             simpleBlockItem(block, off);
         } else if (block instanceof FixtureBlock) {
             ModelFile model = block instanceof OutletBlock outlet ? outlet(name, outlet)
-                : block instanceof DcTerminalBlock ? dcTerminal(name) : plate(name, name, 10, 10, 4);
+                : block instanceof DcTerminalBlock ? dcTerminal(name) : fixtureBox(name, (FixtureBlock) block);
             getVariantBuilder(block).forAllStates(state -> onWall(model, state.getValue(FixtureBlock.FACING)));
             simpleBlockItem(block, model);
         } else if (devices.has(block)) {
@@ -207,7 +241,7 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
         if (block.supply() != null) {
             return usbSocket(name, block);
         }
-        BlockModelBuilder model = fixture(name, "fixture_white");
+        BlockModelBuilder model = fixture(name, block.isSealed() ? "cee_grey" : "fixture_white");
         if (block.isLead()) {
             solid(model, "body", 1, 5, 13.6, 15, 11, 16);
             solid(model, "body", 1.4, 5.4, 13, 14.6, 10.6, 13.6);
@@ -217,26 +251,41 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             return model;
         }
         boolean isDouble = block.outlets() == 2;
-        frame(model, isDouble ? OutletBlock.DOUBLE_WIDTH : 10.0, 10.0);
+        double cy = 8.0 + block.rise();
+        double front = 16.0 - block.front();
+        model.texture("groove", modLoc("block/fixture_groove")).texture("dark", modLoc("block/fixture_dark"));
+        if (block.isSealed()) {
+            // Deep box; the lid stands open above the plug.
+            solid(model, "body", 3, 3, front + 0.95, 13, 13, 16);
+            model.element().from(3.4F, 12.4F, (float) front - 6.6F).to(12.6F, 13.0F, (float) front + 0.95F)
+                .rotation().origin(8, 13, (float) front + 0.95F).axis(Direction.Axis.X).angle(22.5F).end()
+                .allFaces((side, face) -> face.texture("#body")).end();
+        } else if (block instanceof MeterSocketBlock) {
+            frame(model, 10, 14);
+            double window = 8.0 + MeterSocketBlock.WINDOW;
+            solid(model, "groove", 4.1, window - 1.7, 14.5, 11.9, window + 1.7, 14.9);
+            solid(model, "dark", 4.4, window - 1.4, 14.3, 11.6, window + 1.4, 14.5);
+        } else {
+            frame(model, isDouble ? OutletBlock.DOUBLE_WIDTH : 10.0, 10.0);
+        }
         double half = isDouble ? 3.45 : 3.7;
         double well = 16.0 * block.radius();
         // The hole in the picture has a radius of 5.65 of its 16 units.
         double shown = 8.0 * well / 5.65;
-        model.texture("groove", modLoc("block/fixture_groove"));
         double wide = isDouble ? 7.05 : 3.85;
-        solid(model, "groove", 8 - wide, 4.15, 14.85, 8 + wide, 11.85, 14.95);
+        solid(model, "groove", 8 - wide, cy - 3.85, front + 0.85, 8 + wide, cy + 3.85, front + 0.95);
         model.texture("insert", modLoc("block/socket_insert")).texture("port", modLoc("block/port_schuko"));
         for (int i = 0; i < block.outlets(); i++) {
             double x = 8.0 - 16.0 * block.offset(i);
             // The front has a round hole in its picture; the pipe is the wall of the well behind it.
-            solid(model, "body", x - half, 8 + shown, 14, x + half, 11.7, 14.9);
-            solid(model, "body", x - half, 4.3, 14, x + half, 8 - shown, 14.9);
-            solid(model, "body", x - half, 8 - shown, 14, x - shown, 8 + shown, 14.9);
-            solid(model, "body", x + shown, 8 - shown, 14, x + half, 8 + shown, 14.9);
-            model.element().from((float) (x - shown), (float) (8 - shown), 14.0F).to((float) (x + shown), (float) (8 + shown), 14.9F)
+            solid(model, "body", x - half, cy + shown, front, x + half, cy + 3.7, front + 0.9);
+            solid(model, "body", x - half, cy - 3.7, front, x + half, cy - shown, front + 0.9);
+            solid(model, "body", x - half, cy - shown, front, x - shown, cy + shown, front + 0.9);
+            solid(model, "body", x + shown, cy - shown, front, x + half, cy + shown, front + 0.9);
+            model.element().from((float) (x - shown), (float) (cy - shown), (float) front).to((float) (x + shown), (float) (cy + shown), (float) front + 0.9F)
                 .face(Direction.NORTH).uvs(0, 0, 16, 16).texture("#insert").end().end();
-            pipe(model, "body", x, 8.0, well, 0.3, 14.02, 14.85);
-            model.element().from((float) (x - well), (float) (8 - well), 14.8F).to((float) (x + well), (float) (8 + well), 14.85F)
+            pipe(model, "body", x, cy, well, 0.3, front + 0.02, front + 0.85);
+            model.element().from((float) (x - well), (float) (cy - well), (float) front + 0.8F).to((float) (x + well), (float) (cy + well), (float) front + 0.85F)
                 .face(Direction.NORTH).uvs(0, 0, 16, 16).texture("#port").end().end();
         }
         return model;
@@ -292,6 +341,126 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
     }
 
     /** The key leans in or out in small steps. */
+    private ModelFile fixtureBox(String name, FixtureBlock block) {
+        if (!(block instanceof WireBoxBlock) || block instanceof WallGlandBlock || !block.isSealed()) {
+            return plate(name, name, 10, 10, 4);
+        }
+        // Grey box with a screwed lid and a rubber gland on each side.
+        BlockModelBuilder model = fixture(name, "cee_grey").texture("rubber", modLoc("block/fixture_dark"));
+        solid(model, "body", 3.6, 3.6, 13, 12.4, 12.4, 16);
+        solid(model, "body", 3.4, 3.4, 12.2, 12.6, 12.6, 13);
+        for (double x : new double[]{4.2, 11.0}) {
+            for (double y : new double[]{4.2, 11.0}) {
+                solid(model, "rubber", x, y, 12.1, x + 0.8, y + 0.8, 12.2);
+            }
+        }
+        solid(model, "rubber", 3.0, 7, 13.6, 3.6, 9, 15.6);
+        solid(model, "rubber", 12.4, 7, 13.6, 13.0, 9, 15.6);
+        solid(model, "rubber", 7, 3.0, 13.6, 9, 3.6, 15.6);
+        solid(model, "rubber", 7, 12.4, 13.6, 9, 13.0, 15.6);
+        return model;
+    }
+
+    /** Open box with a rail behind each of two windows. Devices are drawn by the client. */
+    private ModelFile modularPanel(String name, ModularPanelBlock block) {
+        BlockModelBuilder model = fixture(name, "fixture_white").texture("groove", modLoc("block/fixture_groove"))
+            .texture("rail", modLoc("block/fixture_side")).texture("dark", modLoc("block/fixture_dark"));
+        double half = ModularPanelBlock.width(block.places()) / 2.0;
+        double inner = block.columns() * ModularPanelBlock.PITCH / 2.0 + 0.1;
+        solid(model, "groove", 8 - half + 0.2, 1.2, 14.95, 7.8 + half, 14.8, 16);
+        solid(model, "body", 8 - half, 1, 12.6, 8 - inner, 15, 16);
+        solid(model, "body", 8 + inner, 1, 12.6, 8 + half, 15, 16);
+        solid(model, "body", 8 - inner, 1, 12.6, 8 + inner, 2.2, 16);
+        solid(model, "body", 8 - inner, 7.4, 12.6, 8 + inner, 8.6, 16);
+        solid(model, "body", 8 - inner, 13.8, 12.6, 8 + inner, 15, 16);
+        for (double y : new double[]{8 - ModularPanelBlock.RAIL, 8 + ModularPanelBlock.RAIL}) {
+            solid(model, "rail", 8 - inner, y - 0.9, 14.5, 8 + inner, y + 0.9, 14.95);
+        }
+        int share = block.columns() / ModularPanelBlock.GROUPS;
+        for (int group = 0; group < ModularPanelBlock.GROUPS; group++) {
+            // A dash under each group shows which places belong together.
+            double from = 8 + block.columns() - 2.0 * share * group;
+            solid(model, "dark", from - 2.0 * share + 0.3, 1.5, 12.5, from - 0.3, 1.8, 12.6);
+        }
+        solid(model, "dark", 8.3 - block.columns(), 14.2, 12.5, 7.7 + block.columns(), 14.5, 12.6);
+        return model;
+    }
+
+    /** 18 mm wide, around the middle of the block. The picture holds the whole front, six texels to a pixel. */
+    private ModelFile panelModule(PanelModule module, boolean on) {
+        String name = "panel_module_" + module.getSerializedName();
+        BlockModelBuilder model = fixture(name + (on ? "" : "_off"), "fixture_white").texture("front", modLoc("block/" + name))
+            .texture("dark", modLoc("block/fixture_dark"));
+        double[][] steps = {{5.5, 6.3, 7.4, 9.4}, {6.3, 9.7, 6.6, 9.4}, {9.7, 10.5, 7.4, 9.4}};
+        for (double[] step : steps) {
+            model.element().from(7.05F, (float) step[0], (float) step[2]).to(8.95F, (float) step[1], (float) step[3]).allFaces((side, face) -> {
+                if (side == Direction.NORTH) {
+                    face.uvs(0, (float) (3 * (10.5 - step[1])), 6, (float) (3 * (10.5 - step[0]))).texture("#front");
+                } else {
+                    face.texture("#body");
+                }
+            }).end();
+        }
+        if (module != PanelModule.VOLTAGE_RELAY) {
+            double y = on ? 7.65 : 6.75;
+            solid(model, "dark", 7.45, y, 5.8, 8.55, y + 0.65, 6.7);
+        }
+        return model;
+    }
+
+    /** A dash below the rocker for a two-way switch, two for a crossover. */
+    private ModelFile changeover(String name, Block block, boolean on) {
+        BlockModelBuilder model = (BlockModelBuilder) rocker(name, on);
+        if (block == VoltcraftBlocks.SWITCH_TWO_WAY) {
+            solid(model, "groove", 7.2, 3.7, 14.8, 8.8, 4.0, 14.9);
+        } else {
+            solid(model, "groove", 6.0, 3.7, 14.8, 7.6, 4.0, 14.9);
+            solid(model, "groove", 8.4, 3.7, 14.8, 10.0, 4.0, 14.9);
+        }
+        return model;
+    }
+
+    /** A key above and below for the brightness, a big one between them, and a column of light that tells the level. */
+    private void dimmer(String name, Block block) {
+        BlockModelBuilder model = fixture(name, "fixture_white").texture("groove", modLoc("block/fixture_groove"))
+            .texture("dark", modLoc("block/fixture_dark"));
+        frame(model, 10, 10);
+        solid(model, "groove", 4.4, 4.4, 14.5, 11.6, 11.6, 14.9);
+        solid(model, "body", 5.9, 9.55, 13.9, 11.3, 11.3, 14.5);
+        solid(model, "body", 5.9, 6.65, 13.7, 11.3, 9.35, 14.5);
+        solid(model, "body", 5.9, 4.7, 13.9, 11.3, 6.45, 14.5);
+        solid(model, "dark", 7.9, 10.25, 13.85, 9.3, 10.5, 13.9);
+        solid(model, "dark", 8.47, 9.7, 13.85, 8.73, 11.05, 13.9);
+        solid(model, "dark", 7.9, 5.45, 13.85, 9.3, 5.7, 13.9);
+        solid(model, "dark", 4.8, 4.7, 14.4, 5.6, 11.3, 14.5);
+        MultiPartBlockStateBuilder parts = getMultipartBuilder(block);
+        for (Direction facing : Direction.values()) {
+            parts.part().modelFile(model).rotationX(tilt(facing)).rotationY(turn(facing)).addModel().condition(FixtureBlock.FACING, facing);
+        }
+        for (int level : DimmerBlock.LEVEL.getPossibleValues()) {
+            BlockModelBuilder light = fixture(name + "_level_" + level, "generator_lamp_on");
+            solid(light, "body", 4.9, 4.8, 14.3, 5.5, 4.8 + 0.64 * level, 14.4);
+            for (Direction facing : Direction.values()) {
+                parts.part().modelFile(light).rotationX(tilt(facing)).rotationY(turn(facing)).addModel()
+                    .condition(FixtureBlock.FACING, facing).condition(DimmerBlock.LEVEL, level).condition(DimmerBlock.ON, true);
+            }
+        }
+        simpleBlockItem(block, model);
+    }
+
+    /** A window for the time, the key under it and a lamp. */
+    private ModelFile timer(String name, boolean on) {
+        BlockModelBuilder model = fixture(name, "fixture_white").texture("groove", modLoc("block/fixture_groove"))
+            .texture("dark", modLoc("block/fixture_dark")).texture("lamp", modLoc("block/" + (on ? "generator_lamp_on" : "fixture_groove")));
+        frame(model, 10, 10);
+        solid(model, "body", 4.4, 4.4, 14.4, 11.6, 11.6, 14.9);
+        solid(model, "dark", 4.9, 8.2, 14.3, 11.1, 11.2, 14.4);
+        solid(model, "groove", 5.2, 4.8, 14.3, 10.8, 6.9, 14.4);
+        solid(model, "body", 5.4, 5.0, on ? 14.1 : 13.8, 10.6, 6.7, 14.3);
+        solid(model, "lamp", 7.6, 7.3, 14.3, 8.4, 7.8, 14.4);
+        return model;
+    }
+
     private ModelFile rocker(String name, boolean on) {
         BlockModelBuilder model = fixture(name, "fixture_white");
         model.texture("groove", modLoc("block/fixture_groove")).texture("pressed", modLoc("block/fixture_white_pressed"));

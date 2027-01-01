@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_panel_module_b25": {
+      "conditions": {
+        "items": [
+          {
+            "items": "voltcraft:panel_module_b25"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "voltcraft:panel_module_b32_from_b25"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_panel_module_b25"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "voltcraft:panel_module_b32_from_b25"
+    ]
+  }
+}

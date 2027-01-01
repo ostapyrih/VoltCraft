@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    },
+    "N": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "minecraft:terracotta"
+    },
+    "W": {
+      "item": "voltcraft:copper_magnet_wire"
+    }
+  },
+  "pattern": [
+    "TLT",
+    "WNW",
+    "TCT"
+  ],
+  "result": {
+    "count": 3,
+    "id": "voltcraft:panel_module_b6"
+  }
+}

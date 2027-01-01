@@ -11,6 +11,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -20,7 +21,11 @@ public class OutletBlockEntity extends FixtureBlockEntity implements OutletHost 
     private final OutletBank bank;
 
     public OutletBlockEntity(BlockPos pos, BlockState state) {
-        super(VoltcraftBlockEntityTypes.OUTLET, pos, state);
+        this(VoltcraftBlockEntityTypes.OUTLET, pos, state);
+    }
+
+    protected OutletBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
         this.bank = new OutletBank(this, outletBlock().outlets(), outletBlock().supply());
     }
 
@@ -61,9 +66,9 @@ public class OutletBlockEntity extends FixtureBlockEntity implements OutletHost 
 
     @Override
     public Vec3 outletPosition(int outlet) {
-        return new Vec3(0.5, 0.5, 0.5).add(Vec3.atLowerCornerOf(outletSide().getNormal()).scale(outletBlock().type().lines() == 3 ? -0.25 : outletBlock().isLead() ? -0.31 : -0.375))
+        return new Vec3(0.5, 0.5, 0.5).add(Vec3.atLowerCornerOf(outletSide().getNormal()).scale(outletBlock().front() / 16.0 - 0.5))
             .add(Vec3.atLowerCornerOf(FixtureBlock.right(outletSide()).getNormal()).scale(outletBlock().offset(outlet)))
-            .add(Vec3.atLowerCornerOf(FixtureBlock.up(outletSide()).getNormal()).scale(outletBlock().isLead() ? 0.5 / 16.0 : 0.0));
+            .add(Vec3.atLowerCornerOf(FixtureBlock.up(outletSide()).getNormal()).scale(outletBlock().rise() / 16.0));
     }
 
     @Override

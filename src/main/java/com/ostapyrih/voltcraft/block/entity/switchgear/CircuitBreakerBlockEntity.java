@@ -7,7 +7,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.simulation.core.ElectricalElement;
 import com.ostapyrih.voltcraft.simulation.core.GridConstants;
-import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
+import com.ostapyrih.voltcraft.simulation.grid.ProtectiveDevice;
+import com.ostapyrih.voltcraft.simulation.grid.Selectivity;
 import com.ostapyrih.voltcraft.block.entity.BlockEntityFacing;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.switchgear.CircuitBreakerBlock;
@@ -26,7 +27,10 @@ import net.minecraft.world.level.block.state.BlockState;
  * reads last tick's series current, advances the thermal load and trips the block when
  * {@link BreakerElement#shouldTrip} says so (one-tick sense delay, like the fuse).
  */
-public class CircuitBreakerBlockEntity extends BlockEntity implements KernelAttachedBlock {
+public class CircuitBreakerBlockEntity extends BlockEntity implements ProtectiveDevice {
+    /** Residual current of the version for a house, as all that protect people have. */
+    private static final double LEAKAGE_LIMIT_A = 0.03;
+    private final Selectivity selectivity = new Selectivity(1);
 
     private final double[] telemetryCell = new double[1];
     private boolean tripped = BreakerElement.DEFAULT_TRIPPED;
@@ -130,11 +134,12 @@ public class CircuitBreakerBlockEntity extends BlockEntity implements KernelAtta
             SwitchgearMigration.dropLegacyNode(world, worldPosition);
         }
         if (tripped) {
+            thermalLoad = 0.0;
             return;
         }
         double current = telemetryCell[0];
         thermalLoad = BreakerElement.nextThermalLoad(thermalLoad, current, GridConstants.DT);
-        if (BreakerElement.shouldTrip(thermalLoad, current)) {
+        if (BreakerElement.shouldTrip(thermalLoad, current) && !selectivity.waits(world, this, 0)) {
             trip(world);
         }
     }
@@ -146,9 +151,20 @@ public class CircuitBreakerBlockEntity extends BlockEntity implements KernelAtta
         }
     }
 
+    @Override
+    public boolean wantsToTrip(int pair) {
+        return BreakerElement.shouldTrip(BreakerElement.nextThermalLoad(thermalLoad, telemetryCell[0], GridConstants.DT), telemetryCell[0]);
+    }
+
     /** Whether it also opens on current that comes back past it, through a body and the ground. */
-    public boolean sensesLeakage() {
-        return getBlockState().is(VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER);
+    @Override
+    public double leakageLimit(int pair) {
+        return getBlockState().is(VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER) ? LEAKAGE_LIMIT_A : 0.0;
+    }
+
+    @Override
+    public void tripByLeakage(ServerLevel world, int pair) {
+        trip(world);
     }
 
     public void writeStateData(CompoundTag view) {

@@ -1,0 +1,158 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#front",
+          "uv": [
+            0.0,
+            12.6,
+            6.0,
+            15.0
+          ]
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        7.05,
+        5.5,
+        7.4
+      ],
+      "to": [
+        8.95,
+        6.3,
+        9.4
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#front",
+          "uv": [
+            0.0,
+            2.4,
+            6.0,
+            12.6
+          ]
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        7.05,
+        6.3,
+        6.6
+      ],
+      "to": [
+        8.95,
+        9.7,
+        9.4
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#front",
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            2.4
+          ]
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        7.05,
+        9.7,
+        7.4
+      ],
+      "to": [
+        8.95,
+        10.5,
+        9.4
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        }
+      },
+      "from": [
+        7.45,
+        7.65,
+        5.8
+      ],
+      "to": [
+        8.55,
+        8.3,
+        6.7
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "body": "voltcraft:block/fixture_white",
+    "dark": "voltcraft:block/fixture_dark",
+    "front": "voltcraft:block/panel_module_b6",
+    "particle": "voltcraft:block/fixture_white"
+  }
+}

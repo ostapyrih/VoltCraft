@@ -89,7 +89,8 @@ public final class BreakerElement implements ElectricalElement {
     }
 
     public static double nextThermalLoad(double load, double currentA, double ratedA, double dt) {
-        double ratio = currentA / ratedA;
+        // More than this never flows for long: the coil opens the contacts within a hundredth of a second.
+        double ratio = Math.min(currentA / ratedA, MAGNETIC_TRIP_MULTIPLE);
         return Math.max(0.0, load + (ratio * ratio - 1.0) * dt);
     }
 

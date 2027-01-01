@@ -2,6 +2,7 @@ package com.ostapyrih.voltcraft.screen;
 
 import com.ostapyrih.voltcraft.screen.handler.BatteryBenchScreenHandler;
 import com.ostapyrih.voltcraft.screen.handler.OscilloscopeScreenHandler;
+import com.ostapyrih.voltcraft.screen.handler.SettingsScreenHandler;
 import com.ostapyrih.voltcraft.screen.handler.BatteryChargerScreenHandler;
 import com.ostapyrih.voltcraft.screen.handler.BatteryBayScreenHandler;
 import net.minecraft.world.InteractionHand;
@@ -75,6 +76,13 @@ public class VoltcraftScreenHandlers {
             BuiltInRegistries.MENU,
             ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "battery_bench"),
             IMenuTypeExtension.create((id, inventory, buf) -> new BatteryBenchScreenHandler(id, inventory))
+        );
+
+    public static final MenuType<SettingsScreenHandler> SETTINGS_SCREEN_HANDLER =
+        Registry.register(
+            BuiltInRegistries.MENU,
+            ResourceLocation.fromNamespaceAndPath(Voltcraft.MOD_ID, "settings"),
+            IMenuTypeExtension.create((id, inventory, buf) -> new SettingsScreenHandler(id, inventory, buf.readBlockPos(), buf.readVarInt()))
         );
 
     public static void initialize() {

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -40,6 +41,16 @@ public class FixtureBlockEntity extends BlockEntity implements WireHost {
     @Override
     public int contact(Direction side, Set<Direction> sides, WireColor core) {
         return block().contact(getBlockState(), side, sides, core);
+    }
+
+    @Override
+    public int cableContact(Direction side, Set<Direction> sides, WireColor core) {
+        return block().cableContact(getBlockState(), side, sides, core);
+    }
+
+    @Override
+    public Component clampName(WireColor clamp) {
+        return block().clampName(clamp);
     }
 
     @Override

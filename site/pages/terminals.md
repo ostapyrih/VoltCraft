@@ -58,6 +58,11 @@ They sit in line: one end at the front, the other at the back.
 | [[junction_box]] | any edge. Single wires, from the left: L1, L2, L3, N |
 | [[socket_cee_16]], [[socket_cee_32]] | any edge. Single wires, from the left: L1, L2, L3, N |
 | [[distribution_panel]] | supply on top; group 1 left, group 2 below, group 3 right |
+| [[modular_panel_6]], [[modular_panel_12]] | the same as the distribution panel |
+| [[socket_outdoor]], [[socket_meter]], [[timer_switch]], [[dimmer]] | the same as a socket |
+| [[junction_box_outdoor]] | the same as a junction box |
+| [[switch_two_way]] | single wires only. Middle screw: supply or lamp; outer screws: the two wires to the other switch |
+| [[switch_crossover]] | single wires only. Two left screws: one side; two right screws: the other side |
 | [[energy_meter]] | supply on top; the house left, right or below |
 
 They take wires that lie on the **same wall**. Lead the wire onto that wall first.

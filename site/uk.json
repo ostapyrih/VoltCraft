@@ -198,7 +198,31 @@
     "transformer_core_laminated": "Осердя трансформатора",
     "wall_gland": "Прохід крізь стіну",
     "wire_stripper_pliers": "Кліщі для зачистки дротів",
-    "zinc_ingot": "Цинковий злиток"
+    "zinc_ingot": "Цинковий злиток",
+    "panel_module_b6": "Модуль-автомат B6",
+    "panel_module_b10": "Модуль-автомат B10",
+    "panel_module_b16": "Модуль-автомат B16",
+    "panel_module_b25": "Модуль-автомат B25",
+    "panel_module_b32": "Модуль-автомат B32",
+    "panel_module_b40": "Модуль-автомат B40",
+    "panel_module_c6": "Модуль-автомат C6",
+    "panel_module_c10": "Модуль-автомат C10",
+    "panel_module_c16": "Модуль-автомат C16",
+    "panel_module_c25": "Модуль-автомат C25",
+    "panel_module_c32": "Модуль-автомат C32",
+    "panel_module_c40": "Модуль-автомат C40",
+    "panel_module_residual_30": "Модуль захисту від удару, 30 мА",
+    "panel_module_residual_100": "Модуль захисту від удару, 100 мА",
+    "panel_module_voltage_relay": "Реле напруги",
+    "modular_panel_6": "Модульний щиток на 6 місць",
+    "modular_panel_12": "Модульний щиток на 12 місць",
+    "switch_two_way": "Прохідний вимикач",
+    "switch_crossover": "Перехресний вимикач",
+    "dimmer": "Димер",
+    "timer_switch": "Вимикач із таймером",
+    "socket_meter": "Розетка з лічильником",
+    "socket_outdoor": "Вулична розетка",
+    "junction_box_outdoor": "Вулична коробка"
   },
   "minecraft": {
     "Wool": "Вовна",
@@ -236,6 +260,7 @@
     "Spyglass": "Підзорна труба",
     "String": "Нитка",
     "Terracotta": "Кераміка",
-    "Water bucket": "Відро води"
+    "Water bucket": "Відро води",
+    "Clock": "Годинник"
   }
 }

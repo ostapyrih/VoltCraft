@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "voltcraft:panel_module_c32"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:panel_module_c40"
+  }
+}

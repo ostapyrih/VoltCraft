@@ -267,7 +267,7 @@ public final class WireLaying {
             WireEnd end = run.endOnBlock(side);
             WireColor core = end != null && end.to() >= 0 && !run.isCable() ? WireColor.values()[end.to()] : run.cores().getFirst();
             return fixture.fixtureFace() == run.face()
-                && fixture.contact(from, EnumSet.of(from), core) >= 0 ? Contact.MATCH : Contact.NONE;
+                && (run.isCable() ? fixture.cableContact(from, EnumSet.of(from), core) : fixture.contact(from, EnumSet.of(from), core)) >= 0 ? Contact.MATCH : Contact.NONE;
         }
         KernelAttachedBlock device = GridDevices.of(entity);
         if (device != null) {

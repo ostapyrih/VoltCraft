@@ -53,6 +53,60 @@ The panel can hang outside and the sockets inside, with no hole in the wall.
 
 @recipe distribution_panel energy_meter junction_box light_switch socket_single socket_double extension_lead_5
 
+## A panel with modules
+
+A [[modular_panel_6]] or [[modular_panel_12]] takes the parts you choose, so every group gets the breaker its cable needs.
+
+![A panel with a voltage relay, two residual-current modules and breakers; one breaker is off](images/panel.png)
+
+1. Click the wall with the panel. Click an **old panel** with it to take its place: the cables stay on and you get the old one back. A panel of 12 also replaces one of 6 and keeps its modules.
+2. Click a free place with a module. The **top rail** is for the whole house, the **bottom rail** has the three groups: left, below, right.
+3. Click a lever to switch it, or to close it after a fault. [[wire_stripper_pliers|Pliers]] take a module out.
+
+> A group with no module is **open**, and so is the whole house while the top rail is empty. Put at least one module on top and one in each group you use.
+
+| Module | Opens | For |
+|---|---|---|
+| [[panel_module_b16|B6 to B40]] | at 3 to 5 times its rating at once, slowly above its rating | cables, lamps, heaters |
+| [[panel_module_c16|C6 to C40]] | at 5 to 10 times its rating at once | motors: a B breaker opens when a motor starts, a C one does not |
+| [[panel_module_residual_30]] | when 30 mA leak through somebody | a group with wet places |
+| [[panel_module_residual_100]] | when 100 mA leak | the whole house |
+| [[panel_module_voltage_relay]] | below 180 V and above 250 V. Closes again by itself after 60 s | the whole house |
+
+- Choose a breaker for the cable, not for the device: 16 A for a group of sockets.
+- Residual-current modules and the relay do not stop too much current. Put a breaker beside them.
+- Click the **relay** to change its limits and its delay. It shows the voltage, or the seconds left in red.
+- Only the breaker **nearest** to a short circuit opens. The other rooms keep their light.
+- Put a breaker module into the crafting grid alone to get the next rating: B6, C6, B10, C10 and so on.
+
+@recipe modular_panel_6 modular_panel_12 panel_module_b6 panel_module_c6 panel_module_b10 panel_module_residual_30 panel_module_residual_100 panel_module_voltage_relay
+
+## More ways to switch
+
+![A two-way switch, a crossover switch, a dimmer and a timer switch](images/switches.png)
+
+**One lamp from two places** takes two [[switch_two_way|two-way switches]] and single wires. Look at a screw to read its name.
+
+1. Lead L to the **middle** screw of the first switch.
+2. Join the two outer screws of the first switch to the two outer screws of the second one.
+3. Lead a wire from the **middle** screw of the second switch to the lamp. N goes to the lamp directly.
+
+For a third place put a [[switch_crossover]] into the two wires between them: two screws on the left, two on the right.
+
+- A [[dimmer]] is for lamps, 300 W at most. Click its top for more light, its bottom for less, its middle for on and off. Transformers and motors run hot behind it.
+- A [[timer_switch]] is on between two hours of the day, up to 16 A. Click its window to set them, its key to switch by hand.
+
+@recipe switch_two_way switch_crossover dimmer timer_switch
+
+## Sockets for more
+
+![A common socket, an outdoor box, an outdoor socket and a metering socket](images/sockets-more.png)
+
+- A [[socket_meter]] shows the watts and kWh of whatever is plugged in. Click its window to start from zero.
+- Next to water an ordinary socket, switch or box **leaks** and can shock you. Use a [[socket_outdoor]] and a [[junction_box_outdoor]] there.
+
+@recipe socket_meter socket_outdoor junction_box_outdoor
+
 ## Cords and plugs
 
 Devices come without a cord. Craft one, and the one you use is the one you get.

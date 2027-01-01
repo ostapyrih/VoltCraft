@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -55,8 +56,31 @@ public abstract class FixtureBlock extends Block implements EntityBlock {
     /** See {@link WireHost#contact}. */
     protected abstract int contact(BlockState state, Direction side, Set<Direction> sides, WireColor core);
 
+    /** See {@link WireHost#cableContact}. */
+    protected int cableContact(BlockState state, Direction side, Set<Direction> sides, WireColor core) {
+        return contact(state, side, sides, core);
+    }
+
+    /** What is printed beside a clamp. */
+    public Component clampName(WireColor clamp) {
+        return Component.translatable("voltcraft.clamp." + clamp.getSerializedName());
+    }
+
+    /** The clamp under a point of the front. */
+    @Nullable
+    public WireColor clampAt(BlockState state, BlockPos pos, Vec3 hit) {
+        List<WireColor> clamps = clamps();
+        double across = along(pos, hit, right(state.getValue(FACING)));
+        return clamps.isEmpty() ? null : clamps.get(Math.clamp((int) Math.floor((across / 0.6 + 0.5) * clamps.size()), 0, clamps.size() - 1));
+    }
+
+    /** Whether water beside it stays out. */
+    public boolean isSealed() {
+        return false;
+    }
+
     /** Clamps for single wires, from the viewer's left. */
-    protected List<WireColor> clamps() {
+    public List<WireColor> clamps() {
         return List.of(WireColor.BROWN, WireColor.BLUE);
     }
 

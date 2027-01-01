@@ -82,7 +82,7 @@ public class WiringGameTests {
         source.setEnabled(true);
     }
 
-    private static CreativeLoadBlockEntity load(GameTestHelper context, BlockPos pos, double ohms) {
+    static CreativeLoadBlockEntity load(GameTestHelper context, BlockPos pos, double ohms) {
         context.setBlock(pos, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState().setValue(CreativeLoadBlock.FACING, N));
         var load = entity(context, pos, CreativeLoadBlockEntity.class);
         load.setMode(CreativeLoadLogic.LoadMode.CONSTANT_RESISTANCE);
@@ -118,7 +118,7 @@ public class WiringGameTests {
             Vec3.atCenterOf(wall).relative(face.getOpposite(), 0.5), face.getOpposite(), wall, false))).consumesAction();
     }
 
-    private static ItemStack wire(WireColor color) {
+    static ItemStack wire(WireColor color) {
         ItemStack stack = ((WireItem) VoltcraftItems.CABLE_COPPER_INSULATED).of(color);
         stack.setCount(64);
         return stack;

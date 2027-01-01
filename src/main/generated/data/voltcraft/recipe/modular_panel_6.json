@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "minecraft:terracotta"
+    },
+    "U": {
+      "item": "voltcraft:copper_busbar"
+    }
+  },
+  "pattern": [
+    "III",
+    "TUT",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltcraft:modular_panel_6"
+  }
+}

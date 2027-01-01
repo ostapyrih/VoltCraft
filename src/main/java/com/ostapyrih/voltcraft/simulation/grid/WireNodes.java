@@ -14,6 +14,8 @@ public final class WireNodes {
     static final int RUN_SLOT = 100;
     private static final int RUNS_PER_FACE = WireRun.LANES;
     static final int HOST_SLOT = 200;
+    /** Nodes a fixture can have. */
+    static final int HOST_NODES = 30;
     public static final int CORD_SLOT = 230;
     private static final int ADAPTER_SLOT = 300;
     private static final int ADAPTER_PINS = 4;

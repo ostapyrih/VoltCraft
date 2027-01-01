@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=down,powered=false": {
+      "model": "voltcraft:block/switch_crossover",
+      "x": 90
+    },
+    "facing=down,powered=true": {
+      "model": "voltcraft:block/switch_crossover_on",
+      "x": 90
+    },
+    "facing=east,powered=false": {
+      "model": "voltcraft:block/switch_crossover",
+      "y": 90
+    },
+    "facing=east,powered=true": {
+      "model": "voltcraft:block/switch_crossover_on",
+      "y": 90
+    },
+    "facing=north,powered=false": {
+      "model": "voltcraft:block/switch_crossover"
+    },
+    "facing=north,powered=true": {
+      "model": "voltcraft:block/switch_crossover_on"
+    },
+    "facing=south,powered=false": {
+      "model": "voltcraft:block/switch_crossover",
+      "y": 180
+    },
+    "facing=south,powered=true": {
+      "model": "voltcraft:block/switch_crossover_on",
+      "y": 180
+    },
+    "facing=up,powered=false": {
+      "model": "voltcraft:block/switch_crossover",
+      "x": 270
+    },
+    "facing=up,powered=true": {
+      "model": "voltcraft:block/switch_crossover_on",
+      "x": 270
+    },
+    "facing=west,powered=false": {
+      "model": "voltcraft:block/switch_crossover",
+      "y": 270
+    },
+    "facing=west,powered=true": {
+      "model": "voltcraft:block/switch_crossover_on",
+      "y": 270
+    }
+  }
+}
