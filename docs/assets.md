@@ -793,9 +793,9 @@
 
 | Файл | Розмір | Що намалювати |
 |---|---|---|
-| ☐ `block/panel_module_b6.png`, ☐ `block/panel_module_b10.png`, ☐ `block/panel_module_b16.png`, ☐ `block/panel_module_b25.png`, ☐ `block/panel_module_b32.png`, ☐ `block/panel_module_b40.png`, ☐ `block/panel_module_c6.png`, ☐ `block/panel_module_c10.png`, ☐ `block/panel_module_c16.png`, ☐ `block/panel_module_c25.png`, ☐ `block/panel_module_c32.png`, ☐ `block/panel_module_c40.png` | 32×32 | автомат: напис номіналу (B6, C32 тощо) темним угорі, посередині темний проріз. Важіль малює гра, місце прорізу не міняй |
-| ☐ `block/panel_module_residual_30.png`, ☐ `block/panel_module_residual_100.png` | 32×32 | захист від удару: напис 30 або 100 червоним, той самий проріз, унизу жовта кнопка «Тест» |
-| ☐ `block/panel_module_voltage_relay.png` | 32×32 | реле напруги: угорі чорне порожнє віконце (цифри малює гра), під ним дві сірі кнопки |
+| ✅ `block/panel_module_b6.png`, ✅ `block/panel_module_b10.png`, ✅ `block/panel_module_b16.png`, ✅ `block/panel_module_b25.png`, ✅ `block/panel_module_b32.png`, ✅ `block/panel_module_b40.png`, ✅ `block/panel_module_c6.png`, ✅ `block/panel_module_c10.png`, ✅ `block/panel_module_c16.png`, ✅ `block/panel_module_c25.png`, ✅ `block/panel_module_c32.png`, ✅ `block/panel_module_c40.png` | 32×32 | автомат: напис номіналу (B6, C32 тощо) темним угорі, посередині темний проріз. Важіль малює гра, місце прорізу не міняй |
+| ✅ `block/panel_module_residual_30.png`, ✅ `block/panel_module_residual_100.png` | 32×32 | захист від удару: напис 30 або 100 червоним, той самий проріз, унизу жовта кнопка «Тест» |
+| ✅ `block/panel_module_voltage_relay.png` | 32×32 | реле напруги: угорі чорне порожнє віконце (цифри малює гра), під ним дві сірі кнопки |
 
 ## 4. ✅ Видалено зайві (25 файлів)
 
