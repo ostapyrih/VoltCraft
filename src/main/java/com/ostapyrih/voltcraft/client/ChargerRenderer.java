@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
-/** The cells in the bays of a charger, and a lamp in front of each. */
+/** The cells in the bays of a charger, and a lamp behind each. */
 final class ChargerRenderer implements BlockEntityRenderer<BatteryChargerBlockEntity> {
     private static final int LAMP_OFF = 0xFF3A2A2A;
     private static final int LAMP_RED = 0xFFFF3B30;
@@ -39,14 +39,14 @@ final class ChargerRenderer implements BlockEntityRenderer<BatteryChargerBlockEn
                 case FULL -> LAMP_GREEN;
             };
             int glow = lamp == BatteryChargerBlockEntity.Lamp.OFF ? light : LightTexture.FULL_BRIGHT;
-            CordRenderer.tube(pose.last(), buffer, new Vec3(x, 2.1, 4.35), new Vec3(x, 2.45, 4.35), 0.4, color, glow, glow);
+            CordRenderer.tube(pose.last(), buffer, new Vec3(x, 3.1, 11.65), new Vec3(x, 3.45, 11.65), 0.4, color, glow, glow);
             ItemStack cell = charger.getItem(bay);
             if (cell.isEmpty()) {
                 continue;
             }
-            // Plus towards the lamps, minus on the spring at the back.
+            // Plus towards the lamps and the port, minus on the spring in front.
             CellLook look = CellLook.of(cell);
-            look.draw(pose.last(), buffer, new Vec3(x, 1.0 + look.radius(), 11.2), new Vec3(0.0, 0.0, -1.0), light);
+            look.draw(pose.last(), buffer, new Vec3(x, 1.0 + look.radius(), 4.8), new Vec3(0.0, 0.0, 1.0), light);
         }
         pose.popPose();
     }

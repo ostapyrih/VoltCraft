@@ -483,21 +483,26 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             .allFaces((side, face) -> face.texture(side == Direction.NORTH ? "#front" : "#side")).end();
     }
 
-    /** Low tray, open above, with a strip of lamps in front and the USB port behind. Cells and lamps are drawn by the client. */
+    /** Low tray, open above. The head at the far end has the lamps on it and the USB port in its back. Cells and lamps are drawn by the client. */
     private ModelFile chargerTray(String name) {
         BlockModelBuilder model = models().withExistingParent(name, mcLoc("block/block"))
             .texture("top", texture(name, "_top")).texture("side", texture(name, "_side")).texture("particle", texture(name, "_side"));
-        float[][] boxes = {{2, 0, 3.5F, 14, 1, 12.5F}, {2, 1, 3.5F, 14, 2.2F, 5.2F}, {2, 1, 11.3F, 14, 2.5F, 12.5F},
-            {2, 1, 5.2F, 2.6F, 2.2F, 11.3F}, {13.4F, 1, 5.2F, 14, 2.2F, 11.3F},
-            {5.1F, 1, 5.2F, 5.5F, 1.9F, 11.3F}, {7.8F, 1, 5.2F, 8.2F, 1.9F, 11.3F}, {10.5F, 1, 5.2F, 10.9F, 1.9F, 11.3F},
-            {6.5F, 2.5F, 11.1F, 9.5F, 3.1F, 12.7F}};
+        float[][] boxes = {{2, 0, 3.5F, 14, 1, 12.5F}, {2, 1, 3.5F, 14, 2.2F, 4.7F}, {2, 1, 10.8F, 14, 3.2F, 12.5F},
+            {2, 1, 4.7F, 2.6F, 2.2F, 10.8F}, {13.4F, 1, 4.7F, 14, 2.2F, 10.8F},
+            {5.1F, 1, 4.7F, 5.5F, 1.9F, 10.8F}, {7.8F, 1, 4.7F, 8.2F, 1.9F, 10.8F}, {10.5F, 1, 4.7F, 10.9F, 1.9F, 10.8F}};
         for (float[] b : boxes) {
             model.element().from(b[0], b[1], b[2]).to(b[3], b[4], b[5])
-                .allFaces((side, face) -> face.texture(side == Direction.UP ? "#top" : "#side")).end();
+                .allFaces((side, face) -> {
+                    face.texture(side == Direction.UP ? "#top" : "#side");
+                    if (side == Direction.UP) {
+                        face.uvs(b[0], 16 - b[2], b[3], 16 - b[5]);
+                    }
+                }).end();
         }
-        // The USB port is on top, behind the cells.
-        model.texture("port", modLoc("block/port_usb")).renderType("minecraft:cutout");
-        model.element().from(7.0F, 3.1F, 11.4F).to(9.0F, 3.14F, 12.4F).face(Direction.UP).uvs(0, 4, 16, 12).texture("#port").end().end();
+        // The metal shell of the port sticks out, so that it shows from above too.
+        model.texture("shell", mcLoc("block/iron_block"));
+        model.element().from(6.7F, 1.0F, 12.5F).to(9.3F, 2.5F, 13.1F).allFaces((side, face) -> face.texture("#shell")).end();
+        picture(model, "port_usb", 8.0, 1.75, 13.1, 1.2, 0.65, 0.02, true);
         return model;
     }
 
