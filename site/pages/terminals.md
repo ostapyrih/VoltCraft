@@ -10,7 +10,10 @@ Every picture is a view from above. **You stand at the bottom**, where you stood
 
 ## Batteries and solar panels
 
-Plus and minus are on **opposite** sides, and the screws sit on top near the edge.
+Plus and minus are on **opposite** sides.
+
+- **Batteries and the rack:** plus on your **left**, minus on your **right**. The screws sit on top.
+- **Solar panels:** plus in **front**, minus at the **back**, under the panel.
 
 @device battery_block_lifepo4 battery_block_lead_acid battery_block_lto battery_block_nimh battery_block_nicd battery_rack_modular solar_panel_monocrystalline solar_panel_polycrystalline solar_panel_thin_film solar_panel_concentrator capacitor_bank
 

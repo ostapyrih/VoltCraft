@@ -83,6 +83,11 @@ public class SolarPanelBlockEntity extends BlockEntity implements KernelAttached
         return peakPowerAvailable;
     }
 
+    /** Power it gave at its screws in the last tick. */
+    public double getDeliveredWatts() {
+        return Math.max(0.0, telemetryCell[SolarElement.TELE_V] * telemetryCell[SolarElement.TELE_I]);
+    }
+
     public double getLastDrawnCurrent() {
         return telemetryCell[SolarElement.TELE_I];
     }

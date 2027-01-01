@@ -256,10 +256,67 @@
         1.9,
         11.3
       ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        6.5,
+        2.5,
+        11.1
+      ],
+      "to": [
+        9.5,
+        3.1,
+        12.7
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#port",
+          "uv": [
+            0.0,
+            4.0,
+            16.0,
+            12.0
+          ]
+        }
+      },
+      "from": [
+        7,
+        3.1,
+        11.4
+      ],
+      "to": [
+        9,
+        3.14,
+        12.4
+      ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "voltcraft:block/battery_charger_side",
+    "port": "voltcraft:block/port_usb",
     "side": "voltcraft:block/battery_charger_side",
     "top": "voltcraft:block/battery_charger_top"
   }

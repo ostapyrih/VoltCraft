@@ -309,11 +309,15 @@ BACK = {"back": ["+", "-"]}
 IN_OUT = {"back": ["+", "-"], "front": ["+", "-"]}
 AC_IN = {"back": ["L", "N"], "front": ["+", "-"]}
 ACROSS = {"back": ["+"], "front": ["-"]}
+PANEL = {"front": ["+"], "back": ["-"]}
+BATTERY = {"left": ["+"], "right": ["-"]}
 INVERTER = {"back": ["+", "-"], "left": ["L", "N"]}
 LINE = {"back": ["C"], "front": ["C"]}
 # Sides as seen by the player who has just placed the block: its front looks at them. Screws from the left of whoever looks at that side.
 DEVICES = {
-    **{n: ACROSS for n in NAMES if n.startswith(("solar_panel", "battery_block", "battery_rack")) or n == "capacitor_bank"},
+    "capacitor_bank": ACROSS,
+    **{n: PANEL for n in NAMES if n.startswith("solar_panel") and "folding" not in n},
+    **{n: BATTERY for n in NAMES if n.startswith(("battery_block", "battery_rack"))},
     **{n: IN_OUT for n in NAMES if n.startswith(("converter_dc", "charge_controller", "regulator"))},
     **{n: INVERTER for n in NAMES if n.startswith("inverter_")},
     "rectifier_bridge": AC_IN, "rectifier_active_synchronous": AC_IN,
@@ -337,7 +341,7 @@ def screw(x, y, port):
 
 def device_html(name):
     sides = DEVICES[check(name)]
-    both = "back" in sides and ("front" in sides or "left" in sides) and sides not in (ACROSS, LINE)
+    both = "back" in sides and ("front" in sides or "left" in sides) and sides not in (ACROSS, PANEL, LINE)
     parts = ['<rect x="70" y="50" width="160" height="110" rx="6" class="bx"/>', f'<image x="120" y="75" width="60" height="60" href="{up()}icons/{name}.svg"/>']
     for side, ports in sides.items():
         n = len(ports)
@@ -356,7 +360,7 @@ def device_html(name):
     if "left" in sides:
         parts.append(f'<text x="30" y="100" class="lb">{word("left")}</text><text x="30" y="118" class="lb">{use("left")}</text>')
     if "right" in sides:
-        parts.append(f'<text x="270" y="100" class="lb">{word("right")}</text><text x="270" y="118" class="lb">{word("input")}</text>')
+        parts.append(f'<text x="270" y="100" class="lb">{word("right")}</text><text x="270" y="118" class="lb">{word("input") if both else ""}</text>')
     return f'<figure class="dev"><svg viewBox="0 0 300 222" role="img" aria-label="{word("Terminals")}: {esc(short(name))}">{"".join(parts)}</svg><figcaption>{link(name)}</figcaption></figure>'
 
 # --- circuits -------------------------------------------------------------------------------------------------------

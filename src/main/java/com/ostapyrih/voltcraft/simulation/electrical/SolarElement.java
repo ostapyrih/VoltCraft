@@ -18,16 +18,17 @@ public final class SolarElement implements ElectricalElement {
 
         public static final String KEY_STATE_ARRAY = "stateArray";
         public static final String KEY_TOTAL_ENERGY = "total_energy_generated";
-    public static final int[][] TERMINAL_OFFSETS = {{0, 0, -1}, {0, 0, 1}};
+    public static final int[][] TERMINAL_OFFSETS = {{0, 0, 1}, {0, 0, -1}};
 
-    /** FACING-relative: {@code [FRONT (-), BACK (+)]}; null facing degrades to NORTH. */
+    /** FACING-relative: {@code [BACK (-), FRONT (+)]}, as the signs on the model; null facing degrades to NORTH. */
     public static BlockPos[] resolveTerminals(BlockPos pos, Direction facing) {
         Direction f = facing != null ? facing : Direction.NORTH;
-        return new BlockPos[]{pos.relative(f), pos.relative(f.getOpposite())};
+        return new BlockPos[]{pos.relative(f.getOpposite()), pos.relative(f)};
     }
     public static final double MIN_RESISTANCE_OHM = 0.05;
     public static final double BLOCKED_RESISTANCE_OHM = 1.0e6;
-    public static final double CURRENT_SOURCE_RESISTANCE_OHM = 1.0e3;
+    /** Share of the short-circuit current that leaks inside the panel at its open voltage, in any light. */
+    public static final double SHUNT_SHARE = 0.01;
     public static final double IRRAD_HEAT_W_PER_W_M2 = 0.06;
     public static final double THERMAL_MASS_J_PER_K = 500.0;
     public static final double COOLING_COEFF_W_PER_K = 2.0;
@@ -90,9 +91,9 @@ public final class SolarElement implements ElectricalElement {
         // the current-source line extrapolates to kilovolts and Newton cannot walk back from there.
         if (across > emf) {
             r = BLOCKED_RESISTANCE_OHM;
-        } else if (across != 0.0 && (emf - across) / r > isc - across / CURRENT_SOURCE_RESISTANCE_OHM) {
+        } else if (across != 0.0 && (emf - across) / r > isc * (1.0 - SHUNT_SHARE * across / emf)) {
             // Below the knee the panel is a current source: a low rail gets Isc, not more power.
-            r = CURRENT_SOURCE_RESISTANCE_OHM;
+            r = emf / (SHUNT_SHARE * isc);
             emf = isc * r;
         }
         // South-positive source polarity: terminals[1] (south) is positive.

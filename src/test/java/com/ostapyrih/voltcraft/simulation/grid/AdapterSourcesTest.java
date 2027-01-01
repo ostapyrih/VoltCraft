@@ -690,13 +690,15 @@ class AdapterSourcesTest {
         int[][][] twoTerminal = {
             BatteryElement.TERMINAL_OFFSETS,
             RackElement.TERMINAL_OFFSETS,
-            SolarElement.TERMINAL_OFFSETS,
         };
         for (int[][] offsets : twoTerminal) {
             assertEquals(2, offsets.length);
             // North / south convention shared by all two-terminal source adapters.
             assertArrayEquals(new int[]{0, 0, -1}, offsets[0]);
             assertArrayEquals(new int[]{0, 0, 1}, offsets[1]);
+            // A panel has its plus in front.
+            assertArrayEquals(offsets[1], SolarElement.TERMINAL_OFFSETS[0]);
+            assertArrayEquals(offsets[0], SolarElement.TERMINAL_OFFSETS[1]);
         }
     }
 }

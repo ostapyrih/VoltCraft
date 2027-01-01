@@ -108,8 +108,7 @@ public class MainsChargerBlockEntity extends ElectricalBlockEntity {
         if (island != null) {
             for (KernelAttachedBlock block : island.blocksInOutputCircuit(worldPosition)) {
                 if (block instanceof StorageBank bank && bank.getNominalPackVoltage() > 0.0) {
-                    double own = Math.abs(bank.getLastTerminalVoltage());
-                    long stacked = own > DEAD_VOLTS ? Math.max(1, Math.round(found / own)) : 1;
+                    long stacked = bank.stackedOn(found, 1);
                     // Of several packs the most delicate sets the voltage and the emptiest decides whether to go on.
                     full = Math.min(full, stacked * bank.getFullPackVoltage());
                     hold = Math.min(hold, stacked * bank.getFloatPackVoltage());

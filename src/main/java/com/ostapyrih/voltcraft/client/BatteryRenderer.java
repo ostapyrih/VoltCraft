@@ -36,8 +36,8 @@ final class BatteryRenderer {
             int lit = battery.lamps();
             for (int i = 0; i < BatteryBlockEntity.LAMPS; i++) {
                 boolean on = i < Math.abs(lit);
-                double x = 12.3 - 0.75 * i;
-                CordRenderer.tube(pose.last(), buffer, new Vec3(x, 6.9, 0.5), new Vec3(x, 6.9, 0.3), 0.24, !on ? OFF : lit <= 1 ? RED : GREEN,
+                double z = 12.3 - 0.75 * i;
+                CordRenderer.tube(pose.last(), buffer, new Vec3(15.5, 6.9, z), new Vec3(15.7, 6.9, z), 0.24, !on ? OFF : lit <= 1 ? RED : GREEN,
                     on ? LightTexture.FULL_BRIGHT : light, on ? LightTexture.FULL_BRIGHT : light);
             }
             pose.popPose();
@@ -53,11 +53,11 @@ final class BatteryRenderer {
         Rack(BlockEntityRendererProvider.Context context) {
         }
 
-        /** Middle of a bay. They go to and fro, from the front left of whoever stands there, as cells in series are joined. */
+        /** Middle of a bay. They go to and fro, from the near left of whoever placed the rack, as cells in series are joined. */
         private static Vec3 bay(int bay) {
             int row = bay / ROW;
             int column = row % 2 == 0 ? bay % ROW : ROW - 1 - bay % ROW;
-            return new Vec3(12.5 - PITCH * column, FLOOR, 3.5 + PITCH * row);
+            return new Vec3(12.5 - PITCH * row, FLOOR, 12.5 - PITCH * column);
         }
 
         /** In series every second cell stands on its head, and nickel strips join them in pairs; in parallel all stand alike. */

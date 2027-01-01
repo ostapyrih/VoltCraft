@@ -74,6 +74,9 @@ anywhere above in the same column (a panel shades the ones below it):
   where $I$ solves $I (V_{\text{bus}} + I R_s) = (P_{\text{sun}} - 2\text{ W}) \cdot \eta$, capped at $60\text{ A}$.
   Output power tracks the sun at any state of charge without pulses. A dead bus ($\le 1\text{ V}$)
   stages the raw target to bootstrap.
+* **Sun budget (`SunBudget`, 2027-01-01):** the controller asks for 98.5 % of the peak less its own loss, never the whole peak. If the rail still collapses, it asks 10 % less, waits 600 ticks (longer after each further collapse, up to 12000) and comes back slowly. Before, it asked for the exact peak and went out and on again at sunrise, 0 to 100 W. Panel leakage is 1 % of the short-circuit current in any light (`SolarElement.SHUNT_SHARE`); a fixed 1 kΩ took most of the dawn light.
+* **Banks:** the 48 V setting starts at 30 V, so three 12 V packs in series work on it.
+* **Poles:** plus in front, minus at the back, as the picture on the panel shows.
 * **Available sunlight:** only panels in a closed circuit with the controller's input count; a panel
   on a single wire adds nothing. Several controllers on one array share it: at least an equal split,
   plus what the others leave unused.

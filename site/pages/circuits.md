@@ -20,9 +20,9 @@ generator_portable_inverter ; out=plug @front ; note=Coal in, then pull the cord
 The panel charges the battery through the controller, and the inverter makes 230 V from the battery.
 
 ```flow
-solar_panel_monocrystalline ; out=+ - @+ back, − front ; note=Open sky above it
+solar_panel_monocrystalline ; out=+ - @+ front, − back ; note=Open sky above it
 charge_controller_mppt ; in=+ - @back ; out=+ - @front ; note=Set it to 48V Bank
-battery_block_lifepo4 ; in=+ - @+ back, − front ; out=+ - @the same screws ; note=48 V
+battery_block_lifepo4 ; in=+ - @+ left, − right ; out=+ - @the same screws ; note=48 V
 inverter_pure_sine ; in=+ - @back ; out=plug @front ; note=Set it to 48V In
 !Any device with a plug ; in=plug
 ```
@@ -43,7 +43,7 @@ For cloudy days, or before the first solar panel.
 ```flow
 generator_portable_inverter ; out=plug @front ; note=Any 230 V socket will do
 battery_charger_mains ; in=plug @back ; out=+ - @front ; note=Nothing to set
-battery_block_lifepo4 ; in=+ - @+ back, − front
+battery_block_lifepo4 ; in=+ - @+ left, − right
 ```
 
 1. Charger front **+** to the battery **+**, front **−** to the battery **−**.
@@ -58,18 +58,20 @@ Join plus with plus and minus with minus, and only batteries of the same kind. T
 
 To get a higher voltage, chain them: **+** of the first to **−** of the second. The free **−** and **+** are the new terminals. Four [[battery_block_lead_acid]] in a chain give 48 V.
 
+Batteries in a chain may start with different charge. The one that is full first lets a small current past it, about a tenth of its capacity, and the others catch up slowly. It is quicker to charge each of them full on its own first.
+
 ## Charging AA and 18650 cells
 
 ```flow
 socket_single ; out=plug ; note=with a USB adapter in it
-battery_charger ; in=plug @back ; note=5 V by a USB cable, four bays
+battery_charger ; in=plug @top ; note=5 V by a USB cable, four bays
 ```
 
 1. Click a live 230 V socket with a [[adapter_usb]]. The sockets of a generator, an inverter or an extension lead will do too.
 2. Join the charger to the adapter with a [[cord_usb]]: click one, then the other. It reaches 3 blocks.
 3. Right-click the charger and put the cells in. A **red** lamp means charging, a **green** one full.
 
-One cell gets up to 2 A, four cells share it, 0.5 A each. The adapter gives 2 A at most, and one device fits on it. To take it out, click it with an empty hand: first comes the cable, then the adapter.
+One cell gets up to 2 A, four cells share it, 0.5 A each, so four only take longer. When one is full, the rest get its share. The adapter gives 2 A at most, and one device fits on it. To take it out, click it with an empty hand: first comes the cable, then the adapter.
 
 No mains nearby? A [[socket_usb_dc]] on a 12 or 24 V battery feeds the charger as well.
 

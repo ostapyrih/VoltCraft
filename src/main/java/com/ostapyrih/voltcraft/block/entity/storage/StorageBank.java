@@ -15,6 +15,12 @@ public interface StorageBank {
     /** Voltage across the pack in the last tick. */
     double getLastTerminalVoltage();
 
+    /** How many packs like this one lie in series on a bus at {@code busVolts}, or {@code unknown} on a dead one. */
+    default long stackedOn(double busVolts, long unknown) {
+        double own = Math.abs(getLastTerminalVoltage());
+        return own > 1.0 && Math.abs(busVolts) > 1.0 ? Math.max(1, Math.round(busVolts / own)) : unknown;
+    }
+
     /** Charge in [0, 1]. */
     double getStateOfCharge();
 }

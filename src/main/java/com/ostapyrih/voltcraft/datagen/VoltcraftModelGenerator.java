@@ -492,11 +492,15 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             .texture("top", texture(name, "_top")).texture("side", texture(name, "_side")).texture("particle", texture(name, "_side"));
         float[][] boxes = {{2, 0, 3.5F, 14, 1, 12.5F}, {2, 1, 3.5F, 14, 2.2F, 5.2F}, {2, 1, 11.3F, 14, 2.5F, 12.5F},
             {2, 1, 5.2F, 2.6F, 2.2F, 11.3F}, {13.4F, 1, 5.2F, 14, 2.2F, 11.3F},
-            {5.1F, 1, 5.2F, 5.5F, 1.9F, 11.3F}, {7.8F, 1, 5.2F, 8.2F, 1.9F, 11.3F}, {10.5F, 1, 5.2F, 10.9F, 1.9F, 11.3F}};
+            {5.1F, 1, 5.2F, 5.5F, 1.9F, 11.3F}, {7.8F, 1, 5.2F, 8.2F, 1.9F, 11.3F}, {10.5F, 1, 5.2F, 10.9F, 1.9F, 11.3F},
+            {6.5F, 2.5F, 11.1F, 9.5F, 3.1F, 12.7F}};
         for (float[] b : boxes) {
             model.element().from(b[0], b[1], b[2]).to(b[3], b[4], b[5])
                 .allFaces((side, face) -> face.texture(side == Direction.UP ? "#top" : "#side")).end();
         }
+        // The USB port is on top, behind the cells.
+        model.texture("port", modLoc("block/port_usb")).renderType("minecraft:cutout");
+        model.element().from(7.0F, 3.1F, 11.4F).to(9.0F, 3.14F, 12.4F).face(Direction.UP).uvs(0, 4, 16, 12).texture("#port").end().end();
         return model;
     }
 
@@ -743,6 +747,13 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
             .face(Direction.EAST).uvs(0, 0, 16, 16).texture("#" + picture).end().end();
     }
 
+    /** A picture on the front of a module, which is at high x. */
+    private void frontPicture(BlockModelBuilder model, String picture, double y, double z, double halfWidth, double halfHeight) {
+        model.texture(picture, modLoc("block/" + picture)).renderType("minecraft:cutout");
+        model.element().from(15.5F, (float) (y - halfHeight), (float) (z - halfWidth)).to(15.54F, (float) (y + halfHeight), (float) (z + halfWidth))
+            .face(Direction.EAST).uvs(0, 0, 16, 16).texture("#" + picture).end().end();
+    }
+
     private ModelFile battery(String name, BatteryBlock block) {
         BlockModelBuilder model = batteryBase(name, name + "_case");
         switch (block.build()) {
@@ -760,17 +771,18 @@ public class VoltcraftModelGenerator extends BlockStateProvider {
                 sidePictures(model, "battery_label", 3.5, 12.5, 4.3, 8.0, 4.4, 2.2);
             }
             case MODULE -> {
-                solid(model, "body", 1.5, 0.4, 1.0, 14.5, 8.5, 15.5);
-                solid(model, "dark", 2.5, 0, 2.0, 13.5, 0.4, 14.5);
-                solid(model, "body", 0.8, 0.2, 0.5, 15.2, 8.7, 1.0);
-                for (double x : new double[]{1.8, 13.6}) {
-                    solid(model, "steel", x, 1.6, 0.0, x + 0.6, 7.2, 0.3);
-                    solid(model, "steel", x, 1.6, 0.3, x + 0.6, 2.2, 0.5);
-                    solid(model, "steel", x, 6.6, 0.3, x + 0.6, 7.2, 0.5);
+                // The front with the handles is at high x: plus is on its left, minus on its right.
+                solid(model, "body", 0.5, 0.4, 1.5, 15.0, 8.5, 14.5);
+                solid(model, "dark", 1.5, 0, 2.5, 14.0, 0.4, 13.5);
+                solid(model, "body", 15.0, 0.2, 0.8, 15.5, 8.7, 15.2);
+                for (double z : new double[]{1.8, 13.6}) {
+                    solid(model, "steel", 15.7, 1.6, z, 16.0, 7.2, z + 0.6);
+                    solid(model, "steel", 15.5, 1.6, z, 15.7, 2.2, z + 0.6);
+                    solid(model, "steel", 15.5, 6.6, z, 15.7, 7.2, z + 0.6);
                 }
-                solid(model, "dark", 8.8, 6.4, 0.4, 12.8, 7.4, 0.5);
-                picture(model, "battery_label", 10.8, 3.6, 0.5, 1.9, 0.95, 0.04, false);
-                picture(model, "power_station_vent", 5.0, 3.6, 0.5, 1.9, 1.9, 0.04, false);
+                solid(model, "dark", 15.5, 6.4, 8.8, 15.6, 7.4, 12.8);
+                frontPicture(model, "battery_label", 3.6, 10.8, 1.9, 0.95);
+                frontPicture(model, "power_station_vent", 3.6, 5.0, 1.9, 1.9);
             }
             case TRAY -> {
                 solid(model, "steel", 2, 0, 0.5, 14, 0.6, 15.5);

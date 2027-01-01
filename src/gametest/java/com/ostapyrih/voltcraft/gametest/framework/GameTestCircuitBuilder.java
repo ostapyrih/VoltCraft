@@ -65,9 +65,9 @@ public class GameTestCircuitBuilder {
             }
         }
 
-        // 1. Solar Panel at (1, 1, 1) facing NORTH
+        // 1. Solar Panel at (1, 1, 1) facing SOUTH
         context.setBlock(SOLAR_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.defaultBlockState()
-            .setValue(SolarPanelBlock.FACING, Direction.NORTH));
+            .setValue(SolarPanelBlock.FACING, Direction.SOUTH));
 
         // 2. MPPT at (2, 1, 3) facing SOUTH
         context.setBlock(MPPT_POS, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT.defaultBlockState()

@@ -43,7 +43,7 @@ public class BatteryBlock extends AbstractGridBlock {
         /** A plastic case with six caps. */
         CASE(10.6, new double[]{3.2, 0, 0.5, 12.8, 9.4, 15.5}),
         /** A flat metal unit for a rack, with handles and charge lamps in front. */
-        MODULE(9.7, new double[]{0.8, 0, 0.5, 15.2, 8.7, 15.5}),
+        MODULE(9.7, new double[]{0.5, 0, 0.8, 15.5, 8.7, 15.2}),
         /** Single cells in a steel tray. */
         TRAY(9.7, new double[]{2, 0, 0.5, 14, 8.5, 15.5});
 
@@ -88,9 +88,15 @@ public class BatteryBlock extends AbstractGridBlock {
         return getShape(state, world, pos, context);
     }
 
+    /** Plus on the left and minus on the right of whoever places it. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        return defaultBlockState().setValue(FACING, minusSide(ctx));
+    }
+
+    /** {@link #FACING} is the side of the minus post; the lamps and handles look to the right of it, at the player. */
+    static Direction minusSide(BlockPlaceContext ctx) {
+        return ctx.getHorizontalDirection().getClockWise();
     }
 
     @Override

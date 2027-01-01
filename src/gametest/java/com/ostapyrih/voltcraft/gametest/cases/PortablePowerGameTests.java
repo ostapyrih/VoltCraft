@@ -106,6 +106,27 @@ public class PortablePowerGameTests {
         });
     }
 
+    /** A cord that was pulled out is gone on the clients too, also when its device was broken. */
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 60)
+    public void testClientsSeeThatACordIsGone(GameTestHelper context) {
+        floor(context);
+        FoldingPanelBlockEntity panel = panel(context, HERE, VoltcraftBlocks.SOLAR_PANEL_FOLDING_50);
+        put(context, THERE, Appliance.USB_LAMP);
+        join(context, panel, PlugType.USB, THERE);
+        var registries = context.getLevel().registryAccess();
+        var seen = new FoldingPanelBlockEntity(panel.getBlockPos(), panel.getBlockState());
+        seen.loadWithComponents(panel.getUpdateTag(registries), registries);
+        context.assertTrue(context.absolutePos(THERE).equals(seen.outletBank().plug(0)), "the client sees the cord");
+        context.setBlock(THERE, Blocks.AIR);
+        context.runAfterDelay(5, () -> {
+            context.assertTrue(panel.outletBank().plug(0) == null, "the cord fell out");
+            context.assertFalse(panel.getUpdateTag(registries).isEmpty(), "clients throw an empty tag away");
+            seen.loadWithComponents(panel.getUpdateTag(registries), registries);
+            context.assertTrue(seen.outletBank().plug(0) == null, "the client sees that it is gone");
+            context.succeed();
+        });
+    }
+
     /** Two devices that want far more than the sun gives share what there is, without flickering. */
     @GameTest(template = "empty", skyAccess = true, timeoutTicks = 420)
     public void testWeakPanelChargesSlowly(GameTestHelper context) {

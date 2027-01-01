@@ -30,6 +30,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -287,7 +288,7 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
             }
             turned(pose.last(), buffer, outlet, out, look.plug(), near, look.boxy());
             if (entry.connector()) {
-                turned(pose.last(), buffer, entry.point(), entry.out(), look.connector(), far, look.isConnectorBoxy());
+                turned(pose.last(), buffer, entry.point(), entry.out(), entry.side(), look.connector(), far, look.isConnectorBoxy());
             }
             Path path = paths.get(socket);
             long now = socket.getLevel().getGameTime();
@@ -387,7 +388,10 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
     }
 
     /** Where a cord enters a device, relative to the socket's corner, and the way out of it. */
-    private record Entry(Vec3 point, Vec3 out, boolean connector) {
+    private record Entry(Vec3 point, Vec3 out, boolean connector, Vec3 side) {
+        Entry(Vec3 point, Vec3 out, boolean connector) {
+            this(point, out, connector, CordRenderer.side(out));
+        }
     }
 
     private static Entry entry(BlockEntity socket, BlockPos device) {
@@ -406,7 +410,11 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
         KernelAttachedBlock plugged = GridDevices.of(socket.getLevel().getBlockEntity(device));
         KernelAttachedBlock.Inlet inlet = plugged != null ? plugged.inlet() : null;
         if (inlet != null) {
-            return new Entry(corner.add(inlet.point()), Vec3.atLowerCornerOf(inlet.side().getNormal()), true);
+            Vec3 out = Vec3.atLowerCornerOf(inlet.side().getNormal());
+            // A flat connector on top lies along the front of the device.
+            boolean turned = inlet.side().getAxis().isVertical() && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                && state.getValue(BlockStateProperties.HORIZONTAL_FACING).getAxis() == Direction.Axis.X;
+            return new Entry(corner.add(inlet.point()), out, true, turned ? new Vec3(0, 0, 1) : side(out));
         }
         Vec3 way = new Vec3(0.5, 0.5, 0.5).subtract(centre);
         Direction side = Math.abs(way.x) < 0.1 && Math.abs(way.z) < 0.1 ? Direction.getNearest(0.0, way.y, 0.0)
@@ -452,7 +460,10 @@ final class CordRenderer<T extends BlockEntity & OutletHost> implements BlockEnt
 
     /** @param boxy a rectangle with round corners instead of an ellipse; a ring as high as wide stays round */
     static void turned(PoseStack.Pose pose, VertexConsumer buffer, Vec3 base, Vec3 along, Ring[] rings, int light, boolean boxy) {
-        Vec3 side = Math.abs(along.y) > 0.95 ? new Vec3(1, 0, 0) : along.cross(new Vec3(0, 1, 0)).normalize();
+        turned(pose, buffer, base, along, side(along), rings, light, boxy);
+    }
+
+    private static void turned(PoseStack.Pose pose, VertexConsumer buffer, Vec3 base, Vec3 along, Vec3 side, Ring[] rings, int light, boolean boxy) {
         Vec3 up = side.cross(along).normalize();
         for (int ring = 0; ring + 1 < rings.length; ring++) {
             Ring a = rings[ring];

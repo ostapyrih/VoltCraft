@@ -165,6 +165,21 @@ public class MainsChargerGameTests {
         });
     }
 
+    /** The one that is full first lets a little current past, so the other fills too. */
+    @GameTest(template = "empty", timeoutTicks = 700)
+    public void testUnevenPairInSeriesEvensOut(GameTestHelper context) {
+        supply(context);
+        BatteryBlockEntity first = battery(context, FIRST, VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID, Direction.SOUTH, 1.0);
+        BatteryBlockEntity second = battery(context, SECOND, VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID, Direction.SOUTH, 0.9);
+        wire(context, 2);
+        context.runAtTickTime(650, () -> {
+            context.assertTrue(first.getStateOfCharge() > 0.995 && second.getStateOfCharge() > 0.91,
+                "the second catches up, got " + first.getStateOfCharge() + " and " + second.getStateOfCharge());
+            context.assertTrue(first.getTemperatureCelsius() < 45.0, "stays cool, got " + first.getTemperatureCelsius());
+            context.succeed();
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 700)
     public void testMainsChargerStopsWhenFull(GameTestHelper context) {
         supply(context);

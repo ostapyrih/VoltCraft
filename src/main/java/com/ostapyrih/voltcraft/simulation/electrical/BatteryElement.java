@@ -37,6 +37,12 @@ public final class BatteryElement implements ElectricalElement {
     public static final double BMS_RECOVERY_HYST_V_PER_CELL = 0.05;
     public static final double BMS_OPEN_RESISTANCE_OHM = 1.0e6;
     public static final double HEALTH_DECAY_K = 1e-9;
+    /** Current that may pass a full pack, as a share of its capacity per hour. */
+    public static final double BALANCE_C_RATE = 0.1;
+    /** Rise over the full voltage at which that current flows. */
+    private static final double BALANCE_KNEE = 0.01;
+    /** Above it the current hardly rises any more. */
+    private static final double BALANCE_LIMIT_OHM = 1.0e3;
     public static final int TELE_V = 0;
     public static final int TELE_I = 1;
 
@@ -83,7 +89,7 @@ public final class BatteryElement implements ElectricalElement {
         double soc = clamp01(state[STATE_SOC]);
         double r = bmsOpen.getAsBoolean() ? BMS_OPEN_RESISTANCE_OHM
             : packResistance(chemistry, seriesCount, parallelCount, soc, state[STATE_TEMP], state[STATE_HEALTH]);
-        stampPack(y, in, terminals, v, chemistry, seriesCount, state[STATE_SOC], state[STATE_TEMP], r, alternating);
+        stampPack(y, in, terminals, v, chemistry, seriesCount, parallelCount, state[STATE_SOC], state[STATE_TEMP], r, alternating);
     }
 
     /**
@@ -91,11 +97,11 @@ public final class BatteryElement implements ElectricalElement {
      * so It[0] > 0 on discharge.
      *
      * <p>Current flows out below the resting voltage and in above the charging voltage; between
-     * the two the pack idles. The BMS stops charge into a full or freezing pack and into primary
-     * cells, and discharge of an empty or frozen one. On AC the EMF averages out and only the resistance is left.</p>
+     * the two the pack idles. The BMS leads at most a tenth of the capacity per hour past a full pack, which
+     * evens out packs in series. It stops charge into a freezing pack and into primary cells, and discharge of an empty or frozen one. On AC the EMF averages out and only the resistance is left.</p>
      */
     static void stampPack(Complex[][] y, Complex[] in, int[] terminals, Complex[] v,
-                          BatteryChemistry chemistry, int series, double soc, double tempC, double r,
+                          BatteryChemistry chemistry, int series, int parallel, double soc, double tempC, double r,
                           boolean alternating) {
         double ohms = Math.max(MIN_PACK_RESISTANCE_OHM, r);
         if (alternating) {
@@ -107,6 +113,13 @@ public final class BatteryElement implements ElectricalElement {
         double chargeEmf = series * chemistry.chargeVoltageAt(soc);
         if (across > chargeEmf && acceptsCharge(chemistry, soc, tempC)) {
             emf = chargeEmf;
+        } else if (across > chargeEmf && acceptsCharge(chemistry, 0.0, tempC)) {
+            // Full: a little current goes past the cells as heat, so the others of a string still fill.
+            double amps = BALANCE_C_RATE * chemistry.getCapacityAmpHours() * Math.max(1, parallel);
+            double knee = BALANCE_KNEE * chargeEmf;
+            boolean limited = across > chargeEmf + knee;
+            emf = limited ? chargeEmf + knee - amps * BALANCE_LIMIT_OHM : chargeEmf;
+            ohms = limited ? BALANCE_LIMIT_OHM : knee / amps;
         } else if (across > emf || soc <= 0.0 || chemistry.isFrozenAt(tempC)) {
             ohms = BMS_OPEN_RESISTANCE_OHM;
         }
@@ -158,12 +171,17 @@ public final class BatteryElement implements ElectricalElement {
         if (socRate > 0.0) {
             socRate *= chemistry.getChargeEfficiency();
         }
+        boolean past = socRate > 0.0 && state[STATE_SOC] >= 1.0;
+        if (past) {
+            socRate = 0.0;
+        }
         socRate *= GridConstants.STORAGE_TIME_SCALE;
         dxdt[STATE_SOC] = socRate;
 
         double r = Math.max(MIN_PACK_RESISTANCE_OHM,
             packResistance(chemistry, series, parallel, state[STATE_SOC], state[STATE_TEMP], health));
-        double heatingW = imag * imag * r;
+        // What goes past a full pack all turns into heat.
+        double heatingW = imag * (past ? Math.abs(terminalV) : imag * r);
         if (socRate > 0.0) {
             // What the charger pushes above the resting voltage is not stored.
             heatingW += imag * series

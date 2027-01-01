@@ -267,6 +267,8 @@ public final class OutletBank {
     }
 
     public void save(CompoundTag tag) {
+        // Clients ignore an empty tag, and would go on drawing the last cord that was pulled out.
+        tag.putInt("outlets", plugs.length);
         for (int i = 0; i < plugs.length; i++) {
             if (adapters[i] != null) {
                 tag.putString("adapter" + i, adapters[i].kind().name());

@@ -579,3 +579,7 @@ All pictures were taken again with the present shapes; the guide has seven more,
 ## [2027-01-01] feat | Phase 16: a house that protects itself
 
 Modular panels with 15 modules, voltage relay, selective breakers, two-way and crossover switches, dimmer, timer switch, metering and outdoor sockets, shock from a loose end, leaks from fixtures in water. Found by the new tests: the relay opened after every rebuild of the network, a short overloaded the thermal part of a breaker within one tick, and water washed fixtures off the wall. Textures of the modules are temporary (`docs/assets.md`, 3.22).
+
+## [2027-01-01] fix | Solar flicker, battery strings, poles and the USB charger
+
+Reported by the user after playing. The controller no longer goes out and on at sunrise; a full pack in a string lets a balancing current past; panels have their plus in front, where the picture shows it; batteries have plus at the left of whoever places them; the cell charger has its USB port on top; a cord pulled out of a folding panel is gone on the clients too (an empty update tag was thrown away by them). Wires on panels placed before must be swapped.

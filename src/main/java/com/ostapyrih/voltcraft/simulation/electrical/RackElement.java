@@ -78,7 +78,7 @@ public final class RackElement implements ElectricalElement {
         if (bmsOpen.getAsBoolean() || Math.max(0, cellCount.getAsInt()) == 0) {
             return;
         }
-        BatteryElement.stampPack(y, in, terminals, v, chemistry.get(), stagedSeries(),
+        BatteryElement.stampPack(y, in, terminals, v, chemistry.get(), stagedSeries(), stagedParallel(),
             state[BatteryElement.STATE_SOC], state[BatteryElement.STATE_TEMP],
             BatteryElement.packResistance(chemistry.get(), stagedSeries(), stagedParallel(),
                 state[BatteryElement.STATE_SOC], state[BatteryElement.STATE_TEMP],

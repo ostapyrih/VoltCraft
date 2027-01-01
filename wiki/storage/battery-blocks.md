@@ -102,7 +102,9 @@ telemetry can never strand a healthy bank offline unrecoverably. Terminal-based 
 — i.e. genuine depletion — plus forced open above $60^\circ\text{C}$ (reclose below $55^\circ\text{C}$).
 Overcurrent remains the fuse/breaker domain.
 
-Two more switches need no latch: charge is blocked at 100% and always for primary cells, discharge is blocked at 0%.
+Two more switches need no latch: charge is blocked always for primary cells and, up to the full voltage, at 100%; discharge is blocked at 0%.
+
+**Balancing (2027-01-01).** Above its full voltage a full rechargeable pack lets at most 0.1 C past (`BatteryElement.BALANCE_C_RATE`, reached 1 % above that voltage) and turns it into heat. Before, it opened, and in a string the first full pack kept the others from filling. Tests: `BatteryStringTest`, `testUnevenPairInSeriesEvensOut`.
 A full pack can still feed a load, an empty one can still be charged.
 
 ## 4. Waveform Realism: AC vs DC Battery Physics
@@ -169,7 +171,7 @@ Built on the public API (`MainsChargerBlockEntity`). Ratings are those of a 1.5 
 | `MODULE` | LiFePO₄, LTO | flat unit with handles; five charge lamps in front |
 | `TRAY` | NiCd, NiMH | ten cells with links in a steel tray |
 
-* **Posts:** minus in front, plus behind, in the same place as before. They are the highest part of the outline, because thin wires end at its top. A strap leads from each post to the edge of the block, where a thick cable meets it.
+* **Posts:** plus at the left hand of whoever places the block, minus at the right (`BatteryBlock.minusSide`), for every chemistry and the rack; labels, handles and lamps look at that player. `FACING` is the side of the minus. They are the highest part of the outline, because thin wires end at its top. A strap leads from each post to the edge of the block, where a thick cable meets it.
 * **Lamps:** one per fifth of the charge. A single red one means the last fifth, or that the protection has cut the battery off. The server tells the clients only when the number of lamps changes.
 * **Rack:** four by four cells close together in black holders, as in a real 18650 pack (the first version, an open shelf with thin cells, was rejected by the user on 2026-12-31). Bays go to and fro from the front left. In series every second cell stands on its head and nickel strips join them in pairs; in parallel all stand alike and each row has one strip. Cells are drawn from the inventory, which the server sends when a cell is put in or taken out or the wiring is changed.
 * Sizes are larger than real ones (a 120 Ah lead-acid battery is 41 × 18 × 24 cm), so that they can be recognised and clicked.

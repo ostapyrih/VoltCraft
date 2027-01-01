@@ -6,6 +6,7 @@ import com.ostapyrih.voltcraft.api.device.ElectricalDevice;
 import com.ostapyrih.voltcraft.api.device.InputSpec;
 import com.ostapyrih.voltcraft.api.device.PlugType;
 import com.ostapyrih.voltcraft.api.device.PortReading;
+import com.ostapyrih.voltcraft.api.device.RelativeSide;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.simulation.grid.AmbientTemperature;
 import java.util.Arrays;
@@ -88,7 +89,7 @@ public class BatteryChargerBlockEntity extends ElectricalBlockEntity implements 
     @Override
     protected void describe(ElectricalDevice.Builder device) {
         device.input(InputSpec.constantPower(5.0, () -> IDLE_WATTS + Math.min(MAX_WATTS, wantedCellWatts / EFFICIENCY)).dc()
-            .range(MIN_VOLTS, MAX_VOLTS).plug(PlugType.USB).cordAt(8.0, 1.5, 12.5));
+            .range(MIN_VOLTS, MAX_VOLTS).plug(PlugType.USB).cordAt(8.0, 3.1, 11.9, RelativeSide.TOP));
     }
 
     /** Current into the cell of one bay. */

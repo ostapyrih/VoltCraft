@@ -69,7 +69,7 @@ public class BatteryRackBlock extends AbstractGridBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        return defaultBlockState().setValue(FACING, BatteryBlock.minusSide(ctx));
     }
 
     @Override

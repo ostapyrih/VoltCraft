@@ -81,7 +81,7 @@ public class SolarMpptParallelGameTests {
         }
 
         context.setBlock(FAR_PANEL_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.defaultBlockState()
-            .setValue(SolarPanelBlock.FACING, Direction.NORTH));
+            .setValue(SolarPanelBlock.FACING, Direction.SOUTH));
 
         GameTestCircuitBuilder.setCable(context, FAR_MINUS_TERM, ConductorType.HEAVY_COPPER);
         GameTestCircuitBuilder.setCable(context, FAR_MINUS_BRIDGE, ConductorType.HEAVY_COPPER);

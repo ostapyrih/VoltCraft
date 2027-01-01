@@ -1,5 +1,7 @@
 package com.ostapyrih.voltcraft.gametest.cases;
 
+import net.minecraft.world.item.context.DirectionalPlaceContext;
+import com.ostapyrih.voltcraft.simulation.grid.GridDevices;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryRackBlockEntity;
@@ -63,6 +65,23 @@ public class BatteryLookGameTests {
         rack.removeItemNoUpdate(2);
         seen.handleUpdateTag(rack.getUpdateTag(registries), registries);
         context.assertTrue(seen.getItem(2).isEmpty() && seen.getSlottedCellCount() == 1, "bay 3 is empty again");
+        context.succeed();
+    }
+
+    /** Whoever places a battery has plus at the left hand and minus at the right, whichever way they look. */
+    @GameTest(template = "empty")
+    public void testPlusIsOnTheLeft(GameTestHelper context) {
+        for (Block block : List.of(VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID, VoltcraftBlocks.BATTERY_BLOCK_LIFEPO4, VoltcraftBlocks.BATTERY_BLOCK_LTO,
+            VoltcraftBlocks.BATTERY_BLOCK_NICD, VoltcraftBlocks.BATTERY_BLOCK_NIMH, VoltcraftBlocks.BATTERY_RACK_MODULAR)) {
+            for (Direction look : Direction.Plane.HORIZONTAL) {
+                BlockPos at = context.absolutePos(AT);
+                BlockState state = block.getStateForPlacement(new DirectionalPlaceContext(context.getLevel(), at, look, new ItemStack(block), Direction.UP));
+                context.getLevel().setBlockAndUpdate(at, state);
+                BlockPos[] screws = GridDevices.of(context.getLevel().getBlockEntity(at)).getTerminalPositions();
+                context.assertTrue(screws[1].equals(at.relative(look.getCounterClockWise())), block + " plus, looking " + look);
+                context.assertTrue(screws[0].equals(at.relative(look.getClockWise())), block + " minus, looking " + look);
+            }
+        }
         context.succeed();
     }
 }

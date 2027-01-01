@@ -12,6 +12,7 @@ import com.ostapyrih.voltcraft.simulation.grid.KernelAttachedBlock;
 import com.ostapyrih.voltcraft.screen.handler.ConverterScreenHandler;
 import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
 import com.ostapyrih.voltcraft.simulation.generation.MPPTLogic;
+import com.ostapyrih.voltcraft.simulation.generation.SunBudget;
 import com.ostapyrih.voltcraft.simulation.grid.GridManager;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
 import com.ostapyrih.voltcraft.simulation.grid.IslandContext;
@@ -63,7 +64,8 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
     /** Above a full 12 V bank (14.4 V), below an empty 10S LTO pack (15 V). */
     private static final double SAFE_24V_MIN = 14.8;
     private static final double SAFE_24V_MAX = 34.0;
-    private static final double SAFE_48V_MIN = 34.0;
+    /** Three empty 12 V packs in series. */
+    private static final double SAFE_48V_MIN = 30.0;
     private static final double SAFE_48V_MAX = 68.0;
 
     // --- Storage nominal-voltage mismatch thresholds (isBatteryStorageMismatch) ---
@@ -71,6 +73,7 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
     private static final double STORAGE_NOMINAL_24V_LIMIT = 36.0;
 
     private final MPPTLogic mpptLogic = new MPPTLogic();
+    private final SunBudget sunBudget = new SunBudget();
 
     /**
      * Battery-mismatch trip debounce: a transient sag through the mismatch
@@ -79,6 +82,8 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
      */
     private static final int MISMATCH_TRIP_TICKS = 20;
     private int mismatchTicks = 0;
+    /** What the panels could give in the best case when last asked. */
+    private double arrayPeakWatts;
 
     public ChargeControllerBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.CHARGE_CONTROLLER_BLOCK_ENTITY, pos, state);
@@ -184,7 +189,7 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
 
     /**
      * Tells the charging logic what storage is wired to the output. Packs may be stacked in
-     * series up to the selected bank voltage; of several packs the most delicate sets the
+     * series, three of 12 V as well, and their number follows from the voltages; of several packs the most delicate sets the
      * voltage and the emptiest decides whether to go on charging.
      */
     private void readConnectedBank() {
@@ -195,7 +200,7 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
         if (island != null) {
             for (KernelAttachedBlock kab : island.blocksInOutputCircuit(worldPosition)) {
                 if (kab instanceof StorageBank bank && bank.getNominalPackVoltage() > 0.0) {
-                    long stacked = Math.max(1, Math.round(targetOutputVoltage / bank.getNominalPackVoltage()));
+                    long stacked = bank.stackedOn(actualOutputVoltage, Math.max(1, Math.round(targetOutputVoltage / bank.getNominalPackVoltage())));
                     if (!(full <= stacked * bank.getFullPackVoltage())) {
                         full = stacked * bank.getFullPackVoltage();
                         hold = stacked * bank.getFloatPackVoltage();
@@ -265,16 +270,22 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
         if (island != null) {
             double total = 0.0;
             double takenByOthers = 0.0;
+            double delivered = 0.0;
+            double drawn = Math.max(0.0, inputPowerWatts);
             int controllers = 1;
             for (KernelAttachedBlock kab : island.blocksInInputCircuit(worldPosition)) {
                 if (kab instanceof SolarPanelBlockEntity panel) {
                     total += panel.getPeakPowerAvailable();
+                    delivered += panel.getDeliveredWatts();
                 } else if (kab instanceof ChargeControllerBlockEntity other && other != this) {
                     takenByOthers += other.stagedInputDemandWatts;
+                    drawn += Math.max(0.0, other.inputPowerWatts);
                     controllers++;
                 }
             }
+            arrayPeakWatts = total;
             if (total > 0.0) {
+                total = sunBudget.usable(total, delivered - drawn);
                 return controllers == 1 ? total : Math.max(total / controllers,
                     Math.min(total - takenByOthers, stagedInputDemandWatts + SURPLUS_CLAIM_STEP * total));
             }
@@ -346,6 +357,7 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
             return;
         }
         super.doTickElectrical(world);
+        sunBudget.watch(inputVoltage >= getMinInputVoltage(), arrayPeakWatts);
         double availSolar = getUpstreamAvailableSolarWatts();
         if (availSolar > 0.0) {
             this.stagedInputDemandWatts = Math.min(this.stagedInputDemandWatts, availSolar);

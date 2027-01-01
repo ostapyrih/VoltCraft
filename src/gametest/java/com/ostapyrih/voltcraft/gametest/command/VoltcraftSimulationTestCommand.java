@@ -154,7 +154,7 @@ public class VoltcraftSimulationTestCommand {
 
         // 1. Solar Panel at (100, 64, 100) facing NORTH
         world.setBlock(SOLAR_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.defaultBlockState()
-            .setValue(SolarPanelBlock.FACING, Direction.NORTH), 3);
+            .setValue(SolarPanelBlock.FACING, Direction.SOUTH), 3);
 
         // 2. MPPT at (100, 64, 106) facing SOUTH
         world.setBlock(MPPT_POS, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT.defaultBlockState()
@@ -442,7 +442,7 @@ public class VoltcraftSimulationTestCommand {
 
         log.accept("Placing new Solar Panel with setBlockState...");
         world.setBlock(SOLAR_POS, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.defaultBlockState()
-            .setValue(SolarPanelBlock.FACING, Direction.NORTH), 3);
+            .setValue(SolarPanelBlock.FACING, Direction.SOUTH), 3);
         stepTicks(world, 10);
         log.accept("Status after new Solar Panel placed (expect: solar charging resumes):");
         printStatus(world, log);

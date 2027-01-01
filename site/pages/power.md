@@ -59,7 +59,7 @@ For the way: folded they take one slot, a click lays them on the ground under th
 The [[charge_controller_mppt]] finds the best working point of the panels and charges the battery the way its kind needs.
 
 - Panels on the **back**, battery on the **front**.
-- Right-click it and choose the bank: **12V**, **24V** or **48V**. It starts at 24 V.
+- Right-click it and choose the bank: **12V**, **24V** or **48V**. It starts at 24 V. Three lead-acid blocks in a chain charge on **48V** too.
 - Up to 150 V in and 60 A out.
 - Only panels count as input. To charge from a generator take the [[battery_charger_mains]].
 

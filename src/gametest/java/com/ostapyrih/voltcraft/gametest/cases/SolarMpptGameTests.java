@@ -381,7 +381,7 @@ public class SolarMpptGameTests {
                 net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
         }
         context.setBlock(stiffLocal, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.defaultBlockState()
-            .setValue(SolarPanelBlock.FACING, Direction.NORTH));
+            .setValue(SolarPanelBlock.FACING, Direction.SOUTH));
         GameTestCircuitBuilder.registerAttached(context, stiffLocal);
         for (int t = 1; t <= 5; t++) {
             context.runAtTickTime(t, () -> {

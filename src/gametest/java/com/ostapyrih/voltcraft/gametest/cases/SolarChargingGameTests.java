@@ -76,7 +76,7 @@ public class SolarChargingGameTests {
             context.getLevel().setBlock(new BlockPos(abs.getX(), y, abs.getZ()), Blocks.AIR.defaultBlockState(), 2);
         }
         context.setBlock(pos, VoltcraftBlocks.SOLAR_PANEL_MONOCRYSTALLINE.defaultBlockState()
-            .setValue(SolarPanelBlock.FACING, Direction.NORTH));
+            .setValue(SolarPanelBlock.FACING, Direction.SOUTH));
         return entity(context, pos, SolarPanelBlockEntity.class);
     }
 

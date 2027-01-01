@@ -56,10 +56,12 @@ class StoragePhysicsTest {
 
     @ParameterizedTest
     @EnumSource(BatteryChemistry.class)
-    void fullPackTakesNoCurrentButStillDelivers(BatteryChemistry chemistry) {
+    void fullPackLetsOnlyABalancingCurrentPastAndStillDelivers(BatteryChemistry chemistry) {
         double full = BatteryElement.packFullVoltage(chemistry, 4);
         double[] state = {1.0, 20.0, 1.0};
-        assertEquals(0.0, chargeAmps(kernel(0.0, state, pack(chemistry), new Source(full * 1.2, 0.05)), 20), 1e-3);
+        double most = chemistry.isRechargeable() ? BatteryElement.BALANCE_C_RATE * chemistry.getCapacityAmpHours() : 0.0;
+        assertEquals(most, chargeAmps(kernel(0.0, state, pack(chemistry), new Source(full * 1.2, 0.05)), 20), 0.05);
+        assertEquals(0.0, chargeAmps(kernel(0.0, state, pack(chemistry), new Source(full, 0.05)), 20), 1e-3);
         assertTrue(chargeAmps(kernel(0.0, state, pack(chemistry), new Source(0.0, 100.0)), 1) < -0.01,
             "a full pack must still feed a load");
     }

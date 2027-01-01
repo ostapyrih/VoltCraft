@@ -78,7 +78,7 @@ public class SolarMpptBatteryLoadSystemTest {
 
         @Override
         public BlockPos[] getTerminalPositions() {
-            // [FRONT (-), BACK (+)]
+            // [BACK (-), FRONT (+)]
             return SolarElement.resolveTerminals(pos, facing);
         }
 
@@ -444,7 +444,7 @@ public class SolarMpptBatteryLoadSystemTest {
 
         // 1. Solar Panel at (0, 64, 0), facing NORTH.
         // FRONT(-) is (0, 64, -1), BACK(+) is (0, 64, 1).
-        solar = new SolarPanelModel(pos(0, 64, 0), Direction.NORTH);
+        solar = new SolarPanelModel(pos(0, 64, 0), Direction.SOUTH);
 
         // 2. MPPT at (0, 64, 6), facing SOUTH.
         // BACK+ (In+) is NORTH -> (0, 64, 5)
@@ -950,7 +950,7 @@ public class SolarMpptBatteryLoadSystemTest {
             + ", BatI=" + battery.getTerminalCurrent());
 
         // Player places a new Solar Panel at the same position
-        solar = new SolarPanelModel(pos(0, 64, 0), Direction.NORTH);
+        solar = new SolarPanelModel(pos(0, 64, 0), Direction.SOUTH);
         mppt.solarPanels.add(solar);
         manager.putAttachedBlock(solar);
         stepTicks(5);
