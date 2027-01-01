@@ -97,31 +97,18 @@ public class RippleGameTests {
         });
     }
 
+    /** A switching converter leaves ripple, a source of pure DC none. */
     @GameTest(template = "empty", timeoutTicks = 120)
-    public void testLinearRegulatorCleansUpAfterABuck(GameTestHelper context) {
-        supply(context, 24.0, 0.0, VoltcraftBlocks.CONVERTER_DC_BUCK);
-        RippleGameTests.<ConverterBlockEntity>entity(context, new BlockPos(2, 1, 3)).setTargetOutputVoltage(10.0);
-        BlockPos second = new BlockPos(6, 1, 3);
-        converter(context, second, VoltcraftBlocks.REGULATOR_LINEAR_LDO);
-        cables(context, new int[][]{{5, 1, 5}, {7, 1, 5}});
-        TestWires.lead(context, FIRST, 3, TestWires.at(3, 1, 3), TestWires.at(3, 1, 2), TestWires.at(4, 1, 2), TestWires.at(5, 1, 2), TestWires.at(5, 1, 3), TestWires.at(6, 1, 3));
-        TestWires.lead(context, second, 0, TestWires.at(5, 1, 3), TestWires.at(4, 1, 3));
-        TestWires.lead(context, second, 2, TestWires.at(7, 1, 3), TestWires.at(7, 1, 4), TestWires.at(7, 1, 5));
-        TestWires.lead(context, second, 3, TestWires.at(7, 1, 3), TestWires.at(7, 1, 4), TestWires.at(6, 1, 4), TestWires.at(5, 1, 4), TestWires.at(5, 1, 5));
-        ElectricalPort computer = appliance(context, new BlockPos(6, 1, 5), Appliance.MINI_COMPUTER);
-        double[] warmth = new double[1];
-        context.runAfterDelay(40, () -> warmth[0] = RippleGameTests.<ConverterBlockEntity>entity(context, second)
-            .getTemperatureCelsius());
-        context.runAfterDelay(80, () -> {
+    public void testDcConverterLeavesRipple(GameTestHelper context) {
+        supply(context, 24.0, 0.0, VoltcraftBlocks.CONVERTER_DC);
+        RippleGameTests.<ConverterBlockEntity>entity(context, FIRST).setTargetOutputVoltage(5.0);
+        cables(context, new int[][]{{2, 1, 4}, {2, 1, 5}, {4, 1, 4}, {4, 1, 5}});
+        TestWires.lead(context, FIRST, 3, TestWires.at(3, 1, 3), TestWires.at(3, 1, 4), TestWires.at(2, 1, 4));
+        ElectricalPort computer = appliance(context, new BlockPos(3, 1, 5), Appliance.MINI_COMPUTER);
+        context.runAfterDelay(60, () -> {
             context.assertTrue(computer.isPowered(), "computer runs, got " + computer.reading());
             between(context, 0.0, 0.0, ripple(context, new BlockPos(0, 1, 3)), "clean source");
-            between(context, 0.015, 0.03, ripple(context, new BlockPos(4, 1, 3)), "behind the buck");
-            between(context, 1.0e-5, 0.001, computer.reading().waveform().ripple(), "behind the linear regulator");
-            ConverterBlockEntity regulator = entity(context, second);
-            var ports = CircuitProbe.device(GridManager.get(context.getLevel()), regulator);
-            // 10 V down to 5 V: half of the power turns into heat.
-            between(context, 1.8, 2.5, ports.getFirst().watts() / -ports.getLast().watts(), "power in against power out");
-            context.assertTrue(regulator.getTemperatureCelsius() > warmth[0] + 0.1, "warms up, got " + regulator.getTemperatureCelsius());
+            between(context, 0.015, 0.03, ripple(context, new BlockPos(4, 1, 3)), "behind the converter");
             context.succeed();
         });
     }

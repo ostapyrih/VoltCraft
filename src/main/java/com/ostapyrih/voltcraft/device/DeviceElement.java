@@ -91,7 +91,7 @@ final class DeviceElement implements ElectricalElement {
         return input != null ? 1 + input.moreLines().size() : 0;
     }
 
-    private int outputPairs() {
+    int outputPairs() {
         return output != null ? 1 + output.moreLines().size() : 0;
     }
 

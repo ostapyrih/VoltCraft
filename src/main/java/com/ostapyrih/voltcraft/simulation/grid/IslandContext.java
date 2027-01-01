@@ -229,6 +229,7 @@ public final class IslandContext {
                 elements.get(i).setOutputPhase(0.0);
             }
         }
+        mixed |= feedThroughTransformers();
         clashTicks = mixed ? clashTicks + 1 : 0;
         if (clashTicks >= CLASH_TRIP_TICKS) {
             clashTicks = 0;
@@ -265,9 +266,57 @@ public final class IslandContext {
                 int[] nodes = terminalIndices.get(k);
                 if (k != i && nodes.length > 1 && (behind[nodes[0]] || behind[nodes[1]])) {
                     elementWaveform[k] = shape;
+                    if (isLinked(k)) {
+                        shapeCircuit(galvanicComponents[nodes[2]], shape);
+                    }
                 }
             }
         }
+    }
+
+    /** Gives the other side of a transformer behind a dimmer the cut wave. */
+    private void shapeCircuit(int circuit, Waveform shape) {
+        acFeeds.computeIfPresent(circuit, (key, feed) -> new AcFeed(feed.frequencyHz(), shape));
+        for (int k = 0; k < elementWaveform.length; k++) {
+            int[] nodes = terminalIndices.get(k);
+            if (nodes.length > 0 && galvanicComponents[nodes[0]] == circuit) {
+                elementWaveform[k] = shape;
+            }
+        }
+    }
+
+    private boolean isLinked(int i) {
+        return blocks.get(i).isTransformer() && !blocks.get(i).isPairOpen(0);
+    }
+
+    /**
+     * Carries frequency and wave from the live side of every transformer to the other one.
+     *
+     * @return whether two sides run at different frequencies
+     */
+    private boolean feedThroughTransformers() {
+        boolean mixed = false;
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            mixed = false;
+            for (int i = 0; i < blocks.size(); i++) {
+                if (!isLinked(i)) {
+                    continue;
+                }
+                int high = galvanicComponents[terminalIndices.get(i)[0]];
+                int low = galvanicComponents[terminalIndices.get(i)[2]];
+                AcFeed highFeed = acFeeds.get(high);
+                AcFeed lowFeed = acFeeds.get(low);
+                if (highFeed != null && lowFeed != null) {
+                    mixed |= clashes(highFeed.frequencyHz(), lowFeed.frequencyHz());
+                } else if (highFeed != null || lowFeed != null) {
+                    acFeeds.put(highFeed != null ? low : high, highFeed != null ? highFeed : lowFeed);
+                    changed = true;
+                }
+            }
+        }
+        return mixed;
     }
 
     /** The roughest source of a DC network sets its ripple, capacitors and batteries on the network smooth it. */
@@ -352,7 +401,7 @@ public final class IslandContext {
             if (!live) {
                 continue;
             }
-            for (SourcePort own : sourcePorts(i)) {
+            for (SourcePort own : linkedPorts(i)) {
                 for (SourcePort port : sourcePorts(other)) {
                     if (own.a() == port.a() && own.b() == port.b()) {
                         return phaseOf(other) + port.offset() - own.offset();
@@ -386,6 +435,34 @@ public final class IslandContext {
             int first = sourcePort(i) + 2 * k;
             int live = roles[first].isReturn() ? 1 : 0;
             out.add(new SourcePort(nets[t[first + live]], nets[t[first + 1 - live]], offsets[k]));
+        }
+        return out;
+    }
+
+    /** The same with every line its voltage reaches through transformers. */
+    private List<SourcePort> linkedPorts(int i) {
+        List<SourcePort> out = new java.util.ArrayList<>(sourcePorts(i));
+        int[] nets = tightNets();
+        for (int k = 0; k < out.size(); k++) {
+            SourcePort port = out.get(k);
+            for (int t = 0; t < blocks.size(); t++) {
+                if (!isLinked(t)) {
+                    continue;
+                }
+                int[] nodes = terminalIndices.get(t);
+                for (int side = 0; side < 4; side += 2) {
+                    int live = nets[nodes[side]];
+                    int neutral = nets[nodes[side + 1]];
+                    int far = 2 - side;
+                    SourcePort next = port.a() == live && port.b() == neutral
+                        ? new SourcePort(nets[nodes[far]], nets[nodes[far + 1]], port.offset())
+                        : port.a() == neutral && port.b() == live
+                            ? new SourcePort(nets[nodes[far + 1]], nets[nodes[far]], port.offset()) : null;
+                    if (next != null && !out.contains(next)) {
+                        out.add(next);
+                    }
+                }
+            }
         }
         return out;
     }
@@ -424,7 +501,7 @@ public final class IslandContext {
         }
         for (int x = 0; x < forming.size(); x++) {
             for (int y = x + 1; y < forming.size(); y++) {
-                for (SourcePort a : sourcePorts(forming.get(x))) {
+                for (SourcePort a : linkedPorts(forming.get(x))) {
                     for (SourcePort b : sourcePorts(forming.get(y))) {
                         boolean swapped = a.a() == b.b() && a.b() == b.a();
                         if (a.a() == a.b() || !swapped && !(a.a() == b.a() && a.b() == b.b())) {
@@ -459,7 +536,7 @@ public final class IslandContext {
             return List.of();
         }
         List<KernelAttachedBlock> out = new java.util.ArrayList<>();
-        List<SourcePort> own = sourcePorts(self);
+        List<SourcePort> own = linkedPorts(self);
         for (int i = 0; i < blocks.size(); i++) {
             if (forming && i == self || !isRunningAcSource(i) || blocks.get(i).isGridForming() != forming) {
                 continue;
@@ -502,7 +579,24 @@ public final class IslandContext {
                 }
             }
         }
-        clashing.forEach(KernelAttachedBlock::onFrequencyClash);
+        for (int i = 0; i < blocks.size(); i++) {
+            if (isLinked(i) && isBetweenFrequencies(i)) {
+                for (int first = 0; first < 4; first += 2) {
+                    for (int other : circuitOf(i, first, this::sourcePort)) {
+                        if (isRunningAcSource(other)) {
+                            clashing.add(blocks.get(other));
+                        }
+                    }
+                }
+            }
+        }
+        clashing.stream().distinct().forEach(KernelAttachedBlock::onFrequencyClash);
+    }
+
+    private boolean isBetweenFrequencies(int transformer) {
+        AcFeed high = acFeeds.get(galvanicComponents[terminalIndices.get(transformer)[0]]);
+        AcFeed low = acFeeds.get(galvanicComponents[terminalIndices.get(transformer)[2]]);
+        return high != null && low != null && clashes(high.frequencyHz(), low.frequencyHz());
     }
 
     /** Input frequency in Hz seen by the block at {@code pos}; 0 for DC or an unknown block. */

@@ -30,17 +30,17 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("voltcrafttest")
 @PrefixGameTestTemplate(false)
 public class AcGridGameTests {
-    private static final BlockPos GENERATOR = new BlockPos(2, 1, 3);
-    private static final BlockPos LOAD = new BlockPos(4, 1, 3);
-    private static final BlockPos[] NEUTRAL = {TestWires.at(2, 1, 1), TestWires.at(2, 1, 0)};
+    static final BlockPos GENERATOR = new BlockPos(2, 1, 3);
+    static final BlockPos LOAD = new BlockPos(4, 1, 3);
+    static final BlockPos[] NEUTRAL = {TestWires.at(2, 1, 1), TestWires.at(2, 1, 0)};
     private static final double LOAD_OHMS = 35.0; // 1511 W
     private static final int JOINED = 200;
 
-    private static void cable(GameTestHelper context, int x, int y, int z) {
+    static void cable(GameTestHelper context, int x, int y, int z) {
         context.setBlock(new BlockPos(x, y, z), VoltcraftBlocks.CABLE_COPPER_BARE);
     }
 
-    private static void line(GameTestHelper context) {
+    static void line(GameTestHelper context) {
         for (int x = 2; x <= 4; x++) {
             cable(context, x, 1, 2);
         }
@@ -66,7 +66,7 @@ public class AcGridGameTests {
         return (T) context.getLevel().getBlockEntity(context.absolutePos(pos));
     }
 
-    private static PortableGeneratorBlockEntity generator(GameTestHelper context, BlockPos pos, BlockPos... neutral) {
+    static PortableGeneratorBlockEntity generator(GameTestHelper context, BlockPos pos, BlockPos... neutral) {
         context.setBlock(pos, VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER.defaultBlockState()
             .setValue(PortableGeneratorBlock.FACING, Direction.SOUTH));
         PortableGeneratorBlockEntity generator = entity(context, pos);
@@ -81,7 +81,7 @@ public class AcGridGameTests {
         return generator;
     }
 
-    private static InverterBlockEntity inverter(GameTestHelper context, Block block, int y) {
+    static InverterBlockEntity inverter(GameTestHelper context, Block block, int y) {
         if (y > 1) {
             for (int riser = 2; riser <= y; riser++) {
                 cable(context, 4, riser, 2);
@@ -111,12 +111,12 @@ public class AcGridGameTests {
         return entity(context, pos);
     }
 
-    private static double loadVolts(GameTestHelper context) {
+    static double loadVolts(GameTestHelper context) {
         return CircuitProbe.device(GridManager.get(context.getLevel()),
             AcGridGameTests.<CreativeLoadBlockEntity>entity(context, LOAD)).getFirst().volts();
     }
 
-    private static void between(GameTestHelper context, double low, double high, double actual, String what) {
+    static void between(GameTestHelper context, double low, double high, double actual, String what) {
         context.assertTrue(actual >= low && actual <= high, what + ": expected " + low + " to " + high + ", got " + actual);
     }
 

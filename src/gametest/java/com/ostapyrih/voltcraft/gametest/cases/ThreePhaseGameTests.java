@@ -199,7 +199,7 @@ public class ThreePhaseGameTests {
     }
 
     private static TransformerBlockEntity transformer(GameTestHelper context, BlockPos pos, Direction facing) {
-        Block block = VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN;
+        Block block = VoltcraftBlocks.TRANSFORMER_AC;
         context.setBlock(pos, block.defaultBlockState().setValue(AbstractPowerConverterBlock.FACING, facing));
         return entity(context, pos);
     }
@@ -227,7 +227,7 @@ public class ThreePhaseGameTests {
         TestWires.lead(context, thirdPos, 0, TestWires.at(5, 1, 3), TestWires.at(5, 1, 4));
         TestWires.lead(context, thirdPos, 1, TestWires.at(5, 1, 3), TestWires.at(6, 1, 3), TestWires.at(7, 1, 3), TestWires.at(7, 1, 4), TestWires.at(7, 1, 5), TestWires.at(7, 1, 6), TestWires.at(7, 1, 7));
         context.runAfterDelay(40, () -> {
-            context.assertTrue(second.isActiveSource() && third.isActiveSource(), "both transformers work");
+            context.assertTrue(second.lowVolts() > 23.0 && third.lowVolts() > 23.0, "both transformers work");
             double degrees = Math.toDegrees(Math.IEEEremainder(second.outputPhaseRadians() - third.outputPhaseRadians(), 2.0 * Math.PI));
             near(context, 120.0, 1.0, degrees, "L2 leads L3");
             context.succeed();

@@ -21,7 +21,7 @@
 
 Вхід ззаду, вихід спереду.
 
-@device charge_controller_mppt converter_dc_buck converter_dc_boost converter_dc_buck_boost regulator_linear_ldo
+@device charge_controller_mppt converter_dc
 
 ## Зарядний пристрій для батарей
 
@@ -33,7 +33,7 @@
 
 Батарею підключай ззаду. 230 В виходять **зліва** на гвинти і спереду в розетки.
 
-@device inverter_square_wave inverter_modified_sine inverter_pure_sine inverter_hybrid_ess inverter_grid_tie
+@device inverter_modified_sine inverter_pure_sine inverter_hybrid_ess inverter_grid_tie
 
 > Перед лише для вилок. Кабель до хати чіпляй до гвинтів L і N зліва.
 
@@ -43,7 +43,7 @@
 
 ## Випрямлячі, трансформатори й мости FE
 
-@device rectifier_bridge rectifier_active_synchronous rectifier_three_phase transformer_ac_step_down transformer_ac_step_up converter_eu converter_fe
+@device rectifier_bridge rectifier_active_synchronous rectifier_three_phase transformer_ac converter_eu converter_fe
 
 ## Автомати й запобіжники
 

@@ -6,8 +6,10 @@ import com.ostapyrih.voltcraft.network.SetConverterInputVoltagePayload;
 import com.ostapyrih.voltcraft.network.SetConverterVoltagePayload;
 import com.ostapyrih.voltcraft.screen.handler.ConverterScreenHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
+import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -129,7 +131,7 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
             if (preset12Btn != null) preset12Btn.setMessage(Component.literal(target == 12 ? "► 12V ◄" : "12V"));
             if (preset24Btn != null) preset24Btn.setMessage(Component.literal(target == 24 ? "► 24V ◄" : "24V"));
             if (preset48Btn != null) preset48Btn.setMessage(Component.literal(target == 48 ? "► 48V ◄" : "48V"));
-        } else if (this.menu.getTypeKind() == 1 || this.menu.getTypeKind() == 2) {
+        } else if (this.menu.getTypeKind() == 1) {
             int nom = (int) Math.round(this.menu.getNominalInputVoltage());
             if (in12Btn != null) in12Btn.setMessage(Component.literal(nom == 12 ? "► 12V In ◄" : "12V In"));
             if (in24Btn != null) in24Btn.setMessage(Component.literal(nom == 24 ? "► 24V In ◄" : "24V In"));
@@ -174,9 +176,8 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
         renderStatusBadge(context, left + this.imageWidth - 76, top + 4);
 
         // Column 1: INPUT Telemetry
-        renderPanelBox(context, left + 10, top + 24, 88, 76, "▲ INPUT", 0xFF58A6FF);
-        String inPortStr = "[" + this.menu.getInputPortDirection().getSerializedName().toUpperCase() + "]";
-        context.drawString(this.font, inPortStr, left + 58, top + 28, 0xFF8B949E, false);
+        renderPanelBox(context, left + 10, top + 24, 88, 76, this.menu.isCharging() ? "▼ BATT" : "▲ INPUT", 0xFF58A6FF);
+        drawSide(context, this.menu.getInputPortDirection(), left + 98, top + 28);
         context.drawString(this.font, String.format("%.1f V", this.menu.getInputVoltage()), left + 16, top + 42, 0xFF58A6FF, false);
         context.drawString(this.font, String.format("%.2f A", this.menu.getInputCurrent()), left + 16, top + 56, 0xFFFFA657, false);
         context.drawString(this.font, String.format("%.1f W", this.menu.getInputPower()), left + 16, top + 70, 0xFF7EE787, false);
@@ -184,8 +185,8 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
         // Column 2: SYSTEM Telemetry
         renderPanelBox(context, left + 104, top + 24, 92, 76, "⚙ SYSTEM", 0xFFE6EDF3);
         String modeName = switch (this.menu.getTypeKind()) {
-            case 0 -> "DC-DC Conv";
-            case 1 -> this.menu.isGridTie() ? "Grid-Tie Inv" : "AC Inverter";
+            case 0 -> "DC Converter";
+            case 1 -> this.menu.isCharging() ? "Charging" : this.menu.isGridTie() ? "Grid-Tie Inv" : "AC Inverter";
             case 2 -> "Transformer";
             case 3 -> "AC Rectifier";
             case ConverterScreenHandler.TYPE_CHARGE_CONTROLLER -> "MPPT Charger";
@@ -205,9 +206,8 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
         }
 
         // Column 3: OUTPUT Telemetry
-        renderPanelBox(context, left + 202, top + 24, 88, 76, "▼ OUTPUT", 0xFF7EE787);
-        String outPortStr = "[" + this.menu.getOutputPortDirection().getSerializedName().toUpperCase() + "]";
-        context.drawString(this.font, outPortStr, left + 250, top + 28, 0xFF8B949E, false);
+        renderPanelBox(context, left + 202, top + 24, 88, 76, this.menu.isCharging() ? "▲ GRID" : "▼ OUTPUT", 0xFF7EE787);
+        drawSide(context, this.menu.getOutputPortDirection(), left + 290, top + 28);
         context.drawString(this.font, String.format("%.1f V", this.menu.getOutputVoltage()), left + 208, top + 42, 0xFF58A6FF, false);
         context.drawString(this.font, String.format("%.2f A", this.menu.getOutputCurrent()), left + 208, top + 56, 0xFFFFA657, false);
         context.drawString(this.font, String.format("%.1f W", this.menu.getOutputPower()), left + 208, top + 70, 0xFF7EE787, false);
@@ -218,7 +218,14 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
         if (this.menu.getTypeKind() == 0) {
             context.drawString(this.font, "Output Preset:", left + 16, top + 114, 0xFF8B949E, false);
             context.drawString(this.font, String.format("%.1f V DC", this.menu.getTargetVoltage()), left + 100, top + 114, 0xFFFFD700, false);
-        } else if (this.menu.getTypeKind() == 1 || this.menu.getTypeKind() == 2) {
+        } else if (this.menu.getTypeKind() == ConverterScreenHandler.TYPE_TRANSFORMER) {
+            boolean up = this.menu.getInputVoltage() < this.menu.getOutputVoltage();
+            context.drawString(this.font, "Windings:", left + 16, top + 114, 0xFF8B949E, false);
+            context.drawString(this.font, "230V AC <-> 24V AC", left + 100, top + 114, 0xFFFFD700, false);
+            context.drawString(this.font, "Now:", left + 16, top + 128, 0xFF8B949E, false);
+            context.drawString(this.font, this.menu.getInputVoltage() < 1.0 ? "no AC on either side"
+                : up ? "24V side feeds, steps up" : "230V side feeds, steps down", left + 100, top + 128, 0xFFE6EDF3, false);
+        } else if (this.menu.getTypeKind() == 1) {
             int nom = (int) Math.round(this.menu.getNominalInputVoltage());
             double minIn = nom <= 15 ? 10.0 : (nom <= 30 ? 20.0 : 40.0);
             double maxIn = nom <= 15 ? 16.5 : (nom <= 30 ? 33.0 : 66.0);
@@ -235,6 +242,11 @@ public class ConverterScreen extends VoltcraftHandledScreen<ConverterScreenHandl
             context.fill(left + 10, top + 185, left + this.imageWidth - 10, top + 198, 0x44FF3333);
             context.drawCenteredString(this.font, "⚠ PROTECTION TRIP ACTIVE", left + this.imageWidth / 2, top + 187, 0xFFFF3333);
         }
+    }
+
+    private void drawSide(GuiGraphics context, Direction side, int right, int y) {
+        String name = side.getSerializedName().toUpperCase(Locale.ROOT);
+        context.drawString(this.font, name, right - 4 - this.font.width(name), y, 0xFF8B949E, false);
     }
 
     private void renderStatusBadge(GuiGraphics context, int x, int y) {

@@ -147,6 +147,27 @@ public interface KernelAttachedBlock extends RippleFilter {
         return isACSource();
     }
 
+    /** Whether it joins two AC lines magnetically, terminals 0 and 1 with 2 and 3, and passes power either way. */
+    default boolean isTransformer() {
+        return false;
+    }
+
+    /** The neutral of an AC output that is tied to the case; -1 for none. */
+    default int bondedTerminal() {
+        TerminalRole[] roles = getTerminalRoles();
+        for (int i = outputTerminal(); isACSource() && i < roles.length; i++) {
+            if (roles[i].isReturn()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Power an AC source could give on top of its present load. */
+    default double headroomWatts() {
+        return Double.POSITIVE_INFINITY;
+    }
+
     /** Whether the source holds the voltage of its line; false for one that only pushes current into a live line. */
     default boolean isGridForming() {
         return true;

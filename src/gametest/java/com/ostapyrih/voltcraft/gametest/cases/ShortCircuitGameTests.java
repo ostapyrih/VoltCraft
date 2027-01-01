@@ -4,6 +4,7 @@ import com.ostapyrih.voltcraft.gametest.framework.TestWires;
 import com.ostapyrih.voltcraft.api.device.PortStatus;
 import com.ostapyrih.voltcraft.api.electrical.DeviceFault;
 import com.ostapyrih.voltcraft.block.VoltcraftBlocks;
+import com.ostapyrih.voltcraft.block.cable.ConductorType;
 import com.ostapyrih.voltcraft.block.entity.conversion.AbstractPowerConverterBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeGeneratorBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.generation.PortableGeneratorBlockEntity;
@@ -128,7 +129,7 @@ public class ShortCircuitGameTests {
     /** An electronic converter shuts off, tries again and works as soon as the short is gone. */
     @GameTest(template = "empty", timeoutTicks = 200)
     public void testConverterRecoversFromAShort(GameTestHelper context) {
-        feed(context, VoltcraftBlocks.CONVERTER_DC_BUCK, 48.0, 0.0, false);
+        feed(context, VoltcraftBlocks.CONVERTER_DC, 48.0, 0.0, false);
         AbstractPowerConverterBlockEntity buck = entity(context, DEVICE);
         bare(context, FRONT);
         context.runAfterDelay(60, () -> {
@@ -163,8 +164,21 @@ public class ShortCircuitGameTests {
     /** Copper and iron have no protection of their own: without a breaker the transformer burns. */
     @GameTest(template = "empty", timeoutTicks = 900)
     public void testTransformerBurnsOutWithoutABreaker(GameTestHelper context) {
-        feed(context, VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN, 230.0, 50.0, false);
-        context.setBlock(FRONT, VoltcraftBlocks.COPPER_BUSBAR);
+        feed(context, VoltcraftBlocks.TRANSFORMER_AC, 230.0, 50.0, false);
+        // About 500 A flow in the primary. Thin wires would melt first and save the transformer.
+        for (int z = 0; z <= 2; z++) {
+            context.setBlock(new BlockPos(2, 1, z), VoltcraftBlocks.COPPER_BUSBAR);
+            context.setBlock(new BlockPos(4, 1, z), VoltcraftBlocks.COPPER_BUSBAR);
+        }
+        context.setBlock(new BlockPos(3, 1, 2), Blocks.AIR);
+        TestWires.lead(context, ConductorType.HEAVY_COPPER, DEVICE, 0, new BlockPos(3, 1, 2), new BlockPos(2, 1, 2));
+        TestWires.lead(context, ConductorType.HEAVY_COPPER, DEVICE, 1, new BlockPos(3, 1, 2), new BlockPos(4, 1, 2));
+        // Nearly 4 kA melt the bar too, so it is renewed until the windings give in.
+        context.onEachTick(() -> {
+            if (context.getBlockState(FRONT).isAir()) {
+                context.setBlock(FRONT, VoltcraftBlocks.COPPER_BUSBAR);
+            }
+        });
         context.succeedWhen(() -> context.assertBlockPresent(Blocks.AIR, DEVICE));
     }
 

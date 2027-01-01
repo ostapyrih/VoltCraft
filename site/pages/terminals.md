@@ -21,7 +21,7 @@ Plus and minus are on **opposite** sides.
 
 In at the back, out at the front.
 
-@device charge_controller_mppt converter_dc_buck converter_dc_boost converter_dc_buck_boost regulator_linear_ldo
+@device charge_controller_mppt converter_dc
 
 ## Battery block charger
 
@@ -33,7 +33,7 @@ The plug is at the back, plus and minus for the battery are at the front.
 
 The battery goes to the back. 230 V comes out on the **left** side on screws, and on the front in sockets.
 
-@device inverter_square_wave inverter_modified_sine inverter_pure_sine inverter_hybrid_ess inverter_grid_tie
+@device inverter_modified_sine inverter_pure_sine inverter_hybrid_ess inverter_grid_tie
 
 > The front is for plugs only. For a cable to the house look for the L and N screws on the left.
 
@@ -43,7 +43,7 @@ The battery goes to the back. 230 V comes out on the **left** side on screws, an
 
 ## Rectifiers, transformers and the FE bridges
 
-@device rectifier_bridge rectifier_active_synchronous rectifier_three_phase transformer_ac_step_down transformer_ac_step_up converter_eu converter_fe
+@device rectifier_bridge rectifier_active_synchronous rectifier_three_phase transformer_ac converter_eu converter_fe
 
 ## Breakers and fuses
 

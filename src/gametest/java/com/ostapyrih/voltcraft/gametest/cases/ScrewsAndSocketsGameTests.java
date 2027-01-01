@@ -93,7 +93,7 @@ public class ScrewsAndSocketsGameTests {
     @GameTest(template = "empty", timeoutTicks = 80)
     public void testWholeCableShortsAnInput(GameTestHelper context) {
         clear(context);
-        place(context, DEVICE, VoltcraftBlocks.CONVERTER_DC_BUCK, Direction.SOUTH);
+        place(context, DEVICE, VoltcraftBlocks.CONVERTER_DC, Direction.SOUTH);
         feed(context);
         context.setBlock(new BlockPos(3, 1, 2), VoltcraftBlocks.CABLE_COPPER_BARE);
         AbstractPowerConverterBlockEntity buck = entity(context, DEVICE);
@@ -160,9 +160,9 @@ public class ScrewsAndSocketsGameTests {
     @GameTest(template = "empty", timeoutTicks = 100)
     public void testInverterSockets(GameTestHelper context) {
         clear(context);
-        Block[] kinds = {VoltcraftBlocks.INVERTER_SQUARE_WAVE, VoltcraftBlocks.INVERTER_MODIFIED_SINE, VoltcraftBlocks.INVERTER_PURE_SINE,
+        Block[] kinds = {VoltcraftBlocks.INVERTER_MODIFIED_SINE, VoltcraftBlocks.INVERTER_PURE_SINE,
             VoltcraftBlocks.INVERTER_HYBRID_ESS, VoltcraftBlocks.INVERTER_GRID_TIE};
-        int[] sockets = {1, 2, 2, 3, 0};
+        int[] sockets = {1, 2, 3, 0};
         for (int i = 0; i < kinds.length; i++) {
             place(context, DEVICE, kinds[i], Direction.SOUTH);
             int got = ScrewsAndSocketsGameTests.<OutletHost>entity(context, DEVICE).outletBank().size();

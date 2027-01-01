@@ -160,7 +160,7 @@ public class MultimeterItem extends InstrumentItem {
         for (int i = 0; i < ports.size(); i++) {
             CircuitProbe.PortReading port = ports.get(i);
             if (i > 0) {
-                line.append(2 * i == block.outputTerminal() ? " \u2192 " : " / ");
+                line.append(block.isTransformer() ? " \u2194 " : 2 * i == block.outputTerminal() ? " \u2192 " : " / ");
             }
             line.append(String.format(Locale.ROOT, "%s %s | %s A | ",
                 volts(port.volts()), kind(port.frequencyHz(), port.volts()), number(port.amps())));
@@ -228,7 +228,7 @@ public class MultimeterItem extends InstrumentItem {
         }
         addWetCase(lines, world, pos);
         KernelAttachedBlock device = GridDevices.of(world.getBlockEntity(pos));
-        if (device != null && device.isACSource() && ohms == Double.POSITIVE_INFINITY) {
+        if (device != null && device.bondedTerminal() >= 0 && ohms == Double.POSITIVE_INFINITY) {
             lines.add(Component.translatable(KEY + "floating").withStyle(ChatFormatting.GRAY));
         }
         return lines;

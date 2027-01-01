@@ -97,17 +97,13 @@ public class VoltcraftBlockEntityTypes {
     public static final BlockEntityType<ConverterBlockEntity> CONVERTER_BLOCK_ENTITY = register(
         "converter_block_entity",
         ConverterBlockEntity::new,
-        VoltcraftBlocks.CONVERTER_DC_BUCK,
-        VoltcraftBlocks.CONVERTER_DC_BOOST,
-        VoltcraftBlocks.CONVERTER_DC_BUCK_BOOST,
-        VoltcraftBlocks.REGULATOR_LINEAR_LDO
+        VoltcraftBlocks.CONVERTER_DC
     );
 
     public static final BlockEntityType<TransformerBlockEntity> TRANSFORMER_BLOCK_ENTITY = register(
         "transformer_block_entity",
         TransformerBlockEntity::new,
-        VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN,
-        VoltcraftBlocks.TRANSFORMER_AC_STEP_UP
+        VoltcraftBlocks.TRANSFORMER_AC
     );
 
     public static final BlockEntityType<RectifierBlockEntity> RECTIFIER_BLOCK_ENTITY = register(
@@ -120,7 +116,6 @@ public class VoltcraftBlockEntityTypes {
     public static final BlockEntityType<InverterBlockEntity> INVERTER_BLOCK_ENTITY = register(
         "inverter_block_entity",
         InverterBlockEntity::new,
-        VoltcraftBlocks.INVERTER_SQUARE_WAVE,
         VoltcraftBlocks.INVERTER_MODIFIED_SINE,
         VoltcraftBlocks.INVERTER_PURE_SINE,
         VoltcraftBlocks.INVERTER_GRID_TIE,

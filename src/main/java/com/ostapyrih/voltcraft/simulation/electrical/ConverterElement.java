@@ -59,6 +59,11 @@ public final class ConverterElement implements ElectricalElement {
     private double outputMagnitude;
     /** Series resistance while the output pushes a set current into a live line; NaN while it holds the voltage itself. */
     private double followOhms = Double.NaN;
+    /** Resistance behind which a battery is charged. */
+    public static final double CHARGE_R_OHM = 0.05;
+    private double chargeEmf;
+    private double chargeWatts;
+    private double chargeAmps;
     private double ratedAmps;
     private double shortAmps = Double.POSITIVE_INFINITY;
     /** Lowered output voltage for the rest of this tick; NaN without a short. */
@@ -139,6 +144,17 @@ public final class ConverterElement implements ElectricalElement {
     public void stamp(Complex[][] y, Complex[] in, int[] terminals, Complex[] v,
                       double[] state, double omega) {
         alternatingInput = omega != 0.0;
+        if (chargeEmf > 0.0) {
+            // Without a battery that answers, the rectifier blocks.
+            boolean blocked = v[terminals[0]].re - v[terminals[1]].re > chargeEmf;
+            Stamps.thevenin(y, in, terminals[0], terminals[1],
+                new Complex(1.0 / (blocked ? BLOCKED_R_OHM : CHARGE_R_OHM), 0.0), new Complex(chargeEmf, 0.0));
+            if (chargeWatts > 0.0 && outputMagnitude > 1.0) {
+                Stamps.admittance(y, terminals[2], terminals[3],
+                    new Complex(chargeWatts / (outputMagnitude * outputMagnitude), 0.0));
+            }
+            return;
+        }
         if (tripped.getAsBoolean()) {
             return;
         }
@@ -196,6 +212,9 @@ public final class ConverterElement implements ElectricalElement {
                 outputMagnitude = across.magnitude();
                 outputPhase = outputMagnitude > 0.0 ? across.phase() : 0.0;
             }
+            if (it.length > 0 && it[0] != null) {
+                chargeAmps = -it[0].re;
+            }
             if (it.length > 2 && it[2] != null) {
                 iOut = it[2].magnitude();
             }
@@ -218,6 +237,22 @@ public final class ConverterElement implements ElectricalElement {
 
     public double outputMagnitude() {
         return outputMagnitude;
+    }
+
+    /**
+     * Turns the device round: the output pair takes power from a live AC line, the input pair charges a battery.
+     *
+     * @param volts behind {@link #CHARGE_R_OHM} on the battery side; 0 to stop
+     * @param watts taken from the line
+     */
+    public void setCharging(double volts, double watts) {
+        chargeEmf = volts;
+        chargeWatts = watts;
+    }
+
+    /** Current out of the input pair at the last solve; positive while it charges. */
+    public double chargeAmps() {
+        return chargeAmps;
     }
 
     public void setFollowOhms(double ohms) {

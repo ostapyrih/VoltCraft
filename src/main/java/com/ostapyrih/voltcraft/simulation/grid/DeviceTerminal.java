@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 /** One terminal of a device and the terminal pair it belongs to. */
 public record DeviceTerminal(TerminalRole role, Port port) {
-    public enum Port { ONLY, INPUT, OUTPUT }
+    public enum Port { ONLY, INPUT, OUTPUT, HIGH, LOW }
 
     /** Terminal on the hit side, the nearest one where there are several; on the lid or the base, at the nearest edge. */
     @Nullable
@@ -30,6 +30,9 @@ public record DeviceTerminal(TerminalRole role, Port port) {
         int i = Terminals.nearest(device, side, hit);
         if (i < 0) {
             return null;
+        }
+        if (device.isTransformer()) {
+            return new DeviceTerminal(device.getTerminalRoles()[i], i < 2 ? Port.HIGH : Port.LOW);
         }
         int output = device.outputTerminal();
         return new DeviceTerminal(device.getTerminalRoles()[i], output == 0 || output >= device.getTerminalPositions().length

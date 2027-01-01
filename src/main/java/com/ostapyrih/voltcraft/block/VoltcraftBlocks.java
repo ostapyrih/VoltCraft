@@ -33,10 +33,8 @@ import com.ostapyrih.voltcraft.block.switchgear.*;
 import com.ostapyrih.voltcraft.block.wiring.*;
 import com.ostapyrih.voltcraft.device.PowerAdapter;
 import com.ostapyrih.voltcraft.simulation.chemistry.BatteryChemistry;
-import com.ostapyrih.voltcraft.simulation.conversion.ConverterType;
 import com.ostapyrih.voltcraft.simulation.conversion.InverterType;
 import com.ostapyrih.voltcraft.simulation.conversion.RectifierType;
-import com.ostapyrih.voltcraft.simulation.conversion.TransformerType;
 import com.ostapyrih.voltcraft.simulation.generation.SolarPanelType;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -284,27 +282,9 @@ public class VoltcraftBlocks {
         "battery_block_nicd", s -> new BatteryBlock(s, BatteryChemistry.NICD, 20, 25), batterySettings()
     );
 
-    // --- Power Conversion: DC-DC Switched-Mode Converters & Linear LDO ---
-    public static final Block CONVERTER_DC_BUCK = register(
-        "converter_dc_buck", s -> new ConverterBlock(s, ConverterType.BUCK), conversionSettings()
-    );
-    public static final Block CONVERTER_DC_BOOST = register(
-        "converter_dc_boost", s -> new ConverterBlock(s, ConverterType.BOOST), conversionSettings()
-    );
-    public static final Block CONVERTER_DC_BUCK_BOOST = register(
-        "converter_dc_buck_boost", s -> new ConverterBlock(s, ConverterType.BUCK_BOOST), conversionSettings()
-    );
-    public static final Block REGULATOR_LINEAR_LDO = register(
-        "regulator_linear_ldo", s -> new ConverterBlock(s, ConverterType.LINEAR_LDO), conversionSettings()
-    );
-
-    // --- Power Conversion: AC Transformers ---
-    public static final Block TRANSFORMER_AC_STEP_DOWN = register(
-        "transformer_ac_step_down", s -> new TransformerBlock(s, TransformerType.STEP_DOWN), conversionSettings()
-    );
-    public static final Block TRANSFORMER_AC_STEP_UP = register(
-        "transformer_ac_step_up", s -> new TransformerBlock(s, TransformerType.STEP_UP), conversionSettings()
-    );
+    // --- Power Conversion: DC Converter and Transformer ---
+    public static final Block CONVERTER_DC = register("converter_dc", ConverterBlock::new, conversionSettings());
+    public static final Block TRANSFORMER_AC = register("transformer_ac", TransformerBlock::new, conversionSettings());
 
     // --- Power Conversion: AC-DC Rectifiers ---
     public static final Block RECTIFIER_BRIDGE = register(
@@ -319,9 +299,6 @@ public class VoltcraftBlocks {
     );
 
     // --- Power Conversion: DC-AC Inverters ---
-    public static final Block INVERTER_SQUARE_WAVE = register(
-        "inverter_square_wave", s -> new InverterBlock(s, InverterType.SQUARE_WAVE), conversionSettings()
-    );
     public static final Block INVERTER_MODIFIED_SINE = register(
         "inverter_modified_sine", s -> new InverterBlock(s, InverterType.MODIFIED_SINE), conversionSettings()
     );

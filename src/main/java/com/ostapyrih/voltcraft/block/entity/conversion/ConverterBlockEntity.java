@@ -1,51 +1,24 @@
 package com.ostapyrih.voltcraft.block.entity.conversion;
 
-import com.ostapyrih.voltcraft.block.conversion.ConverterBlock;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
-import com.ostapyrih.voltcraft.simulation.conversion.ConverterType;
-import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * Block entity for DC-DC switched-mode converters (Buck, Boost, Buck-Boost) and linear LDO regulators.
- */
+/** DC converter with four switches around one coil, like those sold for cars and boats. */
 public class ConverterBlockEntity extends AbstractPowerConverterBlockEntity {
-
-    private final ConverterType converterType;
-
-    public ConverterBlockEntity(BlockPos pos, BlockState state, ConverterType converterType) {
-        super(VoltcraftBlockEntityTypes.CONVERTER_BLOCK_ENTITY, pos, state);
-        this.converterType = converterType;
-        this.targetOutputVoltage = converterType.getDefaultTargetVoltage();
-    }
+    public static final double EFFICIENCY = 0.95;
+    public static final double MIN_INPUT_VOLTS = 8.0;
+    public static final double MAX_INPUT_VOLTS = 60.0;
+    public static final double MAX_AMPS = 50.0;
+    public static final double MAX_WATTS = 1200.0;
 
     public ConverterBlockEntity(BlockPos pos, BlockState state) {
-        this(
-            pos,
-            state,
-            state.getBlock() instanceof ConverterBlock cb ? cb.getConverterType() : ConverterType.BUCK
-        );
-    }
-
-    public ConverterType getConverterType() {
-        return converterType;
+        super(VoltcraftBlockEntityTypes.CONVERTER_BLOCK_ENTITY, pos, state);
     }
 
     @Override
     public boolean acceptsInputFrequency(double frequencyHz) {
         return frequencyHz <= 0.001; // DC only
-    }
-
-    /** A linear regulator holds its output against the swings of its input; a loop of 40 dB leaves a hundredth. */
-    @Override
-    public double outputRipple(double farads, double ohms) {
-        return converterType.isLinearDissipative() ? 0.01 * inputWaveform.ripple() : super.outputRipple(farads, ohms);
-    }
-
-    @Override
-    public double getOutputFrequency() {
-        return 0.0; // DC output
     }
 
     @Override
@@ -54,33 +27,23 @@ public class ConverterBlockEntity extends AbstractPowerConverterBlockEntity {
     }
 
     @Override
-    public int getTypeKind() {
-        return 0; // DC-DC
-    }
-
-    @Override
-    public boolean isACSource() {
-        return ConverterElement.isACOutput(getTypeKind());
-    }
-
-    @Override
     public double getEfficiency() {
-        return converterType.calculateEfficiency(inputVoltage, outputVoltageEmf);
+        return EFFICIENCY;
     }
 
     @Override
     public double getMinInputVoltage() {
-        return converterType.getMinInputVoltage();
+        return MIN_INPUT_VOLTS;
     }
 
     @Override
     public double getMaxInputVoltage() {
-        return converterType.getMaxInputVoltage();
+        return MAX_INPUT_VOLTS;
     }
 
     @Override
     public double getMaxOutputCurrent() {
-        return converterType.getMaxCurrentAmps();
+        return Math.min(MAX_AMPS, MAX_WATTS / Math.max(1.0, targetOutputVoltage));
     }
 
     @Override
@@ -95,11 +58,11 @@ public class ConverterBlockEntity extends AbstractPowerConverterBlockEntity {
 
     @Override
     public double getTotalHarmonicDistortion() {
-        return 0.0; // DC output has 0% THD
+        return 0.0;
     }
 
     @Override
     protected double computeOutputVoltage(double inputVoltage) {
-        return converterType.calculateOutputVoltage(inputVoltage, targetOutputVoltage);
+        return inputVoltage < MIN_INPUT_VOLTS ? 0.0 : targetOutputVoltage;
     }
 }

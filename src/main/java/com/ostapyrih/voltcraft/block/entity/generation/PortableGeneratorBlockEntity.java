@@ -211,6 +211,11 @@ public class PortableGeneratorBlockEntity extends BlockEntity implements KernelA
 
     /** An engine that runs nearly unloaded soots up, so it keeps a share of the load. */
     @Override
+    public double headroomWatts() {
+        return RATED_POWER_WATTS - getLastDeliveredPowerWatts();
+    }
+
+    @Override
     public double spareLoadWatts() {
         return getLastDeliveredPowerWatts() - MIN_LOAD_SHARE * RATED_POWER_WATTS;
     }

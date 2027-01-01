@@ -134,10 +134,10 @@ be told from an inverter by its colour only (seen by the user 2026-12-31).
 | | `battery_block_lifepo4`, `battery_block_lto` | Metal rack module with handles and a row of charge lamps |
 | | `battery_block_nicd`, `battery_block_nimh` | Row of separate cells in a steel tray |
 | | `battery_rack_modular`, `battery_bench` | Cells are seen in their places; the bench stays as large as a table |
-| **3. Conversion** | five inverters | Flat case with cooling fins, screen and fan; stands on the floor |
+| **3. Conversion** | four inverters | Flat case with cooling fins, screen and fan; stands on the floor |
 | | `charge_controller_mppt`, `battery_charger_mains` | Small wall case with fins and a screen |
-| | four DC converters | Small finned brick on a mounting plate |
-| | three rectifiers, two transformers | Diodes on a heat sink; iron core with two copper coils |
+| | DC converter | Small finned brick on a mounting plate |
+| | three rectifiers, transformer | Diodes on a heat sink; iron core with two copper coils |
 | | `capacitor_bank`, two energy bridges | Row of tall cans; case with a coil in the middle |
 | **4. Switchgear** | `circuit_breaker`, `residual_current_breaker`, `fuse_box` | Small box on the wall or floor with a lever or a cartridge behind glass |
 | | `knife_switch`, `contactor_relay`, `copper_busbar` | Open copper blades that move; contactor on a rail; bar on insulators |
@@ -153,8 +153,8 @@ be told from an inverter by its colour only (seen by the user 2026-12-31).
 | Inverter, 3 to 8 kW | 45 × 20 × 55 on a wall | screws for the battery, sockets or L and N |
 | Solar controller, 60 A | 25 × 10 × 30 on a wall | screws |
 | Battery block charger, 1500 W | 30 × 12 × 20 | cord and two clamps |
-| Buck, boost converter | 25 × 15 × 7 | screws |
-| Linear regulator, bridge rectifier | 10 × 8 × 5 on a heat sink | screws |
+| DC converter | 25 × 15 × 7 | screws |
+| Bridge rectifier | 10 × 8 × 5 on a heat sink | screws |
 | Transformer, 5 kVA | 25 × 20 × 25 | screws |
 | Breaker, fuse, contactor | 2 to 7 × 7 × 9 on a rail | screws |
 
@@ -295,7 +295,7 @@ Hardly any new blocks. Checked in the code and with a trial calculation on 2026-
 | Question | Found | What to do |
 | --- | --- | --- |
 | Can the solver carry 10 kV? | Yes for a source, a line and a resistor: 230 V to 35 kV settle in the first tick. Constant-power loads were not tried | Step limit and tolerance in proportion to the voltage of the network, tests at 10 kV |
-| Does a transformer join its sides? | No. It takes the power of its output from its input **a tick later**, one way only, without losses at no load | A real two-winding model in the matrix: ratio, impedance, no-load loss. A short on one side then trips the other, power flows both ways, and many transformers in a row do not lag |
+| Does a transformer join its sides? | ✅ Yes, since 2027-01-01 (`TransformerElement`): ratio, impedance and no-load loss in the matrix, power both ways, no lag | Other ratios and sizes as blocks of G need them |
 | What do unloaded chunks do? | Their cables leave the network, so a line through them is **cut** | Lines and transformers there stay in the calculation, from saved data. Sources and loads there stand still; a station may keep its own chunks loaded, with a limit in the server config |
 | How long can a line be? | One block entity per block of thin wire | A span: one conductor between two poles, stored once like a cord, up to 48 blocks |
 | How many devices? | 100 devices on one network took 3.3 ms per tick here, 25 took 0.7 ms; the matrix is dense | Sparse elimination; separate networks solved apart. Target: 200 devices under 2 ms |
@@ -472,19 +472,18 @@ is not simulated yet.
 | `charge_controller_mppt` | Matches panel to battery | Works |
 | `generator_hand_crank` | Emergency start | Works |
 | `generator_portable_inverter` | Power without sun, for fuel | Works; runs in parallel when started on a live line |
-| `converter_dc_buck`, `converter_dc_boost` | One direction: cheap, strong, efficient | Works: 94% and 100 A down, 92% and 60 A up |
-| `converter_dc_buck_boost` | Input may be above or below the output, as with a battery | Works: both ways, but 90%, 40 A and a costlier recipe |
-| `regulator_linear_ldo` | Clean voltage for sensitive electronics behind a switching converter | Works: leaves a hundredth of the ripple, burns the voltage difference |
+| `converter_dc` | Another DC voltage, above or below the input, as from a battery | Works: 8–60 V in, 5–48 V out, 50 A, 1200 W, 95% |
+| `linear_regulator` (part) | Clean voltage inside electronics | In the oscilloscope recipe |
 | `capacitor_bank` | Smooths rectified mains | Works: 100 mF, 600 V DC |
-| `transformer_ac_step_down`, `transformer_ac_step_up` | High voltage for distance, low for use | Works |
+| `transformer_ac` | High voltage for distance, low for use | Works both ways: 230 / 24 V, 5 kVA |
 | `rectifier_bridge` | Cheap AC to DC | Works: 1.4 V drop |
 | `generator_three_phase` | Three wires instead of six | Works: 6 kW, 400 V |
 | `rectifier_three_phase` | DC bus for big machines without a bulk capacitor | Works: 540 V, 32 A |
 | `rectifier_active_synchronous` | Low loss at low voltage | Works: 0.05 V drop, matters at 12–24 V |
-| `inverter_square_wave`, `inverter_modified_sine` | Cheap AC for heaters and lamps | Works: distortion lowers the rectified bus and burdens transformers; consumer mods read the waveform |
+| `inverter_modified_sine` | Cheap AC for heaters and lamps | Works, 1500 W: distortion lowers the rectified bus and burdens transformers; consumer mods read the waveform |
 | `inverter_pure_sine` | AC for everything | Works |
 | `inverter_grid_tie` | Feeds an AC grid that already runs, saves its fuel | Works: feeds a running line, leaves the generator 30% load |
-| `inverter_hybrid_ess` | Backup: battery takes over when the grid fails | Works: stands by beside a grid, carries the line without one |
+| `inverter_hybrid_ess` | Backup: battery takes over when the grid fails | Works: charges the battery with what the grid has left over, carries the line without one |
 | `converter_eu` | Bridge to machines of other mods (FE) | Works |
 | `converter_fe` | Bridge from generators of other mods (FE) to 230 V | Works |
 | `battery_block_lead_acid` | Cheap, heavy, short-lived | Works: 85% charge efficiency, 500 cycles |

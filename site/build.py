@@ -318,18 +318,18 @@ DEVICES = {
     "capacitor_bank": ACROSS,
     **{n: PANEL for n in NAMES if n.startswith("solar_panel") and "folding" not in n},
     **{n: BATTERY for n in NAMES if n.startswith(("battery_block", "battery_rack"))},
-    **{n: IN_OUT for n in NAMES if n.startswith(("converter_dc", "charge_controller", "regulator"))},
+    **{n: IN_OUT for n in NAMES if n.startswith(("converter_dc", "charge_controller"))},
     **{n: INVERTER for n in NAMES if n.startswith("inverter_")},
     "rectifier_bridge": AC_IN, "rectifier_active_synchronous": AC_IN,
     "rectifier_three_phase": {"back": ["L1", "L2", "L3", "N"], "front": ["+", "-"]},
-    "transformer_ac_step_down": {"back": ["L", "N"], "front": ["L", "N"]}, "transformer_ac_step_up": {"back": ["L", "N"], "front": ["L", "N"]},
+    "transformer_ac": {"back": ["L", "N"], "front": ["L", "N"]},
     "generator_hand_crank": BACK, "battery_charger_mains": {"front": ["+", "-"]}, "generator_portable_inverter": {"back": ["L", "N"]},
     "generator_three_phase": {"back": ["L1", "L2", "L3", "N"]},
     "converter_eu": {"back": ["L", "N"], "front": ["FE"], "left": ["FE"]},
     "converter_fe": {"back": ["L", "N"], "left": ["FE"], "right": ["FE"]},
     "circuit_breaker": LINE, "residual_current_breaker": LINE, "fuse_box": LINE,
 }
-SOCKETS = {"generator_portable_inverter": 2, "generator_three_phase": 3, "inverter_square_wave": 1, "inverter_modified_sine": 2,
+SOCKETS = {"generator_portable_inverter": 2, "generator_three_phase": 3, "inverter_modified_sine": 1,
            "inverter_pure_sine": 2, "inverter_hybrid_ess": 3, "converter_fe": 2}
 
 

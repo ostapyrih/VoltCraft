@@ -13,8 +13,6 @@ import com.ostapyrih.voltcraft.block.conversion.TransformerBlock;
 import com.ostapyrih.voltcraft.block.generation.ChargeControllerBlock;
 import com.ostapyrih.voltcraft.block.storage.CapacitorBankBlock;
 import com.ostapyrih.voltcraft.block.storage.MainsChargerBlock;
-import com.ostapyrih.voltcraft.simulation.conversion.ConverterType;
-import com.ostapyrih.voltcraft.simulation.conversion.TransformerType;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
@@ -39,8 +37,7 @@ final class DeviceModels {
         return switch (block) {
             case InverterBlock inverter -> inverter(name, inverter.getInverterType().getOutlets());
             case ChargeControllerBlock controller -> controller(name);
-            case TransformerBlock transformer -> transformer(name, transformer.getTransformerType() == TransformerType.STEP_DOWN);
-            case ConverterBlock converter when converter.getConverterType() == ConverterType.LINEAR_LDO -> heatSink(name, 0);
+            case TransformerBlock transformer -> transformer(name);
             case ConverterBlock converter -> brick(name);
             case RectifierBlock rectifier -> heatSink(name, name.endsWith("bridge") ? 4 : -4);
             case ThreePhaseRectifierBlock rectifier -> heatSink(name, 6);
@@ -167,7 +164,7 @@ final class DeviceModels {
         return model;
     }
 
-    /** @param parts diodes on the sink; negative for flat transistors; 0 for one regulator */
+    /** @param parts diodes on the sink; negative for flat transistors */
     private ModelFile heatSink(String name, int parts) {
         BlockModelBuilder model = start(name, name + "_case");
         texture(model, "lead", "battery_post");
@@ -177,10 +174,6 @@ final class DeviceModels {
             solid(model, "steel", 14.0 - 0.95 * i, 1.6, 2.5, 14.5 - 0.95 * i, 8, 13.5);
         }
         solid(model, "body", 5.2, 1.6, 2.6, 10.8, 2.2, 13.4);
-        if (parts == 0) {
-            solid(model, "dark", 5.8, 2.2, 4.5, 10.2, 5.4, 11.5);
-            cropOnLid(model, name + "_front", DISPLAY, 5.4, 8, 2.0);
-        }
         int rows = Math.abs(parts) / 2;
         for (int i = 0; i < Math.abs(parts); i++) {
             double x = i % 2 == 0 ? 6.6 : 9.4;
@@ -206,7 +199,7 @@ final class DeviceModels {
     }
 
     /** A closed iron core with a coil on each leg; the one for the higher voltage has more turns. */
-    private ModelFile transformer(String name, boolean stepDown) {
+    private ModelFile transformer(String name) {
         BlockModelBuilder model = start(name, "core_iron");
         texture(model, "coil", "coil_copper");
         solid(model, "body", 2.6, 0.8, 6, 13.4, 3.2, 10);
@@ -214,7 +207,7 @@ final class DeviceModels {
         for (boolean left : new boolean[]{false, true}) {
             double x = left ? 11.9 : 4.1;
             solid(model, "body", x - 1.5, 3.2, 6, x + 1.5, 10, 10);
-            double turns = left == stepDown ? 0.95 : 0.3;
+            double turns = left ? 0.95 : 0.3;
             solid(model, "coil", x - 1.5 - turns, 3.8, 6 - turns - 0.6, x + 1.5 + turns, 9.4, 10 + turns + 0.6);
             for (double y : new double[]{3.3, 9.4}) {
                 solid(model, "dark", x - 2.5, y, 4.3, x + 2.5, y + 0.5, 11.7);

@@ -326,15 +326,11 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("battery_block_nimh", "NiMH Battery Pack Block (24V 50Ah)");
         registerBlock("battery_block_nicd", "NiCd Battery Pack Block (24V 30Ah)");
 
-        // Power Conversion: DC-DC Converters & Linear LDO
-        registerBlock("converter_dc_buck", "Buck Step-Down Converter");
-        registerBlock("converter_dc_boost", "Boost Step-Up Converter");
-        registerBlock("converter_dc_buck_boost", "Buck-Boost SEPIC Converter");
-        registerBlock("regulator_linear_ldo", "Linear LDO Voltage Regulator");
+        // Power Conversion: DC Converter
+        registerBlock("converter_dc", "DC Converter (5-48V, 50A)");
 
-        // Power Conversion: AC Transformers
-        registerBlock("transformer_ac_step_down", "AC Step-Down Transformer (230V to 24V)");
-        registerBlock("transformer_ac_step_up", "AC Step-Up Transformer (24V to 230V)");
+        // Power Conversion: Transformer
+        registerBlock("transformer_ac", "Transformer (230V / 24V AC, 5kVA)");
 
         // Power Conversion: AC-DC Rectifiers
         registerBlock("rectifier_bridge", "Full-Wave Bridge Rectifier");
@@ -342,8 +338,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         registerBlock("rectifier_three_phase", "Three-Phase Bridge Rectifier (400V AC to 540V DC)");
 
         // Power Conversion: DC-AC Inverters
-        registerBlock("inverter_square_wave", "Square Wave Inverter (1500W)");
-        registerBlock("inverter_modified_sine", "Modified Sine Wave Inverter (3000W)");
+        registerBlock("inverter_modified_sine", "Modified Sine Wave Inverter (1500W)");
         registerBlock("inverter_pure_sine", "Pure Sine Wave SPWM Inverter (5000W)");
         registerBlock("inverter_grid_tie", "Synchronous Grid-Tie Inverter (6000W)");
         registerBlock("inverter_hybrid_ess", "Hybrid Multi-Mode Inverter ESS (8000W)");
@@ -406,6 +401,8 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         add("voltcraft.cell_size.li_socl2", "Li-SOCl2");
         add("voltcraft.terminal.in", "Input: %s");
         add("voltcraft.terminal.out", "Output: %s");
+        add("voltcraft.terminal.high", "230 V side: %s");
+        add("voltcraft.terminal.low", "24 V side: %s");
         add("voltcraft.terminal.positive", "+ (plus, DC)");
         add("voltcraft.terminal.negative", "\u2212 (minus, DC)");
         add("voltcraft.terminal.live", "L (live, AC)");
@@ -486,6 +483,7 @@ public class VoltcraftEnglishLanguageProvider extends LanguageProvider {
         // Power Electronics & Discrete Components
         add(VoltcraftItems.MOSFET_POWER_TRANSISTOR, "Power MOSFET Transistor");
         add(VoltcraftItems.SCHOTTKY_DIODE, "Schottky Barrier Diode");
+        add(VoltcraftItems.LINEAR_REGULATOR, "Linear Voltage Regulator");
         add(VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC, "Electrolytic Filter Capacitor");
         add(VoltcraftItems.COPPER_MAGNET_WIRE, "Enameled Copper Magnet Wire");
         add(VoltcraftItems.TRANSFORMER_CORE_LAMINATED, "Laminated Transformer Core");

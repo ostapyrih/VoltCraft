@@ -595,3 +595,7 @@ Reported by the user. Two causes, both measured with all five kinds: a bank that
 ## [2027-01-01] release | 0.12.1
 
 Modular panel, voltage relay, two-way and crossover switches, dimmer, timer switch and outdoor sockets, with the textures of the artist, and the fixes of charging, polarity and cords found in play.
+
+## [2027-01-01] feat | Five converters instead of ten
+
+Asked by the user, who found their roles crooked. One transformer with both windings in the matrix instead of two that passed power on a tick later; one DC converter instead of buck, boost and buck-boost; the linear regulator is a part; no square wave inverter, and the modified sine one is the cheap 1500 W one with the simple recipe (it had cost more than the pure sine). The hybrid charges its battery from what the grid has left over. The window of the transformer showed the DC input mode of an inverter; only the caption was wrong. It shows the side that feeds and the real screw sides now. Removed blocks are gone from worlds.

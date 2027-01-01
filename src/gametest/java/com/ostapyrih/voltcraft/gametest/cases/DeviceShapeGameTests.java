@@ -43,7 +43,7 @@ public class DeviceShapeGameTests {
         PortablePowerGameTests.floor(context);
         BlockPos pos = context.absolutePos(PLACE);
         for (Block block : new Block[]{VoltcraftBlocks.GENERATOR_PORTABLE_INVERTER, VoltcraftBlocks.GENERATOR_THREE_PHASE,
-            VoltcraftBlocks.INVERTER_SQUARE_WAVE, VoltcraftBlocks.INVERTER_PURE_SINE, VoltcraftBlocks.INVERTER_HYBRID_ESS, VoltcraftBlocks.CONVERTER_FE}) {
+            VoltcraftBlocks.INVERTER_MODIFIED_SINE, VoltcraftBlocks.INVERTER_PURE_SINE, VoltcraftBlocks.INVERTER_HYBRID_ESS, VoltcraftBlocks.CONVERTER_FE}) {
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 BlockState state = place(context, block, facing);
                 OutletHost host = (OutletHost) context.getLevel().getBlockEntity(pos);
@@ -84,11 +84,11 @@ public class DeviceShapeGameTests {
     public void testScrewsOfConvertersAndSwitchgearAreAtTheEdge(GameTestHelper context) {
         PortablePowerGameTests.floor(context);
         BlockPos pos = context.absolutePos(PLACE);
-        for (Block block : new Block[]{VoltcraftBlocks.INVERTER_SQUARE_WAVE, VoltcraftBlocks.INVERTER_MODIFIED_SINE, VoltcraftBlocks.INVERTER_PURE_SINE,
+        for (Block block : new Block[]{VoltcraftBlocks.INVERTER_MODIFIED_SINE, VoltcraftBlocks.INVERTER_PURE_SINE,
             VoltcraftBlocks.INVERTER_GRID_TIE, VoltcraftBlocks.INVERTER_HYBRID_ESS, VoltcraftBlocks.CHARGE_CONTROLLER_MPPT, VoltcraftBlocks.BATTERY_CHARGER_MAINS,
-            VoltcraftBlocks.CONVERTER_DC_BUCK, VoltcraftBlocks.CONVERTER_DC_BOOST, VoltcraftBlocks.CONVERTER_DC_BUCK_BOOST, VoltcraftBlocks.REGULATOR_LINEAR_LDO,
+            VoltcraftBlocks.CONVERTER_DC,
             VoltcraftBlocks.RECTIFIER_BRIDGE, VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS, VoltcraftBlocks.RECTIFIER_THREE_PHASE,
-            VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN, VoltcraftBlocks.TRANSFORMER_AC_STEP_UP, VoltcraftBlocks.CAPACITOR_BANK, VoltcraftBlocks.CONVERTER_FE,
+            VoltcraftBlocks.TRANSFORMER_AC, VoltcraftBlocks.CAPACITOR_BANK, VoltcraftBlocks.CONVERTER_FE,
             VoltcraftBlocks.CONVERTER_EU, VoltcraftBlocks.CIRCUIT_BREAKER, VoltcraftBlocks.RESIDUAL_CURRENT_BREAKER, VoltcraftBlocks.FUSE_BOX}) {
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 BlockState state = place(context, block, facing);

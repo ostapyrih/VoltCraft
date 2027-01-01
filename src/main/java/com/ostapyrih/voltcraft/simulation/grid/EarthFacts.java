@@ -61,13 +61,9 @@ record EarthFacts(Map<BlockPos, Double> rods, Map<BlockPos, Integer> leaks, Map<
             BlockPos pos = block.getBlockPos();
             TerminalRole[] roles = block.getTerminalRoles();
             // The output of a power station floats, as that of a real one.
-            if (block.isACSource() && !WireNodes.isVirtual(pos)) {
-                for (int i = block.outputTerminal(); i < roles.length; i++) {
-                    if (roles[i].isReturn()) {
-                        bonds.put(pos.immutable(), i);
-                        break;
-                    }
-                }
+            int bonded = block.bondedTerminal();
+            if (bonded >= 0 && !WireNodes.isVirtual(pos)) {
+                bonds.put(pos.immutable(), bonded);
             }
             boolean doubleInsulated = block.plugType() != null && !block.plugType().isEarthed();
             if (!doubleInsulated && world.isLoaded(pos) && Earthing.touchesWater(world, pos)) {

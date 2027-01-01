@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_bms_logic_board": {
+    "has_mosfet_power_transistor": {
       "conditions": {
         "items": [
           {
-            "items": "voltcraft:bms_logic_board"
+            "items": "voltcraft:mosfet_power_transistor"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_bms_logic_board"
+      "has_mosfet_power_transistor"
     ]
   ],
   "rewards": {

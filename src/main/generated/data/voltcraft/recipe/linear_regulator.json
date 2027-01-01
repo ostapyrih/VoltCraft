@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:ingots/aluminum"
+    },
+    "C": {
+      "item": "voltcraft:cable_copper_bare"
+    },
+    "N": {
+      "item": "voltcraft:doped_wafer_n"
+    },
+    "P": {
+      "item": "voltcraft:doped_wafer_p"
+    },
+    "R": {
+      "item": "voltcraft:rubber_sheet"
+    }
+  },
+  "pattern": [
+    "RAR",
+    "NPN",
+    "C C"
+  ],
+  "result": {
+    "count": 2,
+    "id": "voltcraft:linear_regulator"
+  }
+}

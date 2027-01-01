@@ -40,6 +40,8 @@ public final class TerminalLabel {
             case ONLY -> name;
             case INPUT -> Component.translatable(KEY + "in", name);
             case OUTPUT -> Component.translatable(KEY + "out", name);
+            case HIGH -> Component.translatable(KEY + "high", name);
+            case LOW -> Component.translatable(KEY + "low", name);
         };
     }
 

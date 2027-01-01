@@ -38,7 +38,7 @@ import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
 import com.ostapyrih.voltcraft.simulation.grid.ElectricalTickDedupe;
 
 /**
- * Base block entity for multi-port conversion hardware (DC-DC converters, transformers,
+ * Base block entity for multi-port conversion hardware (DC converters,
  * rectifiers, inverters): input side draws staged demand, output side sources staged EMF,
  * with no galvanic coupling between the pairs. Converters hold no kernel state;
  * trips and demand/EMF staging run in the discrete phase.
@@ -142,7 +142,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
 
                 case ConverterScreenHandler.PROP_TARGET_VOLTAGE_X10 -> (int) Math.round(targetOutputVoltage * 10.0);
                 case ConverterScreenHandler.PROP_TEMPERATURE_X10 -> (int) Math.round(temperatureCelsius * 10.0);
-                case ConverterScreenHandler.PROP_EFFICIENCY_X10 -> (int) Math.round(getEfficiency() * 1000.0);
+                case ConverterScreenHandler.PROP_EFFICIENCY_X10 -> (int) Math.round(shownEfficiency() * 1000.0);
                 case ConverterScreenHandler.PROP_THD_X10 -> (int) Math.round(getTotalHarmonicDistortion() * 10.0);
                 case ConverterScreenHandler.PROP_STATE_ORDINAL -> getElectricalState().ordinal();
                 case ConverterScreenHandler.PROP_FLAGS -> {
@@ -150,10 +150,11 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
                     if (tripped) flags |= 1;
                     if (isOutputConfigurable()) flags |= 2;
                     if (isGridTie()) flags |= 4;
+                    if (isCharging()) flags |= 8;
                     yield flags;
                 }
-                case ConverterScreenHandler.PROP_INPUT_PORT_DIR -> getInputPortDirection().ordinal();
-                case ConverterScreenHandler.PROP_OUTPUT_PORT_DIR -> getOutputPortDirection().ordinal();
+                case ConverterScreenHandler.PROP_INPUT_PORT_DIR -> screwSide(0, getInputPortDirection()).ordinal();
+                case ConverterScreenHandler.PROP_OUTPUT_PORT_DIR -> screwSide(2, getOutputPortDirection()).ordinal();
                 case ConverterScreenHandler.PROP_TYPE_KIND -> getTypeKind();
                 case ConverterScreenHandler.PROP_NOMINAL_INPUT_VOLTAGE_X10 -> (int) Math.round(getNominalInputVoltage() * 10.0);
                 default -> 0;
@@ -270,6 +271,14 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     @Override
     public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
         return new ConverterScreenHandler(syncId, playerInventory, this.worldPosition, this.propertyDelegate);
+    }
+
+    /** The face with the screws of a pair, for the window. */
+    protected Direction screwSide(int first, Direction otherwise) {
+        BlockPos[] outside = getTerminalPositions();
+        Direction side = first < outside.length ? Direction.fromDelta(outside[first].getX() - worldPosition.getX(),
+            outside[first].getY() - worldPosition.getY(), outside[first].getZ() - worldPosition.getZ()) : null;
+        return side != null ? side : otherwise;
     }
 
     public Direction getInputPortDirection() {
@@ -467,6 +476,10 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
             }
         }
         updateKernelReportedState(usableVIn, minVin, maxVin);
+        updateLoop();
+    }
+
+    protected final void updateLoop() {
         if (this instanceof LoopingDevice && LoopingDevice.isDue(this)) {
             int nextLevel = workingLoopLevel();
             if (nextLevel != loopLevel) {
@@ -474,6 +487,16 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
                 LoopingDevice.send(this);
             }
         }
+    }
+
+    /** Whether the device works backwards and charges the battery on its input. */
+    public boolean isCharging() {
+        return false;
+    }
+
+    /** Heat of a mode of work the base knows nothing about. */
+    protected double extraLossWatts() {
+        return 0.0;
     }
 
     /** What the server wants the loop of a {@link LoopingDevice} to play at. */
@@ -542,7 +565,7 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     private void updateKernelThermal(double prevDemandWatts, double telePOutWatts, double efficiency,
                                      double ambientC) {
         double delivered = Double.isFinite(telePOutWatts) ? Math.max(0.0, telePOutWatts) : 0.0;
-        double lossWatts = Math.max(0.0, Math.max(0.0, prevDemandWatts) - delivered);
+        double lossWatts = Math.max(0.0, Math.max(0.0, prevDemandWatts) - delivered) + extraLossWatts();
         double deltaAboveAmbient = temperatureCelsius - ambientC;
 
         double ratedPower = Math.max(MIN_RATED_POWER_W, getMaxOutputCurrent() * getNominalOutputVoltage());
@@ -592,6 +615,11 @@ public abstract class AbstractPowerConverterBlockEntity extends BlockEntity impl
     }
 
     public abstract double getEfficiency();
+
+    /** Efficiency at present, for the window. */
+    protected double shownEfficiency() {
+        return getEfficiency();
+    }
 
     /** Efficiency the cooling is designed for; losses beyond it make the device run hotter. */
     protected double getRatedEfficiency() {

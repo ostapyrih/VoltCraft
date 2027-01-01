@@ -162,6 +162,11 @@ public final class SupplyPart implements KernelAttachedBlock {
     }
 
     @Override
+    public double headroomWatts() {
+        return output == null ? 0.0 : element.emf() * output.maxAmps().getAsDouble() - element.out.watts();
+    }
+
+    @Override
     public double spareLoadWatts() {
         return element.out.watts();
     }

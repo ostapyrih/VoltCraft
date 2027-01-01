@@ -36,7 +36,7 @@ public class ConverterScreenHandler extends AbstractContainerMenu implements Blo
     public static final int PROP_EFFICIENCY_X10 = 12;
     public static final int PROP_THD_X10 = 13;
     public static final int PROP_STATE_ORDINAL = 14;
-    public static final int PROP_FLAGS = 15; // bit 0: tripped, bit 1: configurable, bit 2: grid-tie
+    public static final int PROP_FLAGS = 15; // bit 0: tripped, bit 1: configurable, bit 2: grid-tie, bit 3: charging
     public static final int PROP_INPUT_PORT_DIR = 16;
     public static final int PROP_OUTPUT_PORT_DIR = 17;
     public static final int PROP_TYPE_KIND = 18; // 0: DC-DC, 1: Inverter, 2: Transformer, 3: Rectifier, 4: Charge Controller
@@ -168,6 +168,11 @@ public class ConverterScreenHandler extends AbstractContainerMenu implements Blo
 
     public boolean isConfigurable() {
         return (propertyDelegate.get(PROP_FLAGS) & 2) != 0;
+    }
+
+    /** The inverter works backwards and charges its battery. */
+    public boolean isCharging() {
+        return (propertyDelegate.get(PROP_FLAGS) & 8) != 0;
     }
 
     public boolean isGridTie() {

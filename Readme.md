@@ -29,8 +29,8 @@ heats up, an overloaded one burns, a full battery stops taking current, and noth
 | The multimeter on a charge controller: 40.62 V from the panel, 12.56 V into the battery | Plugs, sockets and an extension lead |
 | ![Generators, a hand dynamo and solar panels, flat and leaning](docs/images/sources.png) | ![A cell rack and five kinds of battery blocks](docs/images/batteries.png) |
 | Generators, a hand dynamo and solar panels | The bench, a rack of 18650 cells, NiMH, NiCd, LTO, LiFePO₄ and lead-acid |
-| ![A battery charger, a solar controller and five inverters](docs/images/converters.png) | ![Knife switches, fuses and breakers](docs/images/switchgear.png) |
-| A battery charger, a solar controller and five inverters | Knife switches, an empty, a blown and a good fuse, a tripped and a closed breaker |
+| ![A battery charger, a solar controller and four inverters](docs/images/converters.png) | ![Knife switches, fuses and breakers](docs/images/switchgear.png) |
+| A battery charger, a solar controller and four inverters | Knife switches, an empty, a blown and a good fuse, a tripped and a closed breaker |
 | ![Power stations, one of them on a folding panel](docs/images/stations.png) | ![USB sockets and adapters for USB, 12 and 24 V](docs/images/adapters.png) |
 | Power stations of 3600, 1024 and 256 Wh | A USB socket, and adapters for 12 V, 24 V, USB and USB-C |
 | ![Four types of plugs in their sockets](docs/images/plugs.png) | ![Folding panels charge cells and a power bank over USB](docs/images/portable.png) |
@@ -51,7 +51,7 @@ The figures in these pictures come from the running simulation.
 - **Generation:** four kinds of solar panels that can be tilted and shade each other, an MPPT charge controller, a hand crank, a portable and a three-phase fuel generator.
 - **Low voltage:** adapters for 5 V, 12 V, 24 V and USB-C that sit in a socket, USB sockets for the wall, and a thin two-core cable.
 - **Portable power:** folding solar panels of 25, 50 and 100 W, power banks, and power stations of 256, 1024 and 3600 Wh with sockets, USB and 12 V.
-- **Conversion:** DC-DC converters, transformers, rectifiers, and inverters from square wave to pure sine. The waveform matters: a rectifier after a square wave gives less voltage, and a transformer runs hotter.
+- **Conversion:** a DC converter that lowers and raises, a transformer that works both ways, rectifiers, and inverters from a cheap stepped one to a hybrid that charges its battery from the generator. The waveform matters: behind a modified sine a rectifier gives less voltage and a transformer runs hotter.
 - **Safety:** short circuits trip or burn what is not protected, bare live wires shock, also through water. Gloves and a residual-current breaker protect you.
 - **Earthing:** ground rods, earth wires and the soil are part of the circuit. A live wire on an earthed case trips the breaker, and a supply without earth floats, as in real life.
 - **Multimeter** on two AA cells. It shows volts, amps and watts, and says why a circuit does not work.

@@ -132,20 +132,15 @@ public class VoltcraftItems {
     public static final Item BATTERY_BLOCK_NIMH = registerBlockItem("battery_block_nimh", VoltcraftBlocks.BATTERY_BLOCK_NIMH);
     public static final Item BATTERY_BLOCK_NICD = registerBlockItem("battery_block_nicd", VoltcraftBlocks.BATTERY_BLOCK_NICD);
 
-    // --- Power Conversion: DC-DC Converters & Linear LDO ---
-    public static final Item CONVERTER_DC_BUCK = registerBlockItem("converter_dc_buck", VoltcraftBlocks.CONVERTER_DC_BUCK);
-    public static final Item CONVERTER_DC_BOOST = registerBlockItem("converter_dc_boost", VoltcraftBlocks.CONVERTER_DC_BOOST);
-    public static final Item CONVERTER_DC_BUCK_BOOST = registerBlockItem("converter_dc_buck_boost", VoltcraftBlocks.CONVERTER_DC_BUCK_BOOST);
-    public static final Item REGULATOR_LINEAR_LDO = registerBlockItem("regulator_linear_ldo", VoltcraftBlocks.REGULATOR_LINEAR_LDO);
+    // --- Power Conversion: DC Converter ---
+    public static final Item CONVERTER_DC = registerBlockItem("converter_dc", VoltcraftBlocks.CONVERTER_DC);
 
-    public static final Item TRANSFORMER_AC_STEP_DOWN = registerBlockItem("transformer_ac_step_down", VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN);
-    public static final Item TRANSFORMER_AC_STEP_UP = registerBlockItem("transformer_ac_step_up", VoltcraftBlocks.TRANSFORMER_AC_STEP_UP);
+    public static final Item TRANSFORMER_AC = registerBlockItem("transformer_ac", VoltcraftBlocks.TRANSFORMER_AC);
 
     public static final Item RECTIFIER_BRIDGE = registerBlockItem("rectifier_bridge", VoltcraftBlocks.RECTIFIER_BRIDGE);
     public static final Item RECTIFIER_THREE_PHASE = registerBlockItem("rectifier_three_phase", VoltcraftBlocks.RECTIFIER_THREE_PHASE);
     public static final Item RECTIFIER_ACTIVE_SYNCHRONOUS = registerBlockItem("rectifier_active_synchronous", VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS);
 
-    public static final Item INVERTER_SQUARE_WAVE = registerBlockItem("inverter_square_wave", VoltcraftBlocks.INVERTER_SQUARE_WAVE);
     public static final Item INVERTER_MODIFIED_SINE = registerBlockItem("inverter_modified_sine", VoltcraftBlocks.INVERTER_MODIFIED_SINE);
     public static final Item INVERTER_PURE_SINE = registerBlockItem("inverter_pure_sine", VoltcraftBlocks.INVERTER_PURE_SINE);
     public static final Item INVERTER_GRID_TIE = registerBlockItem("inverter_grid_tie", VoltcraftBlocks.INVERTER_GRID_TIE);
@@ -200,6 +195,7 @@ public class VoltcraftItems {
     // --- Discrete Electronic Components ---
     public static final Item MOSFET_POWER_TRANSISTOR = registerItem("mosfet_power_transistor", Item::new);
     public static final Item SCHOTTKY_DIODE = registerItem("schottky_diode", Item::new);
+    public static final Item LINEAR_REGULATOR = registerItem("linear_regulator", Item::new);
     public static final Item FILTER_CAPACITOR_ELECTROLYTIC = registerItem("filter_capacitor_electrolytic", Item::new);
     public static final Item COPPER_MAGNET_WIRE = registerItem("copper_magnet_wire", Item::new);
     public static final Item TRANSFORMER_CORE_LAMINATED = registerItem("transformer_core_laminated", Item::new);

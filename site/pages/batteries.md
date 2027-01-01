@@ -36,6 +36,8 @@ One monocrystalline panel fills an empty LiFePO₄ block in about 11 Minecraft d
 - It charges up to 60 V: one LiFePO₄ block, up to two LTO, NiMH or NiCd blocks in a chain, or up to four lead-acid ones.
 - Right-click it to see the charge, volts and amps, or what is wrong.
 
+**From a generator, through the inverter:** the [[inverter_hybrid_ess]] charges its battery with whatever the generator has left over: [how](converters.html#the-hybrid-charges-by-itself).
+
 **From the sun:** panels with the [[charge_controller_mppt]].
 
 > A DC converter is no charger. It holds 12, 24 or 48 V and stops there, while a full battery needs more.

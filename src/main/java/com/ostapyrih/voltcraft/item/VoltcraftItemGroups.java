@@ -78,6 +78,7 @@ public class VoltcraftItemGroups {
                 // Power Electronics & Discrete Components
                 entries.accept(VoltcraftItems.MOSFET_POWER_TRANSISTOR);
                 entries.accept(VoltcraftItems.SCHOTTKY_DIODE);
+                entries.accept(VoltcraftItems.LINEAR_REGULATOR);
                 entries.accept(VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC);
                 entries.accept(VoltcraftItems.COPPER_MAGNET_WIRE);
                 entries.accept(VoltcraftItems.TRANSFORMER_CORE_LAMINATED);
@@ -187,15 +188,11 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.BATTERY_BLOCK_NIMH);
                 entries.accept(VoltcraftBlocks.BATTERY_BLOCK_NICD);
 
-                // Power Conversion: DC-DC Converters & Linear LDO
-                entries.accept(VoltcraftBlocks.CONVERTER_DC_BUCK);
-                entries.accept(VoltcraftBlocks.CONVERTER_DC_BOOST);
-                entries.accept(VoltcraftBlocks.CONVERTER_DC_BUCK_BOOST);
-                entries.accept(VoltcraftBlocks.REGULATOR_LINEAR_LDO);
+                // Power Conversion: DC Converter
+                entries.accept(VoltcraftBlocks.CONVERTER_DC);
 
-                // Power Conversion: AC Transformers
-                entries.accept(VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN);
-                entries.accept(VoltcraftBlocks.TRANSFORMER_AC_STEP_UP);
+                // Power Conversion: Transformer
+                entries.accept(VoltcraftBlocks.TRANSFORMER_AC);
 
                 // Power Conversion: AC-DC Rectifiers
                 entries.accept(VoltcraftBlocks.RECTIFIER_BRIDGE);
@@ -203,7 +200,6 @@ public class VoltcraftItemGroups {
                 entries.accept(VoltcraftBlocks.RECTIFIER_THREE_PHASE);
 
                 // Power Conversion: DC-AC Inverters
-                entries.accept(VoltcraftBlocks.INVERTER_SQUARE_WAVE);
                 entries.accept(VoltcraftBlocks.INVERTER_MODIFIED_SINE);
                 entries.accept(VoltcraftBlocks.INVERTER_PURE_SINE);
                 entries.accept(VoltcraftBlocks.INVERTER_GRID_TIE);

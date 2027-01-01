@@ -20,13 +20,12 @@ $$\tilde{V} = V_{\text{RMS}} \angle \theta \qquad \tilde{I} = I_{\text{RMS}} \an
 ## 2. Inverter Topologies & Waveform Quality
 
 > **Code source:** `simulation/conversion/InverterType.java` — exact THD / efficiency / power / voltage.
-> All five output $230\text{ V}$ nominal. DC input modes with UVLO/OVP are implemented in
+> All four output $230\text{ V}$ nominal. DC input modes with UVLO/OVP are implemented in
 > `InverterBlockEntity` (12 V in: UVLO 10 V / OVP 16.5 V; 24 V in: 20 V / 33 V; 48 V in: 40 V / 66 V).
 
 | Inverter (code) | Block ID | THD | $\eta$ | Max power | Grid-tie | ATS |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Square Wave | `voltcraft:inverter_square_wave` | $48.0\%$ | $0.90$ | $1500\text{ W}$ | no | no |
-| Modified Sine | `voltcraft:inverter_modified_sine` | $29.0\%$ | $0.92$ | $3000\text{ W}$ | no | no |
+| Modified Sine | `voltcraft:inverter_modified_sine` | $29.0\%$ | $0.90$ | $1500\text{ W}$ | no | no |
 | Pure Sine SPWM | `voltcraft:inverter_pure_sine` | $2.5\%$ | $0.96$ | $5000\text{ W}$ | no | no |
 | Synchronous Grid-Tie | `voltcraft:inverter_grid_tie` | $2.0\%$ | $0.97$ | $6000\text{ W}$ | **yes** (PLL + 2-tick anti-islanding) | no |
 | Hybrid ESS Multi-Mode | `voltcraft:inverter_hybrid_ess` | $2.0\%$ | $0.96$ | $8000\text{ W}$ | **yes** | **yes** ($<10\text{ ms}$ ATS) |
@@ -43,9 +42,9 @@ Square Wave                  Modified Sine Wave           Pure Sine Wave (SPWM)
    (THD ~ 48%)                  (THD ~ 29%)                 (THD < 3%)
 ```
 
-1. **Square Wave (Tier 1):** Simple push-pull H-bridge ($\text{THD} \approx 48\%$). Inexpensive early game; causes buzzing and overheats motors and electronics (effects on consumers are planned for Phases 11 and 12).
-2. **Modified Sine (Tier 2):** 3-level stepped waveform ($\text{THD} \approx 29\%$). Powers resistive heaters and universal motors safely.
-3. **Pure Sine Wave SPWM (Tier 3):** High-frequency SPWM with LC filter ($\text{THD} < 3\%$). Smooth clean sinusoidal wave safe for computers, medical tools, and precision factory machines. Peak efficiency $95\text{--}98\%$.
+1. **Square Wave:** not in the mod any more (2027-01-01): hardly sold today, and it did the same job as the next one. Its figures stay here as the reference for the waveform.
+2. **Modified Sine, the cheap one:** 3-level stepped waveform ($\text{THD} \approx 29\%$). Powers resistive heaters and universal motors safely.
+3. **Pure Sine Wave SPWM:** High-frequency SPWM with LC filter ($\text{THD} < 3\%$). Smooth clean sinusoidal wave safe for computers, medical tools, and precision factory machines. Peak efficiency $95\text{--}98\%$.
 
 ### 2.1 What the waveform does in the simulation
 The solver works with RMS phasors; each AC network also carries a `Waveform` (distortion and crest factor,
@@ -77,27 +76,17 @@ Resistive loads notice nothing, because the RMS voltage is the same. The transfo
 > Exact patterns from `VoltcraftRecipeGenerator` / `src/main/generated/data/voltcraft/recipe/inverter_*.json`.
 > Previous wiki patterns (transformer-core/redstone-dust, comparator, steel-sheet variants) were stale.
 
-### 4.1 Square Wave Inverter (`voltcraft:inverter_square_wave`)
+### 4.1 Modified Sine Wave Inverter (`voltcraft:inverter_modified_sine`)
 ```
 Pattern IMI/LWE/CRN (I = iron ingot, M = MOSFET, L = laminated core,
 W = magnet wire, E = capacitor, C = bare Cu, R = repeater, N = insulated Cu):
 [ Iron Ingot ] [ Power MOSFET ] [ Iron Ingot ]
 [ Laminated Core ] [ Magnet Wire ] [ Capacitor ]
 [ Bare Copper Wire ] [ Repeater ] [ Insulated Copper Cable ]
-==> Yields: 1x Square Wave Inverter (1500W)
+==> Yields: 1x Modified Sine Wave Inverter (1500W)
 ```
 
-### 4.2 Modified Sine Wave Inverter (`voltcraft:inverter_modified_sine`)
-```
-Pattern AMA/MLE/CBN (A = aluminum, M = MOSFET, L = core, E = capacitor,
-C = bare Cu, B = BMS, N = insulated Cu):
-[ Aluminum Ingot ] [ Power MOSFET ] [ Aluminum Ingot ]
-[ Power MOSFET ] [ Laminated Core ] [ Capacitor ]
-[ Bare Copper Wire ] [ BMS Board ] [ Insulated Copper Cable ]
-==> Yields: 1x Modified Sine Wave Inverter (3000W)
-```
-
-### 4.3 Pure Sine Wave SPWM Inverter (`voltcraft:inverter_pure_sine`)
+### 4.2 Pure Sine Wave SPWM Inverter (`voltcraft:inverter_pure_sine`)
 ```
 Pattern AMA/BLW/HEN (A = aluminum, M = MOSFET, B = BMS, L = core,
 W = magnet wire, H = heavy Cu, E = capacitor, N = insulated Cu):
@@ -107,7 +96,7 @@ W = magnet wire, H = heavy Cu, E = capacitor, N = insulated Cu):
 ==> Yields: 1x Pure Sine Wave Inverter (5000W)
 ```
 
-### 4.4 Synchronous Grid-Tie Inverter (`voltcraft:inverter_grid_tie`)
+### 4.3 Synchronous Grid-Tie Inverter (`voltcraft:inverter_grid_tie`)
 ```
 Pattern SMS/BLR/HEN (S = silver ingot, M = MOSFET, B = BMS, L = core,
 R = contactor relay, H = heavy Cu, E = capacitor, N = insulated Cu):
@@ -117,7 +106,7 @@ R = contactor relay, H = heavy Cu, E = capacitor, N = insulated Cu):
 ==> Yields: 1x Grid-Tie Inverter (6000W)
 ```
 
-### 4.5 Hybrid ESS Multi-Mode Inverter (`voltcraft:inverter_hybrid_ess`)
+### 4.4 Hybrid ESS Multi-Mode Inverter (`voltcraft:inverter_hybrid_ess`)
 ```
 Pattern GMG/BRB/HLN (G = gold ingot, M = MOSFET, B = BMS, R = contactor,
 H = heavy Cu, L = core, N = insulated Cu):
@@ -129,10 +118,20 @@ H = heavy Cu, L = core, N = insulated Cu):
 
 ---
 
-## 5. Terminals and Sockets
+## 5. The Hybrid Charges its Battery
+
+Decided 2027-01-01, as real ones of this kind do. Code: `InverterBlockEntity.chargeFromGrid`, `ConverterElement.setCharging`.
+
+* With another source on its AC side it turns round: the output pair takes power from the line, the input pair charges the battery.
+* Up to 100 A, efficiency 0.93. Full current, then the full voltage of the pack, then float (`BankView`), with the loss in the battery wires made up for.
+* It takes only what the sources have left over (`KernelAttachedBlock.headroomWatts()`): an 1800 W generator stays at its rating, and a kettle switched on pushes the charging back within the next ticks.
+* It works with a battery too low for the inverter itself, so an empty one comes back.
+* When the grid goes, it feeds the line from the battery again.
+
+## 6. Terminals and Sockets
 
 * **Back:** battery + and −. **Side** (`facing.getClockWise()`): L and N for house wiring. See [[power-converters|Power Converters]], section 6.
-* **Front:** sockets for plugs, in parallel with the screws: square wave 1, modified sine 2, pure sine 2, hybrid 3. The grid-tie inverter has none, since it does not run without a grid.
+* **Front:** sockets for plugs, in parallel with the screws: modified sine 1, pure sine 2, hybrid 3. The grid-tie inverter has none, since it does not run without a grid.
 
 ## Look
 

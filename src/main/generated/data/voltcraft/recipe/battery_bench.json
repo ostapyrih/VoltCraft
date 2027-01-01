@@ -3,7 +3,7 @@
   "category": "building",
   "key": {
     "B": {
-      "item": "voltcraft:converter_dc_buck"
+      "item": "voltcraft:converter_dc"
     },
     "C": {
       "item": "voltcraft:cable_copper_insulated"

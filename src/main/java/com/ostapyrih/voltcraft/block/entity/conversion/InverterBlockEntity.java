@@ -2,6 +2,8 @@ package com.ostapyrih.voltcraft.block.entity.conversion;
 
 import com.ostapyrih.voltcraft.block.DeviceOutlines;
 import com.ostapyrih.voltcraft.block.entity.generation.Motion;
+import com.ostapyrih.voltcraft.block.entity.storage.BankView;
+import com.ostapyrih.voltcraft.block.entity.storage.StorageBank;
 import com.ostapyrih.voltcraft.device.DeviceAdapter;
 import com.ostapyrih.voltcraft.sound.LoopingDevice;
 import com.ostapyrih.voltcraft.simulation.electrical.ShortCircuit;
@@ -36,7 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.ostapyrih.voltcraft.simulation.electrical.ConverterElement;
 
 /**
- * Block entity for DC-AC inverters (square, modified-sine, pure-sine, grid-tie, hybrid).
+ * Block entity for DC-AC inverters (modified-sine, pure-sine, grid-tie, hybrid).
  * Overload protection latches TRIPPED with a cooldown before auto-retry.
  */
 public class InverterBlockEntity extends AbstractPowerConverterBlockEntity implements LoopingDevice, OutletHost, Motion.Moving {
@@ -71,6 +73,18 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
     /** Feeding power the input has proven to give. */
     private double feedLimitWatts;
     private double openInputVolts;
+
+    /** What a hybrid of this size puts into its battery at most. */
+    public static final double CHARGE_MAX_AMPS = 100.0;
+    public static final double CHARGE_EFFICIENCY = 0.93;
+    /** Soft start, so that a generator can follow. */
+    private static final double CHARGE_AMPS_PER_TICK = 1.0;
+    private double chargeLimitAmps;
+    private double chargeAmps;
+    private double chargeLineWatts;
+    private double chargeWireLoss;
+    private boolean charging;
+    private boolean floating;
 
     private double nominalInputVoltage = 48.0;
 
@@ -144,6 +158,9 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
         if (inverterType.isGridTie()) {
             followGrid(world);
         }
+        if (inverterType.hasAutomaticTransferSwitch()) {
+            chargeFromGrid(world);
+        }
         boolean on = outputVoltageEmf > 1.0 || gridPresent && inverterType.hasAutomaticTransferSwitch();
         if (on != running && world != null) {
             running = on;
@@ -174,6 +191,8 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
             if (gridPresent) {
                 stagedOutputEmf = 0.0;
                 outputVoltageEmf = 0.0;
+                // The angle of the line is not its own, so the plain RMS value counts.
+                actualOutputVoltage = ((ConverterElement) getElement()).outputMagnitude();
             }
             return;
         }
@@ -197,6 +216,81 @@ public class InverterBlockEntity extends AbstractPowerConverterBlockEntity imple
             stagedOutputEmf = 0.0;
         }
         outputVoltageEmf = stagedOutputEmf;
+    }
+
+    /**
+     * With a grid on the line the hybrid turns round and charges its battery: full current, then the full voltage
+     * of the pack, then float. It takes only what the source has left over from the house.
+     */
+    private void chargeFromGrid(ServerLevel world) {
+        ConverterElement element = (ConverterElement) getElement();
+        chargeAmps = charging ? Math.max(0.0, element.chargeAmps()) : 0.0;
+        double line = element.outputMagnitude();
+        IslandContext island = world != null ? GridManager.get(world).getIslandOf(this) : null;
+        boolean healthy = gridPresent && island != null && !tripped
+            && line > MIN_GRID_SHARE * targetOutputVoltage && line < MAX_GRID_SHARE * targetOutputVoltage;
+        BankView bank = healthy ? bank(island) : new BankView();
+        if (bank.isEmpty() || inputVoltage < 0.0 || bank.fullVolts() > getMaxInputVoltage()) {
+            element.setCharging(0.0, 0.0);
+            charging = false;
+            floating = false;
+            chargeLimitAmps = chargeWireLoss = chargeLineWatts = 0.0;
+            return;
+        }
+        floating = bank.charge() >= BankView.FULL || floating && bank.charge() >= BankView.RECHARGE;
+        boolean atLimit = charging && chargeAmps > 0.98 * chargeLimitAmps;
+        if (floating) {
+            chargeWireLoss = 0.0;
+        } else if (!atLimit) {
+            chargeWireLoss = bank.wireLoss(chargeWireLoss);
+        }
+        double battery = Math.max(1.0, inputVoltage);
+        List<KernelAttachedBlock> grid = island.gridAtOutputOf(worldPosition);
+        double headroom = grid.stream().filter(source -> !isHybrid(source)).mapToDouble(KernelAttachedBlock::headroomWatts).sum()
+            * CHARGE_EFFICIENCY / battery;
+        // An overloaded source gets its relief at once, a free one is loaded softly.
+        chargeLimitAmps = Math.clamp(Math.min(chargeLimitAmps, chargeAmps + CHARGE_AMPS_PER_TICK)
+            + Math.min(CHARGE_AMPS_PER_TICK, headroom < 0.0 ? headroom : 0.5 * headroom), 0.0, CHARGE_MAX_AMPS);
+        double target = (floating ? bank.floatVolts() : bank.fullVolts()) + chargeWireLoss;
+        // Aims past the voltage of the last tick by what drives the allowed current through its own resistance.
+        double emf = Math.min(target, battery + chargeLimitAmps * ConverterElement.CHARGE_R_OHM);
+        chargeLineWatts = battery * chargeAmps / CHARGE_EFFICIENCY;
+        element.setCharging(emf, chargeLineWatts);
+        charging = true;
+        inputCurrentAmps = chargeAmps;
+        inputPowerWatts = battery * chargeAmps;
+        outputPowerWatts = chargeLineWatts;
+        outputCurrentAmps = chargeLineWatts / line;
+    }
+
+    private BankView bank(IslandContext island) {
+        BankView view = new BankView();
+        for (KernelAttachedBlock block : island.blocksInInputCircuit(worldPosition)) {
+            if (block instanceof StorageBank bank && bank.getNominalPackVoltage() > 0.0) {
+                view.add(bank, bank.stackedOn(inputVoltage, 1));
+            }
+        }
+        return view;
+    }
+
+    @Override
+    public boolean isCharging() {
+        return charging && chargeAmps > 0.05;
+    }
+
+    /** Current into the battery in amperes. */
+    public double getChargeAmps() {
+        return chargeAmps;
+    }
+
+    @Override
+    protected double shownEfficiency() {
+        return isCharging() ? CHARGE_EFFICIENCY : getEfficiency();
+    }
+
+    @Override
+    protected double extraLossWatts() {
+        return charging ? chargeLineWatts * (1.0 - CHARGE_EFFICIENCY) : 0.0;
     }
 
     private static boolean isHybrid(KernelAttachedBlock source) {

@@ -14,13 +14,16 @@
     "M": {
       "item": "voltcraft:bms_logic_board"
     },
+    "R": {
+      "item": "voltcraft:linear_regulator"
+    },
     "W": {
       "item": "voltcraft:cable_gold_bus"
     }
   },
   "pattern": [
     "GGG",
-    "WMW",
+    "WMR",
     "ABA"
   ],
   "result": {

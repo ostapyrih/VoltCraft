@@ -122,30 +122,12 @@
 | ✅ `block/charge_controller_mppt_right.png` | бік із решіткою, **без клем** |
 | ✅ `block/charge_controller_mppt_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/charge_controller_mppt_bottom.png` | основа |
-| ✅ `block/converter_dc_buck_front.png` | понижувач напруги: стрілка вниз, котушка; внизу вихід, пара `+` `−` |
-| ✅ `block/converter_dc_buck_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ✅ `block/converter_dc_buck_left.png` | бік із решіткою, **без клем** |
-| ✅ `block/converter_dc_buck_right.png` | бік із решіткою, **без клем** |
-| ✅ `block/converter_dc_buck_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
-| ✅ `block/converter_dc_buck_bottom.png` | основа |
-| ✅ `block/converter_dc_boost_front.png` | підвищувач напруги: стрілка вгору, котушка; внизу вихід, пара `+` `−` |
-| ✅ `block/converter_dc_boost_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ✅ `block/converter_dc_boost_left.png` | бік із решіткою, **без клем** |
-| ✅ `block/converter_dc_boost_right.png` | бік із решіткою, **без клем** |
-| ✅ `block/converter_dc_boost_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
-| ✅ `block/converter_dc_boost_bottom.png` | основа |
-| ✅ `block/converter_dc_buck_boost_front.png` | понижувач і підвищувач: стрілка в обидва боки, дві котушки; внизу вихід, пара `+` `−` |
-| ✅ `block/converter_dc_buck_boost_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ✅ `block/converter_dc_buck_boost_left.png` | бік із решіткою, **без клем** |
-| ✅ `block/converter_dc_buck_boost_right.png` | бік із решіткою, **без клем** |
-| ✅ `block/converter_dc_buck_boost_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
-| ✅ `block/converter_dc_buck_boost_bottom.png` | основа |
-| ✅ `block/regulator_linear_ldo_front.png` | лінійний стабілізатор: великий алюмінієвий радіатор, один транзистор; внизу вихід, пара `+` `−` |
-| ✅ `block/regulator_linear_ldo_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ✅ `block/regulator_linear_ldo_left.png` | бік із решіткою, **без клем** |
-| ✅ `block/regulator_linear_ldo_right.png` | бік із решіткою, **без клем** |
-| ✅ `block/regulator_linear_ldo_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
-| ✅ `block/regulator_linear_ldo_bottom.png` | основа |
+| ✅ `block/converter_dc_front.png` | перетворювач постійного струму: стрілка в обидва боки, дві котушки; внизу вихід, пара `+` `−` |
+| ✅ `block/converter_dc_back.png` | задня стінка; внизу вхід, пара `+` `−` |
+| ✅ `block/converter_dc_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/converter_dc_right.png` | бік із решіткою, **без клем** |
+| ✅ `block/converter_dc_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
+| ✅ `block/converter_dc_bottom.png` | основа |
 | ✅ `block/converter_eu_front.png` | міст енергії в FE: обертовий двигун, червоне сяйво на виході; внизу вихід, порт FE |
 | ✅ `block/converter_eu_back.png` | задня стінка; внизу вхід, пара `L` `N` |
 | ✅ `block/converter_eu_left.png` | бік із решіткою, **без клем** |
@@ -164,12 +146,6 @@
 | ✅ `block/rectifier_active_synchronous_right.png` | бік із решіткою, **без клем** |
 | ✅ `block/rectifier_active_synchronous_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/rectifier_active_synchronous_bottom.png` | основа |
-| ✅ `block/inverter_square_wave_front.png` | дешевий інвертор: екран із прямокутною хвилею; **одна розетка**, без клем |
-| ✅ `block/inverter_square_wave_back.png` | задня стінка; внизу вхід, пара `+` `−` |
-| ✅ `block/inverter_square_wave_left.png` | бік із решіткою, **без клем** |
-| ✅ `block/inverter_square_wave_right.png` | бік із решіткою; внизу вихід, пара `L` `N` |
-| ✅ `block/inverter_square_wave_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
-| ✅ `block/inverter_square_wave_bottom.png` | основа |
 | ✅ `block/inverter_modified_sine_front.png` | інвертор: екран зі східчастою хвилею; **дві розетки**, без клем |
 | ✅ `block/inverter_modified_sine_back.png` | задня стінка; внизу вхід, пара `+` `−` |
 | ✅ `block/inverter_modified_sine_left.png` | бік із решіткою, **без клем** |
@@ -194,18 +170,12 @@
 | ✅ `block/inverter_hybrid_ess_right.png` | бік із решіткою; внизу вихід, пара `L` `N` |
 | ✅ `block/inverter_hybrid_ess_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
 | ✅ `block/inverter_hybrid_ess_bottom.png` | основа |
-| ✅ `block/transformer_ac_step_down_front.png` | понижувальний трансформатор: осердя, велика й мала котушки, стрілка вниз; внизу вихід, пара `L` `N` |
-| ✅ `block/transformer_ac_step_down_back.png` | задня стінка; внизу вхід, пара `L` `N` |
-| ✅ `block/transformer_ac_step_down_left.png` | бік із решіткою, **без клем** |
-| ✅ `block/transformer_ac_step_down_right.png` | бік із решіткою, **без клем** |
-| ✅ `block/transformer_ac_step_down_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
-| ✅ `block/transformer_ac_step_down_bottom.png` | основа |
-| ✅ `block/transformer_ac_step_up_front.png` | підвищувальний трансформатор: осердя, мала й велика котушки, стрілка вгору; внизу вихід, пара `L` `N` |
-| ✅ `block/transformer_ac_step_up_back.png` | задня стінка; внизу вхід, пара `L` `N` |
-| ✅ `block/transformer_ac_step_up_left.png` | бік із решіткою, **без клем** |
-| ✅ `block/transformer_ac_step_up_right.png` | бік із решіткою, **без клем** |
-| ✅ `block/transformer_ac_step_up_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
-| ✅ `block/transformer_ac_step_up_bottom.png` | основа |
+| ✅ `block/transformer_ac_front.png` | трансформатор 230 / 24 В: осердя, велика й мала котушки; внизу сторона 24 В, пара `L` `N` |
+| ✅ `block/transformer_ac_back.png` | задня стінка; внизу сторона 230 В, пара `L` `N` |
+| ✅ `block/transformer_ac_left.png` | бік із решіткою, **без клем** |
+| ✅ `block/transformer_ac_right.png` | бік із решіткою, **без клем** |
+| ✅ `block/transformer_ac_top.png` | кришка з тим самим знаком, що й на переді, без дубльованих клем |
+| ✅ `block/transformer_ac_bottom.png` | основа |
 
 ### Генератори
 
@@ -762,19 +732,16 @@
 
 | Файл | Розмір | Що намалювати |
 |---|---|---|
-| ✅ `block/inverter_square_wave_case.png` | 16×16 | фарбований метал корпуса, коричневий, як на теперішній картинці приладу |
 | ✅ `block/inverter_modified_sine_case.png` | 16×16 | фарбований метал корпуса, синьо-сірий, як на теперішній картинці приладу |
 | ✅ `block/inverter_pure_sine_case.png` | 16×16 | фарбований метал корпуса, бірюзовий, як на теперішній картинці приладу |
 | ✅ `block/inverter_grid_tie_case.png` | 16×16 | фарбований метал корпуса, гірчичний, як на теперішній картинці приладу |
 | ✅ `block/inverter_hybrid_ess_case.png` | 16×16 | фарбований метал корпуса, оливковий, як на теперішній картинці приладу |
 | ✅ `block/charge_controller_mppt_case.png` | 16×16 | фарбований метал корпуса, зелений, як на теперішній картинці приладу |
 | ✅ `block/battery_charger_mains_case.png` | 16×16 | фарбований метал корпуса, сталево-синій, як на теперішній картинці приладу |
-| ✅ `block/converter_dc_buck_case.png` | 16×16 | фарбований метал корпуса, синій, як на теперішній картинці приладу |
-| ✅ `block/converter_dc_boost_case.png` | 16×16 | фарбований метал корпуса, фіолетовий, як на теперішній картинці приладу |
-| ✅ `block/converter_dc_buck_boost_case.png` | 16×16 | фарбований метал корпуса, зелено-сірий, як на теперішній картинці приладу |
+| ✅ `block/converter_dc_case.png` | 16×16 | фарбований метал корпуса, зелено-сірий, як на теперішній картинці приладу |
 | ✅ `block/converter_fe_case.png` | 16×16 | фарбований метал корпуса, сіро-коричневий, як на теперішній картинці приладу |
 | ✅ `block/converter_eu_case.png` | 16×16 | фарбований метал корпуса, цегляний, як на теперішній картинці приладу |
-| ✅ `block/regulator_linear_ldo_case.png`, ✅ `block/rectifier_bridge_case.png`, ✅ `block/rectifier_active_synchronous_case.png`, ✅ `block/rectifier_three_phase_case.png` | 16×16 | плата або ізолятор під деталями на радіаторі, кольори теперішніх приладів |
+| ✅ `block/rectifier_bridge_case.png`, ✅ `block/rectifier_active_synchronous_case.png`, ✅ `block/rectifier_three_phase_case.png` | 16×16 | плата або ізолятор під деталями на радіаторі, кольори теперішніх приладів |
 | ✅ `block/coil_copper.png` | 16×16 | обмотка: рівні горизонтальні витки мідного лакованого дроту |
 | ✅ `block/core_iron.png` | 16×16 | осердя трансформатора: тонкі горизонтальні сталеві пластини |
 | ✅ `block/can_sleeve.png` | 16×16 | синя плівка великого конденсатора |
@@ -796,6 +763,16 @@
 | ✅ `block/panel_module_b6.png`, ✅ `block/panel_module_b10.png`, ✅ `block/panel_module_b16.png`, ✅ `block/panel_module_b25.png`, ✅ `block/panel_module_b32.png`, ✅ `block/panel_module_b40.png`, ✅ `block/panel_module_c6.png`, ✅ `block/panel_module_c10.png`, ✅ `block/panel_module_c16.png`, ✅ `block/panel_module_c25.png`, ✅ `block/panel_module_c32.png`, ✅ `block/panel_module_c40.png` | 32×32 | автомат: напис номіналу (B6, C32 тощо) темним угорі, посередині темний проріз. Важіль малює гра, місце прорізу не міняй |
 | ✅ `block/panel_module_residual_30.png`, ✅ `block/panel_module_residual_100.png` | 32×32 | захист від удару: напис 30 або 100 червоним, той самий проріз, унизу жовта кнопка «Тест» |
 | ✅ `block/panel_module_voltage_relay.png` | 32×32 | реле напруги: угорі чорне порожнє віконце (цифри малює гра), під ним дві сірі кнопки |
+
+### 3.23. Лінійний стабілізатор, деталь
+
+Блок став деталлю для рецептів. Файл уже лежить на місці, але тимчасовий.
+
+| Файл | Розмір | Що намалювати |
+| --- | --- | --- |
+| `item/linear_regulator.png` | 16×16 | мікросхема в корпусі TO-220: чорний пластик, зверху металева пластина з отвором, знизу три ніжки |
+
+Текстури прибраних блоків (`inverter_square_wave_*`, `converter_dc_buck_*`, `converter_dc_boost_*`, `regulator_linear_ldo_*`, `transformer_ac_step_up_*`) вже видалено, малювати їх не треба.
 
 ## 4. ✅ Видалено зайві (25 файлів)
 

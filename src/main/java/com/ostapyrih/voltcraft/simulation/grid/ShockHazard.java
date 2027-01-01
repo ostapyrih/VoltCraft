@@ -381,6 +381,11 @@ public final class ShockHazard {
                         CircuitProbe.link(links, nodes[k], nodes[k + 1]);
                     }
                 }
+            } else if (block.isTransformer()) {
+                int first = block.bondedTerminal() - 1;
+                boolean live = island.voltsBetween(nodes[first], nodes[first + 1]) > 1.0;
+                fed[nodes[first]] |= live;
+                fed[nodes[first + 1]] |= live;
             } else if (block.isActiveSource()) {
                 for (int k = Math.max(0, block.outputTerminal()); k < nodes.length; k++) {
                     fed[nodes[k]] = true;

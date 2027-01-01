@@ -35,6 +35,13 @@ public interface ElectricalElement {
     void stamp(Complex[][] y, Complex[] i, int[] terminals, Complex[] v, double[] state, double omega);
 
     /**
+     * Stamps what joins two pairs through a magnetic field. It comes after every other stamp, because it does not
+     * tie the voltages of the two sides to each other: each keeps a reference node of its own.
+     */
+    default void stampCoupling(Complex[][] y, int[] terminals, double omega) {
+    }
+
+    /**
      * Computes state derivatives for future transient integration.
      *
      * @param dxdt output derivative vector (same length as {@code state})

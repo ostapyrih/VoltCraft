@@ -15,6 +15,7 @@ import com.ostapyrih.voltcraft.block.conversion.EuConverterBlock;
 import com.ostapyrih.voltcraft.block.creative.CreativeGeneratorBlock;
 import com.ostapyrih.voltcraft.block.creative.CreativeLoadBlock;
 import com.ostapyrih.voltcraft.block.entity.conversion.AbstractPowerConverterBlockEntity;
+import com.ostapyrih.voltcraft.block.entity.conversion.TransformerBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.conversion.EuConverterBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeGeneratorBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.creative.CreativeLoadBlockEntity;
@@ -306,13 +307,17 @@ public class GridRegressionGameTests {
         return entity(context, new BlockPos(2, 1, 6), AbstractPowerConverterBlockEntity.class);
     }
 
-    /** The bus behind a rectifier follows the peak of the wave: low on a square one, 325 V on a sine. */
+    private static double loss(GameTestHelper context) {
+        return ((TransformerBlockEntity) device(context)).lossWatts();
+    }
+
+    /** The bus behind a rectifier follows the peak of the wave: low on a modified sine, 325 V on a true one. */
     @GameTest(template = "empty", timeoutTicks = 120)
     public void testRectifierSeesTheWaveOfItsInverter(GameTestHelper context) {
-        inverterFeeds(context, VoltcraftBlocks.INVERTER_SQUARE_WAVE, VoltcraftBlocks.RECTIFIER_BRIDGE);
+        inverterFeeds(context, VoltcraftBlocks.INVERTER_MODIFIED_SINE, VoltcraftBlocks.RECTIFIER_BRIDGE);
         context.runAtTickTime(40, () -> {
             assertNear(context, device(context).getInputVoltage(), 230.0, 1.0, "Input of the rectifier");
-            assertNear(context, device(context).getOutputVoltage(), 228.6, 1.5, "Bus on a square wave");
+            assertNear(context, device(context).getOutputVoltage(), 265.4, 1.5, "Bus on a modified sine");
             placeInverter(context, VoltcraftBlocks.INVERTER_PURE_SINE);
         });
         context.runAtTickTime(100, () -> {
@@ -322,18 +327,18 @@ public class GridRegressionGameTests {
         });
     }
 
-    /** A transformer keeps its voltage on a square wave, but loses more and passes the wave on. */
+    /** A transformer keeps its voltage on a modified sine, but loses more and passes the wave on. */
     @GameTest(template = "empty", timeoutTicks = 120)
-    public void testTransformerSuffersFromSquareWave(GameTestHelper context) {
-        inverterFeeds(context, VoltcraftBlocks.INVERTER_SQUARE_WAVE, VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN);
+    public void testTransformerSuffersFromModifiedSine(GameTestHelper context) {
+        inverterFeeds(context, VoltcraftBlocks.INVERTER_MODIFIED_SINE, VoltcraftBlocks.TRANSFORMER_AC);
         context.runAtTickTime(40, () -> {
             assertNear(context, device(context).getOutputVoltage(), 24.0, 0.5, "Secondary voltage");
-            assertNear(context, device(context).getEfficiency(), 0.943, 0.002, "Efficiency on a square wave");
-            assertNear(context, device(context).outputWaveform().crestFactor(), 1.0, 0.001, "Crest passed on");
+            assertNear(context, loss(context), 50.0 * 1.168, 1.5, "Core loss on a modified sine");
+            assertNear(context, device(context).outputWaveform().crestFactor(), 1.16, 0.001, "Crest passed on");
             placeInverter(context, VoltcraftBlocks.INVERTER_PURE_SINE);
         });
         context.runAtTickTime(100, () -> {
-            assertNear(context, device(context).getEfficiency(), 0.96, 0.001, "Efficiency on a sine");
+            assertNear(context, loss(context), 50.0, 1.0, "Core loss on a sine");
             context.succeed();
         });
     }
@@ -404,7 +409,7 @@ public class GridRegressionGameTests {
     public void testTransformerNeedsAlternatingCurrent(GameTestHelper context) {
         clear(context);
         CreativeGeneratorBlockEntity gen = placeSource(context, new BlockPos(1, 1, 5), 230.0);
-        context.setBlock(new BlockPos(3, 1, 3), VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN.defaultBlockState()
+        context.setBlock(new BlockPos(3, 1, 3), VoltcraftBlocks.TRANSFORMER_AC.defaultBlockState()
             .setValue(AbstractPowerConverterBlock.FACING, Direction.NORTH));
         cable(context, 1, 4);
         for (int x = 1; x <= 3; x++) {

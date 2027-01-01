@@ -223,10 +223,11 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, VoltcraftItems.OSCILLOSCOPE_TABLET)
             .pattern("GGG")
-            .pattern("WMW")
+            .pattern("WMR")
             .pattern("ABA")
             .define('G', Items.GLASS_PANE)
             .define('W', VoltcraftItems.CABLE_GOLD_BUS)
+            .define('R', VoltcraftItems.LINEAR_REGULATOR)
             .define('M', VoltcraftItems.BMS_LOGIC_BOARD)
             .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
             .define('B', VoltcraftItems.COPPER_BUSBAR)
@@ -307,10 +308,23 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('M', VoltcraftItems.MULTIMETER)
             .define('V', VoltcraftBlocks.RECTIFIER_BRIDGE)
             .define('T', Items.CRAFTING_TABLE)
-            .define('B', VoltcraftBlocks.CONVERTER_DC_BUCK)
+            .define('B', VoltcraftBlocks.CONVERTER_DC)
             .define('C', VoltcraftItems.CABLE_COPPER_INSULATED)
             .define('L', VoltcraftItems.BMS_LOGIC_BOARD)
             .unlockedBy(getHasName(VoltcraftItems.MULTIMETER), has(VoltcraftItems.MULTIMETER))
+            .save(output);
+
+        // Linear regulator: a chip on a metal tab, for the clean supply of measuring circuits
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, VoltcraftItems.LINEAR_REGULATOR, 2)
+            .pattern("RAR")
+            .pattern("NPN")
+            .pattern("C C")
+            .define('R', VoltcraftItems.RUBBER_SHEET)
+            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
+            .define('N', VoltcraftItems.DOPED_WAFER_N)
+            .define('P', VoltcraftItems.DOPED_WAFER_P)
+            .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
+            .unlockedBy(getHasName(VoltcraftItems.DOPED_WAFER_N), has(VoltcraftItems.DOPED_WAFER_N))
             .save(output);
 
         // Power MOSFET Transistor
@@ -1283,38 +1297,8 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .save(output);
 
         // ==================== 9. POWER CONVERSION & INVERSION ====================\
-        // 1. Buck Step-Down Converter
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.CONVERTER_DC_BUCK, 1)
-            .pattern("ADA")
-            .pattern("MWE")
-            .pattern("ICI")
-            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
-            .define('D', VoltcraftItems.SCHOTTKY_DIODE)
-            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
-            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
-            .define('E', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
-            .define('I', Items.IRON_INGOT)
-            .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
-            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
-            .save(output);
-
-        // 2. Boost Step-Up Converter
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.CONVERTER_DC_BOOST, 1)
-            .pattern("AWA")
-            .pattern("MDE")
-            .pattern("ICI")
-            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
-            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
-            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
-            .define('D', VoltcraftItems.SCHOTTKY_DIODE)
-            .define('E', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
-            .define('I', Items.IRON_INGOT)
-            .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
-            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
-            .save(output);
-
-        // 3. Buck-Boost SEPIC Converter
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.CONVERTER_DC_BUCK_BOOST, 1)
+        // 1. DC Converter
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.CONVERTER_DC, 1)
             .pattern("AWE")
             .pattern("MBD")
             .pattern("IWI")
@@ -1328,21 +1312,8 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
             .save(output);
 
-        // 4. Linear LDO Voltage Regulator
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.REGULATOR_LINEAR_LDO, 1)
-            .pattern("AAA")
-            .pattern("RMR")
-            .pattern("CEC")
-            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
-            .define('R', VoltcraftItems.RUBBER_SHEET)
-            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
-            .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
-            .define('E', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
-            .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
-            .save(output);
-
-        // 5. AC Step-Down Transformer
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN, 1)
+        // 2. Transformer
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.TRANSFORMER_AC, 1)
             .pattern("ILI")
             .pattern("WLC")
             .pattern("TCT")
@@ -1350,19 +1321,6 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('L', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
             .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
             .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
-            .define('T', Items.TERRACOTTA)
-            .unlockedBy(getHasName(VoltcraftItems.TRANSFORMER_CORE_LAMINATED), has(VoltcraftItems.TRANSFORMER_CORE_LAMINATED))
-            .save(output);
-
-        // 6. AC Step-Up Transformer
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.TRANSFORMER_AC_STEP_UP, 1)
-            .pattern("ILI")
-            .pattern("CLW")
-            .pattern("TCT")
-            .define('I', Items.IRON_INGOT)
-            .define('L', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
-            .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
-            .define('W', VoltcraftItems.COPPER_MAGNET_WIRE)
             .define('T', Items.TERRACOTTA)
             .unlockedBy(getHasName(VoltcraftItems.TRANSFORMER_CORE_LAMINATED), has(VoltcraftItems.TRANSFORMER_CORE_LAMINATED))
             .save(output);
@@ -1414,8 +1372,8 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
             .save(output);
 
-        // 9. Square Wave Inverter (1500W)
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.INVERTER_SQUARE_WAVE, 1)
+        // 9. Modified Sine Wave Inverter (1500W)
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.INVERTER_MODIFIED_SINE, 1)
             .pattern("IMI")
             .pattern("LWE")
             .pattern("CRN")
@@ -1428,21 +1386,6 @@ public class VoltcraftRecipeGenerator extends RecipeProvider {
             .define('R', Items.REPEATER)
             .define('N', VoltcraftItems.CABLE_COPPER_INSULATED)
             .unlockedBy(getHasName(VoltcraftItems.MOSFET_POWER_TRANSISTOR), has(VoltcraftItems.MOSFET_POWER_TRANSISTOR))
-            .save(output);
-
-        // 10. Modified Sine Wave Inverter (3000W)
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, VoltcraftBlocks.INVERTER_MODIFIED_SINE, 1)
-            .pattern("AMA")
-            .pattern("MLE")
-            .pattern("CBN")
-            .define('A', metal(VoltcraftItems.ALUMINUM_INGOT))
-            .define('M', VoltcraftItems.MOSFET_POWER_TRANSISTOR)
-            .define('L', VoltcraftItems.TRANSFORMER_CORE_LAMINATED)
-            .define('E', VoltcraftItems.FILTER_CAPACITOR_ELECTROLYTIC)
-            .define('C', VoltcraftBlocks.CABLE_COPPER_BARE)
-            .define('B', VoltcraftItems.BMS_LOGIC_BOARD)
-            .define('N', VoltcraftItems.CABLE_COPPER_INSULATED)
-            .unlockedBy(getHasName(VoltcraftItems.BMS_LOGIC_BOARD), has(VoltcraftItems.BMS_LOGIC_BOARD))
             .save(output);
 
         // 11. Pure Sine Wave SPWM Inverter (5000W)

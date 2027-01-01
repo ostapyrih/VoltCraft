@@ -124,19 +124,14 @@ public class VoltcraftBlockLootTableGenerator extends BlockLootSubProvider {
         dropPack(VoltcraftBlocks.BATTERY_BLOCK_NICD);
 
         // Power Conversion blocks drop themselves
-        dropSelf(VoltcraftBlocks.CONVERTER_DC_BUCK);
-        dropSelf(VoltcraftBlocks.CONVERTER_DC_BOOST);
-        dropSelf(VoltcraftBlocks.CONVERTER_DC_BUCK_BOOST);
-        dropSelf(VoltcraftBlocks.REGULATOR_LINEAR_LDO);
+        dropSelf(VoltcraftBlocks.CONVERTER_DC);
 
-        dropSelf(VoltcraftBlocks.TRANSFORMER_AC_STEP_DOWN);
-        dropSelf(VoltcraftBlocks.TRANSFORMER_AC_STEP_UP);
+        dropSelf(VoltcraftBlocks.TRANSFORMER_AC);
 
         dropSelf(VoltcraftBlocks.RECTIFIER_BRIDGE);
         dropSelf(VoltcraftBlocks.RECTIFIER_ACTIVE_SYNCHRONOUS);
         dropSelf(VoltcraftBlocks.RECTIFIER_THREE_PHASE);
 
-        dropSelf(VoltcraftBlocks.INVERTER_SQUARE_WAVE);
         dropSelf(VoltcraftBlocks.INVERTER_MODIFIED_SINE);
         dropSelf(VoltcraftBlocks.INVERTER_PURE_SINE);
         dropSelf(VoltcraftBlocks.INVERTER_GRID_TIE);

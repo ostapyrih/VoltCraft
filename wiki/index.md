@@ -39,7 +39,7 @@ Welcome to the VoltCraft persistent LLM wiki. This catalog indexes all architect
 
 ## 🔁 Power Conversion & Inversion (`wiki/conversion/`) ✅
 * [[conversion/inverters|Inverters & DC-AC Conversion]] ✅ — Exact `InverterType` table (THD 48/29/2.5/2.0/2.0%, $\eta$ 90/92/96/97/96%, 1500/3000/5000/6000/8000 W @ 230 V), DC input modes 12/24/48 V with UVLO/OVP, exact `IMI/LWE/CRN`-style recipes.
-* [[conversion/power-converters|Power Converters: DC-DC, Transformers, Rectifiers & Energy Bridge]] ✅ — Exact `ConverterType` / `TransformerType` (5000 VA, 96%) / `RectifierType` (bridge 1.4 V/88%/32 A, active 0.05 V/98.5%/64 A) specs; LDO is **shaped** 1x (not shapeless 2x); new §4.3 documents the **Rotary Energy Bridge** `converter_eu` (25 W → 1 E/t, 10 kE buffer, 512 E/t, 207–253 V / ≥40 Hz gate).
+* [[conversion/power-converters|Power Converters: DC Converter, Transformer, Rectifiers & Energy Bridges]] ✅ — One DC converter (8–60 V in, 5–48 V out, 50 A, 1200 W), one transformer for both directions (230 / 24 V, 5 kVA, 50 W core loss, 4% impedance), rectifiers (bridge 1.4 V / 32 A, active 0.05 V / 64 A), and the bridges to and from FE.
 
 ---
 

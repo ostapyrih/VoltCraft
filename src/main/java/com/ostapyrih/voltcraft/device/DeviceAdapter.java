@@ -393,6 +393,12 @@ public final class DeviceAdapter implements ElectricalDevice, KernelAttachedBloc
     }
 
     @Override
+    public double headroomWatts() {
+        return outputSpec == null ? 0.0
+            : element.emf() * outputSpec.maxAmps().getAsDouble() - element.out.watts() / Math.max(1, element.outputPairs());
+    }
+
+    @Override
     public double spareLoadWatts() {
         return element.out.watts();
     }

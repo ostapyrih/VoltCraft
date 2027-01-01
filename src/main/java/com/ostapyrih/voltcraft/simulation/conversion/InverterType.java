@@ -6,22 +6,12 @@ import com.ostapyrih.voltcraft.api.electrical.Waveform;
  * Specifications and physical operating parameters for DC-AC inverters.
  */
 public enum InverterType {
-    SQUARE_WAVE(
-        "Square Wave Inverter",
-        48.0, // High harmonic distortion THD %
-        1.0, // Flat top: the peak is the RMS
-        0.90,
-        1500.0,
-        230.0,
-        false,
-        false
-    ),
     MODIFIED_SINE(
         "Modified Sine Wave Inverter",
         29.0, // Least a three-level wave can have, THD %
         1.16,
-        0.92,
-        3000.0,
+        0.90,
+        1500.0,
         230.0,
         false,
         false
@@ -89,8 +79,8 @@ public enum InverterType {
     /** Sockets in the front, as many as the power is worth; none where only a live line makes it work. */
     public int getOutlets() {
         return switch (this) {
-            case SQUARE_WAVE -> 1;
-            case MODIFIED_SINE, PURE_SINE -> 2;
+            case MODIFIED_SINE -> 1;
+            case PURE_SINE -> 2;
             case HYBRID_ESS -> 3;
             case GRID_TIE -> 0;
         };

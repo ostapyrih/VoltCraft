@@ -10,6 +10,7 @@ import com.ostapyrih.voltcraft.simulation.core.Stamps;
 import com.ostapyrih.voltcraft.simulation.solver.ComplexNodalSolver;
 import com.ostapyrih.voltcraft.simulation.solver.ComplexNodalSolver.SolveResult;
 import com.ostapyrih.voltcraft.simulation.electrical.GeneratorElement;
+import com.ostapyrih.voltcraft.simulation.electrical.TransformerElement;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -454,10 +455,8 @@ public final class ElectricalKernel {
                 }
             }
         }
-        for (int j = 0; j < nodeCount; j++) {
-            y[ref][j] = j == ref ? Complex.ONE : Complex.ZERO;
-        }
-        inj[ref] = Complex.ZERO;
+        List<Integer> references = new ArrayList<>();
+        references.add(ref);
         for (int i = 0; i < nodeCount; i++) {
             if (visited[i]) {
                 continue;
@@ -491,10 +490,16 @@ public final class ElectricalKernel {
                     compRef = m;
                 }
             }
+            references.add(compRef);
+        }
+        for (int idx = 0; idx < elements.size(); idx++) {
+            elements.get(idx).stampCoupling(y, networkTerminals.get(idx), omegaOf(idx));
+        }
+        for (int reference : references) {
             for (int j = 0; j < nodeCount; j++) {
-                y[compRef][j] = j == compRef ? Complex.ONE : Complex.ZERO;
+                y[reference][j] = j == reference ? Complex.ONE : Complex.ZERO;
             }
-            inj[compRef] = Complex.ZERO;
+            inj[reference] = Complex.ZERO;
         }
         this.lastNodeComponents = components;
     }
@@ -575,6 +580,11 @@ public final class ElectricalKernel {
             if (elements.get(idx) instanceof ConverterElement converter) {
                 int[] out = elementTerminals.get(idx);
                 limited |= converter.limitShort(v[out[2]].sub(v[out[3]]), terminalCurrents(idx, v)[2].magnitude());
+                continue;
+            }
+            if (elements.get(idx) instanceof TransformerElement transformer) {
+                int[] t = elementTerminals.get(idx);
+                limited |= transformer.saturate(v[t[0]].sub(v[t[1]]), v[t[2]].sub(v[t[3]]));
                 continue;
             }
             if (!(elements.get(idx) instanceof GeneratorElement gen)) {
@@ -757,6 +767,7 @@ public final class ElectricalKernel {
         }
         Stamps.clearFallbackFlag();
         element.stamp(yl, il, local, vt, elementStates.get(elementIndex), omegaOf(elementIndex));
+        element.stampCoupling(yl, local, omegaOf(elementIndex));
         Stamps.clearFallbackFlag();
         Complex[] it = new Complex[k];
         for (int j = 0; j < k; j++) {
