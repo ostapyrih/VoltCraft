@@ -145,8 +145,11 @@ public class DeviceShapeGameTests {
         SolarPanelBlockEntity level = (SolarPanelBlockEntity) context.getLevel().getBlockEntity(context.absolutePos(other));
         // All tests share one clock and others set it to noon, so the morning lasts only as long as this call.
         BatteryChargerGameTests.between(context, 1.6, 2.0, light(context, panel, 2000L) / light(context, level, 2000L), "morning light at 45 degrees to that of a flat panel");
+        BatteryChargerGameTests.between(context, 0.69, 0.76, light(context, panel, 6000L) / light(context, level, 6000L), "the same at noon");
         context.runAfterDelay(20, () -> {
-            BatteryChargerGameTests.between(context, 0.69, 0.76, panel.getCurrentIrradiance() / level.getCurrentIrradiance(), "the same at noon, from the running panels");
+            long now = context.getLevel().getDayTime();
+            double expected = light(context, panel, now) / light(context, level, now);
+            BatteryChargerGameTests.between(context, expected - 0.01, expected + 0.01, panel.getCurrentIrradiance() / level.getCurrentIrradiance(), "the running panels see the same");
             context.succeed();
         });
     }

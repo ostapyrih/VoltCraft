@@ -42,8 +42,8 @@ public class MPPTLogic {
     static final int ABSORPTION_EXIT_DEBOUNCE_TICKS = 40;
 
     /** With a known bank: charge at which it is done, and at which a new cycle starts. */
-    private static final double BANK_FULL = 0.999;
-    private static final double BANK_RECHARGE = 0.95;
+    public static final double BANK_FULL = 0.9995;
+    public static final double BANK_RECHARGE = 0.99;
 
     private ChargeStage stage = ChargeStage.BULK;
     private double targetInputVoltage = DEFAULT_TARGET_INPUT_VOLTAGE;
@@ -127,6 +127,13 @@ public class MPPTLogic {
         this.bankFullVoltage = fullVolts > 0.0 ? fullVolts : Double.NaN;
         this.bankFloatVoltage = floatVolts;
         this.bankCharge = stateOfCharge;
+    }
+
+    /** The sun was gone: the next morning fills the bank up again, as real controllers do each day. */
+    public void startNewCycle() {
+        if (isBankKnown()) {
+            stage = ChargeStage.BULK;
+        }
     }
 
     private boolean isBankKnown() {

@@ -194,6 +194,26 @@ public class MainsChargerGameTests {
         });
     }
 
+    @GameTest(template = "empty", timeoutTicks = 700)
+    public void testMainsChargerTopsUpAgain(GameTestHelper context) {
+        supply(context);
+        BatteryBlockEntity battery = battery(context, FIRST, VoltcraftBlocks.BATTERY_BLOCK_LTO, Direction.SOUTH, 1.0);
+        wire(context, 1);
+        MainsChargerBlockEntity charger = entity(context, CHARGER);
+        context.runAtTickTime(80, () -> {
+            context.assertTrue(charger.status() == Status.FULL, "full at first, got " + charger.status());
+            setCharge(battery, 0.98);
+        });
+        for (int tick = 100; tick < 650; tick += 5) {
+            context.runAtTickTime(tick, () -> context.assertTrue(battery.getLastTerminalVoltage() <= 1.003 * battery.getFullPackVoltage(),
+                "no overvoltage, got " + battery.getLastTerminalVoltage()));
+        }
+        context.runAtTickTime(650, () -> {
+            context.assertTrue(battery.getStateOfCharge() >= 0.9994, "full again, got " + battery.getStateOfCharge() + " with " + chargeAmps(battery) + " A");
+            context.succeed();
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 300)
     public void testMainsChargerNeedsTheRightCircuit(GameTestHelper context) {
         PortableGeneratorBlockEntity generator = supply(context);

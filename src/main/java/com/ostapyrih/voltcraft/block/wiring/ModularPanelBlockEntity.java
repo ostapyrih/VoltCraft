@@ -357,6 +357,9 @@ public class ModularPanelBlockEntity extends FixtureBlockEntity implements Prote
     private void tickRelays(ServerLevel world, List<Place> devices, int chain) {
         IslandContext island = GridManager.get(world).getIslandOf(this);
         if (island == null || !island.isSolved()) {
+            // The network is being built anew: nothing is measured, but the waiting goes on.
+            devices.stream().filter(relay -> relay.goodTicks > 0 && relay.goodTicks < relay.delaySeconds * TICKS_PER_SECOND - 1)
+                .forEach(relay -> relay.goodTicks++);
             return;
         }
         boolean fed = true;

@@ -138,7 +138,7 @@ Built on the public API (`MainsChargerBlockEntity`). Ratings are those of a 1.5 
 | Efficiency | 92 %, 5 W idle |
 | Soft start | 1 A per tick, so a generator can follow |
 
-* **Stages:** current limit, then the full pack voltage until 99.9 % charge, then float; a new cycle starts below 95 %.
+* **Stages:** current limit, then the full pack voltage until 99.95 % charge, then float; a new cycle starts below 99 % or when the supply comes back. The voltage is read at the packs (`BankView`), and up to 5 % is added for the loss in the wires.
 * **Packs in series** are counted from the voltage across the output divided by that of one pack, because two empty LTO blocks (30 V) stand above one full block (28 V).
 * **Refuses** without a closed circuit through a battery, with swapped wires, and above 60 V. A short circuit pauses it for 2 s.
 * **A cold LiFePO₄ pack** takes no current: its BMS decides, not the charger.

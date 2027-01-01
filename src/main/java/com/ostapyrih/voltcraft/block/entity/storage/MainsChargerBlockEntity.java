@@ -35,8 +35,6 @@ public class MainsChargerBlockEntity extends ElectricalBlockEntity {
     private static final double AMPS_PER_TICK = 1.0;
     private static final double DEAD_VOLTS = 1.0;
     private static final double RIPPLE = 0.02;
-    private static final double FULL = 0.999;
-    private static final double RECHARGE = 0.95;
     private static final int SHORT_PAUSE_TICKS = 40;
 
     public enum Status { NO_SUPPLY, NO_BATTERY, REVERSED, TOO_MANY_VOLTS, SHORT_CIRCUIT, CHARGING, FULL }
@@ -46,6 +44,7 @@ public class MainsChargerBlockEntity extends ElectricalBlockEntity {
     private double amps;
     private double charge;
     private boolean floating;
+    private double wireLoss;
     private int shortTicks;
 
     public MainsChargerBlockEntity(BlockPos pos, BlockState state) {
@@ -83,7 +82,8 @@ public class MainsChargerBlockEntity extends ElectricalBlockEntity {
             double limit = Math.min(MAX_AMPS, MAX_WATTS / Math.max(DEAD_VOLTS, output().volts()));
             amps = Math.min(limit, amps + AMPS_PER_TICK);
         } else {
-            volts = amps = 0.0;
+            volts = amps = wireLoss = 0.0;
+            floating = false;
         }
     }
 
@@ -100,33 +100,34 @@ public class MainsChargerBlockEntity extends ElectricalBlockEntity {
             return Status.NO_SUPPLY;
         }
         double found = output().volts();
-        double full = Double.POSITIVE_INFINITY;
-        double hold = Double.POSITIVE_INFINITY;
-        charge = 1.0;
+        BankView bankView = new BankView();
         IslandContext island = level instanceof ServerLevel server
             ? GridManager.get(server).getIslandOf((KernelAttachedBlock) device) : null;
         if (island != null) {
             for (KernelAttachedBlock block : island.blocksInOutputCircuit(worldPosition)) {
                 if (block instanceof StorageBank bank && bank.getNominalPackVoltage() > 0.0) {
-                    long stacked = bank.stackedOn(found, 1);
-                    // Of several packs the most delicate sets the voltage and the emptiest decides whether to go on.
-                    full = Math.min(full, stacked * bank.getFullPackVoltage());
-                    hold = Math.min(hold, stacked * bank.getFloatPackVoltage());
-                    charge = Math.min(charge, bank.getStateOfCharge());
+                    bankView.add(bank, bank.stackedOn(found, 1));
                 }
             }
         }
-        if (Double.isInfinite(full)) {
+        charge = bankView.charge();
+        if (bankView.isEmpty()) {
             return Status.NO_BATTERY;
         }
         if (found < -DEAD_VOLTS) {
             return Status.REVERSED;
         }
-        if (full > MAX_VOLTS || found > MAX_VOLTS) {
+        if (bankView.fullVolts() > MAX_VOLTS || found > MAX_VOLTS) {
             return Status.TOO_MANY_VOLTS;
         }
-        floating = charge >= FULL || floating && charge >= RECHARGE;
-        volts = (floating ? hold : full) + DROP_COMPENSATION * OUTPUT_OHMS * output().amps();
+        floating = charge >= BankView.FULL || floating && charge >= BankView.RECHARGE;
+        if (floating) {
+            wireLoss = 0.0;
+        } else if (output().amps() < 0.98 * amps) {
+            // At the current limit the voltage says nothing about the wires.
+            wireLoss = bankView.wireLoss(wireLoss);
+        }
+        volts = (floating ? bankView.floatVolts() : bankView.fullVolts() + wireLoss) + DROP_COMPENSATION * OUTPUT_OHMS * output().amps();
         return floating ? Status.FULL : Status.CHARGING;
     }
 }

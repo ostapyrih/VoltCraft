@@ -5,6 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import com.ostapyrih.voltcraft.simulation.core.ElectricalState;
 import com.ostapyrih.voltcraft.block.entity.VoltcraftBlockEntityTypes;
 import com.ostapyrih.voltcraft.block.entity.conversion.AbstractPowerConverterBlockEntity;
+import com.ostapyrih.voltcraft.block.entity.storage.BankView;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.BatteryRackBlockEntity;
 import com.ostapyrih.voltcraft.block.entity.storage.StorageBank;
@@ -84,6 +85,9 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
     private int mismatchTicks = 0;
     /** What the panels could give in the best case when last asked. */
     private double arrayPeakWatts;
+    private BankView bankView = new BankView();
+    /** Added to the output for the loss in the wires to the battery. */
+    private double wireLoss;
 
     public ChargeControllerBlockEntity(BlockPos pos, BlockState state) {
         super(VoltcraftBlockEntityTypes.CHARGE_CONTROLLER_BLOCK_ENTITY, pos, state);
@@ -189,27 +193,20 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
 
     /**
      * Tells the charging logic what storage is wired to the output. Packs may be stacked in
-     * series, three of 12 V as well, and their number follows from the voltages; of several packs the most delicate sets the
-     * voltage and the emptiest decides whether to go on charging.
+     * series, three of 12 V as well, and their number follows from the voltages.
      */
     private void readConnectedBank() {
-        double full = Double.NaN;
-        double hold = Double.NaN;
-        double charge = 1.0;
+        bankView = new BankView();
         IslandContext island = level instanceof ServerLevel sw ? GridManager.get(sw).getIslandOf(this) : null;
         if (island != null) {
             for (KernelAttachedBlock kab : island.blocksInOutputCircuit(worldPosition)) {
                 if (kab instanceof StorageBank bank && bank.getNominalPackVoltage() > 0.0) {
-                    long stacked = bank.stackedOn(actualOutputVoltage, Math.max(1, Math.round(targetOutputVoltage / bank.getNominalPackVoltage())));
-                    if (!(full <= stacked * bank.getFullPackVoltage())) {
-                        full = stacked * bank.getFullPackVoltage();
-                        hold = stacked * bank.getFloatPackVoltage();
-                    }
-                    charge = Math.min(charge, bank.getStateOfCharge());
+                    bankView.add(bank, bank.stackedOn(actualOutputVoltage,
+                        Math.max(1, Math.round(targetOutputVoltage / bank.getNominalPackVoltage()))));
                 }
             }
         }
-        mpptLogic.setBank(full, hold, charge);
+        mpptLogic.setBank(bankView.isEmpty() ? Double.NaN : bankView.fullVolts(), bankView.floatVolts(), bankView.charge());
     }
 
     public double getDownstreamRailVoltage() {
@@ -301,6 +298,8 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
         mpptLogic.setBatteryBankVoltage(targetOutputVoltage);
         readConnectedBank();
         if (tripped || inputVoltage < getMinInputVoltage()) {
+            mpptLogic.startNewCycle();
+            wireLoss = 0.0;
             return 0.0;
         }
 
@@ -317,8 +316,10 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
         double targetV;
         if (mpptLogic.getStage() == MPPTLogic.ChargeStage.BULK
                 || mpptLogic.getStage() == MPPTLogic.ChargeStage.ABSORPTION) {
-            targetV = mpptLogic.getAbsorptionVoltage();
+            wireLoss = bankView.wireLoss(wireLoss);
+            targetV = mpptLogic.getAbsorptionVoltage() + wireLoss;
         } else {
+            wireLoss = 0.0;
             targetV = mpptLogic.getFloatVoltage();
         }
         targetV += OUTPUT_DROP_COMPENSATION * getOutputSourceResistance() * Math.max(0.0, outputCurrentAmps);
@@ -329,8 +330,13 @@ public class ChargeControllerBlockEntity extends AbstractPowerConverterBlockEnti
         // gets the full solar power without current pulses. A dead bus stages the raw
         // target to bootstrap; the output diode keeps a hotter bank from backfeeding.
         if (actualOutputVoltage > DEAD_RAIL_VOLTAGE) {
-            targetV = Math.min(targetV, actualOutputVoltage
-                + sustainableCurrent(getUpstreamAvailableSolarWatts(), actualOutputVoltage) * getOutputSourceResistance());
+            double sunLimit = actualOutputVoltage
+                + sustainableCurrent(getUpstreamAvailableSolarWatts(), actualOutputVoltage) * getOutputSourceResistance();
+            if (sunLimit < targetV) {
+                // While the sun sets the current the low voltage is not the fault of the wires.
+                wireLoss = Math.max(0.0, wireLoss - (targetV - sunLimit));
+                targetV = sunLimit;
+            }
         }
 
         return targetV;

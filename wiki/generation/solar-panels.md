@@ -64,9 +64,9 @@ anywhere above in the same column (a panel shades the ones below it):
 * **3-Stage Battery Charging State Machine (exact thresholds):**
   1. **Bulk:** Constant current injection at maximum available solar power until absorption voltage threshold is reached.
   2. **Absorption:** constant voltage at what the connected pack needs (`StorageBank`): 54.75 V for the 48 V
-     $LiFePO_4$ block, 14.4 V for lead-acid. The BMS reports 99.9% charge when it is done.
+     $LiFePO_4$ block, 14.4 V for lead-acid. The BMS reports 99.95% charge when it is done.
   3. **Float:** halfway between the pack's resting and charging voltage (13.6 V lead-acid). The sun carries the loads
-     and the pack idles; below 95% charge a new cycle starts.
+     and the pack idles; below 99% charge, and every morning, a new cycle starts.
   * Without a readable pack the 12 V lead-acid table applies: 14.4 V / 13.6 V per 12 V.
 * **Output drop compensation:** 80% of the drop across the controller's own output resistance. Below 100% it
   converges and never lifts the pack above its limit.

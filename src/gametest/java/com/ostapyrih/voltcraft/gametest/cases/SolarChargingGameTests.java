@@ -472,4 +472,60 @@ public class SolarChargingGameTests {
         context.assertTrue(Math.abs(load.getLastDeliveredCurrent() - expected) < 0.1,
             "With " + with + ": expected " + expected + " A, got " + load.getLastDeliveredCurrent());
     }
+    /** Charges to the very end, also with a load on the same wires, and never above the limit of the pack. */
+    private static void assertFills(GameTestHelper context, Block block, double bank, double from, boolean wasFull, double loadWatts, int ticks) {
+        clear(context);
+        placePanel(context, PANEL);
+        ChargeControllerBlockEntity mppt = placeController(context, MPPT, bank);
+        BatteryBlockEntity battery = placeBattery(context, BATTERY, block, Direction.SOUTH, wasFull ? 1.0 : from);
+        wireCharger(context);
+        if (loadWatts > 0.0) {
+            for (int[] at : new int[][] {{2, 1, 5}, {3, 1, 5}, {2, 1, 7}, {3, 1, 7}}) {
+                cable(context, at);
+            }
+            BlockPos loadPos = new BlockPos(3, 1, 6);
+            context.setBlock(loadPos, VoltcraftBlocks.CREATIVE_LOAD.defaultBlockState()
+                .setValue(CreativeLoadBlock.FACING, Direction.SOUTH));
+            CreativeLoadBlockEntity load = entity(context, loadPos, CreativeLoadBlockEntity.class);
+            load.setMode(CreativeLoadLogic.LoadMode.CONSTANT_POWER);
+            load.setTargetValue(loadWatts);
+            load.setEnabled(true);
+        }
+        if (wasFull) {
+            context.runAtTickTime(60, () -> {
+                context.assertTrue(mppt.getMpptLogic().getStage() == MPPTLogic.ChargeStage.FLOAT, "full at first");
+                double[] state = battery.getStateArray();
+                state[BatteryElement.STATE_SOC] = from;
+                battery.setStateArray(state);
+            });
+        }
+        double[] most = new double[1];
+        for (int tick = 80; tick < ticks; tick += 5) {
+            context.runAtTickTime(tick, () -> {
+                most[0] = Math.max(most[0], battery.getStateOfCharge());
+                context.assertTrue(battery.getLastTerminalVoltage() <= 1.003 * battery.getFullPackVoltage(),
+                    "Overvoltage at the pack: " + battery.getLastTerminalVoltage());
+            });
+        }
+        context.runAtTickTime(ticks, () -> {
+            context.assertTrue(most[0] >= 0.9994, "Must fill up, got " + most[0] + " with " + chargeAmps(battery) + " A");
+            context.succeed();
+        });
+    }
+
+    /** A night's use must not leave the bank at 97% for good. */
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 1100)
+    public void testFullLeadAcidIsToppedUpAgain(GameTestHelper context) {
+        assertFills(context, VoltcraftBlocks.BATTERY_BLOCK_LEAD_ACID, 12.0, 0.987, true, 0.0, 1050);
+    }
+
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 800)
+    public void testFullLtoIsToppedUpAgain(GameTestHelper context) {
+        assertFills(context, VoltcraftBlocks.BATTERY_BLOCK_LTO, 24.0, 0.982, true, 0.0, 750);
+    }
+
+    @GameTest(template = "empty", skyAccess = true, timeoutTicks = 800)
+    public void testNicdFillsUpBesideALoad(GameTestHelper context) {
+        assertFills(context, VoltcraftBlocks.BATTERY_BLOCK_NICD, 24.0, 0.98, false, 60.0, 750);
+    }
 }

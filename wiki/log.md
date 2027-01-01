@@ -587,3 +587,7 @@ Reported by the user after playing. The controller no longer goes out and on at 
 ## [2027-01-01] fix | The cell charger shares power, batteries side by side checked
 
 The bays shared 2 A whatever the cell, so four AA NiMH drew 3 W of the 10 W there are. Now they share the watts. A cell put in at 99.9% was neither charged nor shown as full; it is full now, in the bench too. Three batteries side by side, fed at one end: the nearest gets up to three times the current at first, they even out to within a few percent and all fill (`BatteryStringTest`).
+
+## [2027-01-01] fix | Batteries charge to 100% again
+
+Reported by the user. Two causes, both measured with all five kinds: a bank that had been full once was not charged again above 95%, so after a night it stayed at 97–98.5%; and the loss in the wires kept the voltage at the battery below its full one, so the last percent went slowly or not at all beside a load. The controller and the mains charger now start a new cycle below 99% and every morning, and read the voltage at the packs (`BankView`), as real ones do with sense wires.
